@@ -47,7 +47,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private val state by lazy { HostState.of(env, inputs) }
     private val rules by lazy {
         val planner = models()
-        Rules(planner, recipesOf(planner.registry), admittedModels(tables.resolve("ci/stable-admitted.tsv"), planner.registry), LiveStarts.of(planner.registry), waveOf(tables.resolveSibling(WAVE)))
+        Rules(planner, recipesOf(planner.registry), LiveStarts.of(planner.registry), waveOf(tables.resolveSibling(WAVE)))
     }
     private val run by lazy { Run.of(env) }
     private val handover by lazy { Path.of(env["LUMEN_IMAGE_HANDOVER"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_IMAGE_HANDOVER is not set")) }
@@ -99,7 +99,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         }
         "imageCheck" -> check()
         "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Button.STAGES } ?: "stage") { stage() }
-        "imageStageBack" -> stageBack()
+        "imageStageAsk" -> stageAsk()
         else -> refuse("no such job")
     }
 
@@ -121,7 +121,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         throw refused
     }
 
-    /** A form for the computers of the project, looked at before anybody is asked for an approval. What these computers have is asked by their own plan. */
+    /** A form for the computers of the project, looked at before anything is started there. What these computers have is asked by their own plan. */
     private fun ask(): List<String> {
         val registry = rules.planner.registry
         // Which images an earlier run has left open is known only there. Any model stands for them, so that the other fields are asked.
@@ -310,7 +310,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val checked = checkResults(planned, handover.resolve("common"), handover.resolve("results"), handover.resolve("waits"))
         Files.createDirectories(work)
         Table(RESULTS, planned.head + checked.outcomes.map { (name, seen) -> listOf("result", name, "${seen.status}", checked.made[name]?.runner ?: LATER) }).write(work.resolve("results/results.tsv"))
-        // Started by a person here, nobody could prove that these questions are approved, so a person answers them too.
+        // Started by a person here, nobody could prove whose press these questions belong to, so a person answers them too.
         val asked = planned.plan.approval?.takeIf { checked.waits.isNotEmpty() }?.let { Questions(env).lay(Asked(it, planned.plan.run.revision, null, Button.IMAGES, checked.asked)) }
         page(report(planned.plan, checked, asked = asked), report(planned.plan, checked, open = true, asked = asked))
         for ((name, seen) in checked.outcomes) say("IMAGE CHECK $name ${seen.status} ${seen.reason}".trimEnd())
@@ -326,15 +326,14 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun stageName() = env["LUMEN_STAGE"]?.takeIf { it in Button.STAGES } ?: refuse("a stage is ${Button.STAGES.joinToString(", ")}")
 
     /**
-     * The gate of one stage of a release. It asks who has let the stage go, see [Approval], whether these images could go out today, and whether this computer has what the
-     * stage needs. Then it marks the approval as used, and releaseStage goes on from here, see release.sh. A refusal has used nothing.
+     * The gate of one stage of a release. It asks who has pressed the button for it, see [Approval], whether these images could go out today, and whether this computer has what the
+     * stage needs. Then releaseStage goes on from here, see release.sh.
      */
     private fun stage(): List<String> {
         val stage = stageName()
         need(planned.plan.kind.goesOut, "a ${planned.plan.kind.name.lowercase()} build is never released")
         need(run.attempt == 1, "this run is not started again, the button of the public repository makes a new one for each try")
-        val approval = Approval(env)
-        val who = approval.by(stage, planned.plan, accepted)
+        val who = Approval(env).by(stage, planned.plan, accepted)
         val images = readAccepted(planned, accepted)
         today()
         need(stage == Button.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
@@ -342,21 +341,15 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
             .resolve(Approval.word(planned.plan.run.id, accepted))
         // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
-        for (image in planned.plan.images) rules.wave[image.model]?.let { way -> need(way in image.ways, "${image.model} goes out as ${way.word} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.word }}") }
+        for (image in planned.plan.images) rules.wave[image.model]?.let { (way) -> need(way in image.ways, "${image.model} goes out as ${way.word} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.word }}") }
         if (stage == Button.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
-        approval.use(stage, state)
-        say("IMAGE APPROVED $stage by $who")
-        return listOf("approved by $who", "${images.size} images") + RulesBehind.said(env, module.parent)
+        say("IMAGE STAGE $stage pressed by $who")
+        return listOf("pressed by $who", "${images.size} images") + RulesBehind.said(env, module.parent)
     }
 
-    /** A stage that has come to no end gives its approval back. If only signatures are missing, it says for which questions, see release.sh. */
-    private fun stageBack() {
-        val stage = stageName()
-        val approval = Approval(env)
-        approval.back(stage, state)
-        say("IMAGE APPROVAL of $stage given back")
-        val waits = work.resolve("stage.waits").takeIf { Files.isRegularFile(it, NOFOLLOW_LINKS) } ?: return
-        val asked = Asked(env.getValue("LUMEN_APPROVAL").toLong(), planned.plan.run.revision, Approval.word(planned.plan.run.id, accepted), stage, Questions.read(listOf(waits)))
+    /** A stage that only lacks signatures says for which questions, see release.sh. The button starts it again when the computer with the keys has answered. */
+    private fun stageAsk() {
+        val asked = Asked(env.getValue("LUMEN_APPROVAL").toLong(), planned.plan.run.revision, Approval.word(planned.plan.run.id, accepted), stageName(), Questions.read(listOf(work.resolve("stage.waits"))))
         val said = "\n${Questions(env).lay(asked)}\n"
         for (page in listOf("summary.md", "public.md")) Files.writeString(work.resolve(page), said, java.nio.file.StandardOpenOption.APPEND)
         say("IMAGE ASKED ${asked.questions.size} questions as ${asked.name}")

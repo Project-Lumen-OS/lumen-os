@@ -62,12 +62,15 @@ internal fun recipesOf(registry: Registry): Map<String, Recipe> = registry.model
 /** The table of the next releases, from the root of the checkout. */
 internal const val WAVE = "tools/release/wave.tsv"
 
-/** How each model of the table [file] goes out. The class Wave of the project release reads all of it, and refuses what is wrong there. */
-internal fun waveOf(file: Path): Map<String, Way> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
-    .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.word == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
+/** What that table says about a model: the [way] of its next release, and whether a person has [held] it back with the word open. */
+internal data class NextOut(val way: Way, val held: Boolean = false)
 
-/** [recipes] and [starts] are said by the models, [admitted] are those of stable-admitted.tsv and [wave] has the ways of [WAVE], all parts of the reviewed sources. */
-internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts, val wave: Map<String, Way> = emptyMap()) {
+/** The rows of the table [file] by their models. The class Wave of the project release reads all of it, and refuses what is wrong there. */
+internal fun waveOf(file: Path): Map<String, NextOut> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
+    .associate { cells -> cells[0] to NextOut(Way.entries.singleOrNull { it.word == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}"), held = cells.getOrNull(6) == "open") }
+
+/** [recipes] and [starts] are said by the models, and [wave] is the table [WAVE], all parts of the reviewed sources. */
+internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val starts: LiveStarts, val wave: Map<String, NextOut> = emptyMap()) {
     private val betas = planner.registry.betas()
 
     fun answer(profile: Profile, form: ImageForm, inputs: ImageInputs, releases: List<KnownRelease>): Answer {
@@ -76,7 +79,8 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
         val known = !inputs.rehearsal && unbuildable.isEmpty()
         val inside = if (known && form.kind != Kind.TRIAL) inputs.version(profile.id) else null
-        val never = never(profile, form, ways)
+        // Like a version, the word of a person about the next release means nothing for neutral files.
+        val never = never(profile, form, ways) + listOfNotNull("held back with the word open in $WAVE".takeIf { !inputs.rehearsal && wave[profile.id]?.held == true })
         // Nobody decides about a trial, and it goes nowhere. It only needs a version that it can try.
         val trial = if (!known || form.kind != Kind.TRIAL) emptyList() else try { inputs.version(profile.id); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }
         return Answer(profile, unbuildable, mapOf(Kind.TRIAL to trial, Kind.BETA to never + beta(profile, form, inside, releases, open = never.isEmpty()), Kind.STABLE to never + stable(profile, form, inside, releases)),
@@ -104,7 +108,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         val live = profile.boundary == Boundary.LIVE_ONLY || profile.routes.flow == "live"
         val asked = form.delivery?.takeIf { ways.isNotEmpty() }
         // Nothing but that table decides how a release goes out, so another word in the form would be a promise that nobody keeps.
-        val way = wave[profile.id]?.takeIf { asked in ways && it != asked }
+        val way = wave[profile.id]?.way?.takeIf { asked in ways && it != asked }
         return listOfNotNull(denied,
             "${if (live) "only for Lumen Live" else "no way of delivery"}, and $closed".takeIf { ways.isEmpty() && denied == null },
             asked?.takeIf { it !in ways }?.let { "delivery ${it.word} is not open for this model, only ${ways.joinToString(" ") { way -> way.word }}" + if (it == Way.LIVE) ", and $closed" else "" },
@@ -120,7 +124,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
     private fun stable(profile: Profile, form: ImageForm, inside: String?, releases: List<KnownRelease>): List<String> {
         val asked = form.version.takeIf { form.kind == Kind.STABLE }
         val fits = inside == null || if (asked != null) inside == "$asked" else inside != LOCAL && StableVersion.parse(inside) != null
-        return listOfNotNull("no confirmed Stable policy".takeIf { profile.id !in admitted }, other(inside, "${asked ?: "a stable"}").takeIf { !fits }) + channel(profile, form, Kind.STABLE, inside, releases)
+        return listOfNotNull(other(inside, "${asked ?: "a stable"}").takeIf { !fits }) + channel(profile, form, Kind.STABLE, inside, releases)
     }
 
     private fun other(inside: String?, wanted: String) = "its model.toml gives the image the version $inside, not $wanted"

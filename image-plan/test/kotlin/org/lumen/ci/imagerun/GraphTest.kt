@@ -137,7 +137,7 @@ internal class GraphTest : Ground() {
         val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small)
         var signs = false
         val host = hosts(root, given, signs = { signs })
-        // Started by a person over there: nobody could prove an approval, so a person answers.
+        // Started by a person over there: nobody could prove whose press it is, so a person answers.
         val run = host.images(LocalStart(mapOf("models" to "g0082 g0155", "kind" to "beta"), 1), REVISION)
         val first = run.upTo(null)
         first.states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
@@ -167,11 +167,11 @@ internal class GraphTest : Ground() {
         check("The computer with the keys is asked for it as `$name`" in Files.readString(stopped.artifacts.resolve("$name/asked.md")) && "It has never looked here by itself" in Files.readString(stopped.artifacts.resolve("$name/asked.md")))
         LocalRunner.neutralSigner(button.resolve("handover"), table.questions.keys)
         signs = true
-        // Two stages wait for a signature too. Each gives its approval back, and the same one is good again.
+        // Two stages wait for a signature too, and go on with the same press.
         for (stage in listOf("take", "live-catalogue")) Files.createFile(button.resolve("releases/waits-$stage"))
         waiting.again().run {
             states(*WAY)
-            for (stage in listOf("take", "live-catalogue")) { said("STAGE $stage waits"); said("IMAGE APPROVAL of $stage given back"); said("STAGE $stage done") }
+            for (stage in listOf("take", "live-catalogue")) { said("STAGE $stage waits"); said("STAGE $stage done") }
             said("IMAGE ASKED 1 questions as asked-")
             same(log.count { "IMAGE PLAN kind=" in it }, 1)
         }

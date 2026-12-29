@@ -13,7 +13,7 @@ import org.yaml.snakeyaml.error.YAMLException
 import org.yaml.snakeyaml.representer.Representer
 import org.yaml.snakeyaml.resolver.Resolver
 
-/** The jobs of the images, the button of a release with its approvals, and one stage of it on a computer of the project. */
+/** The jobs of the images, the button of a release, and one stage of it on a computer of the project. */
 internal const val JOBS = ".github/workflows/image.yml"
 internal const val RELEASE = ".github/workflows/release.yml"
 internal const val STAGE = ".github/workflows/stage.yml"
@@ -118,10 +118,12 @@ internal class WorkflowJob(val name: String, private val body: Map<String, Any>)
     val matrix = map("strategy")["matrix"] as? String
     val outputs = map("outputs").mapValues { "${it.value}" }
     val env = map("env").mapValues { "${it.value}" }
+    /** What its token may do beside that of the others, empty if it is the same. */
+    val permissions = map("permissions").mapValues { "${it.value}" }
     @Suppress("UNCHECKED_CAST")
     val steps = body["steps"] as List<Map<String, Any>>
 
-    init { need((body.keys - setOf("name", "needs", "if", "environment", "runs-on", "timeout-minutes", "strategy", "outputs", "env", "steps")).isEmpty(), "job $name has a part that the rehearsal does not know") }
+    init { need((body.keys - setOf("name", "needs", "if", "environment", "runs-on", "timeout-minutes", "strategy", "outputs", "env", "permissions", "steps")).isEmpty(), "job $name has a part that the rehearsal does not know") }
 }
 
 /** What may be given to a workflow by its [trigger], which is the only one or one of [all]. */

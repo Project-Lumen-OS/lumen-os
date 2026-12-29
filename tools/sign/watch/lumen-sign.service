@@ -1,7 +1,7 @@
 # One look of the signer into the folder of the questions, as the person who has the keys and without root. README.md of tools/sign says how it is turned on.
 # It opens every connection itself. What GitHub says decides, see Proof.kt, and nobody can call it.
 [Unit]
-Description=Lumen OS: sign what the owner has approved on GitHub
+Description=Lumen OS: sign what the owner has pressed the button for on GitHub
 [Service]
 Type=oneshot
 Environment=BUILD_TOOLS=%h/tools/build-tools-36.0.0

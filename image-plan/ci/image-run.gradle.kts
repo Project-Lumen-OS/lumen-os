@@ -22,7 +22,7 @@ fun imageTask(name: String, about: String, main: String, arguments: () -> List<A
 }
 
 for ((name, about) in linkedMapOf(
-    "imageAsk" to "Check a form for the computers of the project before anybody is asked for an approval, and write it as the form of the private repository.",
+    "imageAsk" to "Check a form for the computers of the project before anything is started there, and write it as the form of the private repository.",
     "imagePlan" to "Check the form in LUMEN_IMAGE_FORM and write the plan of one start: what is built, what may be published, what is left out.",
     "imageShared" to "Ask the host for room and write the calls that make what all images of the plan share.",
     "imageNothing" to "Stands in a step for which these inputs have nothing to do.",
@@ -32,8 +32,8 @@ for ((name, about) in linkedMapOf(
     "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what images and imageResults would leave, with -PimageOrder=yes what signOrder would, or with -PimageStage=yes what releaseStage would.",
     "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimageBatch back.",
     "imageCheck" to "Compare every result with the plan by SHA-256. A missing, wrong or surplus one stops the run.",
-    "imageStage" to "Let one stage of a release in, LUMEN_STAGE, behind the approval of its environment in the public repository, and lay the accepted images down for its programs.",
-    "imageStageBack" to "Give the approval of LUMEN_STAGE back, because the stage only waits for a signature.")
+    "imageStage" to "Let one stage of a release in, LUMEN_STAGE, if the owner has pressed the button of the public repository for it, and lay the accepted images down for its programs.",
+    "imageStageAsk" to "Lay down what LUMEN_STAGE asks the computer with the keys, because it only waits for a signature.")
 ) imageTask(name, about, "ImageJob") {
     listOf(name, projectDir, layout.buildDirectory.dir("image-run").get().asFile) +
         imageOptions.mapNotNull { option -> providers.gradleProperty(option).orNull?.let { "$option=$it" } }

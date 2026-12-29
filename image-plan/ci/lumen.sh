@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Does what the owner has approved on the computers of the project, one step after the other: starts a form of the private repository, waits for its end and shows its report. It does by itself
+# Does what the owner has pressed a button for on the computers of the project, one step after the other: starts a form of the private repository, waits for its end and shows its report. It does by itself
 # what a person would do there: it starts a job again that has failed, and one that has waited for a signature. For the jobs of image.yml and release.yml behind an environment, on a runner of GitHub.
 # usage: lumen.sh ENVIRONMENT STEP...      in their order: images, take, release, ota, live-catalogue
 # It ends when all steps are done, and then RUNNER_TEMP/lumen/made has the word of the images and their models. Or it ends with the output `asked`, the name under which this run has to say what it asks
@@ -20,10 +20,12 @@ again="Re-run failed jobs of this run goes on where it stopped"
 
 [[ -n ${LUMEN_INFRA_TOKEN:-} ]] || stop "nothing was started: the environment $environment has no secret LUMEN_INFRA_TOKEN, see docs/CI.md. The forms of the private repository work without it"
 ask() { curl --silent --show-error --max-time 60 --header @- --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2026-03-10" "$@" <<< "Authorization: Bearer $LUMEN_INFRA_TOKEN"; }
-# GitHub makes an environment without any rule when nobody has made one. Then nobody was asked, and nothing starts.
-reviews=$(ask --fail --retry 3 "$GITHUB_API_URL/repos/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}/approvals")
-jq --exit-status --arg name "$environment" 'any(.[]; .state == "approved" and any(.environments[]; .name == $name))' <<< "$reviews" > /dev/null ||
-  stop "nothing was started: nobody has approved the environment $environment. Give it a required reviewer, see docs/CI.md"
+# The press is the approval, so it has to be that of the owner, whom GitHub knows by this number (APPROVERS in PublicRun.kt), and nobody else may have started the run again: `Re-run failed jobs` goes
+# past the first job, so it is asked here. The stages and the computer with the keys ask the same themselves and believe nothing of this.
+owner=33734321
+pressed=$(ask --fail --retry 3 "$GITHUB_API_URL/repos/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}")
+jq --exit-status --argjson owner "$owner" '.actor.id == $owner and .triggering_actor.id == $owner' <<< "$pressed" > /dev/null ||
+  stop "nothing was started: only the owner presses this button, or starts its run again, see docs/CI.md"
 
 run='' word=${IMAGES:-}
 if [[ -f $kept/word ]]; then word=$(< "$kept/word"); fi

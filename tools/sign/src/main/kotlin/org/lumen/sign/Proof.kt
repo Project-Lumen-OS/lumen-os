@@ -44,29 +44,30 @@ internal fun publicPage(path: String): JsonElement? {
 }
 
 /**
- * Whether the owner has approved the questions of a table [Asked]. Nothing in the folder of the questions says that, whoever wrote it. GitHub does, and everybody can read it there:
+ * Whether the owner has pressed the button for the questions of a table [Asked]. Nothing in the folder of the questions says that, whoever wrote it. GitHub does, and everybody can read it there:
  *
  *  1. the run of the button that the table names has hung out the name of this very table, which is its digest. Only a job of that run can do that,
  *  2. it is release.yml of the public repository, started by hand on a commit of main, and its job for these images is at work,
- *  3. the owner has let that job go, for this attempt,
- *  4. the commit of the images is on main, and `check` has asked it everything there,
+ *  3. the owner has pressed it, and nobody else has started it again,
+ *  4. the commit of the images is on main, `check` has asked it everything there, and `thorough` too unless it is a trial, which goes nowhere,
  *  5. the questions are those of this stage, about models and a kind of version that the form of the run has, and an order names the same commit.
  *
- * What it does not prove is who sat at the keyboard when the approval was given: whoever is logged in to GitHub as the owner can give it.
+ * What it does not prove is who sat at the keyboard: whoever is logged in to GitHub as the owner can press.
  */
 internal class Proof(private val ask: (String) -> JsonElement?, private val now: () -> Instant = Instant::now, private val groups: Groups = Groups.packed) {
-    /** What was approved, for [requireOwn]. [models] are null if the owner has approved finished images by their digest. */
+    /** What the press was for, for [requireOwn]. [models] are null if the form names finished images by their digest. */
     class Approved(val table: Asked, val by: String, private val models: Set<String>?, private val kind: String?) {
         /** That a [question] is one of those that such a run asks. [asked] are its files. */
         fun requireOwn(question: Question, asked: Path) {
-            need(table.questions[question.name] == question.sha256) { "the approved run does not ask it" }
+            need(table.questions[question.name] == question.sha256) { "the run does not ask it" }
             need(question.kind in KINDS.getValue(table.stage)) { "a question of the kind ${question.kind.word} does not belong to the stage ${table.stage}" }
             if (question.kind == QuestionKind.CATALOGUE) return
-            need(models == null || question.model in models) { "${question.model} is no model of the approved form" }
-            need(kindOf(question.version).let { it != null && (kind == null || it == kind) }) { "${question.version} is no version of a ${kind ?: "release"}" }
+            need(models == null || question.model in models) { "${question.model} is no model of the form" }
+            // Images that a form names by their digest are there to go out, and a trial never does.
+            need(kindOf(question.version).let { if (kind == null) it != null && it != TRIAL else it == kind }) { "${question.version} is no version of a ${kind ?: "release"}" }
             if (question.kind != QuestionKind.FILES) return
             val commit = Files.readAllLines(asked.resolve(question.model).resolve(SignOrder.NAME)).map { it.split('\t') }.filter { it.first() == "commit" }
-            need(commit == listOf(listOf("commit", table.commit))) { "the order is of another commit than the approved ${table.commit}" }
+            need(commit == listOf(listOf("commit", table.commit))) { "the order is of another commit than ${table.commit}" }
         }
     }
 
@@ -79,26 +80,26 @@ internal class Proof(private val ask: (String) -> JsonElement?, private val now:
         val commit = (said as? JsonObject)?.get("head_sha").textOrNull()?.takeIf(Button.commit::matches) ?: throw Refused("run ${table.approval} has no commit")
         val nothing = JsonArray()
         val (title, by) = try {
-            val public = PublicRun(table.approval, said, ask("$run/approvals") ?: nothing, ask("$run/jobs?filter=latest&per_page=100") ?: nothing, ask("compare/$commit...main?per_page=1") ?: nothing, now())
-            public.title to public.approved(Button.environment(table.stage), Button.jobs(table.stage, table.commit, table.images))
+            val public = PublicRun(table.approval, said, ask("$run/jobs?filter=latest&per_page=100") ?: nothing, ask("compare/$commit...main?per_page=1") ?: nothing, now())
+            public.title to public.pressed(Button.jobs(table.stage, table.commit, table.images))
         } catch (refused: NotApproved) { throw Refused("run ${table.approval}: ${refused.message}") }
-        requireChecked(table.commit)
         val form = FORM.matchEntire(title)
-        if (form == null) {
-            need(table.images != null && title == "release ${table.images}") { "the title of run ${table.approval} is no form of the button: ${title.take(120)}" }
-            return Approved(table, by, null, null)
-        }
-        val (kind, models) = form.destructured
-        return Approved(table, by, groups.of(models), kind)
+        need(form != null || table.images != null && title == "release ${table.images}") { "the title of run ${table.approval} is no form of the button: ${title.take(120)}" }
+        val (kind, models) = form?.destructured?.toList() ?: listOf(null, null)
+        requireChecked(table.commit, thorough = kind != TRIAL)
+        return Approved(table, by, models?.let(groups::of), kind)
     }
 
-    /** That the commit of the images is on main, and that the run of check.yml there, which takes no kept answer, has ended well for it. */
-    private fun requireChecked(commit: String) {
-        val runs = rows(ask("actions/workflows/check.yml/runs?head_sha=$commit&event=push&branch=main&per_page=20"), "workflow_runs")
+    /** That the commit of the images is on main, and that check.yml has ended well for it there, for whatever goes out [thorough] too, the same as checked.sh asks. */
+    private fun requireChecked(commit: String, thorough: Boolean) {
         fun JsonObject.says(vararg facts: Pair<String, String>) = facts.all { (key, value) -> get(key).textOrNull() == value }
-        need(runs.any { it.says("head_sha" to commit, "event" to "push", "head_branch" to "main", "path" to ".github/workflows/check.yml", "status" to "completed", "conclusion" to "success") && (it["head_repository"] as? JsonObject)?.says("full_name" to Button.PUBLIC) == true }) {
-            "check has not ended well for $commit on main"
+        /** Whether a run of [workflow] ended well on main, among those of the [question], that [suits]. */
+        fun ended(workflow: String, question: String, suits: (JsonObject) -> Boolean) = rows(ask("actions/workflows/$workflow.yml/runs?$question"), "workflow_runs").any {
+            it.says("head_branch" to "main", "path" to ".github/workflows/$workflow.yml", "status" to "completed", "conclusion" to "success") && (it["head_repository"] as? JsonObject)?.says("full_name" to Button.PUBLIC) == true && suits(it)
         }
+        need(ended("check", "head_sha=$commit&event=push&branch=main&per_page=20") { it.says("head_sha" to commit, "event" to "push") }) { "check has not ended well for $commit on main" }
+        // A person can start it for an older commit than the newest one, so it names the commit in its title.
+        need(!thorough || ended("thorough", "status=success&branch=main&per_page=100") { it.says("display_title" to "thorough $commit") && it["event"].textOrNull() in setOf("push", "schedule", "workflow_dispatch") }) { "thorough has not ended well for $commit" }
         val way = ask("compare/$commit...main?per_page=1") as? JsonObject
         need(way?.get("status").textOrNull() in setOf("ahead", "identical") && (way?.get("merge_base_commit") as? JsonObject)?.get("sha").textOrNull() == commit) { "$commit is not on main" }
     }
@@ -107,12 +108,13 @@ internal class Proof(private val ask: (String) -> JsonElement?, private val now:
         /** The tables below [key] of an answer, none if it has no such list. */
         fun rows(said: JsonElement?, key: String): List<JsonObject> = (said as? JsonObject)?.get(key).items().filterIsInstance<JsonObject>()
 
+        const val TRIAL = "trial"
         /** The title of a run of the button, see run-name in release.yml. */
         val FORM = Regex("release (beta|stable|trial) ([a-z0-9, -]{2,400}), delivery [a-z_]{2,20}, version [A-Za-z0-9.-]{1,20}, from [A-Za-z0-9._/-]{1,100}")
         /** What each stage may ask for. The stage release needs no signature. */
         val KINDS = mapOf(Button.IMAGES to setOf(QuestionKind.FILES), Button.TAKE to setOf(QuestionKind.DIGESTS, QuestionKind.SUMS), "release" to emptySet(), "ota" to setOf(QuestionKind.STABLE), "live-catalogue" to setOf(QuestionKind.CATALOGUE))
 
-        fun kindOf(version: String): String? = if (TrialVersion.read(version) != null) "trial" else ReleaseVersion.read(version)?.let { if (it.mark == Mark.BETA) "beta" else if (it.mark == null) "stable" else null }
+        fun kindOf(version: String): String? = if (TrialVersion.read(version) != null) TRIAL else ReleaseVersion.read(version)?.let { if (it.mark == Mark.BETA) "beta" else if (it.mark == null) "stable" else null }
     }
 }
 

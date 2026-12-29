@@ -23,7 +23,7 @@ class RunReportTest {
         val said = report("ask=success,build=success,publish=success,offers=success")
         assertThat(said).startsWith("## Released\n")
         assertThat(said).contains("| XGIMI X50 Ultra (G0111) | 1.0.10-beta5 | [x50-1.0.10-beta5](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/x50-1.0.10-beta5) |")
-        assertThat(said).contains("git apply after-release.patch")
+        assertThat(said).contains("by the link of the job `next`")
         assertThat(files()).containsExactly("announcement.en.md", "announcement.ru.md", "summary.md")
         val (en, ru) = listOf("en", "ru").map { Files.readString(dir.resolve("announcement.$it.md")) }
         assertThat(ru).startsWith("**Новые беты Lumen OS**\n\n* XGIMI X50 Ultra: бета 5\n* XGIMI MIRA 4K: бета 2, только Lumen OS Live\n\nЧто нового\n* Русский all.\n\nТолько для XGIMI X50 Ultra\n* Русский one.\n\n")
@@ -35,6 +35,7 @@ class RunReportTest {
         val publish = report("ask=success,build=success,publish=failure,offers=skipped")
         assertThat(publish).startsWith("## Not released\n")
         assertThat(publish).contains("`Re-run failed jobs` goes on with the publication")
+        assertThat(publish).doesNotContain("approv") // the press was for all of it
         assertThat(publish).contains("with `9001.abc` in the field `images`")
         assertThat(publish).doesNotContain("releases/tag") // nobody looks for what is not there
         assertThat(files()).containsExactly("summary.md") // and nobody announces it

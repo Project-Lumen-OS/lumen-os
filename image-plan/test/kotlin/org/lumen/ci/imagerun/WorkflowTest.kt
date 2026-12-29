@@ -28,16 +28,16 @@ internal class WorkflowTest : Ground() {
         // The computer with the keys is no runner and never becomes one. No label of a job names another kind of computer than these.
         same(stage.inputs.keys, setOf("images", "stage", "approval", "publish_runner"))
         check("signing" !in workflowText + stageText + releaseText + formText + Files.readString(source.resolve(STAGE_FORM))) { "a workflow names a computer that signs" }
-        same(release.jobs.map { it.name }, listOf("ask", "build", "publish", "offers", "report"))
-        same(Files.readAllLines(module.resolve("ci/stable-admitted.tsv")), listOf("model\tdecision")) // no Stable is admitted
+        same(release.jobs.map { it.name }, listOf("ask", "build", "publish", "offers", "report", "next"))
         val behind = listOf("lumen", "build", "publish") // an environment and its secret
         for ((text, workflow) in listOf(workflowText to image, stageText to stage, releaseText to release)) {
             same(workflow.top["permissions"], mapOf("contents" to "read") + if (workflow == release) emptyMap() else mapOf("actions" to "read"))
-            // Nothing written, no pull request that would bring its own code to a runner of somebody.
-            check(listOf("secrets: ", ": write", "pull_request", "concurrency:", "wget", "gh api").none { it in text.lines().filterNot { line -> line.trim().startsWith("#") }.joinToString("\n") }) { "a workflow asks for more than it needs" }
+            // Nothing written, no pull request that would bring its own code to a runner of somebody. The one job that writes has a look of its own below.
+            check(listOf("secrets: ", ": write", "pull_request", "concurrency:", "wget", "gh api").none { it in text.lines().filterNot { line -> line.trim().startsWith("#") }.joinToString("\n").replace("    permissions:\n      contents: write\n", "") }) { "a workflow asks for more than it needs" }
+            same(workflow.jobs.filter { it.permissions.isNotEmpty() }.associate { it.name to it.permissions }, if (workflow == release) mapOf("next" to mapOf("contents" to "write")) else emptyMap())
             val steps = workflow.jobs.flatMap { it.steps }
             check(steps.none { "\${{" in "${it["run"]}" }) { "a value in a command" } // it reaches a job as data, whoever wrote it
-            // GitHub reads the artifacts of another run with it, and asks it about earlier stages and the approval.
+            // GitHub reads the artifacts of another run with it, and asks it about earlier stages and the press.
             same(Regex("github\\.token").findAll(text).count(), steps.count { (it["with"] as? Map<*, *>)?.containsKey("run-id") == true || (it["env"] as? Map<*, *>)?.containsKey("TOKEN") == true })
             for (job in workflow.jobs) {
                 check(job.minutes in 1..350)
@@ -52,7 +52,7 @@ internal class WorkflowTest : Ground() {
                 // The buttons take their own commit, a called workflow never the repository of its caller.
                 val from = checkout["repository"] to checkout["ref"]
                 same(from, when (job.name) {
-                    "ask", "offers", "report", in behind -> null to null
+                    "ask", "offers", "report", "next", in behind -> null to null
                     else -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
                 })
             }
@@ -89,12 +89,19 @@ internal class WorkflowTest : Ground() {
             check(first.first()["name"] == "Only the main form" && history == 1 && main == 2 && first.take(main).none { "checkout" in "$it" || ".sh" in "${it["run"]}" }) { "something of the sources could run before the question about their commit" }
             check(line("git merge-base --is-ancestor \"\$commit\" refs/remotes/origin/main ||") in 0 until line("git checkout") && line("git checkout") < line("revision=\$commit")) { "a commit beside main could run" }
         }
-        // A stage asks for its approval before its one task, and an old commit brings no old rules with it.
+        // The job that may write starts nothing out of the checkout and no program that is not on every runner. What it may change is asked by ScriptTest.
+        release.jobs.single { it.name == "next" }.steps.let { steps ->
+            same(steps.map { "${it["uses"] ?: "bash"}".substringBefore('@') }, listOf("actions/checkout", "actions/download-artifact", "bash"))
+            check(listOf("gradlew", ".sh", "./").none { it in "${steps.last()["run"]}" }) { "a program could run with the right to write" }
+        }
+        // The wait for main is the last thing that the first job does, so whoever has filled the form in wrong hears it at once.
+        release.jobs.first().steps.map { it["name"] }.let { names -> same((names.indexOf("Check the form") in 0 until names.indexOf("Wait until main has asked everything")) to names.last(), true to "Wait until main has asked everything") }
+        // A stage asks who has pressed the button before its one task, and an old commit brings no old rules with it.
         stage.jobs.single().steps.let { steps ->
             val names = steps.map { it["name"] }
-            val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository about the approval", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in behind its approval", "Do the stage", "Give the approval back, because the stage has come to no end").map(names::indexOf)
+            val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
             check(-1 !in order && order == order.sorted()) { "$order" }
-            same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageBack"))
+            same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageAsk"))
             // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
             same(steps.single { it["name"] == "Do the stage" }["if"], null)
         }
@@ -102,7 +109,7 @@ internal class WorkflowTest : Ground() {
         image.jobs.single { it.name == "image" }.steps.mapNotNull { it["run"] as? String }.let { runs ->
             check(runs.indexOfFirst { "bases.sh" in it } < runs.indexOfFirst { "signed.sh" in it } && runs.indexOfFirst { "signed.sh" in it } in 0 until runs.indexOfFirst { "image.args" in it }) { "$runs" }
         }
-        // The owner reads in the title what he approves, and in the name of the job from which commit or which images. The gate and the computer with the keys read the same names, see Button.
+        // The title says what was pressed, and the name of the job from which commit or which images. The gate and the computer with the keys read the same names, see Button.
         for ((text, button) in listOf(workflowText to image, releaseText to release)) text.lines().single { it.startsWith("run-name: ") }.let { title -> check(button.fields.keys.all { "inputs.$it" in title }) { title } }
         same((image.jobs + release.jobs).filter { it.name in behind }.map { it.title }, listOf("lumen \${{ needs.ask.outputs.revision }}", "build \${{ inputs.images || needs.ask.outputs.revision }}", "publish \${{ needs.build.outputs.word }}"))
         // Whoever looks for his run over there finds it by the end of its title, see lumen.sh.
@@ -123,7 +130,8 @@ internal class WorkflowTest : Ground() {
         same(image.jobs.filter { it.runsOn == "ubuntu-26.04" }.map { it.name } to release.jobs.map { it.runsOn }.toSet(), listOf("ask", "lumen") to setOf("ubuntu-26.04"))
         fun before(workflow: Workflow, name: String): Set<String> = workflow.jobs.single { it.name == name }.needs.let { needs -> needs.toSet() + needs.flatMap { before(workflow, it) } }
         check("build" in before(release, "publish") && "publish" in before(release, "offers") && listOf("build", "publish").all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
-        same(release.jobs.associate { it.name to it.condition }.filterValues { it != null }, mapOf("publish" to "inputs.kind != 'trial'", "report" to "always()")) // a trial goes nowhere
+        same(release.jobs.associate { it.name to it.condition }.filterValues { it != null }, mapOf("publish" to "inputs.kind != 'trial'", "report" to "always()", // a trial goes nowhere
+            "next" to "\${{ !cancelled() && needs.publish.result == 'success' && needs.report.result == 'success' }}"))
         check("image" in before(image, "report") && "common" in before(image, "image"))
         same(Regex("-Pimage(\\w+)Minutes").findAll(workflowText).map { it.groupValues[1] }.toList(), listOf("Room", "Room")) // the common part and the images
         // Every task that a step names is registered, and every job of the script is used by a step or made for a person or a rehearsal.

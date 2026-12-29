@@ -24,11 +24,11 @@ private fun Ground.closedModels() {
     val rows = teaching.registry.planned().associate { it.id to "arm64" }
     val given = inputs("answers-closed", rows)
     val none = LiveStarts.of(teaching.registry)
-    fun ask(raw: String, admitted: Set<String> = emptySet()) = planImages(Rules(teaching, emptyMap(), admitted, none), ImageForm.read(raw, teaching.registry), given, run)
+    fun ask(raw: String) = planImages(Rules(teaching, emptyMap(), none), ImageForm.read(raw, teaching.registry), given, run)
     val own = "other000"
     same(ask(form(own)).images.single().run { listOf(beta, stable) }.all { it.startsWith("no: never published") }, true)
     refused("$own: never published") { ask(form(own, kind = "beta")) }
-    refused("$own: never published") { ask(form(own, kind = "stable", version = "1.0.10"), setOf(own)) }
+    refused("$own: never published") { ask(form(own, kind = "stable", version = "1.0.10")) }
     for (kind in listOf("check", "beta")) refused("held000: on hold") { ask(form("held000", kind = kind)) }
     // The two are the whole brand. What can be built of it is built, and the other one is left out with its reason. With nobody left the brand is refused.
     refused("held000: on hold") { ask(form("brand-other", kind = "beta")) }
@@ -61,7 +61,7 @@ internal class PlanTest : Ground() {
         // Buildable is not publishable. A check says both and publishes nothing.
         for (model in listOf("g0153", "kd11cn", "g0147")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
         same(row("g0058").beta, "yes")
-        same(row("g0111").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
+        same(row("g0111").run { beta to stable }, "yes" to "no: no published beta that a Stable could follow")
         check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
         // A beta of all is every model but those outside of the betas, those that are never published and those without a way of delivery.
         val betas = registry.planned().filter { it.decision != Decision.OUTSIDE_WAVE && it.decision != Decision.NEVER_PUBLISHED && waysOf(starts, it).isNotEmpty() }
@@ -85,45 +85,54 @@ internal class PlanTest : Ground() {
         }
         // Its own data open the way for Lumen Live, with one slot as with two. A way alone does not bring a model into the betas, the decision of the owner does.
         val outside = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.planted("decision = 'OPEN'", "decision = 'OUTSIDE_WAVE'").released("candidates") })
-        fun ofOutside(kind: String) = planImages(Rules(outside, emptyMap(), emptySet(), LiveStarts.of(outside.registry)), ImageForm.read(form("g0058", kind), outside.registry), given, run)
+        fun ofOutside(kind: String) = planImages(Rules(outside, emptyMap(), LiveStarts.of(outside.registry)), ImageForm.read(form("g0058", kind), outside.registry), given, run)
         same(ofOutside("check").images.single().beta, "no: outside of the betas")
         refused("g0058: outside of the betas") { ofOutside("beta") }
         val shut = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.noWay().released("starts") })
         refused("g0058: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none") {
-            planImages(Rules(shut, emptyMap(), emptySet(), LiveStarts.of(shut.registry)), ImageForm.read(form("g0058", "beta", "live"), shut.registry), given, run) }
+            planImages(Rules(shut, emptyMap(), LiveStarts.of(shut.registry)), ImageForm.read(form("g0058", "beta", "live"), shut.registry), given, run) }
         refused("delivery ota is not open for this model, only live") { plan(form("g0104", "beta", "ota"), given) }
         // How a model goes out is written in the table of the next releases. The form may say the same, and nothing else.
-        val wave = Rules(planner, emptyMap(), emptySet(), starts, mapOf("g0111" to Way.OTA))
+        val wave = Rules(planner, emptyMap(), starts, mapOf("g0111" to NextOut(Way.OTA)))
         same(planImages(wave, read(form("g0111", "beta", "ota")), given, run).images.single().ways, setOf(Way.OTA))
         same(planImages(wave, read(form("g0111", "beta")), given, run).images.single().ways, setOf(Way.OTA, Way.LIVE))
         refused("$WAVE gives it out as ota, not live") { planImages(wave, read(form("g0111", "beta", "live")), given, run) }
-        same(waveOf(source.resolve(WAVE)).getValue("g0111"), Way.OTA)
+        same(waveOf(source.resolve(WAVE)).getValue("g0111").way, Way.OTA)
         refused("$WAVE has a damaged row of g0111") { waveOf(Files.writeString(work.resolve("wave.tsv"), "# head\ng0111\t-\t-\t1\tusb\t1\topen\n")) }
         check(live("g0082").first.containsAll(listOf("v6.15.58", "v6.15.62", "v6.15.19")))
         // Of a family those are left out that the way is closed for.
         plan(form("choose", "beta", "ota", models = "family-mira family-rs30"), given).run { same(left.keys.containsAll(setOf("g0104", "g0109", "g0110")) to images.all { it.ways == setOf(Way.OTA) }, true to true) }
         same(plan(form("g0111", "beta", "live"), given).images.single().ways, setOf(Way.LIVE))
-        refused("no confirmed Stable policy") { plan(form("all", kind = "stable", version = "1.0.10"), given) }
+        refused("no published beta that a Stable could follow") { plan(form("all", kind = "stable", version = "1.0.10"), given) }
 
         // Real images are made from the checkout. A model needs its recipe there, and a rehearsal its neutral files.
         val recipes = mapOf("g0111" to Recipe("arm64"), "g0100" to Recipe("arm32"))
-        fun real(raw: String, by: Planner = allowing("g0111"), known: Map<String, Recipe> = recipes, admitted: Set<String> = emptySet(), out: List<String> = emptyList()) =
-            planImages(Rules(by, known, admitted, starts), read(raw), checkout(by, known, out), run)
+        fun real(raw: String, by: Planner = allowing("g0111"), known: Map<String, Recipe> = recipes, out: List<String> = emptyList()) =
+            planImages(Rules(by, known, starts), read(raw), checkout(by, known, out), run)
         same(real(form("g0111")).images.single().run { listOf(model, base, made["base"], made["version"]) }, listOf("g0111", "arm64", LATER, LOCAL))
         refused("g0082: no recipe of its system layer in the sources") { real(form("g0082")) }
         same(real(form("all")).run { images.map { it.model }.toSet() to (images.size + left.size) }, recipes.keys to registry.profiles.size)
-        refused("g0100: no inputs of this model here") { planImages(Rules(planner, recipes, emptySet(), starts), read(form("g0100")), inputs("answers-one", mapOf("g0111" to "arm64")), run) }
+        refused("g0100: no inputs of this model here") { planImages(Rules(planner, recipes, starts), read(form("g0100")), inputs("answers-one", mapOf("g0111" to "arm64")), run) }
         // Every model that can be built has its base today.
         same(real(form("all"), planner, recipesOf(registry)).images.size, registry.planned().size)
         // A checking build is always 0.0.0. A release has the version that its model.toml allows, and nothing else can give it one.
-        val admitted = setOf("g0111")
         fun says(kind: String, vararg entries: String, number: String = "auto") =
-            real(form("g0111", kind, version = number), allowing("g0111", *entries), admitted = admitted, out = (1..3).map { release("x50-1.0.10-beta$it", "g0111") })
+            real(form("g0111", kind, version = number), allowing("g0111", *entries), out = (1..3).map { release("x50-1.0.10-beta$it", "g0111") })
         same(says("check", "1.0.10-beta4 neutral").images.single().made["version"], LOCAL)
         refused("its model.toml gives the image the version 0.0.0, not a beta") { says("beta") }
         same(says("beta", "1.0.10-beta4 neutral").images.single().run { made["version"] to beta }, "1.0.10-beta4" to "yes")
         for (version in listOf("1.0.10", "1.0.10-rc1")) refused("its model.toml gives the image the version $version, not a beta") { says("beta", "$version neutral") }
         refused("its model.toml gives the image the version 1.0.9, not 1.0.10") { says("stable", "1.0.9 neutral", number = "1.0.10") }
+        // The press is enough for a stable that the model allows and that follows a beta. Nobody keeps a second list of the models that may have one.
+        same(says("stable", "1.0.10 press", number = "1.0.10").images.single().run { made["version"] to stable }, "1.0.10" to "yes")
+        // Whoever holds a model back stops its release before anything is built, also when its file allows the version. A trial of it goes nowhere, so nothing holds it.
+        fun next(kind: String, held: Boolean) = allowing("g0111", "1.0.10-beta4 press").let { by ->
+            planImages(Rules(by, recipes, starts, mapOf("g0111" to NextOut(Way.OTA, held))), read(form("g0111", kind)), checkout(by, recipes, listOf(release("x50-1.0.10-beta3", "g0111"))), run)
+        }
+        same(next("beta", held = false).images.single().beta, "yes")
+        refused("g0111: held back with the word open in $WAVE") { next("beta", held = true) }
+        same(next("trial", held = true).images.single().made["version"], "1.0.10-beta4-trial1")
+        same(waveOf(Files.writeString(work.resolve("wave.tsv"), "# head\n" + listOf("press", "open", "owner-20261229").joinToString("") { "$it\t-\t-\t1\tota\t1\t$it\n" })).filterValues { it.held }.keys, setOf("open"))
         check("g0111 has the version 1.0.10-beta4 inside, as a candidate" in report(says("beta", "1.0.10-beta4 neutral"), null) && "as a candidate" !in report(says("check"), null) && "local and unsigned" in report(says("check"), null) && "the computer with the keys has signed" in report(says("beta", "1.0.10-beta4 neutral"), null))
         refused("the model.toml of g0111 allows 1.0.10-beta5, and its next beta is 1.0.10-beta4") { says("beta", "1.0.10-beta5 neutral") }
         // A trial tries the next beta before anybody has decided about it. It takes its number from nobody, and it cannot go out.
@@ -132,7 +141,7 @@ internal class PlanTest : Ground() {
             check("g0111 has the version 1.0.10-beta4-trial2 inside, as a trial" in report(trial, null) && "never released" in report(trial, null))
             same(ImagePlan.read(trial.table.write(place("plan-of-a-trial").resolve("plan.tsv")), look(work.resolve("plan-of-a-trial/plan.tsv")).sha256).kind, Kind.TRIAL)
         }
-        refused("nothing of g0111 is out, and its model.toml allows no version that a trial could try") { planImages(Rules(allowing("g0111"), recipes, emptySet(), starts), read(form("g0111", "trial")), checkout(allowing("g0111"), recipes, emptyList()), run) }
+        refused("nothing of g0111 is out, and its model.toml allows no version that a trial could try") { planImages(Rules(allowing("g0111"), recipes, starts), read(form("g0111", "trial")), checkout(allowing("g0111"), recipes, emptyList()), run) }
         val real2 = recipesOf(registry)
         check(real2.keys == registry.planned().map { it.id }.toSet() && real2["g0111"]?.run { base == "arm64" && uuid == null } == true && real2["g0058"]?.uuid != null) { "$real2" }
         val uuid = "00000000-0000-0000-0000-000000000001"
@@ -168,7 +177,7 @@ internal class PlanTest : Ground() {
         // G0147 was never started on a projector. Its image can be built, and one line with its source opens its beta for Live and for nothing else.
         val given = inputs("live-starts")
         fun started(model: String, line: String) = LiveStarts.of(Here.planner(Here.checkout, "devices/$model/model.toml" to { it.released("starts", line) }).registry)
-        fun beta(by: LiveStarts, delivery: String = "as_allowed") = planImages(Rules(planner, emptyMap(), emptySet(), by), read(form("g0147", "beta", delivery)), given, run)
+        fun beta(by: LiveStarts, delivery: String = "as_allowed") = planImages(Rules(planner, emptyMap(), by), read(form("g0147", "beta", delivery)), given, run)
         fun missing(model: String) = "starts in devices/$model/model.toml has no record that this stock was ever started on a projector, or that the owner accepts a beta without that"
         same(plan(form("g0147"), given).names(), setOf("g0147"))
         refused("g0147: only for Lumen Live, and ${missing("g0147")}") { beta(none) }
@@ -196,25 +205,24 @@ internal class PlanTest : Ground() {
             check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("starts in devices/$model/model.toml: ") && reason in this }) { "expected \"$reason\", seen $error" }
         }
         refused("delivery ota is not open for this model, only live") { beta(opened, "ota") }
-        refused("g0063: no way of delivery, and ${missing("g0063")}") { planImages(Rules(planner, emptyMap(), emptySet(), none), read(form("g0063", "beta")), given, run) }
+        refused("g0063: no way of delivery, and ${missing("g0063")}") { planImages(Rules(planner, emptyMap(), none), read(form("g0063", "beta")), given, run) }
 
         // A new model has no line yet, and hears the same.
         val sister = Files.readString(Here.checkout.resolve("devices/g0104/model.toml")).replace("g0104", "g9998").replace("G0104", "G9998").released("candidates").released("starts")
         val more = Here.planner(Here.checkout, "devices/g9998/model.toml" to { sister })
-        refused("no way of delivery, and ${missing("g9998")}") { planImages(Rules(more, emptyMap(), emptySet(), LiveStarts.of(more.registry)), ImageForm.read(form("g9998", kind = "beta"), more.registry), given, run) }
+        refused("no way of delivery, and ${missing("g9998")}") { planImages(Rules(more, emptyMap(), LiveStarts.of(more.registry)), ImageForm.read(form("g9998", kind = "beta"), more.registry), given, run) }
     }
 
     @Test fun channels() {
         val beta = release("titan-1.0.10-beta25", "h0063")
         val stable = release("titan-1.0.10", "h0063")
         val word = form("h0063", "stable", version = "1.0.10")
-        refused("no confirmed Stable policy") { plan(word, inputs("stable-closed", releases = listOf(beta))) }
-        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-first"), setOf("h0063")) }
-        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-withdrawn", releases = listOf(beta.replace("out", "gone"))), setOf("h0063")) }
-        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-other", releases = listOf(release("x50-1.0.10-beta4", "g0111"))), setOf("h0063")) }
-        same(plan(word, inputs("stable-good", releases = listOf(beta)), setOf("h0063")).run { version to images.single().stable }, "1.0.10" to "yes")
-        refused("Stable 1.0.10 is known") { plan(word, inputs("stable-again", releases = listOf(beta, stable)), setOf("h0063")) }
-        refused("Stable 1.0.10 is known") { plan(word.replace("1.0.10", "1.0.9"), inputs("stable-older", releases = listOf(beta, stable)), setOf("h0063")) }
+        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-first")) }
+        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-withdrawn", releases = listOf(beta.replace("out", "gone")))) }
+        refused("no published beta that a Stable could follow") { plan(word, inputs("stable-other", releases = listOf(release("x50-1.0.10-beta4", "g0111")))) }
+        same(plan(word, inputs("stable-good", releases = listOf(beta))).run { version to images.single().stable }, "1.0.10" to "yes")
+        refused("Stable 1.0.10 is known") { plan(word, inputs("stable-again", releases = listOf(beta, stable))) }
+        refused("Stable 1.0.10 is known") { plan(word.replace("1.0.10", "1.0.9"), inputs("stable-older", releases = listOf(beta, stable))) }
         // What is out closes the number. Another model has numbers of its own.
         val after = inputs("beta-after-stable", releases = listOf(beta, stable))
         refused("Stable 1.0.10 is known, and a beta after it needs a higher number. $RAISE 1.0.11") { plan(form("h0063", "beta"), after) }
@@ -228,13 +236,6 @@ internal class PlanTest : Ground() {
         refused("hb-1.0.10-beta50 is out with a version that has no code") { list("version", release("hb-1.0.10-beta50", "g0130")) }
         refused("the list of the known releases has a version twice") { list("twice", release("hb-1.0.8", "g0130"), release("z9x-hb-1.0.8", "g0130")) }
         refused("the list of the known releases has a damaged row") { list("state", release("hb-1.0.8", "g0130", "perhaps")) }
-
-        // Only the word of the owner opens the Stable.
-        val list = place("admitted").resolve("stable-admitted.tsv")
-        fun admitted(row: String) = admittedModels(Files.writeString(list, "model\tdecision\n$row"), registry)
-        same(admitted("") to admitted("h0063\tadmitted\n"), emptySet<String>() to setOf("h0063"))
-        for (word in listOf("refused", "not admitted, wait for the owner", "Admitted", "yes")) refused("another word than admitted for h0063") { admitted("h0063\t$word\n") }
-        for (model in listOf("g9999", "g0118")) refused("stable-admitted.tsv has a model that is not declared") { admitted("$model\tadmitted\n") }
     }
 
     /** Betas are counted inside of one x.y.z, and a person raises it. Asked for each rule of the registry, with codes that are written out here. */

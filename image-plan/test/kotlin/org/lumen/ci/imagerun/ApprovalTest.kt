@@ -48,17 +48,23 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
     val handover: Path = Files.createDirectory(root.resolve("questions"))
     /** Where somebody has put the token that may publish. Nobody has. */
     var token: Path? = null
+    /** The tables of main beside the programs. What the real one says today is no part of a case. */
+    private val tables: Path = Files.createDirectories(root.resolve("tables/image-plan"))
+    /** The word of the table of the next releases about the model of this host. */
+    fun next(word: String) { Files.writeString(Files.createDirectories(tables.resolveSibling(WAVE).parent).resolve("wave.tsv"), "$target\t-\t-\t$version\tota\t1\t$word\n") }
+    init { next("press") }
+
 
     fun job(command: String, vararg options: Pair<String, String>, form: String = "", number: Int = 1, more: Map<String, String> = emptyMap()) {
         val env = more + own + mapOf("LUMEN_IMAGE_STORE" to "$images", "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_IMAGE_HANDOVER" to "$hand", "LUMEN_IMAGE_FORM" to form, "LUMEN_IMAGE_PLAN" to plan,
             "GITHUB_RUN_ID" to "77", "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "1", "LUMEN_REVISION" to REVISION)
-        ImageJob(ground.module, root.resolve("work"), options.toMap(), env, { said += it }, models = { planner ?: ground.allowing(target) }, host = { free }).run(command)
+        ImageJob(ground.module, root.resolve("work"), options.toMap(), env, { said += it }, tables, models = { planner ?: ground.allowing(target) }, host = { free }).run(command)
     }
 
-    /** One stage with a new approval of the owner, the one of this [approval], or none. */
-    fun stage(stage: String, approval: Int = this.approval + 1, approved: Boolean = true, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv")), command: String = "imageStage") {
+    /** One stage of a new press of the owner, or of that with the number [approval]. [works] says whether its job is at work, and [by] whether it was the owner. */
+    fun stage(stage: String, approval: Int = this.approval + 1, works: Boolean = true, by: Approver = LocalRunner.OWNER, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv")), command: String = "imageStage") {
         this.approval = approval
-        val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), approved), REVISION, word)
+        val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), works, by = by), REVISION, word)
         job(command, more = mapOf("LUMEN_STAGE" to stage, "LUMEN_HANDOVER" to "$handover", "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
     }
 
@@ -72,7 +78,7 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
         LocalRunner.wipe(hand.resolve("plan"))
         if (real) allowed.let { by ->
             val recipes = recipesOf(ground.registry)
-            plan = look(planImages(Rules(by, recipes, emptySet(), ground.starts), ground.read(form), CheckoutInputs(own, by.registry, recipes), Run("77", number.toLong(), 1, REVISION)).table.write(hand.resolve("plan/plan.tsv"))).sha256
+            plan = look(planImages(Rules(by, recipes, ground.starts), ground.read(form), CheckoutInputs(own, by.registry, recipes), Run("77", number.toLong(), 1, REVISION)).table.write(hand.resolve("plan/plan.tsv"))).sha256
         } else {
             job("imagePlan", form = form, number = number)
             LocalRunner.copy(root.resolve("work/plan"), hand.resolve("plan"))
@@ -81,61 +87,59 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
     }
 }
 
-/** Who has let what go: the approvals of the owner, the questions to the computer with the keys, and the gates before a stage. */
+/** Whose press opens what: the run of the button, the questions to the computer with the keys, and the gates before a stage. */
 internal class ApprovalTest : Ground() {
     /** What GitHub has to say about the public run before a stage goes on, each way with its refusal. */
-    @Test fun approvals() {
+    @Test fun presses() {
         val accepted = Files.writeString(work.resolve("approved.tsv"), "neutral\n")
         val word = Approval.word("9001", accepted)
         check(word.matches(Button.word) && "release $word".length < 70) { "GitHub may cut the title: $word" }
         val people = listOf(LocalRunner.OWNER, Approver("Second", 2))
         fun plan(approval: Long?) = ImagePlan(run, Kind.BETA, "auto", true, 1, "0".repeat(64), emptyList(), emptyMap(), approval)
         var number = 0
-        fun by(env: Map<String, String> = emptyMap(), stage: String = "take", approved: Boolean = true, now: Instant = Instant.now(), job: String? = null, by: Long? = null, damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
-            val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, stage, 7, approved, job = job), REVISION, word, change).also(damage)
+        fun by(env: Map<String, String> = emptyMap(), stage: String = "take", works: Boolean = true, now: Instant = Instant.now(), job: String? = null, by: Long? = null, again: Int = 1, who: Approver = LocalRunner.OWNER, damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
+            val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, stage, 7, works, job = job, again = again, by = who), REVISION, word, change).also(damage)
             return Approval(mapOf("LUMEN_APPROVAL" to "7", "LUMEN_APPROVAL_PLACE" to "$answers") + env, people) { now }.by(stage, plan(by), accepted)
         }
         fun set(name: String, value: Any) = { run: com.google.gson.JsonObject -> run.add(name, com.google.gson.Gson().toJsonTree(value)) }
         fun answer(name: String, text: String) = { place: Path -> Files.writeString(place.resolve(name), text); Unit }
         fun replaced(name: String, old: String, new: String) = { place: Path -> place.resolve(name).let { file -> Files.readString(file).let { check(old in it) { it }; Files.writeString(file, it.replace(old, new)) } }; Unit }
-        fun review(login: String, state: String = "approved", place: String = "lumen-build", id: Long = if (login == LocalRunner.OWNER.login) LocalRunner.OWNER.id else 2) = """{"state":"$state","environments":[{"name":"$place"}],"user":{"login":"$login","id":$id}}"""
-        same(Button.STAGES.map { by(stage = it) }.toSet(), setOf(LocalRunner.OWNER.login))
-        same(by(damage = answer("reviews.json", "[${review("SECOND")}]")), "Second")
+        // One press opens every stage, also when the owner has started the run again himself.
+        same(Button.STAGES.flatMap { listOf(by(stage = it), by(stage = it, again = 2)) }.toSet(), setOf(LocalRunner.OWNER.login))
+        same(by(who = Approver("SECOND", 2)), "Second")
+        // GitHub names whoever has pressed and whoever has started it again. Both have to be the owner, by his number and his login.
+        val (owner, second) = people.map { mapOf("login" to it.login, "id" to it.id) }
+        val others = listOf(mapOf("login" to "somebody", "id" to 9), owner + ("id" to 9), owner + ("login" to "somebody"), mapOf("login" to "github-actions[bot]", "id" to 41898282))
+        for ((key, what) in listOf("actor" to "started", "triggering_actor" to "started again")) {
+            for (other in others) refused("it was $what by ${other["login"]}, who may not release") { by(change = set(key, other)) }
+            for (none in listOf<Any>(emptyMap<String, Any>(), "", mapOf("login" to ""))) refused("it was $what by nobody that GitHub names") { by(change = set(key, none)) }
+            refused("it was $what by nobody that GitHub names") { by(change = { it.remove(key) }) }
+            refused("started by one person and started again by another one") { by(change = set(key, second)) }
+        }
         // The run that has made the images is known by them. Any other one has to name them, and for a publication every one has to.
         same(by(job = "build $REVISION", by = 7), LocalRunner.OWNER.login)
-        for ((made, stage) in listOf(8L to "take", null to "take", 7L to "release")) refused("so the approval is for something else") { by(stage = stage, job = if (stage == "take") "build $REVISION" else "publish $REVISION", by = made) }
+        for ((made, stage) in listOf(8L to "take", null to "take", 7L to "release")) refused("so it was pressed for something else") { by(stage = stage, job = if (stage == "take") "build $REVISION" else "publish $REVISION", by = made) }
         refused("GitHub has answered about another run") { by(mapOf("LUMEN_APPROVAL" to "8")) }
+        refused("LUMEN_APPROVAL is the number of a run") { by(mapOf("LUMEN_APPROVAL" to "../7")) }
         refused("nobody has asked GitHub") { by(mapOf("LUMEN_APPROVAL_PLACE" to "")) }
-        refused("is not at work: waiting") { by(approved = false) }
+        refused("is not at work: waiting") { by(works = false) }
         val fork = mapOf("full_name" to "somebody/lumen-os")
         for ((name, value, reason) in listOf<Triple<String, Any, String>>(Triple("repository", fork, "from another repository"), Triple("head_repository", fork, "from another repository"),
-            Triple("path", ".github/workflows/image.yml", "of another workflow"), Triple("event", "push", "not started by hand on main"), Triple("head_branch", "other", "not started by hand on main"),
+            Triple("path", ".github/workflows/image.yml", "of another workflow"), Triple("event", "push", "not started by hand on main"), Triple("event", "schedule", "not started by hand on main"),
+            Triple("event", "pull_request", "not started by hand on main"), Triple("event", "repository_dispatch", "not started by hand on main"), Triple("head_branch", "other", "not started by hand on main"),
             Triple("run_attempt", 0, "which attempt"), Triple("conclusion", "cancelled", "has ended with cancelled"), Triple("conclusion", "success", "has ended with success"), Triple("conclusion", "failure", "has ended with failure"),
             Triple("head_sha", "main", "names no commit"))) refused(reason) { by(change = set(name, value)) }
-        // The job that was let go has these very images in its name and is at work.
+        // Its job has these very images in its name and is at work, in the attempt that the run is at.
         for ((old, new, reason) in listOf(Triple("build $word", "build 9001.${"0".repeat(40)}", "something else"), Triple("build $word", "build $word and more", "something else"), Triple("build $word", "publish $word", "something else"),
             Triple("in_progress", "completed", "is not at work: completed"), Triple("in_progress", "queued", "is not at work: queued"))) refused(reason) { by(damage = replaced("jobs.json", old, new)) }
+        for (attempt in listOf("1", "3", "null")) refused("is of another attempt than the run, which is at 2") { by(again = 2, damage = replaced("jobs.json", "\"run_attempt\":2", "\"run_attempt\":$attempt")) }
         refused("began more than 24 hours ago") { by(now = Instant.now().plus(Duration.ofHours(25))) }
         refused("began more than 24 hours ago") { by(now = Instant.now().minus(Duration.ofHours(1))) } // a clock that is far behind
         refused("does not say when its job began") { by(damage = replaced("jobs.json", "\"started_at\"", "\"begun\"")) }
         for (text in listOf("""{"status":"diverged","merge_base_commit":{"sha":"$REVISION"}}""", """{"status":"ahead","merge_base_commit":{"sha":"${REVISION.reversed()}"}}""", """{"message":"Not Found"}""", "[]"))
             refused("its commit is not on main") { by(damage = answer("main.json", text)) }
-        for (reviews in listOf("[]", "[${review(LocalRunner.OWNER.login, place = "lumen-release")}]", """{"message":"Not Found"}""")) refused("nobody has approved lumen-build") { by(damage = answer("reviews.json", reviews)) }
-        refused("nobody has approved lumen-release") { by(stage = "ota", damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)}]")) } // the build alone publishes nothing
-        refused("lumen-build was refused") { by(damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)},${review(LocalRunner.OWNER.login, "rejected")}]")) }
-        for (other in listOf(review("somebody", id = 9), review(LocalRunner.OWNER.login, id = 9), review("somebody", id = LocalRunner.OWNER.id))) refused("approved by nobody who may do that") { by(damage = answer("reviews.json", "[$other]")) }
         refused("cannot be read: run.json") { by(damage = answer("run.json", "<html>")) }
-        for (name in listOf("reviews.json", "jobs.json", "main.json")) refused("cannot be read: $name") { by(damage = { Files.delete(it.resolve(name)) }) }
-        // Once for each stage, and once more when the owner was asked again. Another stage of the same run has an approval of its own.
-        val state = HostState(place("approval-state").also { Files.createFile(it.resolve(NeutralInputs.MARK)) }, inputs("approval-inputs", mapOf("g0111" to "arm64")))
-        fun of(run: String, again: Int = 1) = Approval(mapOf("LUMEN_APPROVAL" to run, "LUMEN_APPROVAL_PLACE" to "${LocalRunner.answers(place("approval-${number++}"), LocalStage(1, "take", run.toLongOrNull() ?: 0, again = again), REVISION, word)}"))
-        of("7").use("take", state); of("7").use("release", state); of("8").use("take", state); of("7", 2).use("take", state)
-        refused("this approval of lumen-build was used already for the stage take") { of("7").use("take", state) }
-        refused("LUMEN_APPROVAL is the number of a run") { of("../7").use("take", state) }
-        // Given back it is good once more, and nobody gives back what was not taken.
-        of("7").back("take", state)
-        of("7").use("take", state)
-        refused("this approval of lumen-release was not in use for the stage ota") { of("7").back("ota", state) }
+        for (name in listOf("jobs.json", "main.json")) refused("cannot be read: $name") { by(damage = { Files.delete(it.resolve(name)) }) }
         // What may stand on a public page.
         same(publicText("made on r_12, for ur_1\n"), "made on a computer, for ur_1\n")
         for (secret in listOf("see /home" + "/me/x", "at 192.168" + ".8.1")) check(publicText("one\n$secret\n").let { secret !in it && "It is in the private run" in it })
@@ -182,14 +186,21 @@ internal class ApprovalTest : Ground() {
         host.start(beta)
         refused("missing or linked file accepted.tsv") { host.stage("take", word = "9.${"0".repeat(40)}") }
         val (file, image) = host.accept()
-        // Without an approval nobody even learns whether the images are right.
-        for (stage in Button.STAGES) refused("is not at work: waiting") { host.stage(stage, approved = false) }
+        // Without a press of the owner nobody even learns whether the images are right.
+        for (stage in Button.STAGES) {
+            refused("is not at work: waiting") { host.stage(stage, works = false) }
+            refused("it was started by somebody, who may not release") { host.stage(stage, by = Approver("somebody", 9)) }
+        }
         // Images may be older than their release. What the model allows today counts.
         refused("g0111 may not go out by the rules of today: its model.toml gives the image the version") { host.stage("take") }
         host.allow()
         refused("the image of g0111 is not in the store any more") { host.stage("take") }
         check(ImageStore(host.images, 1).put(file, image, Kind.BETA, "g0111"))
-        val refused = host.approval
+        val pressed = host.approval
+        // Somebody holds the model back since the images were made.
+        host.next("open")
+        refused("g0111 may not go out by the rules of today: held back with the word open in $WAVE") { host.stage("take", approval = pressed) }
+        host.next("press")
         // The button was pressed for Lumen OS Live alone, and the table of the next releases has an update for this model.
         OneHost(this, "gates-way", real = true).run {
             start(form("g0111", "beta", "live"))
@@ -197,22 +208,22 @@ internal class ApprovalTest : Ground() {
             accept().let { (one, digest) -> ImageStore(images, 1).put(one, digest, Kind.BETA, "g0111") }
             refused("g0111 goes out as ota by $WAVE, and this run was started for live") { stage("take") }
         }
-        host.stage("take", approval = refused) // whatever was refused has not used the approval up
-        same(host.said.takeLast(2), listOf("IMAGE STAGE 1 images are the accepted ones", "IMAGE APPROVED take by ${LocalRunner.OWNER.login}"))
-        refused("this approval of lumen-build was used already") { host.stage("take", approval = refused) }
-        // Its programs miss a signature. The approval is good once more, and what they ask is on the page with its name.
+        host.stage("take", approval = pressed) // whatever was refused before
+        same(host.said.takeLast(2), listOf("IMAGE STAGE 1 images are the accepted ones", "IMAGE STAGE take pressed by ${LocalRunner.OWNER.login}"))
+        // Its programs miss a signature, and what they ask is on the page with its name.
         val question = digest("neutral").let { "sums-g0111-${it.take(16)}\t$it" }
         Files.writeString(host.root.resolve("work/stage.waits"), "$question\n")
-        host.stage("take", approval = refused, command = "imageStageBack")
+        host.stage("take", approval = pressed, command = "imageStageAsk")
         val asked = Files.list(host.handover).use { it.toList() }.single().let { Asked.read("${it.fileName}", Files.readString(it)) }
-        same(listOf(asked.approval, asked.commit, asked.images, asked.stage, asked.questions.entries.single().toPair()), listOf(refused.toLong(), REVISION, Approval.word("77", host.hand.resolve("accepted/accepted.tsv")), "take", question.split('\t').let { it[0] to it[1] }))
+        same(listOf(asked.approval, asked.commit, asked.images, asked.stage, asked.questions.entries.single().toPair()), listOf(pressed.toLong(), REVISION, Approval.word("77", host.hand.resolve("accepted/accepted.tsv")), "take", question.split('\t').let { it[0] to it[1] }))
         check(listOf("summary.md", "public.md").all { asked.name in Files.readString(host.root.resolve("work/$it")) })
         Files.delete(host.root.resolve("work/stage.waits"))
-        host.stage("take", approval = refused)
-        refused("was not in use for the stage release") { host.stage("release", command = "imageStageBack") }
+        // The same press opens the stage again: when the signature is there, and after a computer that has died in the middle of it.
+        host.stage("take", approval = pressed)
+        same(Files.exists(host.state.resolve("approvals")), false) // nothing is kept about it here
         val laid = host.releases.resolve(Approval.word("77", host.hand.resolve("accepted/accepted.tsv")))
         same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/${ImageFiles.IMAGE}" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
-        // Nothing goes out from a computer that nobody has connected, however good the approval is, and the approval stays unused.
+        // Nothing goes out from a computer that nobody has connected, whoever has pressed.
         for (stage in Button.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
         check("### Lumen images: live-catalogue refused\nBLOCKED: publication is not connected" in Files.readString(host.root.resolve("work/public.md")))
         host.token = Files.writeString(host.root.resolve("token"), "neutral\n")

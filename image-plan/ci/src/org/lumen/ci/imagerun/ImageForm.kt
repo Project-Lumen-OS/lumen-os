@@ -121,7 +121,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
 
         /**
          * The form [raw], which [read] has taken, as one line for the form of the private repository. A word of the list goes into the text field: GitHub refuses
-         * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that somebody approves, whatever main is later.
+         * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that the button has named, whatever main is later.
          */
         fun handOn(raw: String, commit: String): String = (defaults + (fields(raw) - STOCK - IMAGES) + ("revision" to commit)).let { form ->
             Gson().toJson(if (form["target"] == Choice.NOTHING) form else form + mapOf("target" to Choice.NOTHING, "models" to form["target"]))

@@ -52,7 +52,7 @@ class CheckWorkflowsTest {
             check(one.steps.none { "\${{" in "${it["run"]}" }) { "${one.name} puts a word from outside into a command" }
         }
         check(check.triggers == setOf("pull_request", "push") && (check.top["on"] as Map<String, Any>)["push"] == mapOf("branches" to listOf("main"))) { "check.yml has the triggers ${check.triggers}" }
-        check(thorough.triggers == setOf("schedule", "workflow_dispatch")) { "thorough.yml has the triggers ${thorough.triggers}" }
+        check(thorough.triggers == setOf("push", "schedule", "workflow_dispatch") && (thorough.top["on"] as Map<String, Any>)["push"] == mapOf("branches" to listOf("main"))) { "thorough.yml has the triggers ${thorough.triggers}" }
         check(check.words.none { Regex("(?<!')\\binputs\\.").containsMatchIn(it) }) { "check.yml takes a word from whoever starts it" } // the file 'inputs.lock' is none
         // actions/cache itself writes at the end of a job, whoever started it.
         check(check.uses("actions/cache").isEmpty() && check.uses("actions/cache/save").all { "${it["if"]}".startsWith("github.event_name != 'pull_request' && github.ref == 'refs/heads/main'") }) { "a pull request could write a cache" }
@@ -76,6 +76,8 @@ class CheckWorkflowsTest {
         for (cache in thorough.steps.filter { "${it["uses"]}".startsWith("actions/cache") })
             check("${cache["uses"]}".startsWith("actions/cache/restore@") && (cache["with"] as Map<String, Any>)["path"] == "~/.gradle/caches/modules-2") { "thorough.yml takes more than libraries out of a cache, or leaves something in one: $cache" }
         check(thorough.top["run-name"] == "thorough \${{ inputs.revision || github.sha }}") { "checked.sh finds a run by this title" }
+        // The button of a release waits for the run of each merge, so none may give way to the next one.
+        check("concurrency" !in thorough.top) { "a commit of main could lose its run" }
         check("test \"\$GITHUB_REF\" = refs/heads/main" in "${thorough.steps.first()["run"]}") { "thorough.yml takes a commit that is not on main" }
     }
 

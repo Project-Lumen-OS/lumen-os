@@ -19,7 +19,7 @@ private class Handed(ground: Ground, name: String, models: Map<String, String> =
     val commons = root.resolve("common")
     val results = root.resolve("results")
     init {
-        val plan = planImages(ground.rules(), ground.read(ground.form(models.keys.singleOrNull() ?: "all")), given, ground.run)
+        val plan = planImages(ground.rules, ground.read(ground.form(models.keys.singleOrNull() ?: "all")), given, ground.run)
         val file = plan.table.write(root.resolve("plan.tsv"))
         planned = Planned(ImagePlan.read(file, look(file).sha256), look(file).sha256)
         same(planned.plan.table.text, plan.table.text)
@@ -164,7 +164,7 @@ internal class HandoverTest : Ground() {
             }
         }
         // A real image is made by the task image of the checkout, with properties that its script knows, and lies where that script leaves it.
-        val planOf = { kind: String -> allowing("g0111", "1.0.10-beta1 neutral").let { by -> planImages(Rules(by, mapOf("g0111" to Recipe("arm64")), emptySet(), starts), read(form("g0111", kind)), checkout(by), run) } }
+        val planOf = { kind: String -> allowing("g0111", "1.0.10-beta1 neutral").let { by -> planImages(Rules(by, mapOf("g0111" to Recipe("arm64")), starts), read(form("g0111", kind)), checkout(by), run) } }
         val calls = listOf("check", "trial", "beta").map { kind ->
             val root = place("handed-checkout-$kind")
             val file = planOf(kind).table.write(root.resolve("plan.tsv"))

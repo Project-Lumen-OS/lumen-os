@@ -15,20 +15,21 @@ import kotlin.concurrent.thread
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.approval.APPROVERS
+import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 
 /** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
 
-/** One press of the button release with this [form], in which `images` may be the word of images that are there already. [approved] are the environments that the owner lets go when he is asked. */
-internal data class LocalRelease(val form: Map<String, String>, val approved: Collection<String> = Button.STAGES.map(Button::environment).toSet())
+/** One press of the button release with this [form], in which `images` may be the word of images that are there already. [by] has pressed it. */
+internal data class LocalRelease(val form: Map<String, String>, val by: Approver = LocalRunner.OWNER)
 
 /**
- * One stage on a computer of the project, as lumen.sh starts it. [approval] is the number of the public run in its attempt [again], and [approved] says whether its job was let go there. That one has the
- * name [job], or the one that the word of the images gives it. [attempt] is the one of the stage itself, which has only one.
+ * One stage on a computer of the project, as lumen.sh starts it. [approval] is the number of the public run, which [by] has pressed, in its attempt [again], and [works] says whether its job is at work
+ * there. That one has the name [job], or the one that the word of the images gives it. [attempt] is the one of the stage itself, which has only one.
  */
-internal data class LocalStage(val images: Long, val stage: String, val approval: Long, val approved: Boolean = true, val word: String? = null, val attempt: Int = 1, val job: String? = null, val again: Int = 1)
+internal data class LocalStage(val images: Long, val stage: String, val approval: Long, val works: Boolean = true, val word: String? = null, val attempt: Int = 1, val job: String? = null, val again: Int = 1, val by: Approver = LocalRunner.OWNER)
 
 /**
  * Runs image.yml, release.yml and stage.yml without GitHub, by their buttons and by the forms that call them: the same jobs in the same order, the same lines of bash, the same conditions and the
@@ -79,7 +80,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         val number = count("release")
         val workflow = Workflow(Files.readString(source.resolve(RELEASE)), setOf("workflow_dispatch"))
         val given = workflow.pressed(asked.form)
-        return Begun(workflow, given, mapOf("run_id" to "${PRESSED + number}", "event" to mapOf("inputs" to given)), number, 1, artifacts("release-$number"), revision, button = true, approved = asked.approved.toSet())
+        return Begun(workflow, given, mapOf("run_id" to "${PRESSED + number}", "event" to mapOf("inputs" to given)), number, 1, artifacts("release-$number"), revision, button = true, by = asked.by)
     }
 
     fun start(asked: LocalStage, revision: String): Ran {
@@ -100,7 +101,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
 
     /** One start that can stand still behind a job, so the jobs of another start can run there. Every job has the whole machine until its end. */
     inner class Begun(private val workflow: Workflow, private val given: Map<String, String>, github: Map<String, Any>, private val number: Long, private var attempt: Int, private val artifacts: Path,
-        private val revision: String, private val button: Boolean = false, private val approved: Set<String> = setOf("lumen-build"), private val stage: LocalStage? = null,
+        private val revision: String, private val button: Boolean = false, private val by: Approver = OWNER, private val stage: LocalStage? = null,
         /** A person who has started it goes to the computer with the keys at once. A public run has to hang out first what is asked. */ private val answered: Boolean = false) {
         /** What a public run has reached on the computers of the project, see lumen.sh. */
         private var made: Begun? = null
@@ -125,8 +126,11 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             return Ran(results.toMap(), log.toList(), artifacts, hosts.toMap())
         }
 
-        /** What the button "Re-run failed jobs" does: the good jobs and their artifacts stay, and each failed or skipped one runs again. A runner of GitHub knows nothing of the attempt before. */
-        fun again(): Ran { attempt++; done.clear(); results.entries.removeIf { it.value != "success" }; return upTo(null) }
+        /** Whoever has started the last attempt. */
+        private var last = by
+
+        /** What the button "Re-run failed jobs" does when [who] presses it: the good jobs and their artifacts stay, and each failed or skipped one runs again. A runner of GitHub knows nothing of the attempt before. */
+        fun again(who: Approver = by): Ran { attempt++; last = who; done.clear(); results.entries.removeIf { it.value != "success" }; return upTo(null) }
 
         private fun run(job: WorkflowJob) {
             val needs = jsonOf(job.needs.associateWith { mapOf("result" to results.getValue(it), "outputs" to outputs[it].orEmpty()) })
@@ -139,10 +143,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             val labels = Expression.fill(job.runsOn, Scope(scope)).let { if (it.startsWith("[")) com.google.gson.JsonParser.parseString(it).asJsonArray.map { label -> label.asString } else listOf(it) }
             // Whatever a button starts is on a runner of GitHub, and nothing else is there.
             need(button == ("self-hosted" !in labels), "job ${job.name} is on a wrong kind of runner: $labels")
-            if (button && job.environment != null) {
-                note("JOB ${job.name} asks for ${job.environment}: $title")
-                if (job.environment !in approved) { results[job.name] = "failure"; note("JOB ${job.name} waits for the approval of ${job.environment}, nobody gave it"); return }
-            }
+            if (button && job.environment != null) note("JOB ${job.name} behind ${job.environment}: $title")
             val left = rows.toMutableList()
             var good = true
             while (left.isNotEmpty()) {
@@ -235,18 +236,19 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 "Name the commit" to { step -> steps[step["id"] as String] = mapOf("revision" to revision) },
                 "Only a commit of main" to { step -> checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) },
                 "Get the sources" to { step -> need(filled(step["env"])["REVISION"] == revision, "the sources of something else"); checkOut(checkout) },
-                "Ask the public repository about the approval" to { _ -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}" },
+                "Ask the public repository who has pressed the button" to { _ -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}" },
                 "Ask whether the stages before were done" to { _ -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images") },
                 "Lay the tables of main beside the programs" to { _ -> later["LUMEN_TABLES"] = "$checkout" },
                 "Get a runner of GitHub ready" to { _ -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1") },
             )
 
-            /** What an approved job starts on the computers of the project. */
+            /** What a job of a button starts on the computers of the project. */
             private fun project(step: Map<String, Any>, run: String) {
                 val own = filled((step["env"] as Map<*, *>).filterValues { "secrets." !in "$it" })
                 val words = run.trim().substringAfter("lumen.sh ").replace("\$STEPS", own["STEPS"].orEmpty()).split(' ')
                 val (environment, asked) = words.first() to words.drop(1)
-                need(environment == job.environment && asked.all { Button.environment(it) == environment }, "the job ${job.name} starts another stage than the one that was approved")
+                need(environment == job.environment && asked.all { Button.environment(it) == environment }, "the job ${job.name} starts another stage than those of its environment")
+                need(by == OWNER && last == OWNER, "nothing was started: only the owner presses this button, or starts its run again")
                 val said = follow(asked, own["LUMEN_START"].orEmpty(), job.title?.let { Expression.fill(it, Scope(scope)) } ?: job.name, Files.createDirectories(temp.resolve("lumen")))
                 (step["id"] as? String)?.let { steps[it] = said }
             }
@@ -281,7 +283,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                         "GITHUB_ENV" to "${temp.resolve("github-env")}", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp")
         }
 
-        /** What lumen.sh does without GitHub: each of [wanted] until it has ended well. The answer has `asked` if this run has to hang something out first. [title] is the name of the approved job. */
+        /** What lumen.sh does without GitHub: each of [wanted] until it has ended well. The answer has `asked` if this run has to hang something out first. [title] is the name of the job. */
         private fun follow(wanted: List<String>, form: String, title: String, kept: Path): Map<String, String> {
             for (step in wanted) {
                 if (step in done || step == Button.IMAGES && word.isNotEmpty()) continue
@@ -373,18 +375,18 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val PRESSED = 9_700_000L
         /** These steps ask git or GitHub, and here is neither. */
         private val ASK_GITHUB = setOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project",
-            "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything")
+            "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything", "Wait until main has asked everything")
 
-        /** What GitHub would answer about the public run that let a stage go. A case may [change] the run. */
+        /** What GitHub would answer about the public run that has started a stage. A case may [change] the run. */
         fun answers(place: Path, asked: LocalStage, revision: String, word: String = asked.word!!, change: (JsonObject) -> Unit = {}): Path {
             val public = mapOf("full_name" to ImageCaller.PUBLIC)
+            val by = mapOf("login" to asked.by.login, "id" to asked.by.id)
             val run = jsonOf(mapOf("id" to asked.approval, "path" to RELEASE, "event" to "workflow_dispatch", "head_branch" to "main", "head_sha" to revision, "run_attempt" to asked.again, "status" to "in_progress",
-                "display_title" to "release $word", "repository" to public, "head_repository" to public)).also { it.add("conclusion", com.google.gson.JsonNull.INSTANCE) }.also(change)
+                "display_title" to "release $word", "repository" to public, "head_repository" to public, "actor" to by, "triggering_actor" to by)).also { it.add("conclusion", com.google.gson.JsonNull.INSTANCE) }.also(change)
             Files.writeString(place.resolve("run.json"), "$run")
-            val job = mapOf("name" to (asked.job ?: Button.jobs(asked.stage, null, word).single()), "status" to if (asked.approved) "in_progress" else "waiting", "started_at" to "${Instant.now().minusSeconds(60)}")
+            val job = mapOf("name" to (asked.job ?: Button.jobs(asked.stage, null, word).single()), "status" to if (asked.works) "in_progress" else "waiting", "run_attempt" to asked.again, "started_at" to "${Instant.now().minusSeconds(60)}")
             Files.writeString(place.resolve("jobs.json"), "${jsonOf(mapOf("jobs" to listOf(mapOf("name" to "ask", "status" to "completed", "started_at" to "${Instant.now().minusSeconds(90)}"), job)))}")
             Files.writeString(place.resolve("main.json"), """{"status":"ahead","merge_base_commit":{"sha":"$revision"}}""")
-            Files.writeString(place.resolve("reviews.json"), if (asked.approved) """[{"state":"approved","comment":"","environments":[{"name":"${Button.environment(asked.stage)}"}],"user":{"login":"${OWNER.login}","id":${OWNER.id}}}]""" else "[]")
             return place
         }
         private const val IMAGES = "lumen-infra"

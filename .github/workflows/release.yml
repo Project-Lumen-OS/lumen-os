@@ -1,10 +1,12 @@
 name: release
 # The one button of a release, from the choice of the models to the check of what users get. It is for a beta and a stable, and for a trial, which is built and signed and goes nowhere.
-#   ask       reads the form and names the commit
-#   build     the owner lets it go in lumen-build. The computers of the project make the images, then the update packages, notes and sums, and try the publication. Nothing goes out
-#   publish   the owner has the report of the job before, and lets exactly those images go in lumen-release: the files, the update channels, the lists of Lumen OS Live
+# The owner presses it once, and that is his approval of everything in it: nobody is asked a second time, and what fails a check goes nowhere. Pressed or started again by anybody else it opens nothing.
+#   ask       reads the form, names the commit, and waits until check and thorough have asked that commit everything
+#   build     the computers of the project make the images, then the update packages, notes and sums, and try the publication. Nothing goes out
+#   publish   exactly those images go out: the files, the update channels, the lists of Lumen OS Live
 #   offers    asks as a user does what each model is offered now
 #   report    one table of all of it, the drafts of the announcements, and the change of this repository that belongs behind a wave
+#   next      puts that change on a branch, with the link that makes a pull request of it
 # A signature is asked for on the way, and nobody has to do anything for it: the job hangs out the name of its questions, and the computer with the keys, which nobody can call, looks for it here.
 # When a job has failed, `Re-run failed jobs` goes on where it stopped. A new run goes on too, with the word of the images in the field `images`.
 run-name: release ${{ inputs.images || format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.revision) }}
@@ -54,7 +56,8 @@ permissions:
 jobs:
   ask:
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    # Most of it is the wait for thorough, which takes about 40 minutes and may begin later than this.
+    timeout-minutes: 150
     outputs:
       form: ${{ steps.ask.outputs.form }}
       revision: ${{ steps.commit.outputs.revision }}
@@ -75,7 +78,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # main goes on while somebody decides. So the commit is named now: the owner approves this one, and this one is built.
+      # main goes on meanwhile. So the commit is named now, and this one is built.
       - name: Name the commit
         id: commit
         if: ${{ !inputs.images }}
@@ -88,16 +91,6 @@ jobs:
           commit=$(git rev-parse --verify --quiet "$REVISION^{commit}") || { echo "::error::there is no commit $REVISION"; exit 1; }
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "::error::$REVISION is not on main"; exit 1; }
           echo "revision=$commit" >> "$GITHUB_OUTPUT"
-      # The plan asks the same again. Here it is said before the owner is asked for anything.
-      - name: Only a commit that main has asked everything
-        if: ${{ !inputs.images }}
-        shell: bash
-        env:
-          TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          COMMIT: ${{ steps.commit.outputs.revision }}
-          ALSO: ${{ inputs.kind != 'trial' && 'thorough' || '' }}
-        run: ./image-plan/ci/checked.sh $ALSO
       - name: Get a runner of GitHub ready
         if: ${{ !inputs.images }}
         shell: bash
@@ -117,9 +110,21 @@ jobs:
         shell: bash
         run: |
           if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # Nobody has to look when main is ready: the button may be pressed as soon as a change is merged. The plan, the stages and the computer with the keys ask the same again and do not wait.
+      # The stages take the tables of the models from the commit of the press, so that one is asked too, whatever is built.
+      - name: Wait until main has asked everything
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REVISION: ${{ steps.commit.outputs.revision }}
+          ALSO: ${{ inputs.kind != 'trial' && 'thorough' || '' }}
+        run: |
+          COMMIT=$GITHUB_SHA ./image-plan/ci/checked.sh wait
+          if [[ -n $REVISION ]]; then COMMIT=$REVISION ./image-plan/ci/checked.sh wait $ALSO; fi
 
   build:
-    # The name says what the owner lets go: the commit, or the images that were made from one before. The gate and the computer with the keys read it there.
+    # The name says what it is about: the commit, or the images that were made from one before. The gate and the computer with the keys read it there.
     needs: [ask]
     name: build ${{ inputs.images || needs.ask.outputs.revision }}
     environment: lumen-build
@@ -385,7 +390,7 @@ jobs:
         shell: bash
         run: |
           if test -f "$RUNNER_TEMP/report/summary.md"; then cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
-      # What a wave changes in this repository: the table of the next releases, the changelog, the tables of the projectors. No workflow here may write, so a person brings it in.
+      # What a wave changes in this repository: the table of the next releases with the versions that the models allow, the changelog, the tables of the projectors. The job `next` brings it in.
       - name: Make the change that belongs behind a wave
         if: needs.publish.result == 'success'
         shell: bash
@@ -402,3 +407,40 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
           overwrite: true
+
+  next:
+    # The only job of this repository that may write into it, so it does one thing: no Gradle, no program of the checkout, and only the files that a wave changes. It cannot reach main, because main
+    # takes nothing but a pull request with a green check. GitHub starts no check for a pull request that a workflow has made, so a person opens it, by the link on this page.
+    needs: [publish, report]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.report.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: after-release
+          path: ${{ runner.temp }}/report
+      - name: Put the change that belongs behind a wave on a branch
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          patch=$RUNNER_TEMP/report/after-release.patch branch=after-release-$GITHUB_RUN_ID
+          test -s "$patch" || { echo "The tables of the next releases have nothing to change, or the report says why it could not be made." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          git apply --index "$patch"
+          # A line for each file: its modes, its digests, what has happened to it, and its name.
+          files='tools/release/wave\.tsv|devices/[a-z0-9]+/model\.toml|changes/[A-Za-z0-9._-]+|CHANGELOG-next\.md|README(\.ru)?\.md|docs/install/(en|ru)\.md'
+          git diff --cached --raw --no-renames > "$RUNNER_TEMP/changed"
+          other=$(grep -vE "^:(100644|000000) (100644|000000) [0-9a-f]+ [0-9a-f]+ [AMD]"$'\t'"($files)\$" "$RUNNER_TEMP/changed" || true)
+          test -z "$other" || { echo "::error::the change behind this wave touches more than its tables: $other"; exit 1; }
+          git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com" commit --quiet --message "The next releases behind run $GITHUB_RUN_ID"
+          # The token reaches git in its environment, so it is in no command line and no file.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0
+          GIT_CONFIG_VALUE_0="Authorization: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 --wrap=0)"
+          git push --quiet --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+          echo "**The tables of the next releases:** [open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1) and merge it when it is green. Until then this button finds these versions out already and refuses them." >> "$GITHUB_STEP_SUMMARY"

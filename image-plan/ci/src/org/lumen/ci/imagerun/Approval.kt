@@ -13,35 +13,21 @@ import org.lumen.imageplan.approval.PublicRun
 import org.lumen.imageplan.readJson
 
 /**
- * Whether the owner has let one stage of a release go. He does it in the public repository, in the run of its button, see [Button]. Here nobody is believed: approval.sh has asked GitHub about the
- * run LUMEN_APPROVAL, and [PublicRun] judges the answers. The name of the approved job says which images they are, by their digest or by the commit from which that run has made them itself.
+ * Whether the owner has pressed the button of the public repository for one stage of a release, see [Button]. Here nobody is believed: approval.sh has asked GitHub about the run LUMEN_APPROVAL, and
+ * [PublicRun] judges the answers. The name of its job says which images they are, by their digest or by the commit from which that run has made them itself.
  *
- * One approval is good for each stage once, until that is done.
+ * Nobody writes down that a stage was started. A run that has ended opens nothing any more, one computer does one stage at a time, and a stage that is started again finds what is done already.
  */
 internal class Approval(private val env: Map<String, String>, private val people: List<Approver> = APPROVERS, private val now: () -> Instant = Instant::now) {
-    private val number by lazy { env["LUMEN_APPROVAL"].orEmpty().trim().also { need(it.matches(Regex("[0-9]{1,18}")), "LUMEN_APPROVAL is the number of a run") } }
-    private val place by lazy { Path.of(env["LUMEN_APPROVAL_PLACE"]?.takeIf { it.isNotBlank() } ?: refuse("nobody has asked GitHub about the approval")) }
-    private fun answer(name: String): JsonElement = place.resolve(name).let { file -> try { readJson(Files.readAllBytes(file)) } catch (_: Exception) { refuse("the answer of GitHub about the approval cannot be read: $name") } }
-    private fun <T> judged(judge: () -> T): T = try { judge() } catch (refused: NotApproved) { refuse("the approval opens nothing: ${refused.message}") }
-    private val run by lazy { judged { PublicRun(number.toLong(), answer("run.json"), answer("reviews.json"), answer("jobs.json"), answer("main.json"), now(), people) } }
+    private val number by lazy { env["LUMEN_APPROVAL"].orEmpty().trim().also { need(it.matches(Regex("[0-9]{1,18}")), "LUMEN_APPROVAL is the number of a run") }.toLong() }
+    private val place by lazy { Path.of(env["LUMEN_APPROVAL_PLACE"]?.takeIf { it.isNotBlank() } ?: refuse("nobody has asked GitHub about the run of the button")) }
+    private fun answer(name: String): JsonElement = place.resolve(name).let { file -> try { readJson(Files.readAllBytes(file)) } catch (_: Exception) { refuse("the answer of GitHub about the run of the button cannot be read: $name") } }
 
-    /** Who has let [stage] go for the images of [plan] that [accepted] names. */
-    fun by(stage: String, plan: ImagePlan, accepted: Path): String = judged {
+    /** Who has pressed the button for [stage] of the images of [plan] that [accepted] names. */
+    fun by(stage: String, plan: ImagePlan, accepted: Path): String = try {
         // The run that has made the images is known by them, so the commit is enough for it. Any other one has to name them.
-        run.approved(Button.environment(stage), Button.jobs(stage, plan.run.revision.takeIf { plan.approval == number.toLong() }, word(plan.run.id, accepted)))
-    }
-
-    private fun mark(place: Path, stage: String) = place.resolve("$number.${run.attempt}.$stage.tsv")
-
-    /** Marks this approval of [stage] as used, before anything is done with it. */
-    fun use(stage: String, state: HostState) = state.locked("approvals") { place ->
-        val mark = mark(place, stage)
-        need(Files.notExists(mark), "this approval of ${Button.environment(stage)} was used already for the stage $stage: run its failed job again, and GitHub asks for a new one")
-        Table("approval-v1", listOf(listOf("stage", stage), listOf("used", "${now()}"))).write(mark)
-    }
-
-    /** The stage has come to no end, or only waits for a signature. It goes on with the same approval: its programs know what they have done and do nothing twice. */
-    fun back(stage: String, state: HostState) = state.locked("approvals") { place -> need(Files.deleteIfExists(mark(place, stage)), "this approval of ${Button.environment(stage)} was not in use for the stage $stage") }
+        PublicRun(number, answer("run.json"), answer("jobs.json"), answer("main.json"), now(), people).pressed(Button.jobs(stage, plan.run.revision.takeIf { plan.approval == number }, word(plan.run.id, accepted)))
+    } catch (refused: NotApproved) { refuse("run $number of the button opens nothing: ${refused.message}") }
 
     companion object {
         /** So many signs of the digest are in the word, 160 bits: with all of them GitHub might cut a title. */

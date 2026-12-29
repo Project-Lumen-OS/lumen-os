@@ -26,10 +26,10 @@ enum class Stage(val until: Step?) {
 }
 
 /**
- * Does one [Stage] for the images that the owner has approved. The task imageStage has asked GitHub about the approval before and laid the images down: `models.tsv` in [place] has a model
+ * Does one [Stage] for the images that the owner has pressed the button for. The task imageStage has asked GitHub about that before and laid the images down: `models.tsv` in [place] has a model
  * and its version in each line, and beside it lie `images` and the work folder of the queue. [commit] is the one that they were made from.
  *
- * The approval stands for the word of `releaseGo`: it names the digest of exactly these images, and the word that is written here has the digest of each. A signature that is missing holds
+ * The press stands for the word of `releaseGo`: its job names the digest of exactly these images, and the word that is written here has the digest of each. A signature that is missing holds
  * nobody. The same stage starts again when the computer with the keys has answered, and does what is left.
  */
 class Stages(private val wave: Wave, private val place: Path, private val commit: String, private val queue: (Path) -> Line, private val say: (String) -> Unit) {
