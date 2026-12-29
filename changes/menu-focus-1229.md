@@ -1,0 +1,2 @@
+- Quick menu and All settings, every projector: they no longer stop answering OK. It began when the menu closed by itself while the small strip of a picture setting (brightness, contrast and the others) was still open. From then on no tile and no row opened anything until the projector was restarted, or until somebody went through the professional settings with a remote button. Reported by owners of a TITAN Noir.
+- Checked by a test that repeats exactly this, not yet on a TITAN.

@@ -1911,6 +1911,15 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "menu-focus"
+day = "2026-12-29"
+for = "all"
+from = "menu-focus-1229.md"
+en = "The quick menu and All settings no longer stop answering OK. It happened after the menu had closed by itself over the small strip of a picture setting, and only a restart helped."
+ru = "Быстрое меню и «Все настройки» больше не перестают отвечать на OK. Так бывало, если меню закрылось само, пока была открыта узкая полоска настройки изображения, и помогал только перезапуск."
+short = ["The menu no longer stops answering OK.", "Меню больше не перестаёт отвечать на OK."]
+
+[[note]]
 id = "statistics-question"
 day = "2026-12-29"
 for = "all"
