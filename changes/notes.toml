@@ -2014,3 +2014,12 @@ way = "live"
 from = "z6x-pro-flagship-live-1218.md"
 en = "Nobody has started Lumen OS on this model yet. It is only for the Z6X Pro Flagship with the model code G0147 and XGIMI firmware V3.2.1, not for another Z6X Pro: the code is at the top of the app Lumen OS Live. Stay beside the projector at the first start, which can take ten minutes, and pull the plug if the fan stops or the case gets hot. Check that the picture goes dark when somebody walks in front of the lens before you leave it alone with children. The projector has less memory than the Z9X HB, so the menu may be slower."
 ru = "На этой модели Lumen OS ещё никто не запускал. Она только для Z6X Pro Flagship с кодом модели G0147 и прошивкой XGIMI V3.2.1, для других Z6X Pro она не подходит: код написан вверху приложения Lumen OS Live. При первом запуске будьте рядом с проектором, он может идти десять минут. Выдерните вилку, если вентилятор остановился или корпус сильно нагрелся. Прежде чем оставить с проектором детей, проверьте, что картинка гаснет, когда кто-то проходит перед объективом. Памяти у проектора меньше, чем у Z9X HB, поэтому меню может работать медленнее."
+
+[[note]]
+id = "remote-old-bond"
+day = "2026-12-30"
+for = "all"
+from = "remote-old-bond-1230.md"
+en = "If you have paired the remote with the system of {maker} meanwhile, Lumen OS now notices that the old pairing no longer works: press any key twice, then hold the pairing keys, and the remote pairs again. Before, it stayed silent from the second start of Lumen OS Live on. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Если вы тем временем привязали пульт в системе {maker}, Lumen OS теперь замечает, что старая привязка больше не работает: нажмите любую кнопку два раза, потом зажмите кнопки привязки, и пульт привяжется снова. Раньше он молчал со второго запуска Lumen OS Live. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["A remote that was paired with the system of the maker pairs again. Not tried yet.", "Пульт, привязанный в родной системе, снова привязывается. Ещё не проверено."]

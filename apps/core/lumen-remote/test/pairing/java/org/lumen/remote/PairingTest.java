@@ -510,7 +510,7 @@ final class PairingTest {
      * The reminder of the remote with the user's settings as they ship ("Show the remote reminder at start" off, the stock
      * rule): every other scenario runs with it on, these without.
      */
-    static final java.util.Set<String> STOCK_DEFAULT = new java.util.HashSet<>(java.util.Arrays.asList("S39", "S40", "S41"));
+    static final java.util.Set<String> STOCK_DEFAULT = new java.util.HashSet<>(java.util.Arrays.asList("S39", "S40", "S41", "S54"));
 
     /** A projector powered by a smart plug: cold boot, the bonded remote asleep in a drawer, nobody presses a key. */
     static {
@@ -719,6 +719,61 @@ final class PairingTest {
             World.pairingMode(r, true);
             World.run(30_000);
             checkpoint(s, "48s");
+        });
+    }
+
+    /** The Dangbei S9 again (report of 2026-12-29): every link comes up, stays silent and breaks after five seconds, and no scan sees the remote meanwhile. */
+    static {
+        sc("S53", "Dangbei: the bonded remote has the keys of the system of the maker and stays silent, its keys are held", s -> {
+            World.Remote r = dangbei();
+            s.start();
+            World.run(12_000);
+            r.silent = true;
+            held(r);
+            World.run(40_000);
+            checkpoint(s, "52s");
+        });
+        sc("S54", "Dangbei: the same without the reminder, the user only presses keys at first and holds them later", s -> {
+            World.Remote r = dangbei();
+            s.start();
+            World.run(200_000);
+            r.silent = true;
+            for (int press = 0; press < 2; press++) {
+                World.wake(r);
+                World.run(9_000);
+            }
+            checkpoint(s, "218s");
+            held(r);
+            World.run(20_000);
+            checkpoint(s, "238s");
+        });
+        sc("S55", "Dangbei: far away its link breaks twice before anybody could say something: its bond stays", s -> {
+            World.Remote r = dangbei();
+            s.start();
+            World.run(12_000);
+            r.sleeping = false;
+            for (int link = 0; link < 3; link++) {
+                World.linkUp(World.device(r.addr));
+                World.device(r.addr).encrypted = false;
+                World.run(2_900);
+                World.linkDown(World.device(r.addr));
+                World.run(5_000);
+            }
+            checkpoint(s, "36s");
+        });
+        sc("S56", "XGIMI: one silent link between good ones: its bond stays", s -> {
+            World.setupDone(true);
+            World.Remote r = World.bondedRemote("60:68:32:00:01:56", "XGIMI RC", V_XGIMI, 0x3840, false);
+            s.start();
+            World.run(12_000);
+            for (int link = 0; link < 4; link++) {
+                r.silent = link % 2 == 0;
+                World.wake(r);
+                World.run(9_000);
+                World.linkDown(World.device(r.addr));
+                World.run(1_000);
+            }
+            checkpoint(s, "52s");
         });
     }
 }

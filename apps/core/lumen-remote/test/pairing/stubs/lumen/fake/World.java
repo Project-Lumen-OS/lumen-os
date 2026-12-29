@@ -72,6 +72,8 @@ public final class World {
         public boolean hidUuid = true, connectable = true, pairing, sleeping, lostKeys;
         /** it was paired with another system on this projector: it answers, and the link breaks when it is to be encrypted */
         public boolean otherKeys;
+        /** the same, but it stays silent then, and the link is up until the controller gives it up (Dangbei S9, live 2026-12-29) */
+        public boolean silent;
         public int rssi = -50;
         /** manufacturer data of company 0x000D in the advertisement (the stock RcPair pairing mark), null = none */
         public byte[] xgimiData;
@@ -243,6 +245,11 @@ public final class World {
             tick[0] = () -> {
                 BluetoothDevice d = devices.get(r.addr);
                 if (!r.pairing) return;
+                if (d.bond == BluetoothDevice.BOND_BONDED && r.silent) {   // the background connection has it before any scan
+                    linkUp(d);
+                    post(h, tick[0], 1_000);
+                    return;
+                }
                 if (d.bond == BluetoothDevice.BOND_BONDED && d.connected) { r.pairing = false; return; }
                 advertise(r);
                 if (r.otherKeys) linkUp(d);                    // the background connection of the host answers every advertisement of a bonded one
@@ -275,7 +282,7 @@ public final class World {
             if (!confirmed) return;                          // waits for a user in the system dialog: stays BONDING
             post(h, () -> {
                 d.bond = BluetoothDevice.BOND_BONDED;
-                r.lostKeys = r.otherKeys = false;
+                r.lostKeys = r.otherKeys = r.silent = false;
                 bondBroadcast(d, BluetoothDevice.BOND_BONDED, BluetoothDevice.BOND_BONDING);
                 if (hidAutoConnect) post(h, () -> linkUp(d), 800);
             }, 400);
@@ -305,12 +312,13 @@ public final class World {
         Remote r = remotes.get(d.addr);
         if (d.connected || d.bond != BluetoothDevice.BOND_BONDED || r == null || r.sleeping || r.lostKeys) return;
         d.connected = true;
-        if (!r.otherKeys) r.pairing = false;
+        d.encrypted = !r.otherKeys && !r.silent;
+        if (d.encrypted) r.pairing = false;
         Intent i = new Intent(BluetoothDevice.ACTION_ACL_CONNECTED);
         i.putExtra(BluetoothDevice.EXTRA_DEVICE, (Object) d);
         send(i, false);
-        if (r.otherKeys) {
-            post(new Handler(), () -> linkDown(d), 300);
+        if (!d.encrypted) {
+            post(new Handler(), () -> linkDown(d), r.silent ? 5_170 : 300);
             return;
         }
         post(new Handler(), () -> {
@@ -334,7 +342,7 @@ public final class World {
         d.bond = BluetoothDevice.BOND_BONDED;
         r.sleeping = !awake;
         if (awake) {
-            d.connected = true;
+            d.connected = d.encrypted = true;
             inputs.add(new InputDevice(name.startsWith("XGIMI RC") ? "XGIMI RC Keyboard" : name, addr, vid, pid, true));
         }
         return r;
