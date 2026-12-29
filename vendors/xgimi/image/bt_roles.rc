@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The sound of a phone on the projector, as the stock systems of XGIMI have it: Bluetooth audio in both directions at once, to headphones (A2DP source,
+# which every image has) and from a phone (A2DP sink, with the AVRCP controller for play and pause). Without the second one a phone finds nothing but the
+# hands-free service and shows the projector as a headset with a microphone. In the images of the HB line it stands behind bt_volume.rc.
+#
+# Only where the vendor says in its build.prop that it runs both directions, as those of the G0130, the G0147, the X50 and the Z9X do.
+#
+# Off until somebody switches it on: setprop persist.lumen.bt_both_roles 1, and a restart. With both directions on, Android 14 loses every packet of
+# the remote control of headphones, and a speaker with BlueZ hangs up a second after it has connected. lineage/patches/bt/0006 repairs that, and no
+# recorded base has it yet. Behind a base with it and a trial on a projector the condition below goes, and the property is there to switch it off.
+#
+# Only setprop, no exec and no wait: nothing here can delay the start. Bluetooth reads the three when system_server starts it, long after early-boot.
+on early-boot && property:persist.vendor.bluetooth.a2dp_src_sink_both_enable=true && property:persist.lumen.bt_both_roles=1
+    setprop bluetooth.a2dp.src_sink_coexist.enabled true
+    setprop bluetooth.profile.a2dp.sink.enabled true
+    setprop bluetooth.profile.avrcp.controller.enabled true

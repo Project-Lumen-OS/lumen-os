@@ -393,6 +393,16 @@ init does not read its place
 -	etc/init/vendor_display_size.rc	
 +	etc/lumen/vendor_display_size.rc	
 
+== vendors/xgimi/image/bt_roles.rc
+a vendor that does not run both directions
+-property:persist.vendor.bluetooth.a2dp_src_sink_both_enable=true
++property:persist.vendor.bluetooth.mtk_bt_consumer_feature=true
+on for everybody before the base can do it
+- && property:persist.lumen.bt_both_roles=1
+a phone, but headphones no more
+-setprop bluetooth.a2dp.src_sink_coexist.enabled true
++setprop bluetooth.profile.a2dp.source.enabled false
+
 == vendors/xgimi/image/lumen_edid.sh
 
 # who may ask, and what
