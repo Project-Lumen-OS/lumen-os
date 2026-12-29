@@ -176,7 +176,6 @@ public final class FanCap implements CoreCalls.Capability {
             step = what;
             left = false;
         }
-        debt.paid();
         return true;
     }
 
@@ -189,25 +188,18 @@ public final class FanCap implements CoreCalls.Capability {
         }
     }
 
-    /** The time of a try has come. */
+    /** The time of a try has come. From the first look at a projector that is awake the module has another {@link #CLAIM_MS} to come back. */
     private void again(long next) {
         synchronized (io) {
+            boolean awake = unit.awake(), waits;
             synchronized (this) {
                 if (step == null || holder != null) return;
+                waits = left;
+                left = !awake;
             }
-            if (!waits()) giveBack(next);
+            if (waits) debt.owe(CLAIM_MS);
+            else giveBack(next);
         }
-    }
-
-    /** From the first look at a projector that is awake its module has another {@link #CLAIM_MS} to come back. */
-    private boolean waits() {
-        boolean awake = unit.awake();
-        synchronized (this) {
-            if (!left) return false;
-            left = !awake;
-        }
-        debt.owe(CLAIM_MS);
-        return true;
     }
 
     /** Under {@link #io}: Auto, or another try in {@code next} ms. Behind a dark screen the vendor would put its step back over it, so that has to wait. */

@@ -49,7 +49,7 @@ final class GmpfFirmwareTest {
                 assertWithMessage(what).that(GmpfFirmware.SHIFT_PAGE_107.offered(m.rule, fw)).isEqualTo(BY_107.contains(m.model));
                 assertWithMessage(what).that(GmpfFirmware.HDMI_COLOR_SPACE.offered(m.rule, fw)).isEqualTo(flagship && xgimi || sinceDynamicBlack(m.model, fw));
                 assertWithMessage(what).that(GmpfFirmware.AI_CONTRAST_IN_HDR.offered(m.rule, fw)).isEqualTo(sinceDynamicBlack(m.model, fw));
-                assertWithMessage(what).that(GmpfFirmware.FAN_STEPS.offered(m.rule, fw)).isEqualTo(wide && !"v1.2.99".equals(fw));
+                assertWithMessage(what).that(GmpfFirmware.FAN_STEPS.offered(m.rule, fw)).isEqualTo(wide && !(TITAN.contains(m.model) && "v1.2.99".equals(fw)));
             }
         }
     }
