@@ -1818,6 +1818,15 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "mirroring-sound"
+day = "2026-12-29"
+for = "all"
+from = "mirroring-sound-1229.md"
+en = "Screen mirroring (Miracast): the sound of the phone is heard on projectors where only the picture came, such as the Z9X HB."
+ru = "Повтор экрана (Miracast): звук телефона теперь слышен и на проекторах, где была только картинка, например на Z9X HB."
+short = ["Sound in screen mirroring.", "Звук при повторе экрана."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"
