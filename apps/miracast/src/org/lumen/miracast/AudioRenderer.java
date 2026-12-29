@@ -110,8 +110,7 @@ final class AudioRenderer {
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build();
             int buffer = track.getBufferSizeInFrames();
-            int start = track.setStartThresholdInFrames(SoundQueue.start(rate, buffer));
-            if (start <= 0) start = buffer;                   // refused: Android then waits for a full buffer
+            int start = startsAfter(track, rate, buffer);
             maxQueued = SoundQueue.most(rate, start);
             track.play();
             trackRate = rate;
@@ -124,6 +123,16 @@ final class AudioRenderer {
             if (track != null) track.release();
             track = null;
             return false;
+        }
+    }
+
+    /** The frames after which the speaker starts. Where Android refuses the threshold it throws, and still waits for a full buffer. */
+    private static int startsAfter(AudioTrack track, int rate, int buffer) {
+        try {
+            return track.setStartThresholdInFrames(SoundQueue.start(rate, buffer));
+        } catch (IllegalStateException e) {
+            Log.w(TAG, "start threshold refused, the speaker waits for a full buffer: " + e);
+            return buffer;
         }
     }
 

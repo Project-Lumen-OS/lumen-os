@@ -34,7 +34,8 @@ public final class SoundTest {
         private static long head() { return startedAt < 0 ? 0 : Math.min(written, (SystemClock.uptimeMillis() - startedAt) * RATE / 1000); }
 
         @Implementation protected int native_setStartThresholdInFrames(int frames) {
-            if (!takesThreshold) return -1;
+            // as android_media_AudioTrack.cpp of Android 14: a refusal never comes back as a number
+            if (!takesThreshold) throw new IllegalStateException("Internal error detected in setStartThresholdInFrames() = -38");
             threshold = frames;
             return frames;
         }
