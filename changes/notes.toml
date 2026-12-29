@@ -1803,9 +1803,9 @@ id = "first-start"
 day = "2026-12-29"
 for = "all"
 from = "first-start-1229.md"
-en = "The first start of Lumen OS is shorter, also each first start of Lumen OS Live."
-ru = "Первый запуск Lumen OS стал короче, в том числе в Lumen OS Live."
-short = ["A shorter first start.", "Первый запуск короче."]
+en = "The first start of Lumen OS should be shorter, also each first start of Lumen OS Live. A whole first start has not been timed yet."
+ru = "Первый запуск Lumen OS должен стать короче, в том числе в Lumen OS Live. Целиком его ещё не замеряли."
+short = ["The first start should be shorter.", "Первый запуск должен стать короче."]
 
 [[note]]
 id = "home-recommend"

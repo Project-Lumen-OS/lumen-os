@@ -350,10 +350,10 @@ final class MenuView extends Panel {
         root = new FrameLayout(c);
         root.setClipChildren(false);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        fade = ThemeFade.follow(root, host::onTheme);
+        if (!bar) scrim = scrim(c);
+        fade = ThemeFade.follow(root, bar ? root : scrim, host::onTheme);
         root.getViewTreeObserver().registerFrameCommitCallback(() -> Log.i(TAG, "drawn " + (SystemClock.uptimeMillis() - begun) + " ms after it was begun"));
         if (!bar) {
-            scrim = scrim(c);
             FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(px(MenuLayout.SCRIM_W), ViewGroup.LayoutParams.MATCH_PARENT);
             side(sp, 0);
             root.addView(scrim, sp);
