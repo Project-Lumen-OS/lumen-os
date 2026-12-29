@@ -1,11 +1,13 @@
 # model	codename	abi	mirror_4k. Made of the files model.toml by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 G0058	dragon_healthy	arm32	0
 G0063	g0063	arm64	1
+G0066	dragon_healthy	arm32	0
 G0067	g0067	arm64	1
 G0070	g0070	arm64	1
 G0077	g0077	arm64	1
 G0078	g0078	arm64	1
 G0079	g0079	arm64	1
+G0080	dragon_healthy	arm32	0
 G0082	horse_popular	arm64	1
 G0086	g0086	arm64	1
 G0087	g0087	arm64	1

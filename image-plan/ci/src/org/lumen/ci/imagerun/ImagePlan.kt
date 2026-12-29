@@ -44,7 +44,7 @@ internal fun waysOf(starts: LiveStarts, profile: Profile): Set<Way> = profile.ve
  */
 internal fun waysOf(starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
     if (profile.boundary == Boundary.HOLD) return@buildSet
-    val start = starts.open(ModelStock(profile.id, stock))
+    val start = starts.open(profile, stock)
     val lasting = start && profile.verdict(stock) == Verdict.LIVE
     if (lasting && profile.boundary == Boundary.DECLARATION_ONLY && profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)

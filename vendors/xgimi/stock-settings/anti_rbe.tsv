@@ -14,6 +14,8 @@ g0130	G0130	dapengse	no	-	open	HB trees of 6.16.24 and 6.17.12	no
 g0130	G0148	dapengfhm	yes	true	open	HB 6.17.12 tree and feature.xml, dlp.ini RAINBOW_REDUCTION is_support 1	no
 g0130	G0118	dapenghm	yes	true	open	HB 6.17.12 tree and feature.xml (= G0148, report LR-UXZ7KR); 6.16.24 refused (tree dapengse, no key)	no
 g0058	G0058	dayao	no	-	open	Play 6 own tree	no
+g0058	G0066	dayaolite	no	-	open	the same file as dayao in the newsettings of v1.7.116	no
+g0058	G0080	dayaospeed	no	-	open	own tree in the newsettings of v1.1.10	no
 g0111	G0111	dianapro	yes	true	open	X50 v1.2.64 and v1.3.38	no
 g0100	G0100	dianamax	yes	true	open	X50 v1.2.64 and v1.3.38	no
 h0061	H0061	dianahy	yes	true	open	TITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)	yes

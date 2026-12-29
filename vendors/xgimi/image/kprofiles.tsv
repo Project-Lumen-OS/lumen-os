@@ -53,7 +53,9 @@ kernel	k189	Linux version 5.15.189-android13-8-g3ee37286e47d-dirty (build-user@b
 # MT5889 (Play 6)
 profile	k419	arm32	512	e22991c4
 hub	k419	1	lumen_port_k419.ko	fdeac824fcce798f08ce0120f729a45388c8af6d7834b347a43ec8f67f2aa442
-# Play 6 v1.7.116 or v1.8.127 (two builds, one ABI)
+# Play 6 v1.7.116 (also the Play 6e) or v1.8.127, one ABI
 kernel	k419	Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri Apr 10 19:00:06 CST 2026
-# Play 6 v1.7.116 or v1.8.127 (two builds, one ABI)
+# Play 6 v1.7.116 (also the Play 6e) or v1.8.127, one ABI
 kernel	k419	Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Tue Nov 25 17:13:57 CST 2025
+# Play 6 G0080 v1.1.10: the same config and export CRCs
+kernel	k419	Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri May 16 14:11:05 HKT 2025

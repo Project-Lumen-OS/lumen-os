@@ -12,6 +12,7 @@ data class OfficialFile(val stock: String, val version: String, val size: Long, 
  * The way back to the system of XGIMI: the name [stick] that the recovery wants of the file on a USB stick, and the file for each stock. It is in the table `[catalog]` of the model:
  *
  *  - `restore_files` are `VERSION:SIZE:ADDRESS` on the server of XGIMI, all of them with the name that the stick wants,
+ *  - `restore_names` are `CODE:NAME,CODE:NAME` for the codes whose boot loader looks for another name on the stick. The files with that name are theirs alone,
  *  - `restore_stock` says which stock goes back with which one, where that is not its own version, see [Model.waysBack].
  *
  * The stick may refuse a file that is older than the firmware of the projector, because it compares the times of the two builds. So a stock goes back with its own version, or with a newer
@@ -31,6 +32,7 @@ data class WayBack(val stick: String, val files: List<OfficialFile>) {
         private val address = Regex("[A-Za-z0-9._~/:-]{1,300}")
         private const val FILES = "restore_files"
         private const val STOCKS = "restore_stock"
+        private const val NAMES = "restore_names"
 
         /** An address on the server of XGIMI that ends in [stick]. The projector takes no other one. */
         fun isOfficial(url: String, stick: String) = url.startsWith(SERVER) && url.endsWith("/$stick") && ".." !in url && address.matches(url)
@@ -39,11 +41,14 @@ data class WayBack(val stick: String, val files: List<OfficialFile>) {
         fun of(model: Model): Map<String, WayBack> {
             val said = words(model[Model.CATALOG, FILES].orEmpty())
             if (said.isEmpty()) return emptyMap<String, WayBack>().also { if (model[Model.CATALOG, STOCKS] != null) model.refuse(Model.CATALOG, STOCKS, "has ways back, and there is no file in $FILES") }
-            val stick = said.map { it.substringAfterLast('/') }.distinct().singleOrNull()?.takeIf(stickName::matches) ?: model.refuse(Model.CATALOG, FILES, "has addresses that do not all end in one name for the stick")
-            val files = files(model, said, stick)
+            val own = model.byCode(Model.CATALOG, NAMES)
+            val sticks = said.groupBy { it.substringAfterLast('/') }
+            (own.values - sticks.keys).firstOrNull()?.let { model.refuse(Model.CATALOG, NAMES, "has $it, and no file in $FILES has that name") }
+            val main = (sticks.keys - own.values.toSet()).singleOrNull() ?: model.refuse(Model.CATALOG, FILES, "has addresses that do not all end in one name for the stick")
+            val files = sticks.mapValues { (stick, items) -> if (stickName.matches(stick)) files(model, items, stick) else model.refuse(Model.CATALOG, FILES, "has $stick, which is no name for the stick") }
             val rows = words(model.waysBack).map { it.substringBefore(':') to it.substringAfter(':', "") }.ifEmpty { model.refuse(Model.CATALOG, FILES, "has a file for no stock of this model") }
             rows.groupBy { it.first }.entries.firstOrNull { it.key !in model.codes || it.value.size > 1 }?.let { model.refuse(Model.CATALOG, STOCKS, "has ${it.key}, which is no code of this model or is there twice") }
-            return rows.associate { (code, pairs) -> code to WayBack(stick, stocks(model, code, pairs, files)) }
+            return rows.associate { (code, pairs) -> (own[code] ?: main).let { stick -> code to WayBack(stick, stocks(model, code, pairs, files.getValue(stick))) } }
         }
 
         private fun files(model: Model, said: List<String>, stick: String): Map<String, Built> {

@@ -14,6 +14,17 @@ brings it back). Use and parameters: the comment at the top of `lk_main.c`.
 | `Kbuild` | the module's objects |
 | `build.sh OUT` | the build: twice in fresh folders in `lumen-kmod:clang11`, kept only when both give the same bytes |
 
+## Kernels
+One file for the three stock kernels of the line. Each has the same 10716 exports with the same CRCs, and the functions whose layout the
+module depends on (the buffers of mma, device_shutdown, soft_restart, the shared memory of optee, mmc_blk_shutdown, the start of the other
+processors) are the same instructions in all of them, compared one by one in the kernels themselves.
+
+| stock | sha256 of the kernel in its boot image | started by it |
+|---|---|---|
+| v1.7.116 of the Play 6 (G0058) and the Play 6e (G0066), which have one official file | `be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b` | yes, on a G0058 |
+| v1.8.127 of the Play 6 (G0058) | `7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7` | not yet |
+| v1.1.10 of the G0080 | `2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502` | by an older version, which did not get as far as the desktop |
+
 ## Build
 GPL-2.0 (`LICENSE`). The stock kernel's source is not public, so the module is built against kernel.org 4.19.116
 prepared like the stock kernel from the stock firmware of your own Play 6 (its config, the headers of its kheaders.ko,

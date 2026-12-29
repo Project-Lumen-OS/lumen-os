@@ -1,0 +1,13 @@
+# The stock v1.8.127 of the Play 6 (G0058), the one of the newer batch, read from the official FULL package and from the dump of a unit. It has no
+# file for the G0066 (XN03D in its folder is refused by the server) and no settings of the G0080. Columns (tab separated): kind, key, value, evidence.
+fact	firmware	v1.8.127	vendor/build.prop ro.vendor.build.version.incremental
+fact	zip	XGIMI_DRAGONHEALTHY_XN03C_FULL_V1.8.127.zip 1660692057 md5 fbca726cfded821ad030538fc33d48cb	the official FULL package
+fact	kernel_sha256	7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7	boot image, 19776396 bytes: 4.19.116+ of 10 April 2026
+fact	ramdisk_sha256	b82614098fb1c6fb10d3286ea5c0ce4852ad3fe45adc0412c0af9e65b54f4c11	boot image. The same bytes in all three versions, so one first stage and one fstab, which has no line for /metadata
+fact	dtb_sha256_start	47c1b50ab0b1fa6f	device tree of the boot image, the same in v1.1.10 and v1.8.127
+fact	kernel_exports_sha256	c950e3f9764c2d73d86e646a8a0752b3d3b2fd435828c5d2a2230e36180cf4d4	the list of v1.7.116
+fact	kernel_jump	as v1.7.116	all 87423 symbols stand at the addresses of v1.7.116, and the functions that lumen_kexec depends on are the same instructions
+fact	wifi	mt7663 mt7961 aic8800	vendor/lib/modules has aic_load_fw, aic_btusb and aic8800_fdrv beside those of MediaTek
+fact	config_codes	G0034 G0041 G0043 G0058 G0066 G0076	the folders of xgimiconfig
+fact	stick_g0058	XGIMI_DRAGONHEALTHY_XN03C.bin	xgimiconfig/G0058/system.ini UpdateBinName
+fact	live_tools	as v1.7.116	system/bin gsid b06a37e7, gsi_tool aad9a1ef, debugserver.sh 2079009b and toybox 70c71b6f, what Lumen OS Live works with, are the same files in all three versions

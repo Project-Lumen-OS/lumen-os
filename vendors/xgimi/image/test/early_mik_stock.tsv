@@ -4,7 +4,9 @@
 # thread (30 tries once a second), mik.ko makes /dev/mik!wdt, init.mt5889.rc mounts what the modules read at fs.
 # StockFactsTest fails when a firmware of the model has no rows here, and
 # checks a stock vendor dump against them: a new XGIMI firmware is supported only after its boot path is compared.
-# Sources: official FULL OTA V1.7.116 and the LumenDump of a G0058 on V1.8.127 (2026-11-12), equal file by file.
+# Sources: official FULL OTA V1.7.116 and the LumenDump of a G0058 on V1.8.127 (2026-11-12), equal file by file,
+# and the vendor partition of a G0080 on V1.1.10 (its dump and the official FULL OTA): the same but for gmpf_main and libporting.so.
+# The official package of the G0066 on V1.7.116 is that of the G0058, byte for byte.
 # firmware	file	sha256
 v1.7.116	/vendor/etc/init/init.fusion.rc	002bb22bdc8fff87ddceda226a9b5e496424a011d845fa62f51c13ed408fdddd
 v1.7.116	/vendor/etc/init/hw/init.mt5889.rc	7c73266fb74e13e14d6ec8ad96549ea80a3d438ef997fa089ad6aca128566801
@@ -18,3 +20,9 @@ v1.8.127	/vendor/etc/init/hw/init.xgimi.gmpf.rc	7df5b2b97315fd470275f814d1f789ca
 v1.8.127	/vendor/bin/gmpf_main	ecbb051ca98f2e32a9434d4a10092b15a8ef790dd04db9def2dcb48f21d5f84c
 v1.8.127	/vendor/lib/libporting.so	a3c49c26cef76edbd05ec6f883b2306e9ee220f4b3fdfd0056e4da8143056322
 v1.8.127	/vendor/lib/modules/mik.ko	6a1f4fc097d9955899e681f28beb7d991225d68326c85c1a1ca9df057113447f
+v1.1.10	/vendor/etc/init/init.fusion.rc	002bb22bdc8fff87ddceda226a9b5e496424a011d845fa62f51c13ed408fdddd
+v1.1.10	/vendor/etc/init/hw/init.mt5889.rc	7c73266fb74e13e14d6ec8ad96549ea80a3d438ef997fa089ad6aca128566801
+v1.1.10	/vendor/etc/init/hw/init.xgimi.gmpf.rc	7df5b2b97315fd470275f814d1f789ca7863328565c547d2b9788ca6c8358a93
+v1.1.10	/vendor/bin/gmpf_main	1d34cf4c01da49100b01aede7fbe1eaa6959ce9c78ef79cba9b231067d812390
+v1.1.10	/vendor/lib/libporting.so	32e6566b3ec7c6dce59cd5523c65192d8a236ef8ab71da1474ffd261e8c4da23
+v1.1.10	/vendor/lib/modules/mik.ko	6a1f4fc097d9955899e681f28beb7d991225d68326c85c1a1ca9df057113447f

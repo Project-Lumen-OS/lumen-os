@@ -4,7 +4,7 @@
 
 [English version](en.md). Другие проекторы: [Установка Lumen OS](../ru.md).
 
-Эта страница для XGIMI Play 6, код модели G0058. Установка через Lumen OS Live готовится. Пока её нет, новых версий
+Эта страница для XGIMI Play 6, код модели G0058, и его вариантов: Play 6e (G0066) и Play 6 Speed (G0080). Установка через Lumen OS Live готовится. Пока её нет, новых версий
 Lumen OS для этого проектора не выходит, и приложение Lumen OS Live на нём Lumen OS не запустит.
 
 <a name="play6-need"></a><a name="play6-choose"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-one-pass"></a><a name="play6-gsf"></a><a name="play6-changes"></a>
@@ -54,13 +54,19 @@ Lumen OS для этого проектора не выходит, и прило
 
 Систему XGIMI возвращает флешка восстановления XGIMI. Она стирает всё на проекторе.
 
-1. Скачайте официальный файл XGIMI для своего проектора. У обоих файлов одно имя,
-   `XGIMI_DRAGONHEALTHY_XN03C.bin`.
+1. Скачайте официальный файл XGIMI для своего проектора. Файл Play 6 называется
+   `XGIMI_DRAGONHEALTHY_XN03C.bin`. Play 6e и Play 6 Speed ищут на флешке другое имя, оно есть в таблице и стоит
+   ниже везде вместо имени файла Play 6.
 
    | Прошивка | Для каких | Файл | Размер в байтах, MD5 |
    |---|---|---|---|
    | V1.8.127 | с чипом Wi-Fi AIC или серийным номером XHF, и любой Play 6, на котором была V1.8.x | [V1.8.127](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2 115 834 528, `a14277a6c73676487a7de5ede36dc017` |
    | V1.7.116 | только с чипом Wi-Fi MediaTek, пришедшие с V1.7.116 или ниже | [V1.7.116](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2 051 543 712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.7.116 | Play 6e (G0066) | [V1.7.116, XN03D](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin) | 2 051 543 712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.1.10 | Play 6 Speed (G0080) | [V1.1.10, XN03C01](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin) | 1 881 215 552, `4570bfee124b68f25dc7f2d9161e970e` |
+
+   На Play 6e и Play 6 Speed флешку у нас ещё никто не пробовал. Имена взяты из их собственных прошивок, а файлы с
+   сервера XGIMI.
 
    Никогда не ставьте V1.7.116 на проектор с чипом AIC или на тот, где была V1.8.x: перестанут работать Wi-Fi и
    Bluetooth. Если вы не знаете чип и не можете посмотреть серийный номер, сначала спросите нас.
@@ -88,9 +94,9 @@ Lumen OS для этого проектора не выходит, и прило
      `ls -a /Volumes/STICK`, удалите их там же. Папки `.Trashes`, `.fseventsd`, `.Spotlight-V100` и
      `System Volume Information`, которые компьютер создаёт сам, не мешают.
 5. Выньте всё из порта USB проектора и вставьте флешку. Выключите проектор и выдерните шнур питания.
-6. Зажмите кнопку питания на проекторе, вставьте шнур питания и держите кнопку около 5 секунд. На экране
-   появится 正在检测加载更新包 (поиск обновления), потом 系统更新中，请勿断开电源，预计4分钟 (обновление, около
-   4 минут).
+6. Зажмите кнопку питания на проекторе, вставьте шнур питания и держите кнопку около 5 секунд, на
+   Play 6e не меньше 7. На экране появится 正在检测加载更新包 (поиск обновления), потом
+   系统更新中，请勿断开电源，预计4分钟 (обновление, около 4 минут).
 7. Не отключайте питание. Если оно всё же пропало, повторите шаги 5 и 6 с той же флешкой. Потом запустится
    система XGIMI, как с завода.
 8. Выньте флешку и удалите с неё `factory.txt`, чтобы прошивка случайно не поставилась снова.

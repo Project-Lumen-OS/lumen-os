@@ -47,11 +47,14 @@ internal sealed interface StartSource {
 class LiveStarts private constructor(private val sources: Map<ModelStock, StartSource>) {
     fun open(pair: ModelStock) = pair in sources
 
+    /** On any code of the model: one image serves all of them, and a stock can be that of a sister alone. */
+    fun open(profile: Profile, stock: String) = profile.members.any { open(ModelStock(it, stock)) }
+
     /** What has opened it, null if it is closed. */
     internal fun source(pair: ModelStock): StartSource? = sources[pair]
 
     /** Why this stock is closed, null if it is open. A pair without a line, as that of a new model, gets to hear what is missing. */
-    internal fun closed(profile: Profile, stock: String): String? = if (open(ModelStock(profile.id, stock))) null
+    internal fun closed(profile: Profile, stock: String): String? = if (open(profile, stock)) null
         else never(profile) ?: "${place(profile)} has no record that this stock was ever started on a projector, or that the owner accepts a beta without that"
 
     companion object {

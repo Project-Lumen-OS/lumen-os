@@ -147,6 +147,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
 - Files:
   - `apps/core/lumen-menu/`
+  - `devices/g0058/stock/`
   - `devices/g0063/`
   - `devices/g0067/`
   - `devices/g0070/`

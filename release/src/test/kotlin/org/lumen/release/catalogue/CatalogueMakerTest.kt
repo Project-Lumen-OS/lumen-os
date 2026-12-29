@@ -210,7 +210,7 @@ class CatalogueMakerTest {
     @Test fun `the guides link the files that a projector goes back with`() {
         val guides = Guides.of(Checkout.root)
         for (row in day.make().rows) {
-            val page = guides.of(Checkout.models[row.code.lowercase().let { if (it == "g0148") "g0130" else it }]) ?: continue
+            val page = guides.of(Checkout.models.built.single { row.code in it.codes }) ?: continue
             // Some pages only lead to another one.
             val text = Checkout.text("${Guides.FOLDER}/$page/en.md").takeIf { WayBack.SERVER in it } ?: continue
             for (file in checkNotNull(row.wayBack).files) assertWithMessage(row.code).that(text).contains(file.url)

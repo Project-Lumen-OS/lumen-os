@@ -2,7 +2,7 @@
 # system/product/etc/build.prop, which init reads last, so they win over the base and the vendor. props.tsv adds the
 # version and what every model has, and what adb may do is written by the policy (image-plan/policy).
 ro.lumen.device=play6
-ro.lumen.models=G0058
+ro.lumen.models=G0058 G0066 G0080
 
 # ---- updates over the air: the boot gate (release/ota/image/lumen_ota.sh with ota_gate.conf), the name of this projector in a
 # manifest and the channel. The new version goes to super or into a file on the partition that the last line names, wherever

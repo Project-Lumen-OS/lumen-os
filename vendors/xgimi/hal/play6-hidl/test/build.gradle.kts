@@ -13,6 +13,7 @@
 //                    Play6EyeTest (gmpf/test/eyes): somebody in front of the lens, with both kinds of detectors
 //                    Play6LiveMenuTest: its menu over the vendor: no row and no option is dead, and the picture mode has one name on the
 //                    card, in its list and on its page
+//                    DeviceTest: which projectors the image is for, and which of them has a battery
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -29,5 +30,5 @@ val models = lumen.models()
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "devices/g0058/sensors.tsv", "devices/g0058/hal", "vendors/xgimi/hal-tables/gmpf-hidl")
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "devices/g0058/sensors.tsv", "devices/g0058/hal", "devices/g0058/image/product_prop.txt", "vendors/xgimi/hal-tables/gmpf-hidl")
 }
