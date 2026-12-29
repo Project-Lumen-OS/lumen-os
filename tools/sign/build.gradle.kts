@@ -17,6 +17,8 @@ val formats = files(listOf("plan", "packaging-adapter").map { rootDir.resolve("i
 val lab = configurations.create("lab") { isCanBeConsumed = false }
 dependencies {
     implementation(libs.gson)
+    // For tools/release/store.toml, which a press for Lumen Store is held to.
+    implementation(libs.tomlj)
     implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter"))
     lab(project(":image-plan-test", "lab"))
     testImplementation(files(lab))
@@ -26,19 +28,19 @@ tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
 tasks.compileTestKotlin { friendPaths.from(project(":image-plan-test").layout.buildDirectory.dir("classes/kotlin/test")) }
 
 // What the program knows about the models.
-tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv")) }
+tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv"), rootDir.resolve("keys/public/lumen-module.x509.pem")) }
 
 tasks.jar {
     archiveFileName = "signer.jar"
     manifest { attributes("Main-Class" to "org.lumen.sign.SignerKt") }
-    from(configurations.runtimeClasspath.map { all -> all.map(::zipTree) }) { exclude("META-INF/**", "**/*.kotlin_builtins") }
+    from(configurations.runtimeClasspath.map { all -> all.map(::zipTree) }) { exclude("META-INF/**", "**/*.kotlin_builtins", "module-info.class") }
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
 val sdk = AndroidSdk.place(providers.gradleProperty("androidSdk").orNull, System::getenv, InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home")))
 tasks.test {
     environment("ANDROID_HOME", sdk.path)
-    inputs.files("testcerts", rootDir.resolve("apps/sdk/testkeys"), rootDir.resolve("image-plan/test/fixtures/ext4")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("testcerts", rootDir.resolve("apps/sdk/testkeys"), rootDir.resolve("image-plan/test/fixtures/ext4"), rootDir.resolve("image-plan/test/fixtures/store"), rootDir.resolve("apps/store/core_permissions.tsv")).withPathSensitivity(PathSensitivity.RELATIVE)
     // For RealModuleTest, which a person starts.
     for (name in listOf("LUMEN_APEX_TOOLS", "LUMEN_MODULE")) inputs.property(name, providers.environmentVariable(name).orElse(""))
 }

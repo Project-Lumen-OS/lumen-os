@@ -36,10 +36,10 @@ internal object Lab {
     fun write(file: Path, bytes: ByteArray): Path = file.also { Files.createDirectories(it.parent); Files.write(it, bytes) }
 
     /** A package for Android [least] with a packed and a stored file and a library. With [step] 1 nothing in it begins where Android wants it. */
-    fun items(name: String, least: Int = 34, step: Int = 4) = listOf(SignItem("AndroidManifest.xml", about(name, least), stored = false), SignItem("classes.dex", name.repeat(500).encodeToByteArray(), stored = false), SignItem("a", "x".encodeToByteArray(), step = step),
+    fun items(name: String, least: Int = 34, step: Int = 4, code: Int? = null) = listOf(SignItem("AndroidManifest.xml", about(name, least, code), stored = false), SignItem("classes.dex", name.repeat(500).encodeToByteArray(), stored = false), SignItem("a", "x".encodeToByteArray(), step = step),
         SignItem("lib/arm64-v8a/a.so", ByteArray(400) { it.toByte() }, step = if (step == 1) 1 else 16384), SignItem("res/b", name.encodeToByteArray(), step = step))
-    fun about(name: String, least: Int): ByteArray = manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, name)), LayerTag("uses-sdk", listOf(LayerWord("minSdkVersion", 0x0101020c, 0x10, null, least)))))
-    fun packed(name: String, key: SignKey? = null, least: Int = 34, step: Int = 4): ByteArray = SignLab.zip(items(name, least, step)).let { if (key == null) it else SignLab.sign(it, key) }
+    fun about(name: String, least: Int, code: Int? = null): ByteArray = manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, name)) + listOfNotNull(code?.let { LayerWord("versionCode", 0x0101021b, 0x10, null, it) }), LayerTag("uses-sdk", listOf(LayerWord("minSdkVersion", 0x0101020c, 0x10, null, least)))))
+    fun packed(name: String, key: SignKey? = null, least: Int = 34, step: Int = 4, code: Int? = null): ByteArray = SignLab.zip(items(name, least, step, code)).let { if (key == null) it else SignLab.sign(it, key) }
 
     /** That [block] is refused, for a reason that has these [words]. */
     fun refused(words: String, block: () -> Unit) { assertThat(assertThrows<IllegalArgumentException>(block)).hasMessageThat().contains(words) }

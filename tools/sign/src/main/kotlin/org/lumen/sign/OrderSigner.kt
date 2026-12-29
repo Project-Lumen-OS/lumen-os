@@ -58,6 +58,29 @@ internal class Finished(private val folder: Path) {
     private companion object { val KEEP: Duration = Duration.ofDays(60) }
 }
 
+/** Signs one package by the second and the third scheme, and by the [first] one too if that is asked for. The bytes of it stay, but for the key of the film database that Lumen Home gets. Who asks proves it afterwards. */
+internal class PackageSigner(private val tools: Tools, private val finished: Finished) {
+    /** [first] looks into the package before anything is signed: null for one that has no signature yet. */
+    fun signed(file: Path, sha256: String, key: Key, film: ByteArray? = null, first: (SignZip) -> Boolean?): Path =
+        finished.once(listOf("package", sha256, key.certificate.sha256, tools.version, film?.let(::digest).orEmpty())) { work ->
+            val old = file.zip(first)
+            val whole = if (film == null) file else Files.write(work.resolve("film.apk"), file.zip { it.plus(SignProof.FILM, film) })
+            val aligned = if (tools.aligned(whole)) whole else tools.align(whole, work.resolve("aligned.apk"))
+            tools.sign(aligned, work.resolve("signed.apk"), key, old ?: false, if (old == null) ANDROID else null)
+        }
+
+    /** A package of the Store, which nobody has signed yet. With [check] it is only looked at. */
+    fun fresh(file: Path, key: Key, check: Boolean): Path? {
+        fun plain(zip: SignZip) = need(zip.signatures.isEmpty() && !zip.old) { "it is signed already" }
+        if (check) return null.also { file.zip(::plain) }
+        val made = signed(file, FileFact.of(file).sha256, key) { zip -> plain(zip); null }
+        file.source { before -> made.source { after -> SignProof.apk(before, after, key.certificate.sha256) } }
+        return made
+    }
+
+    private companion object { const val ANDROID = 34 }
+}
+
 /**
  * Signs the files of an order. The key of each file is the one that the order names by its role, and it has to have the certificate that the order says. The keys of the whole order are looked at before
  * the first signature, and at the end [SignProof] holds every signed file to the unsigned one, as the build does once more: none of the programs that signed it has a part in that.
@@ -96,21 +119,18 @@ internal class OrderSigner(private val keys: Path, private val tools: Tools, pri
         return key.encodeToByteArray()
     }
 
+    private val packages = PackageSigner(tools, finished)
+
     private inner class Signing(private val order: Order, private val roles: Map<String, Key>, private val modules: Map<String, ModuleKey>, private val film: ByteArray?) {
         /** A package gets the second and the third scheme, and the first one if it had that and runs where nobody knows the others. */
         fun packed(path: String, file: Path, sha256: String, role: String): Path {
             val key = roles.getValue(role)
             val film = film?.takeIf { home(path) && file.zip { zip -> SignProof.FILM !in zip } }
-            return finished.once(listOf("package", sha256, key.certificate.sha256, tools.version, film?.let(::digest).orEmpty())) { work ->
-                val first = file.zip { zip ->
-                    if (zip.signatures.isEmpty() && !zip.old) return@zip null
-                    val certificate = SignScheme.held(zip)
-                    need(rules.role(certificate) == role) { "it has the certificate $certificate, which is not the one that $role replaces" }
-                    zip.old && (LayerManifest.least(zip.content(zip["AndroidManifest.xml"])) ?: 1) < SECOND
-                }
-                val whole = if (film == null) file else Files.write(work.resolve("film.apk"), file.zip { it.plus(SignProof.FILM, film) })
-                val aligned = if (tools.aligned(whole)) whole else tools.align(whole, work.resolve("aligned.apk"))
-                tools.sign(aligned, work.resolve("signed.apk"), key, first ?: false, if (first == null) ANDROID else null)
+            return packages.signed(file, sha256, key, film) { zip ->
+                if (zip.signatures.isEmpty() && !zip.old) return@signed null
+                val certificate = SignScheme.held(zip)
+                need(rules.role(certificate) == role) { "it has the certificate $certificate, which is not the one that $role replaces" }
+                zip.old && (LayerManifest.least(zip.content(zip["AndroidManifest.xml"])) ?: 1) < SECOND
             }
         }
 
@@ -193,7 +213,6 @@ internal class OrderSigner(private val keys: Path, private val tools: Tools, pri
     private companion object {
         /** The version of a checking build. */
         const val CHECKING = "0.0.0"
-        const val ANDROID = 34
         /** The Android that brought the second scheme. */ const val SECOND = 24
         const val PAGE = 4096L
         const val LOST = "lost+found"
@@ -205,8 +224,6 @@ internal class OrderSigner(private val keys: Path, private val tools: Tools, pri
         fun write(source: PaxReaderSource, size: Long, to: Path) = Files.newOutputStream(to).use { out -> source.windows(0, size) { bytes, _ -> out.write(bytes) } }
         /** The head of a file system without its sizes: features, UUID, times, the owner of the reserve and the seed of the hashes. */
         fun head(system: Path) = system.source { it.bytes(1024 + 44, 156) + it.bytes(1024 + 236, 32) }
-
-        inline fun <T> naming(what: String, block: () -> T): T = try { block() } catch (refused: IllegalArgumentException) { throw Refused("$what: ${refused.message}") }
 
         /** The result for each of [all], worked out by all processors. The first refusal ends the rest. */
         fun <A, B> parallel(all: List<A>, work: (A) -> B): Map<A, B> {

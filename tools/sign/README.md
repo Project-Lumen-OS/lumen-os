@@ -16,7 +16,7 @@ java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR
 
 `lumen-handover:/` is a folder of a build computer, behind the key that [the watch](#the-watch) has too. A person takes the same way, because `rrsync` stands in front of the folder there and refuses a link that leads out
 of it. With the usual login of a person (`HOST:FOLDER`) nothing stands in front, and rsync writes to wherever a link in the place of an answer leads. Whoever needs a signature lays a question into it: an order, the digests of an update package, the sums and channel files of a release,
-the lists of Lumen OS Live. [Handover.kt](src/main/kotlin/org/lumen/sign/Handover.kt) has the form, and both sides use it. **This computer is no runner and no build computer can call it.** The program opens the
+the lists of Lumen OS Live, packages and lists of Lumen Store. [Handover.kt](src/main/kotlin/org/lumen/sign/Handover.kt) has the form, and both sides use it. **This computer is no runner and no build computer can call it.** The program opens the
 connection when a person or its own [watch](#the-watch) starts it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an
 update signs no package, and the key of a package no update. The answer is proven over there with the public certificates.
 
@@ -33,6 +33,11 @@ Both tables are in the jar, and signing.tsv says too which certificate of AOSP g
 | a module, `modules` is `changed` | the same, but a module with such a package gets keys of its own, `DIR/KEYS/apex/<module>` |
 | a module, `modules` is `release` | every module gets keys of its own, `DIR/KEYS/apex/<module>` |
 
+| a package of a module for Lumen Store, and the two lists of the Store | the key of the modules, anywhere in `DIR` or one folder below it: it is known by its certificate, `keys/public/lumen-module.x509.pem`, which is in the jar |
+| a Lumen Core for the Store | `DIR/KEYS/platform` of the model |
+
+For the Store the program says by itself which key signs a package of which name ([StoreKeys.kt](src/main/kotlin/org/lumen/sign/StoreKeys.kt)): the key of the modules only `org.lumen.module.*` without the network control, and a platform key only the two names of Lumen Core. So a change on GitHub gives no key to another package.
+
 A key is `<name>.pk8` with `<name>.x509.pem`, the one of the payload of a module is `<module>.pem` with `<module>.avbpubkey`. The folders have the mode 700,
 the private files 600.
 
@@ -46,7 +51,7 @@ The program keeps what it has signed in `~/.cache/lumen/signer`, so the same ord
 ## The watch
 
 `signer.jar watch` is one look without a person. It signs only for a run of the button `release` on GitHub that the owner has pressed himself, that nobody else has started again, and that waits for exactly these files. That one press is enough for every signature of the release. [Proof.kt](src/main/kotlin/org/lumen/sign/Proof.kt)
-says what it asks there, without a token: who has pressed, where and how, for which models and which kind of version, whether the job is at work, and whether `check` and, but for a trial, `thorough` are green for the commit. It gives no signature for another model or kind than the title of the run has. It cannot see whether the files are really what that commit gives: that is the word of the computer that has made them. A wrong question gets the reason in the place of an answer. One that no run of the button asks is left for a person, and one that cannot be read over there is named once (`UNREAD`) and stops none of the others. The units in [watch](watch) start a look every minute, as the
+says what it asks there, without a token: who has pressed, where and how, for which models and which kind of version, whether the job is at work, and whether `check` and, but for a trial, `thorough` are green for the commit. It gives no signature for another model or kind than the title of the run has. It cannot see whether the files are really what that commit gives: that is the word of the computer that has made them. A wrong question gets the reason in the place of an answer. For a press of the Store it reads `tools/release/store.toml` and the entry of each module at the approved commit, gets the lists that are out from the server and the release itself, and signs new ones only if they differ from them in nothing but this press ([StoreProof.kt](src/main/kotlin/org/lumen/sign/StoreProof.kt)). If GitHub or the server does not answer, it asks again later and refuses nothing. One that no run of the button asks is left for a person, and one that cannot be read over there is named once (`UNREAD`) and stops none of the others. The units in [watch](watch) start a look every minute, as the
 person who has the keys and without root. The archive has them too.
 
 Once, on this computer. It gets a key of its own for the build computer, which can do nothing there but copy files of the one folder:
