@@ -15,6 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
@@ -22,7 +23,7 @@ import org.robolectric.shadows.ShadowLooper;
 
 /** The circle behind the microphone of the keyboard draws itself anew only while it listens and is seen. Else it kept the projector busy behind every app. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "en-w1920dp-h1080dp-mdpi", shadows = NamedResources.class)
+@Config(sdk = 34, qualifiers = "en-w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class SoundLevelTest {
     private BitmapSoundLevelView circle;
     private int drawn;

@@ -63,6 +63,7 @@ n5s-ultra = "kd21cn"
 "phone-remote-device-1225.md" = "a word between the projector and the phone app of XGIMI, and nobody has seen a difference yet"
 "play6-inputs-1226.md" = "that model is not in this wave"
 "play6-lamp-1226.md" = "that model is not in this wave"
+"play6-start-1229.md" = "that model is not in this wave"
 "play6-way-1226.md" = "that model is not in this wave"
 "rs30-guide-1225.md" = "it is about the guide, which everybody reads as it is now"
 "rs-public-1216.md" = "a check of ours, nobody sees it"
@@ -1780,6 +1781,24 @@ day = "2026-12-12"
 for = "z9x"
 en = "Lumen Home updates the weather by itself again, and the Gallery screensaver gets its photos also when it is the default one."
 ru = "Lumen Home снова сама обновляет погоду, а заставка «Галерея» скачивает фото и тогда, когда стоит по умолчанию."
+
+[[note]]
+id = "menu-smooth"
+day = "2026-12-29"
+for = "all"
+from = "menu-smooth-1229.md"
+en = "The menu moves smoothly. The projector painted the shade behind it again with every step, and now paints it once. The closed keyboard no longer keeps the processor busy either."
+ru = "Меню двигается плавно. Раньше проектор заново рисовал затемнение за меню при каждом шаге, теперь рисует его один раз. И закрытая клавиатура больше не нагружает процессор."
+short = ["A smooth menu.", "Плавное меню."]
+
+[[note]]
+id = "first-start"
+day = "2026-12-29"
+for = "all"
+from = "first-start-1229.md"
+en = "The first start of Lumen OS is shorter, also each first start of Lumen OS Live."
+ru = "Первый запуск Lumen OS стал короче, в том числе в Lumen OS Live."
+short = ["A shorter first start.", "Первый запуск короче."]
 
 [[note]]
 id = "home-recommend"
