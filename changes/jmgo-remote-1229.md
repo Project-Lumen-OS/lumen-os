@@ -1,0 +1,4 @@
+- JMGO N5S Ultra Max and N5S Ultra: the remote pairs again after it was paired with the system of JMGO, and also when it says neither a discoverable mode nor a service. Checked by tests, not yet on a projector.
+- The same projectors: the first setup, "Pair remote" and the reminder name the keys that pair a JMGO remote, Settings and Menu. They said Back and Home, which are those of an XGIMI remote. Checked by tests, not yet on a projector.
+- The same projectors: the first setup sees that the remote is connected, and the page about focus and keystone, which Lumen does not move there, is not shown. Checked by tests, not yet on a projector.
+- The same projectors: in standby only the power key of any JMGO Bluetooth remote wakes the projector, as in the system of JMGO. Until now this held for two of its remotes only. Not yet tried on a projector.
