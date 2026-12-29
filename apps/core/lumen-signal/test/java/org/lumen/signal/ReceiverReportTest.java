@@ -20,12 +20,14 @@ class ReceiverReportTest {
     private static final class Bench implements ReceiverReport.Bridge {
         long now;
         final List<Long> asked = new ArrayList<>();
+        final List<Integer> looks = new ArrayList<>();
         Consumer<ReceiverReport.Answer> open;
         int changes;
         final ReceiverReport r = new ReceiverReport(this, () -> now);
 
-        @Override public void ask(Consumer<ReceiverReport.Answer> cb) {
+        @Override public void ask(int silent, Consumer<ReceiverReport.Answer> cb) {
             asked.add(now);
+            looks.add(silent);
             open = cb;
         }
 
@@ -274,5 +276,34 @@ class ReceiverReportTest {
     void refreshChoice() {
         assertThat(SignalRefresh.of("fast")).isEqualTo(SignalRefresh.FAST);
         assertThat(SignalRefresh.of(null)).isEqualTo(SignalRefresh.NORMAL);
+    }
+
+    /** What the ports see when nothing comes is written down by a request of its own: the panel's and Core's never do it. */
+    @Test
+    void aLookIsARequestOfItsOwn() {
+        Bench b = open(NORMAL);
+        b.step(NORMAL, 5_000);
+        b.r.look();
+        assertWithMessage("the panel's question is still open").that(b.step(NORMAL, 5_100)).isFalse();
+        b.answer(info(2, RGB));
+        assertWithMessage("not within the gap").that(b.step(NORMAL, 5_200)).isFalse();
+        assertThat(b.step(NORMAL, 6_000)).isTrue();
+        b.busy();
+        assertWithMessage("it did not look: once more").that(b.step(NORMAL, 7_000)).isTrue();
+        b.answer(null);
+        assertThat(b.r.awaited()).isFalse();
+        b.step(NORMAL, 60_000);
+        assertThat(b.looks).containsExactly(ReceiverReport.NO_PORT, ReceiverReport.NO_PORT, 2, 2, ReceiverReport.NO_PORT).inOrder();
+    }
+
+    @Test
+    void onlyAPortOfTheMapIsLookedAt() {
+        Bench b = new Bench();
+        for (int port : new int[] {ReceiverReport.NO_PORT, 2}) {
+            b.r.signal(port == 2 ? null : KEY, port);                         // an input that the model's row does not name, then the apps
+            b.r.look();
+            assertThat(b.step(Need.NEVER, b.now + 2_000)).isFalse();
+            assertThat(b.r.awaited()).isFalse();
+        }
     }
 }

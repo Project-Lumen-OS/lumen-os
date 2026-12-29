@@ -233,6 +233,7 @@ public class PictureStep extends Step {
                 if (mFit != null) mFit.setVisibility(fit ? View.VISIBLE : View.GONE);
             }
         }
+        for (Tile t : new Tile[]{mKst, mKstManual}) if (t != null) t.setVisibility(r.getBoolean("keystone", true) ? View.VISIBLE : View.GONE);
         if (ready != mReady || busy != mBusy) {
             mReady = ready;
             mBusy = busy;

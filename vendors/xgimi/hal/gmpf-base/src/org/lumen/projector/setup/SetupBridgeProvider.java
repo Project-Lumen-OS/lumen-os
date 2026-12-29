@@ -116,13 +116,14 @@ public final class SetupBridgeProvider extends SetupBridge {
         return SetupState.remote(RemotePairing.state(app));
     }
 
-    /** hal_state fields: ready, kstRunning, afBusy, akOverlay, curtainFit (cached, may be absent). */
+    /** hal_state fields: ready, kstRunning, afBusy, akOverlay, keystone (false: this projector has none, Setup shows no tile for it), curtainFit (cached, may be absent). */
     static Bundle halBundle(Context app, boolean waitFirst) {
         Bundle b = new Bundle();
         b.putBoolean("ready", Hal.isReady() && Hal.isHandshakeDone());
         b.putBoolean("kstRunning", Hal.isKeystoneRunning());
         b.putBoolean("afBusy", Hal.isAfBusy());
         b.putBoolean("akOverlay", AkOverlay.isActive());
+        b.putBoolean("keystone", Family.setupHas("kst_manual"));
         if (!Family.setupHas("curtain_fit_state")) {              // Setup keeps "Fit to screen" hidden
             b.putBoolean("curtainFit", false);
             return b;

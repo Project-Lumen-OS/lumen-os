@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
+import android.hardware.hdmi.HdmiDeviceInfo;
+import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -62,6 +64,15 @@ public final class HdmiPorts {
         }
         out.sort(Comparator.comparingInt(p -> p.port));
         return out;
+    }
+
+    /**
+     * The HDMI port of an input of Android's list, 0 for one that has none. Android writes it into the input of a port and into that of
+     * a device behind it. The number at the end of the id ("HW5") is that of the vendor's device: the port's own with XGIMI alone.
+     */
+    public static int portOf(TvInputInfo i) {
+        HdmiDeviceInfo d = i == null ? null : i.getHdmiDeviceInfo();
+        return d == null ? 0 : Math.max(0, d.getPortId());
     }
 
     /**
@@ -139,6 +150,18 @@ public final class HdmiPorts {
         Bundle v = new Bundle();
         v.putInt("value", Math.max(BOOT_HOME, port));
         return ok(call(c, "set_hdmi_pref", BOOT_SOURCE, v));
+    }
+
+    /**
+     * For the app that reads the vendor: nothing comes from the source at {@code port}, which is on screen ({@code none}), or that is not so or
+     * not known. The HDMI app then shows "No signal" over its black picture. It forgets it after a few seconds, so it is told again while it
+     * holds. Worker thread; false when nobody took it.
+     */
+    public static boolean tellSignal(Context c, int port, boolean none) {
+        Bundle v = new Bundle();
+        v.putInt("port", port);
+        v.putBoolean("none", none);
+        return ok(call(c, "set_signal", null, v));
     }
 
     private static boolean ok(Bundle r) {

@@ -79,6 +79,7 @@
     <string name="files_open_forget">Не відкривати ці файли в %1$s</string>
     <string name="files_open_forgotten">%1$s більше не відкриває ці файли за замовчуванням</string>
     <string name="files_play_failed">Цей файл не можна відтворити на проєкторі.</string>
+    <string name="files_play_silent">Плеєр не відповідає. Якщо це не мине, перезапустіть проєктор.</string>
     <string name="files_drive_removed">Накопичувач від’єднано</string>
     <string name="files_d_type">Тип</string>
     <string name="files_d_counting">Рахую…</string>

@@ -122,7 +122,7 @@ public final class LensRestoreTest {
     private LensSnapshot.Outcome to(int optical, int digital, int limit) throws Exception {
         sent.clear();
         vendor.now = 0;
-        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(vendor.lens, vendor);
+        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(vendor.lens, vendor, () -> true);
     }
 
     private void inOrder(String... calls) { assertThat(sent).containsAtLeastElementsIn(calls).inOrder(); }
@@ -336,7 +336,7 @@ public final class LensRestoreTest {
             vendor.light = 5;
             sent.clear();
             LensSnapshot s = new LensSnapshot(vendor.optical, vendor.digital, vendor.limit, 0, 0, LensSnapshot.NONE, level, null);
-            assertThat(s.restore(vendor.lens, vendor)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertThat(s.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
             assertWithMessage("" + level).that(vendor.light).isEqualTo(level < 1 || level > 10 ? 5 : level);
         }
     }
@@ -353,6 +353,47 @@ public final class LensRestoreTest {
         vendor.lost.add("cornersBack");
         assertWithMessage("a call without an answer").that(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
         assertThat(sent).doesNotContain(VENDORS);
+    }
+
+    /** Somebody comes near the lens after any of the calls: what runs ends, the zoom is closed, and nothing else goes out, not the vendor's way either. */
+    @Test
+    void theEyeProtectionIsAskedBeforeEachThingThatGoesOut() throws Exception {
+        for (int[] s : new int[][] {{2, 0, 900, -40}, {10, 3, 900, -40}}) {
+            for (int n = 0, all = 1; n <= all; n++) {
+                saved(6, 1, -300, 1200);
+                vendor.stands(s[0], s[1], s[2], s[3]);
+                vendor.iris = 20;
+                vendor.light = 8;
+                int calls = n;
+                LensMemory.Recall r = memory.recall(ID, () -> sent.size() < calls);
+                List<String> late = new ArrayList<>(sent.subList(Math.min(calls, sent.size()), sent.size()));
+                late.remove("zoomFinish[]");
+                late.removeIf(c -> c.startsWith("lightLevelSet"));                 // one question for the iris and the light
+                assertWithMessage("after " + n).that(late).isEmpty();
+                assertWithMessage("after " + n).that(sent).doesNotContain(VENDORS);
+                if (n == all) assertThat(r).isEqualTo(LensMemory.Recall.DONE);
+                else assertWithMessage("after " + n).that(r).isEqualTo(LensMemory.Recall.REFUSED);
+                if (n == 0) {
+                    saved(6, 1, -300, 1200);
+                    vendor.stands(s[0], s[1], s[2], s[3]);
+                    vendor.iris = 20;
+                    vendor.light = 8;
+                    memory.recall(ID);
+                    all = sent.size();
+                }
+            }
+        }
+    }
+
+    /** A lens that did not get there, and one that did while the rest had to stay as it was, are two answers. */
+    @Test
+    void whatTheEyeProtectionLeftUndoneIsSaid() throws Exception {
+        sent.clear();
+        assertThat(new LensSnapshot(vendor.optical + 1, 0, 0, 0, 0, 40, 5, null).restore(vendor.lens, vendor, () -> false)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(sent).isEmpty();
+        int[] asked = {0};
+        assertThat(new LensSnapshot(vendor.optical, 0, 0, 0, 0, 40, 5, null).restore(vendor.lens, vendor, () -> asked[0]++ == 0)).isEqualTo(LensSnapshot.Outcome.PICTURE_AWAY);
+        assertThat(sent).containsExactly("zoomStart[]", "zoomFinish[]").inOrder();
     }
 
     /** The clock of the app, which every other test here replaces. */

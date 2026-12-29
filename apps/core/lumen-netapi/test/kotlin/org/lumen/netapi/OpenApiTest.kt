@@ -50,7 +50,8 @@ class OpenApiTest {
             Projector.Feature("settings.temperature", Projector.INFO, emptyList(), 0, 0),
         )
         lens = Projector.LensMemory(listOf(Projector.LensSlot(1, "Sofa"), Projector.LensSlot(3, "Bed")), 3, false)
-        motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
+        motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT, Projector.SHIFT_FINE)
+        keystone = FakeProjector.corners()
         sig = mapOf("port" to 1, "width" to 3840, "height" to 2160, "rate_centi" to 2398, "hdr" to "hdr_hdr10")
     }
     private val router = Router(projector, pairing) { name -> File(assets, name).takeIf { it.isFile }?.readText() }
@@ -135,6 +136,17 @@ class OpenApiTest {
             Projector.ACTION, Projector.SCREEN, Projector.INFO).inOrder()
     }
 
+    @Test fun theCornersAndTheMotorsAreTheCodes() {
+        fun words(schema: Any?) = (((schema as Map<*, *>)["enum"]) as List<*>).map { it.toString() }
+        fun of(name: String, field: String) = ((schemas[name] as Map<*, *>)["properties"] as Map<*, *>)[field]
+        assertThat(words(((operations.single { it.path == "/v1/keystone/corner/{id}" }.spec["parameters"] as List<*>)[0] as Map<*, *>)["schema"])).isEqualTo(LensPaths.CORNER_WORDS)
+        for (s in listOf("CornerStepped", "CornerStepping")) assertThat(words(of(s, "corner"))).isEqualTo(Projector.CORNERS)
+        assertThat((of("Corners", "corners") as Map<*, *>)["required"]).isEqualTo(Projector.CORNERS)
+        val motors = Router.MOVES.values.map { it.motor }.distinct()
+        for (s in listOf("LensStepped", "LensStepping")) assertThat(words(of(s, "motor"))).isEqualTo(motors)
+        assertThat(words((of("Capabilities", "motors") as Map<*, *>)["items"])).isEqualTo(motors)
+    }
+
     /** A program that uses the network API is written after this document: an answer with another word would be one that it does not know. */
     @Test fun everyRefusalHasACodeOfTheDocument() {
         val seen = sortedSetOf<String>()
@@ -182,6 +194,11 @@ class OpenApiTest {
         assertThat(n(limits, "readTimeoutMs")).isEqualTo(HttpServer.READ_TIMEOUT_MS.toLong())
         assertThat(n(limits, "lensWaitMs")).isEqualTo(LensPaths.WAIT_MS)
         assertThat(n(limits, "steps")).isEqualTo(LensPaths.MAX_STEPS.toLong())
+        assertThat(n(limits, "pixels")).isEqualTo(LensPaths.MAX_PIXELS.toLong())
+        for ((path, most) in mapOf("/v1/lens/shift/fine/up" to LensPaths.MAX_STEPS, "/v1/keystone/corner/{id}" to LensPaths.MAX_PIXELS)) {
+            val steps = (operations.single { it.path == path }.spec["parameters"] as List<*>).map { it as Map<*, *> }.single { it["name"] == "steps" }["schema"] as Map<*, *>
+            assertWithMessage(path).that(n(steps, "maximum")).isEqualTo(most.toLong())
+        }
         assertThat(x["linkToken"]).isEqualTo(Access.TOKEN_PARAM)
         val link = ((components["securitySchemes"] as Map<*, *>)["link"] as Map<*, *>)
         assertThat(link["in"]).isEqualTo("query")

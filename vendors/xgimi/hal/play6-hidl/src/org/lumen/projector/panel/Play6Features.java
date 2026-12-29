@@ -21,6 +21,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.StockMelody;
 import org.lumen.projector.diag.DiagnosticsRow;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.picture.ContrastHold;
@@ -273,9 +274,11 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     /** The focus steps of the remote's focus keys, shared by the gmpf families and the Play 6 (MotorSteps). */
     @Override public Set<String> lensMotors() { return MotorSteps.MOTORS; }
 
-    @Override public String lensBusy() { return MotorSteps.busy(); }
+    @Override public String lensBusy() { return NetworkSteps.busy(app); }
 
     @Override public Result lensStep(String motor, String dir, int steps) {
         return MotorSteps.step(app, motor, dir, steps);
     }
+
+    @Override public CornerMoves corners() { return Play6PanelIo.cornerSteps(app); }
 }

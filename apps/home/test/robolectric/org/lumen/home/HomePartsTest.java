@@ -4,6 +4,7 @@ package org.lumen.home;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -12,6 +13,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -26,6 +28,7 @@ import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeMode;
+import org.lumen.ui.theme.Theme.Focus;
 import org.lumen.ui.theme.Theme.Motion;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
@@ -112,6 +115,20 @@ public final class HomePartsTest {
         gate.unlock();
         home.pass(1_000);
         assertThat(home.dump().get("lumen.status")).contains("update=update_chip 9.9");
+    }
+
+    /** An app is installed, and the screen is built anew: the tile in the focus is as large as before in every frame, it does not grow into the focus once more. */
+    @Test public void aNewScreenLeavesTheTileInTheFocusAsItIs() {
+        home.apps(3).open().press("right").pass(1_000);
+        home.install(HomeOnScreen.APP + "04", "App 04", false).send(Intent.ACTION_PACKAGE_ADDED, "package:" + HomeOnScreen.APP + "04");
+        View before = home.tile("App 02");
+        for (int ms = 0; ms < 1_000; ms += 16) {
+            View face = ((ViewGroup) home.tile("App 02")).getChildAt(0);
+            assertWithMessage("after %s ms", ms).that(face.getScaleX()).isWithin(0.001f).of(Focus.LIFT);
+            home.pass(16);
+        }
+        assertWithMessage("it was built anew").that(home.tile("App 02")).isNotSameInstanceAs(before);
+        assertThat(home.tile("App 04").isShown()).isTrue();
     }
 
     /** A of a gamepad is OK everywhere, in the side panel too. */

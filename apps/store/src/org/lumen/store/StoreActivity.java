@@ -3,7 +3,10 @@ package org.lumen.store;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.SystemClock;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
 import android.view.View;
 
 import org.lumen.ui.LumenTheme;
@@ -31,6 +34,12 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     /** Since when the open page offers the restart, 0 if it does not; and whether it was pressed. */
     private long restartSince;
     private boolean restarting;
+    /** A stick that is put in while the Store is open. */
+    private final StorageManager.StorageVolumeCallback sticks = new StorageManager.StorageVolumeCallback() {
+        @Override public void onStateChanged(StorageVolume v) {
+            if (v.isRemovable() && Environment.MEDIA_MOUNTED.equals(v.getState())) engine.refresh();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle b) {
@@ -50,6 +59,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     protected void onStart() {
         super.onStart();
         engine.addListener(this);
+        getSystemService(StorageManager.class).registerStorageVolumeCallback(getMainExecutor(), sticks);
         theme.start();
         render();
         engine.refresh();
@@ -58,6 +68,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     @Override
     protected void onStop() {
         engine.removeListener(this);
+        getSystemService(StorageManager.class).unregisterStorageVolumeCallback(sticks);
         theme.stop();
         super.onStop();
     }
@@ -86,8 +97,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         if (card == null || card.state != Card.State.RESTART) restartSince = 0;
         else if (restartSince == 0) restartSince = SystemClock.elapsedRealtime();
         if (card != null) {
-            if (detail != null && detail.goesOn(card)) return;
-            page(detail = new DetailView(this, pal, lang(), card, ModulePackage.of(this, card), engine, this::act));
+            if (detail != null && detail.pkg().equals(card.pkg())) detail.show(card);
+            else page(detail = new DetailView(this, pal, lang(), card, engine, this::act));
             return;
         }
         detail = null;
@@ -96,6 +107,11 @@ public final class StoreActivity extends Activity implements Engine.Listener {
             render();
         });
         showcase.device(engine.deviceName(), engine.osVersion());
+        showcase.source(switch (engine.stick()) {
+            case NONE -> "";
+            case LIST -> getString(R.string.store_stick);
+            case REFUSED -> getString(R.string.store_stick_bad);
+        });
         showcase.show(s, empty(s));
         if (showcase.getParent() == null) page(showcase);
     }

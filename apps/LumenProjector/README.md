@@ -24,10 +24,10 @@ The windows, the pages and their rows are a shared module, [lumen-panel](../core
 | `power-key` | the power key and its menu, sleep, the sleep timer, whether the display is on (`ScreenState`), what the vendor stops before a power off (`VendorHalt`) | `SleepPath`, `VendorHalt.Vendor` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
-| `geometry` | the base of the cards that adjust the picture, who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
+| `geometry` | the base of the cards that adjust the picture, who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), the one gate of what the network API moves (`NetworkSteps`), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
 | `placement` | how the projector stands: table or ceiling, in front of the screen or behind it | | |
 | `focus` | the card of the manual focus | `FocusCard.Lens` | |
-| `corners` | the card of the four corners | `CornersIo` | `geometry` |
+| `corners` | the card of the four corners, and one corner moved without it for the network API | `CornersIo` | `geometry` |
 | `rotation` | the card of the picture rotation | `RotateIo` | `geometry` |
 | `zoom` | the screen of the zoom, the lens shift and the screen shift | `ZoomIo`, `ShiftIo` | `geometry` |
 | `zoom-steps` | the steps of a motor zoom without a screen, for the network API | | `zoom` |
@@ -50,7 +50,8 @@ The windows, the pages and their rows are a shared module, [lumen-panel](../core
 
 ## A projector of another maker
 
-The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
+The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. The
+model or its line brings `audio/chip_volume.tsv`, the levels that its chip keeps ([lumen-chip-volume](../core/lumen-chip-volume/README.md)), and the app is not built without it. Then the
 adapter answers one interface after the other, and each answer is one more word behind `feature`. `vendors/jmgo/lines/n5s/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.

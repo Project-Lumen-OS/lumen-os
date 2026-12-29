@@ -50,7 +50,7 @@ public final class LensMemoryTest {
             vendor.list = broken;
             assertThrows(IllegalStateException.class, memory::list);
             assertThrows(IllegalStateException.class, () -> memory.create("Sofa"));
-            assertWithMessage(broken).that(new LensRecall(memory).lensList()).isNull();
+            assertWithMessage(broken).that(new LensRecall(memory, () -> false).lensList()).isNull();
         }
         assertThat(sent).isEmpty();
     }
@@ -137,14 +137,14 @@ public final class LensMemoryTest {
     /** Whoever moves it: the page, or the network API. */
     @Test
     void aSecondMoveWaitsForTheFirst() throws Exception {
-        LensRecall network = new LensRecall(new LensMemory(new WalkingLens().memory, null, new Kept()));
+        LensRecall network = new LensRecall(new LensMemory(new WalkingLens().memory, null, new Kept()), () -> false);
         List<Object> meanwhile = new ArrayList<>();
         vendor.list = list(entry(1, "Sofa"));
         vendor.during = () -> {
             meanwhile.add(LensMemory.moving());
             meanwhile.add(memory.recall(1));
             meanwhile.add(network.lensRecall(1).reason);
-            meanwhile.add(new LensRecall(memory).lensList().moving);
+            meanwhile.add(new LensRecall(memory, () -> false).lensList().moving);
         };
         assertThat(memory.recall(3)).isEqualTo(LensMemory.Recall.DONE);
         assertThat(meanwhile).containsExactly(true, LensMemory.Recall.BUSY, ProjectorFeatures.LensPositions.MOVING, true).inOrder();
@@ -161,7 +161,7 @@ public final class LensMemoryTest {
 
     @Test
     void theNetworkSeesTheListAndMovesTheLens() {
-        LensRecall network = new LensRecall(memory);
+        LensRecall network = new LensRecall(memory, () -> false);
         vendor.list = list(entry(1, "Sofa"), entry(3, "Bed"));
         vendor.status = "{\"curID\":3,\"isAtPosition\":\u0001}";
         LensList l = network.lensList();
@@ -174,6 +174,19 @@ public final class LensMemoryTest {
         assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.FAILED);
         vendor.during = () -> { throw new IllegalStateException("the vendor died"); };
         assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.FAILED);
+    }
+
+    /** Also when it comes up while our own motor stops, which can take seconds. */
+    @Test
+    void underTheEyeProtectionTheNetworkMovesNothing() {
+        boolean[] covered = {true};
+        LensRecall network = new LensRecall(memory, () -> covered[0]);
+        assertThat(network.lensRecall(3).reason).isEqualTo(ProjectorFeatures.LensPositions.EYE_PROTECTION);
+        covered[0] = false;
+        vendor.stops = () -> covered[0] = true;
+        assertThat(network.lensRecall(3).reason).isEqualTo(ProjectorFeatures.LensPositions.EYE_PROTECTION);
+        assertThat(sent).isEmpty();
+        assertThat(LensMemory.moving()).isFalse();
     }
 
     // ------------------------------------------------------------------ Lumen's own copy of a position

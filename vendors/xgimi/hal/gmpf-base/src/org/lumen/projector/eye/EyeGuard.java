@@ -89,8 +89,8 @@ public final class EyeGuard {
     private static Context sApp;
     private static EyeRequest sRequest = new EyeRequest();
     private static View sView;
-    /** What {@link #sView} is there for. */
-    private static Cover sShown = Cover.NONE;
+    /** What {@link #sView} is there for. Written on the main thread. */
+    private static volatile Cover sShown = Cover.NONE;
     /** The switch as the vendor told it since the reader of its pipe was found dead, null: not told yet. */
     private static Boolean sOn;
     private static boolean sAsking;
@@ -162,7 +162,7 @@ public final class EyeGuard {
         Hal.query((g, g2) -> g.getEyeProtection(), told::accept);
     }
 
-    /** True while the mask or the key layer is up. Main thread. */
+    /** True while the mask or the key layer is up. Any thread: the steps of the network API ask on theirs. */
     public static boolean isActive() { return sShown != Cover.NONE; }
 
     private static void onFocusEvent(int type, String value) {

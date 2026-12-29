@@ -38,6 +38,7 @@ The Android settings screens every Lumen app opens, in one place:
   (`ro.lumen.restart_word`). `Reboot.requested()` is the reason of the shutdown that goes on, without that word.
 - `ServingApps.packages(context)`: the keyboards, accessibility services, notification listeners, screensavers, speech services and the assistant that are set now.
   "Free up memory" of Home and "Close all" of the recent apps never close them.
+- `RemovableVolumes.roots(context)`: the USB sticks and memory cards that can be read now. The updater and the Store look there for their files.
 - `ProjectorApp`: the requests of the other Lumen apps to the projector app: `show(context, place)` opens the menu at a
   place, `source(context)` is the Source key, `send(context, intent)` any other request, `answers(context, action)` whether
   there is somebody to ask. Android says which app of the image has a receiver for the action, so no app lists models or

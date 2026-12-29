@@ -2,7 +2,6 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.graphics.Canvas;
 import android.text.format.DateFormat;
 
 import java.util.Date;
@@ -10,14 +9,15 @@ import java.util.Date;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
 
 /**
  * The sleep timer of every projector, one page for the menu's Sleep timer row and the power menu's timer: when the
  * projector turns off, Off, the presets (the running one marked) and a time of one's own (LEFT and RIGHT change it in
- * steps of 5 minutes, of 15 when held, OK starts it). The timer itself is the app's ({@link Timer}). Main thread.
+ * steps of 5 minutes, of 15 when held, OK starts it; in a menu whose arrows wait for OK the first OK takes the row and
+ * the next one starts it). The timer itself is the app's ({@link Timer}). Main thread.
  */
 public final class SleepTimerPage extends Page {
     /** The app's sleep timer (core power/SleepTimer). Main thread. */
@@ -47,7 +47,7 @@ public final class SleepTimerPage extends Page {
 
     static final int[] PRESETS = {15, 30, 60, 90, 120};
     public static final int CUSTOM_MIN = 5, CUSTOM_MAX = 240;
-    private static final int STEP = 5, STEP_HELD = 15;
+    private static final int STEP = 5, STEPS_HELD = 3;
     /** Repeats of a held arrow before it takes the long steps. */
     private static final int HELD_AFTER = 6;
 
@@ -113,36 +113,31 @@ public final class SleepTimerPage extends Page {
         for (int i = 0; i < PRESETS.length; i++) presets[i].setChecked(PRESETS[i] == chosen);
     }
 
-    /** "Custom    ‹ 45 min ›". */
-    private final class CustomRow extends Row {
-        private int minutes = Math.max(CUSTOM_MIN, Math.min(CUSTOM_MAX, timer.custom()));
-
-        CustomRow() { super(app, app.getString(R.string.lumen_m_timer_custom)); }
-
-        @Override protected float rightWidth() {
-            float widest = valuePaint.measureText(duration(app, 225));                         // "3 h 45 min"
-            return widest + 2 * (chevronWidth(app) + padH / 2);
-        }
-
-        @Override protected void drawRight(Canvas c, float right, float cy, boolean focused) {
-            float cw = chevronWidth(app);
-            drawChevronRight(c, right, cy, focused, minutes >= CUSTOM_MAX);
-            float textRight = right - cw - padH / 2;
-            float w = drawValueRight(c, duration(app, minutes), textRight, cy);
-            drawChevronLeft(c, textRight - w - padH / 2 - cw, cy, focused, minutes <= CUSTOM_MIN);
+    /** "Custom    ‹ 45 min ›". The shared choice row: the menu keeps LEFT and RIGHT for a choice and leads them past every other row. */
+    private final class CustomRow extends ChoiceRow {
+        CustomRow() {
+            super(app, app.getString(R.string.lumen_m_timer_custom), times(app), null);
+            setSelected((Math.max(CUSTOM_MIN, Math.min(CUSTOM_MAX, timer.custom())) - CUSTOM_MIN) / STEP);
         }
 
         @Override protected boolean onStep(int dir, int repeatCount) {
-            int step = repeatCount > HELD_AFTER ? STEP_HELD : STEP;
-            minutes = Math.max(CUSTOM_MIN, Math.min(CUSTOM_MAX, minutes + dir * step));
-            invalidate();
+            int steps = repeatCount > HELD_AFTER ? STEPS_HELD : 1;
+            setSelected(Math.max(0, Math.min(getOptionCount() - 1, getSelected() + dir * steps)));
             return true;                                                     // the arrows never leave the row sideways
         }
 
         @Override protected boolean onActivate() {
+            int minutes = CUSTOM_MIN + getSelected() * STEP;
             timer.saveCustom(minutes);
             pick(minutes);
             return true;
         }
+    }
+
+    /** Every time of one's own, from the shortest to the longest. */
+    private static CharSequence[] times(Context c) {
+        CharSequence[] out = new CharSequence[(CUSTOM_MAX - CUSTOM_MIN) / STEP + 1];
+        for (int i = 0; i < out.length; i++) out[i] = duration(c, CUSTOM_MIN + i * STEP);
+        return out;
     }
 }

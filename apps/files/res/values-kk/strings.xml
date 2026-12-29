@@ -79,6 +79,7 @@
     <string name="files_open_forget">Бұл файлдарды %1$s қолданбасында ашпау</string>
     <string name="files_open_forgotten">%1$s бұдан былай бұл файлдарды әдепкі бойынша ашпайды</string>
     <string name="files_play_failed">Бұл файлды проекторда ойнату мүмкін емес.</string>
+    <string name="files_play_silent">Ойнатқыш жауап бермейді. Осылай қала берсе, проекторды қайта іске қосыңыз.</string>
     <string name="files_drive_removed">Жинақтағыш ажыратылды</string>
     <string name="files_d_type">Түрі</string>
     <string name="files_d_counting">Есептелуде…</string>

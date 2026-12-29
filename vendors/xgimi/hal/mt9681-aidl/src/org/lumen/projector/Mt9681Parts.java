@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 /** The optional parts that this app has ({@code Parts.ALL}), for the code that every model shares. A row whose part is not here is not offered. */
@@ -62,10 +63,12 @@ public final class Mt9681Parts {
         return all;
     }
 
-    public static ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
-        ProjectorFeatures.Result r = first(p -> p.lensStep(motor, dir, steps));
+    public static ProjectorFeatures.Result lensStep(String motor, String dir, int steps, BooleanSupplier may) {
+        ProjectorFeatures.Result r = first(p -> p.lensStep(motor, dir, steps, may));
         return r == null ? ProjectorFeatures.Result.failed(null) : r;
     }
+
+    public static ProjectorFeatures.CornerMoves corners(Context app) { return first(p -> p.corners(app)); }
 
     public static ProjectorFeatures.LensPositions lens(Context app) { return first(p -> p.lens(app)); }
 

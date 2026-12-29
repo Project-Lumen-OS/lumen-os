@@ -2,6 +2,7 @@
 package org.lumen.projector.geometry;
 
 import java.util.concurrent.Callable;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -187,14 +188,16 @@ public final class LensSnapshot {
     /**
      * Puts the position back without an autofocus, in the vendor's order: the zoom and the shift, each also when the other
      * failed, then, with the lens at its place, the iris, the light and the corners. The caller has the vendor's own
-     * recall for a lens that is not there: it moves the lens and brings the rest too.
+     * recall for a lens that is not there: it moves the lens and brings the rest too. {@code may} is asked before each thing that goes
+     * out; after a no the rest stays as it is.
      */
-    public Outcome restore(Lens h, Clock clock) throws InterruptedException {
+    public Outcome restore(Lens h, Clock clock, BooleanSupplier may) throws InterruptedException {
         if (!whole()) return Outcome.LENS_AWAY;
-        boolean zoomed = zoom(h, clock);
-        boolean shifted = shift(h, clock);
-        if (!zoomed) zoomed = zoom(h, clock);                        // a step the shifted lens refused: again from here
+        boolean zoomed = zoom(h, clock, may);
+        boolean shifted = shift(h, clock, may);
+        if (!zoomed) zoomed = zoom(h, clock, may);                      // a step the shifted lens refused: again from here
         if (!zoomed || !shifted) return Outcome.LENS_AWAY;
+        if (!may.getAsBoolean()) return Outcome.PICTURE_AWAY;
         boolean ok = true;
         if (iris != NONE) {
             try {
@@ -214,7 +217,7 @@ public final class LensSnapshot {
                 ok = false;
             }
         }
-        if (corners != null) ok &= corners(h);
+        if (corners != null) ok &= may.getAsBoolean() && corners(h);
         return ok ? Outcome.DONE : Outcome.PICTURE_AWAY;
     }
 
@@ -230,18 +233,19 @@ public final class LensSnapshot {
      * goes first (the digital steps on the way down, the limit zone on the way up), then the optical walk, then the
      * part it reaches. True when every walk arrived.
      */
-    private boolean zoom(Lens h, Clock clock) throws InterruptedException {
+    private boolean zoom(Lens h, Clock clock, BooleanSupplier may) throws InterruptedException {
+        if (!may.getAsBoolean()) return false;
         boolean ok = true;
         try {
             h.zoomStart();
             int at = at(h, OPTICAL);
             boolean down = at != NONE && optical < at;
             int lim = limit == NONE ? 0 : limit;
-            if (down && digital != NONE) ok &= walk(h, clock, DIGITAL, digital);
-            if (!down) ok &= walk(h, clock, LIMIT, lim);
-            ok &= walk(h, clock, OPTICAL, optical);
-            if (down) ok &= walk(h, clock, LIMIT, lim);
-            if (!down && digital != NONE) ok &= walk(h, clock, DIGITAL, digital);
+            if (down && digital != NONE) ok &= walk(h, clock, may, DIGITAL, digital);
+            if (!down) ok &= walk(h, clock, may, LIMIT, lim);
+            ok &= walk(h, clock, may, OPTICAL, optical);
+            if (down) ok &= walk(h, clock, may, LIMIT, lim);
+            if (!down && digital != NONE) ok &= walk(h, clock, may, DIGITAL, digital);
         } catch (InterruptedException e) {
             throw e;
         } catch (Exception e) {
@@ -258,12 +262,12 @@ public final class LensSnapshot {
 
     /**
      * One zoom axis to its stored step, one step per call (the vendor moves one whatever the distance), each step read
-     * back within {@link #STEP_WAIT_MS} before the next; a refused or lost step ends the walk. True when it stands there.
+     * back within {@link #STEP_WAIT_MS} before the next; a refused or lost step ends the walk, and so does {@code may}. True when it stands there.
      */
-    private static boolean walk(Lens h, Clock clock, int axis, int target) throws Exception {
+    private static boolean walk(Lens h, Clock clock, BooleanSupplier may, int axis, int target) throws Exception {
         int at = at(h, axis);
         for (int n = 0; at != target; n++) {
-            if (at == NONE || n >= MAX_STEPS) return false;
+            if (at == NONE || n >= MAX_STEPS || !may.getAsBoolean()) return false;
             int next = at + Integer.signum(target - at);
             int r = axis == OPTICAL ? h.zoomOptical(next)
                     : axis == DIGITAL ? h.zoomDigital(next) : h.zoomLimit(next);
@@ -291,15 +295,15 @@ public final class LensSnapshot {
      * H then V to the stored halls (the vendor's own recall moves, no compensation after: the stored corners follow),
      * then the hall reads until both arrived, the lens stands short of them, or WAIT_MS is over.
      */
-    private boolean shift(Lens h, Clock clock) throws InterruptedException {
+    private boolean shift(Lens h, Clock clock, BooleanSupplier may) throws InterruptedException {
         boolean ok = true;
         try {
             int[] at = halls(h.shiftHalls());
             boolean moveH = at == null || Math.abs(at[0] - hallH) > HALL_NEAR;
             boolean moveV = at == null || Math.abs(at[1] - hallV) > HALL_NEAR;
             if (!moveH && !moveV) return true;
-            if (moveH) ok &= h.shiftAim(Axis.H, hallH);
-            if (moveV) ok &= h.shiftAim(Axis.V, hallV);
+            if (moveH) ok &= may.getAsBoolean() && h.shiftAim(Axis.H, hallH);
+            if (moveV) ok &= may.getAsBoolean() && h.shiftAim(Axis.V, hallV);
             long end = clock.now() + WAIT_MS, still = clock.now() + STILL_MS;
             while (ok) {                                             // a refused aim: no wait for a move that never comes
                 int[] now = halls(h.shiftHalls());

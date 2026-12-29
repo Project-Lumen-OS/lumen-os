@@ -1,0 +1,14 @@
+# JMGO N5S Ultra (KD21CN) and N5S Ultra Max (KD11CN) chip volume table (apps/core/lumen-chip-volume ChipTable). Both stocks, 1.1.31.18 and 1.1.52.6, have the same
+# libaudiopolicymanagercustom.so: MAudioPolicyManager::checkAndSetMasterVolume sends the index of the stream music with these keys, and computeVolume keeps Android at 0 dB. The log of a KD11CN
+# has it: "checkAndSetMasterVolume: index 16, device 0x2", then "spk_volume=16" in the audio HAL. JMGO has no switch of a path as XGIMI has, so no row names one.
+# kind  type  key               device  path
+out     2     spk_volume        -       -     # builtin speaker 0x2
+out     3     headphone_volume  -       -     # wired headset 0x4
+out     4     headphone_volume  -       -     # wired headphones 0x8
+out     8     bluetooth_volume  128     -     # A2DP 0x80 / 0x100 / 0x200, ";device=" per id
+out     8     bluetooth_volume  256     -
+out     8     bluetooth_volume  512     -
+out     11    usb_volume        -       -     # USB device 0x4000
+out     22    usb_volume        -       -     # USB headset 0x4000000
+# Not listed: the USB accessory 0x2000, the BLE set and the hearing aid of the same stock method, as in the tables of XGIMI (no Lumen media route reaches them). HDMI ARC, eARC and SPDIF have
+# no key in the stock, and the HAL takes no level for them. The fixed volume device of the stock (0x800) is Android's own.

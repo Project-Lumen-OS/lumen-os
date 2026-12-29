@@ -1,0 +1,48 @@
+Lumen OS: with both directions of Bluetooth audio on, the packets of the remote control reach their receiver.
+
+A projector that sends its sound to headphones and also plays the sound of a phone, as the stock systems of XGIMI and JMGO
+do, runs A2DP source and sink together (bluetooth.a2dp.src_sink_coexist.enabled). Android 14 then hands every AVCTP packet
+to avct_msg_ind_for_src_sink_coexist, which looks for the profile number (PID) at the first byte of the packet. That byte is
+the header, the number stands in the two behind it. So no packet of AVRCP finds its receiver, neither a key nor the volume,
+and each command is answered with a reject. A speaker with BlueZ takes that answer of three bytes for a broken packet and
+closes the control channel.
+
+The browsing channel goes the same way (avct_bcb_msg_ind). A packet in several parts has been put together before, with the
+one header byte in front. The Bluetooth library of the stock G0147 reads the bytes behind the header too, and Android 15
+repaired the same place. With one direction alone nothing comes here, so nothing changes there. Every model.
+
+--- a/packages/modules/Bluetooth/system/stack/avct/avct_lcb_act.cc
++++ b/packages/modules/Bluetooth/system/stack/avct/avct_lcb_act.cc
+@@ -716,30 +716,31 @@
+ bool avct_msg_ind_for_src_sink_coexist(tAVCT_LCB* p_lcb, tAVCT_LCB_EVT* p_data,
+                                        uint8_t label, uint8_t cr_ipid) {
+   bool bind = false;
+   tAVCT_CCB* p_ccb;
+   int p_buf_len;
+   uint8_t* p;
+   uint16_t pid;
+ 
+-  p = (uint8_t*)(p_data->p_buf + 1) + p_data->p_buf->offset;
++  // Lumen OS: + 1, the number stands behind the header byte. AOSP began with the header and found no receiver.
++  p = (uint8_t*)(p_data->p_buf + 1) + p_data->p_buf->offset + 1;
+ 
+   BE_STREAM_TO_UINT16(pid, p);
+ 
+   p_ccb = &avct_cb.ccb[0];
+   p_data->p_buf->offset += AVCT_HDR_LEN_SINGLE;
+   p_data->p_buf->len -= AVCT_HDR_LEN_SINGLE;
+   p_buf_len = BT_HDR_SIZE + p_data->p_buf->offset + p_data->p_buf->len;
+ 
+   for (int i = 0; i < AVCT_NUM_CONN; i++, p_ccb++) {
+     if (p_ccb->allocated && (p_ccb->p_lcb == p_lcb) && (p_ccb->cc.pid == pid)) {
+       /* PID found; send msg up, adjust bt hdr and call msg callback */
+       bind = true;
+       BT_HDR* p_tmp_buf = (BT_HDR*)osi_malloc(p_buf_len);
+       memcpy(p_tmp_buf, p_data->p_buf, p_buf_len);
+       (*p_ccb->cc.p_msg_cback)(avct_ccb_to_idx(p_ccb), label, cr_ipid,
+                                p_tmp_buf);
+     }
+   }
+ 
+   return bind;
+ }

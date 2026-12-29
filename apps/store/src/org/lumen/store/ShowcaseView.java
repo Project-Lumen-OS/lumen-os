@@ -13,7 +13,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
@@ -24,6 +26,8 @@ import org.lumen.ui.theme.Ui;
  * The Store's main screen, option A "Витрина": the header (Store mark, name, the unit and its Lumen OS), the category
  * tabs, the grid of cards (three by three on screen, more rows scroll by whole rows) and the passport of the focused
  * card. The arrows move as ShelfFocus says (mirrored in a right to left language); OK opens the module's page.
+ * It is shown again with everything that the Engine tells of, up to twice a second while a file is on its way: cards and
+ * tabs that stay keep their views, for a new one in the place of the one in the focus begins small and grows into it again.
  */
 final class ShowcaseView extends FrameLayout {
     interface Listener {
@@ -37,9 +41,10 @@ final class ShowcaseView extends FrameLayout {
     private final FrameLayout grid;
     private final PassportView passport;
     private final PassportView.Extras extras;
+    private final TextView source;
     private final TextView device;
     private final TextView note;
-    private final List<View> tabViews = new ArrayList<>();
+    private final List<TabView> tabViews = new ArrayList<>();
     private final List<CardView> cardViews = new ArrayList<>();
 
     private Shelf shelf;
@@ -68,7 +73,12 @@ final class ShowcaseView extends FrameLayout {
         app.setText(R.string.store_title);
         app.setSingleLine(true);
         header.addView(app, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HEADER_GAP));
-        header.addView(Widgets.fill(c));
+        source = StoreStyle.text(c, StoreStyle.DEVICE, p.text2);
+        source.setMaxLines(2);
+        source.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams rest = Widgets.after(c, 0, Widgets.WRAP, StoreStyle.HEADER_GAP);
+        rest.weight = 1f;
+        header.addView(source, rest);
         device = StoreStyle.text(c, StoreStyle.DEVICE, p.text2);
         device.setSingleLine(true);
         device.setEllipsize(TextUtils.TruncateAt.END);
@@ -105,11 +115,14 @@ final class ShowcaseView extends FrameLayout {
 
     /** {@code v} at design x / y (x from the start edge: mirrored in a right to left language), w x h. */
     static void place(FrameLayout parent, View v, int x, int y, int w, int h) {
-        Context c = parent.getContext();
+        parent.addView(v, at(parent.getContext(), x, y, w, h));
+    }
+
+    static LayoutParams at(Context c, int x, int y, int w, int h) {
         LayoutParams lp = new LayoutParams(Ui.px(c, w), Ui.px(c, h), Gravity.TOP | Gravity.START);
         lp.setMarginStart(Ui.px(c, x));
         lp.topMargin = Ui.px(c, y);
-        parent.addView(v, lp);
+        return lp;
     }
 
     /** The unit's line of the header (its name from Core, then "Lumen OS" and the version). */
@@ -118,6 +131,9 @@ final class ShowcaseView extends FrameLayout {
         else if (name.isEmpty()) device.setText(getContext().getString(R.string.store_os_only, os));
         else device.setText(getContext().getString(R.string.store_device, name, os));
     }
+
+    /** Where the list comes from when it is not the server, beside the name of the Store: "" for nothing to say. */
+    void source(CharSequence text) { source.setText(text); }
 
     /**
      * Shows {@code s}: the tab the user was on (or the first), the card that had the focus (by package) or the first;
@@ -148,34 +164,39 @@ final class ShowcaseView extends FrameLayout {
         focusCard(Math.max(0, cardIndex));
     }
 
+    /** The tabs of the shelf. One that was there already only gets its number, whichever others come and go. */
     private void buildTabs() {
-        tabsRow.removeAllViews();
+        Widgets.keep(tabsRow, shelf.tabs, (v, t) -> ((TabView) v).tab.same(t), t -> new TabView(getContext(), pal, t), Widgets.MATCH, StoreStyle.TAB_GAP);
         tabViews.clear();
-        Context c = getContext();
-        for (int i = 0; i < shelf.tabs.size(); i++) {
-            Shelf.Tab t = shelf.tabs.get(i);
-            View v = new TabView(c, pal, Looks.tab(c, t), t.count, t.kind == Shelf.Tab.Kind.UPDATES, i == tabIndex);
+        for (int i = 0; i < tabsRow.getChildCount(); i++) {
+            TabView v = (TabView) tabsRow.getChildAt(i);
+            v.show(shelf.tabs.get(i).count, i == tabIndex);
             tabViews.add(v);
-            tabsRow.addView(v, i == 0 ? new LinearLayout.LayoutParams(Widgets.WRAP, Widgets.MATCH)
-                    : Widgets.after(c, Widgets.WRAP, Widgets.MATCH, StoreStyle.TAB_GAP));
         }
     }
 
+    /** {@code cards} in their places. A package that is there already keeps its view, and with it the focus. */
     private void buildGrid(List<Card> cards) {
-        grid.removeAllViews();
+        Map<String, CardView> had = new HashMap<>();
+        for (CardView v : cardViews) had.put(v.card.pkg(), v);
         cardViews.clear();
         Context c = getContext();
         int gap = StoreStyle.GRID_GAP;
         int cw = (StoreStyle.GRID_W - gap * (ShelfFocus.COLS - 1)) / ShelfFocus.COLS;
         int ch = (StoreStyle.GRID_H - gap * (ShelfFocus.ROWS - 1)) / ShelfFocus.ROWS;
         for (int i = 0; i < cards.size(); i++) {
-            CardView v = new CardView(c, pal, cards.get(i), lang);
-            final int index = i;
-            v.setOnClickListener(x -> listener.open(cards.get(index)));
-            int col = i % ShelfFocus.COLS, row = ShelfFocus.row(i);
-            place(grid, v, col * (cw + gap), row * (ch + gap), cw, ch);
+            CardView kept = had.remove(cards.get(i).pkg()), v = kept != null ? kept : new CardView(c, pal, lang);
+            v.show(cards.get(i));
+            LayoutParams lp = at(c, i % ShelfFocus.COLS * (cw + gap), ShelfFocus.row(i) * (ch + gap), cw, ch);
+            if (kept != null) {
+                v.setLayoutParams(lp);
+            } else {
+                v.setOnClickListener(x -> listener.open(v.card));
+                grid.addView(v, lp);
+            }
             cardViews.add(v);
         }
+        for (CardView gone : had.values()) grid.removeView(gone);
         top = ShelfFocus.top(Math.max(0, cardIndex), top, cards.size());
         scroll();
     }
@@ -212,7 +233,7 @@ final class ShowcaseView extends FrameLayout {
         if (i == tabIndex || i < 0 || i >= shelf.tabs.size()) return;
         tabIndex = i;
         tab = shelf.tabs.get(i);
-        for (int k = 0; k < tabViews.size(); k++) ((TabView) tabViews.get(k)).selected(k == i);
+        for (int k = 0; k < tabViews.size(); k++) tabViews.get(k).show(shelf.tabs.get(k).count, k == i);
         cardIndex = 0;
         top = 0;
         focusPkg = null;
@@ -260,6 +281,7 @@ final class ShowcaseView extends FrameLayout {
 
     /** One tab: its label and count (the Updates tab: a badge), filled when selected, the focus fill when focused. */
     static final class TabView extends LinearLayout {
+        final Shelf.Tab tab;
         private final Palette pal;
         private final TextView label;
         private final TextView count;
@@ -267,10 +289,11 @@ final class ShowcaseView extends FrameLayout {
         private final GradientDrawable fill;
         private boolean selected;
 
-        TabView(Context c, Palette p, String text, int n, boolean badge, boolean selected) {
+        TabView(Context c, Palette p, Shelf.Tab t) {
             super(c);
+            this.tab = t;
             this.pal = p;
-            this.badge = badge;
+            this.badge = t.kind == Shelf.Tab.Kind.UPDATES;
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
             int pad = Ui.px(c, StoreStyle.TAB_PAD);
@@ -280,11 +303,10 @@ final class ShowcaseView extends FrameLayout {
             setFocusable(true);
             setDefaultFocusHighlightEnabled(false);
             label = StoreStyle.text(c, StoreStyle.TAB, p.text2);
-            label.setText(text);
+            label.setText(Looks.tab(c, t));
             label.setSingleLine(true);
             addView(label);
             count = StoreStyle.text(c, badge ? StoreStyle.BADGE_TEXT : StoreStyle.TAB, p.text3);
-            count.setText(String.valueOf(n));
             count.setSingleLine(true);
             count.setGravity(Gravity.CENTER);
             if (badge) {
@@ -296,12 +318,12 @@ final class ShowcaseView extends FrameLayout {
             } else {
                 addView(count, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.TAB_GAP));
             }
-            setContentDescription(c.getString(R.string.store_a11y_tab, text, n));
-            this.selected = selected;
-            paint();
         }
 
-        void selected(boolean on) {
+        /** The number of its cards, and whether the grid shows them. */
+        void show(int n, boolean on) {
+            count.setText(String.valueOf(n));
+            setContentDescription(getContext().getString(R.string.store_a11y_tab, label.getText(), n));
             selected = on;
             paint();
         }

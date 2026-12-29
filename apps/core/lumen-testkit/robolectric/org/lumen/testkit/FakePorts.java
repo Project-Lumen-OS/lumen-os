@@ -51,7 +51,7 @@ public final class FakePorts extends ContentProvider {
         Robolectric.setupContentProvider(FakePorts.class, AUTHORITY);
     }
 
-    /** The input of an HDMI port. */
+    /** The input of an HDMI port, with the number that the vendor gave its device: that of the port with XGIMI. */
     public static String id(int port) { return "org.lumen.tvinput/.HdmiInputService/HW" + port; }
 
     @Override public boolean onCreate() { return true; }

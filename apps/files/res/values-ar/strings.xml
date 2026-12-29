@@ -79,6 +79,7 @@
     <string name="files_open_forget">التوقف عن فتح هذه الملفات باستخدام %1$s</string>
     <string name="files_open_forgotten">لم يعد %1$s يفتح هذه الملفات افتراضيًا</string>
     <string name="files_play_failed">لا يمكن تشغيل هذا الملف على جهاز العرض.</string>
+    <string name="files_play_silent">المشغّل لا يستجيب. إذا استمر ذلك، فأعِد تشغيل جهاز العرض.</string>
     <string name="files_drive_removed">تمت إزالة وحدة التخزين</string>
     <string name="files_d_type">النوع</string>
     <string name="files_d_counting">جارٍ الحساب…</string>

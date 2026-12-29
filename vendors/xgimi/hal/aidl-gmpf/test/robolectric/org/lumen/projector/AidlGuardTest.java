@@ -106,6 +106,21 @@ public final class AidlGuardTest {
         assertThrows(IllegalArgumentException.class, () -> new KstPoint().set(KstPoint.TR, 3839, 0));
     }
 
+    /** The corners lie in the store of its vendor, which bends the video by them itself: they are set, read for Turbo and taken away, and what the vendor starts by itself can be switched off. */
+    @Test public void theZ6xProSetsItsCornersAndTakesThemAway() throws Exception {
+        on("G0147");
+        guard.only("setCorrectKeystoneFullPiont(0, *", to(0, 1919), v -> {
+            KstPoint p = KstPoint.fullFrame();
+            p.set(KstPoint.TL, v, 0);
+            g.applyKeystonePoints(p);
+        });
+        guard.sends("autoKst()", v -> g.autoKst());
+        guard.sends("getCorrectKeystoneFullPiont(0)", v -> g.getKeystonePoints());
+        guard.sends("correctKeystoneReset(0); getCurrentKeystoneMode()", v -> g.resetKeystoneStock());
+        guard.sends("setAccTriggerAK(0)", v -> g.setMoveAk(false));
+        guard.sends("savePowerOnAKFlag(0)", v -> g.setPowerOnAk(false));
+    }
+
     /** Off in the table is off for everybody: the menu, a module, the network, a key. */
     @Test public void aFeatureThatIsOffSendsNothing() {
         off("AUTO_KEYSTONE", v -> g.autoKst());
@@ -120,7 +135,8 @@ public final class AidlGuardTest {
         ReflectionHelpers.setField(AidlFeatures.F.DIGITAL_ZOOM, "offByModel", false);
         off("COLOR_TEMP", v -> g.setColorTemp(0));
         off("KEYSTONE_RESET", v -> g.resetKeystoneStock());
-        off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());
+        off("MANUAL_KEYSTONE", v -> g.checkKeystonePoints(KstPoint.fullFrame()));
+        off("MANUAL_KEYSTONE", v -> g.applyKeystonePoints(KstPoint.fullFrame()));
         off("ROTATION", v -> g2.getScreenRotation());
         off("ROTATION", v -> g2.rotateScreen(true, 1f));
     }

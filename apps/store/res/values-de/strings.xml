@@ -6,6 +6,8 @@
     <string name="store_offline">Keine Verbindung zum Lumen-Server. Die Liste ist die zuletzt empfangene.</string>
     <string name="store_offline_none">Keine Verbindung zum Lumen-Server</string>
     <string name="store_bad">Die Modulliste vom Server hat die Signaturprüfung nicht bestanden und wird nicht verwendet.</string>
+    <string name="store_stick">Diese Liste stammt vom USB-Stick, nicht vom Lumen-Server.</string>
+    <string name="store_stick_bad">Die Liste auf dem USB-Stick ist beschädigt oder veraltet und wird nicht verwendet.</string>
     <string name="store_empty">Für diesen Projektor gibt es noch keine Module</string>
     <string name="store_state_update">Auf %1$s aktualisieren</string>
     <string name="store_state_refused">Eine andere App nutzt diesen Namen, sie bleibt unberührt</string>
@@ -57,6 +59,7 @@
     <string name="store_sec_next">Wie es weitergeht</string>
     <string name="store_fact_needs">Benötigt</string>
     <string name="store_fact_needs_value">Lumen OS %1$s oder neuer</string>
+    <string name="store_fact_file">Datei</string>
     <string name="store_fact_author">Autor</string>
     <string name="store_fact_signature">Signatur</string>
     <string name="store_fact_signed">Lumen, geprüft</string>
@@ -72,6 +75,8 @@
     <string name="store_step_checked">Lumen-Signatur geprüft</string>
     <string name="store_step_install">Installation</string>
     <string name="store_step_row">Menüzeile</string>
+    <string name="store_why_stick">%1$s fehlt auf dem USB-Stick oder ist beschädigt, und der Lumen-Server ist nicht erreichbar.</string>
+    <string name="store_why_space">Auf dem Projektor ist nicht genug freier Platz für diese Datei.</string>
     <string name="store_why_check">Die Datei hat die Prüfung der Lumen-Signatur nicht bestanden.</string>
     <string name="store_why_install">Android hat es nicht installiert.</string>
     <string name="store_why_remove">Android hat es nicht entfernt.</string>

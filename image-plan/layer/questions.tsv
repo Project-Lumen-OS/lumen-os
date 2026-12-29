@@ -26,7 +26,9 @@ image-asked	rs30	*	1
 image-asked	x50	*	2
 image-asked	z9x	*	2
 input-word	hb	ota	1
+keystone	hb	*	1
 keystone	play6	*	1
+keystone	rs30	*	1
 model-props	hb	*	1
 model-props	z9x	*	1
 module-file	hb	*	1

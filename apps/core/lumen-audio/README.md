@@ -1,7 +1,8 @@
 # lumen-audio
 
 The sound of every Lumen projector: which output plays, what the menus say about it, Bluetooth, the soundbar, the power-on sound. Android's own calls only: what the
-audio firmware of a maker has to be told is a module of that maker ([xgimi-audio](../../../vendors/xgimi/modules/xgimi-audio/README.md)).
+audio firmware of a maker has to be told is a module of that maker ([xgimi-audio](../../../vendors/xgimi/modules/xgimi-audio/README.md)), and the volume that the chip keeps for each output is
+[lumen-chip-volume](../lumen-chip-volume/README.md).
 
 - `SoundOutput` (Android) owns the sound output: the user's choice and the audio format, the preferred media device, and what
   the menus show (`state()`, an `OutputState`: chosen, where media plays now, the row to mark, the outputs to offer, the

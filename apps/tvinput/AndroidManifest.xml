@@ -89,9 +89,9 @@
              without this mark shows its banner, then the card stands aside for HDMI steps. -->
         <meta-data android:name="org.lumen.tvinput.source_key_quiet" android:value="true" />
 
-        <!-- One hardware TIS for every TvInputHardwareInfo of type HDMI reported by the vendor
-             TV input HAL (deviceId == portId == 1 / 2). Input ids:
-             org.lumen.tvinput/.HdmiInputService/HW1 and .../HW2 -->
+        <!-- One hardware TIS for the HDMI ports reported by the vendor TV input HAL. Input ids:
+             org.lumen.tvinput/.HdmiInputService/HW and the number of the device there, HW1 and HW2 with
+             XGIMI, HW5 and HW6 with JMGO -->
         <service
             android:name=".HdmiInputService"
             android:label="@string/service_label"

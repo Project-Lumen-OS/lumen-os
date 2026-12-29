@@ -20,17 +20,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Our HDMI inputs as the TV input framework lists them (org.lumen.tvinput's port inputs "HW&lt;port&gt;", CEC devices as
+ * Our HDMI inputs as the TV input framework lists them (org.lumen.tvinput's port inputs, CEC devices as
  * child inputs), like the stock jumpToHdmi reads them: type HDMI without a parent, keyed by port, CONNECTED or not.
  * Plus the names of the port and of the device on it, as Lumen Home and the menu show them (HdmiPort). Any thread, never throws.
  */
 final class SourceInputs {
     static final String TVINPUT_PKG = "org.lumen.tvinput";
-    private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
 
     /** Port -> input id, ascending. */
     final TreeMap<Integer, String> ids = new TreeMap<>();
@@ -117,7 +114,6 @@ final class SourceInputs {
     private static int port(TvInputInfo i) {
         if (i == null || i.getId() == null || i.getServiceInfo() == null
                 || !TVINPUT_PKG.equals(i.getServiceInfo().packageName)) return -1;
-        Matcher m = HW.matcher(i.getId());
-        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+        return HdmiPorts.portOf(i);
     }
 }

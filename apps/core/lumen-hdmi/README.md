@@ -34,6 +34,11 @@ from the others.
 - `HdmiRelink` (Android): the cable replug made by the projector. While an HDMI port is shown, the vendor signal
   status is read every 2 s; after 10 s without a picture while a CEC source behind the port has reported power on
   for 10 s too, one EDID flip (the other stock version, the user's again 2 s later), one per session, three per boot.
+  The same reads tell the HDMI app when nothing comes from the source (status 1 for 8 s, `HdmiPorts.tellSignal`): its session then has
+  no video although the stream is open, and the viewer shows "No signal" (`HdmiSession`). Status 2 or 3, a read that failed and a sleep take it back at
+  once, and the HDMI app forgets it after 7 s without a new word. The first of these words in a session also has the receiver look at its ports once
+  (`onNoSignal`, lumen-signal `SignalPanel.onNoSignal`), for the problem report. So does the first one 8 s after the cable came in (`TvEvents.HOT_PLUG`) and
+  8 s after the EDID version of the input changed (read with the status while nothing comes): what was seen before says nothing about either.
 - `EdidFlip` (plain Java): the flip and the way back. The vendor keeps the version of each input for good, and the original
   system of the projector reads the same one. Its two calls name no input, they mean the one on the window, and with an app
   there they answer all the same (a constant, or a slot that belongs to no input). So the user's version is saved with
@@ -56,7 +61,8 @@ from the others.
   HB: `Hal.readNow`, MT9681 projectors: `Mt9681RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
   XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys.
 
-The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. The Z9X / HB
+The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. There a source
+that sends nothing is still a black picture. The Z9X / HB
 GmpfGameHal.link asks `HdmiLink.gameReady` before the game mode starts by itself.
 
 Tests: `./gradlew :lumen-hdmi:check` (docs/TESTING.md), the recorded sessions and CEC traces are in `test/fixtures`.

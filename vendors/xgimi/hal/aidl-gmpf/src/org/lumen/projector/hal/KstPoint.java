@@ -45,7 +45,7 @@ public final class KstPoint extends Corners {
     /** Raw summary of the read set (kstMode + points), null otherwise. */
     private String raw;
 
-    /** 16, 64 and 15 count on the DLP panel of 3840 x 2160, or in the 1920 x 1080 of the interface where the display processor bends the picture. */
+    /** 16, 64 and 15 count on the DLP panel of 3840 x 2160, or in the 1920 x 1080 of the interface where SurfaceFlinger bends the picture. */
     public KstPoint() { this(AidlFeatures.on(AidlFeatures.F.KEYSTONE_4K) ? 2 : 1); }
 
     private KstPoint(int scale) { super(1920 * scale, 1080 * scale, 1920 * scale - 1, 1080 * scale - 1); }

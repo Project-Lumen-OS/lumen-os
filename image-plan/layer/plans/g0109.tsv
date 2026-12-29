@@ -1,7 +1,7 @@
 layer-plan	2
 model	g0109
 recipe	rs30
-base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
+base	arm32	8a801e4cea4ceee0fb678613b5fb744b63b42877b0d753451f9e0047620a269d	897afa91d50337733dc47a6d631bf0d839f42b9c77d67b6b559b62e7e3e3ac38
 flag	liveonly
 flag	xgimi
 word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
@@ -44,6 +44,7 @@ file	-	etc/init/lumen_core_watch.rc	platform/image/lumen_core_watch.rc	-	0644	0	
 file	-	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0755	0	0	u:object_r:system_file:s0
+check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 edit	unpack	apex	-	-	-	-	-	-
 file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_kmod.sh	platform/image/lumen_kmod.sh	-	0755	0	0	u:object_r:system_file:s0

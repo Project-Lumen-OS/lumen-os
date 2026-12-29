@@ -32,6 +32,7 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.Stay;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Curves;
@@ -59,7 +60,8 @@ import java.util.List;
  * focus map (MenuLayout.move, RIGHT on the last cell opens its popup); in a popup UP / DOWN move between rows, LEFT
  * closes it (unless the row steps with LEFT / RIGHT), BACK goes up one level. All settings: UP / DOWN on the rail
  * change the category, RIGHT or OK go into the list, LEFT or BACK in the list go back to the rail, LEFT or BACK on
- * the rail close All settings.
+ * the rail close All settings. The user can have LEFT and RIGHT change a value only after OK (MenuLook): then they lead out of a
+ * slider and a choice too, until OK opens the picture strip on it or takes it ({@link #steps}).
  */
 final class MenuView extends Panel {
     private static final String TAG = "LumenPanel";
@@ -155,6 +157,12 @@ final class MenuView extends Panel {
 
     /** The menu sits on the right side (MenuLook, read when the view is built). */
     private boolean right;
+
+    /** LEFT and RIGHT change a value only after OK (MenuLook, read when the view is built). */
+    private boolean afterOk;
+    /** The slider or the choice that OK has taken then, null: none. It is marked as activated, which MenuRowFrame draws. */
+    private View taken;
+    private long okDown = -1;
 
     /** A child placed {@code design} px in from the menu's side: the left edge, or the right one (MenuLook). */
     private void side(FrameLayout.LayoutParams lp, float design) {
@@ -347,6 +355,7 @@ final class MenuView extends Panel {
     protected View onCreateView(Context c) {
         ctx = c;
         right = MenuLookPrefs.right(c);
+        afterOk = MenuLookPrefs.afterOk(c);
         root = new FrameLayout(c);
         root.setClipChildren(false);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -445,6 +454,7 @@ final class MenuView extends Panel {
         main.removeCallbacks(tick);
         if (root != null) root.getViewTreeObserver().removeOnGlobalFocusChangeListener(focusWatch);
         clearAccent();
+        take(null);                                              // the next window has the same rows
         Page cur = stack.peek();
         if (cur != null) cur.hidden();
         if (popup != null) popup.clear();
@@ -467,8 +477,9 @@ final class MenuView extends Panel {
             Log.w(TAG, "key: " + t);
         }
         Arrow dir = Arrow.of(ev.getKeyCode());
-        if (dir == null) return false;
+        if (dir == null) return takes(ev);
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, first = down && ev.getRepeatCount() == 0;
+        if (down && !dir.sideways()) take(null);
         Arrow pane = dir.toward(right);                          // between the panes a mirrored menu swaps LEFT / RIGHT
         switch (shows()) {
             case BAR: return !dir.sideways();                     // LEFT / RIGHT go to the slider
@@ -504,8 +515,40 @@ final class MenuView extends Panel {
         return true;
     }
 
-    private static boolean stepsItself(View f) {
-        return f instanceof ChoiceRow || f instanceof SliderRow || f instanceof EqBandsRow;
+    /** The equalizer keeps LEFT and RIGHT always: they go from band to band and change nothing. */
+    private boolean stepsItself(View f) {
+        return f instanceof EqBandsRow || (f instanceof ChoiceRow || f instanceof SliderRow) && steps(f);
+    }
+
+    /** LEFT and RIGHT change the value of {@code row} now: always, or only in the picture strip, on the card and on the row that OK has taken. */
+    boolean steps(View row) { return !afterOk || strip != null || stack.size() <= 1 || row == taken; }
+
+    /**
+     * After OK: OK takes a slider or a choice that has no strip and no list, and OK or BACK let it go again. What the row itself does on OK
+     * (the sleep timer starts) comes with the OK that lets it go. True: the key was that. A press counts when it began here, as everywhere.
+     */
+    private boolean takes(KeyEvent ev) {
+        if (!afterOk || shows() != Shows.POPUP && shows() != Shows.ALL_SETTINGS) return false;
+        int k = ev.getKeyCode();
+        View f = root.findFocus();
+        boolean ok = KeySound.isOk(k), held = f != null && f == taken;
+        if (ok ? !AdjustMode.adjustableKind(f) || !((Row) f).isRowEnabled() : !held || k != KeyEvent.KEYCODE_BACK && k != KeyEvent.KEYCODE_ESCAPE) return false;
+        if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+            if (ev.getRepeatCount() == 0) okDown = ev.getDownTime();
+            return true;
+        }
+        boolean ours = okDown == ev.getDownTime() && !ev.isCanceled();
+        okDown = -1;
+        if (ours) take(held ? null : f);
+        if (ours && held && ok) ((Row) f).activate();
+        return true;
+    }
+
+    private void take(View row) {
+        if (taken == row) return;
+        if (taken != null) taken.setActivated(false);
+        taken = row;
+        if (row != null) row.setActivated(true);
     }
 
     /** All settings: UP / DOWN go along the rail or the list, RIGHT into the list, LEFT out of it and off the rail. */
@@ -607,6 +650,7 @@ final class MenuView extends Panel {
         Page top = stack.peek();
         Shows now = shows();
         if (now != Shows.SHEET) hideSheet();
+        if (direction != 0) take(null);                          // another page; the same one drawn anew leaves the row with the user
         switch (now) {
             case BAR, CARD -> renderCard(top);
             case POPUP -> renderPopup(top, direction);

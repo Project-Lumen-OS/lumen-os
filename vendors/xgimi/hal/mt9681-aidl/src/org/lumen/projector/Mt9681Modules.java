@@ -49,6 +49,7 @@ import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.DvBlackFamily;
 import org.lumen.projector.modules.EarcPcm;
+import org.lumen.projector.modules.FanFamily;
 import org.lumen.projector.modules.Mt9681Core;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.CustomPictures;
@@ -155,7 +156,10 @@ public final class Mt9681Modules implements ProjectorModules {
         })));
         s.add(ModuleStep.of("Mt9681Peq", () -> Mt9681Peq.install(app)));
         s.add(CommonSteps.bootSound(app));
-        s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new Mt9681RelinkHost())));
+        s.add(ModuleStep.of("HdmiRelink", () -> {
+            HdmiRelink.install(app, new Mt9681RelinkHost());
+            HdmiRelink.onNoSignal(SignalPanel::onNoSignal);               // the receiver's own look at it, for the problem report
+        }));
         // Core API 8: the CEC history and the inputs' EDID, read only
         s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));
         s.add(ModuleStep.of("HdmiAudio", () -> HdmiAudio.install(app, Mt9681RelinkHost.audioSource())));
@@ -166,6 +170,8 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("Mt9681Parts", () -> Mt9681Parts.start(app)));
         s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
         s.add(ModuleStep.of("About", Mt9681Modules::about));
+        // the steps of the fans for a Store module, on the models whose stock has them
+        s.add(ModuleStep.of("FanFamily", () -> FanFamily.install(app)));
         s.add(CommonSteps.lumenCore(app));
         // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock UI is a
         // 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)

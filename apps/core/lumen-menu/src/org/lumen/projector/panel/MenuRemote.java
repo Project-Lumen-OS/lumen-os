@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * The projector for callers without a screen (Lumen Core with the Store modules and the network API): the {@link FeatureStore}
@@ -61,6 +62,7 @@ public final class MenuRemote implements Projector {
     static final String HOME = "home", HDMI = "hdmi", WHY = "netapi";
     /** The reason of a refusal: the projector asks for the password of the child lock, and the input opens after the right one. */
     static final String CHILD_LOCK = "child_lock";
+    private static final List<String> SHIFTS = List.of(ProjectorFeatures.LensSteps.SHIFT, ProjectorFeatures.LensSteps.SHIFT_FINE);
 
     private final Context app;
     private final FeatureStore store;
@@ -364,7 +366,7 @@ public final class MenuRemote implements Projector {
 
     /**
      * The motors the adapter steps whose screen row the menu offers on this unit: the focus with manual focus, the zoom
-     * with the zoom screen, the lens shift with the zoom or the screen displacement row (the family puts its shift
+     * with the zoom screen, the lens shift, also in small steps, with the zoom or the screen displacement row (the family puts its shift
      * page on one of them).
      */
     @Override public java.util.Set<String> lensMotors() {
@@ -374,7 +376,7 @@ public final class MenuRemote implements Projector {
         for (String m : st.lensMotors()) {
             boolean row = ProjectorFeatures.LensSteps.FOCUS.equals(m) ? has(FeatureId.FOCUS_MANUAL)
                     : ProjectorFeatures.LensSteps.ZOOM.equals(m) ? has(FeatureId.ZOOM)
-                    : ProjectorFeatures.LensSteps.SHIFT.equals(m) && (has(FeatureId.ZOOM) || has(FeatureId.ZOOM_MOVE));
+                    : SHIFTS.contains(m) && (has(FeatureId.ZOOM) || has(FeatureId.ZOOM_MOVE));
             if (row) out.add(m);
         }
         return out;
@@ -384,16 +386,37 @@ public final class MenuRemote implements Projector {
     @Override public Outcome lensStep(String motor, String dir, int steps) {
         ProjectorFeatures.LensSteps st = steps();
         if (st == null || !lensMotors().contains(motor)) return Outcome.FAILED;
-        return moved(st.lensStep(motor, dir, steps));
+        return moved(() -> st.lensStep(motor, dir, steps));
     }
 
     /** The move on this (the API's move) thread, blocking until the vendor answered; whoever shows the values reads again. */
     @Override public Outcome lensRecall(int id) {
         ProjectorFeatures.LensPositions l = lens();
-        return l == null ? Outcome.FAILED : moved(l.lensRecall(id));
+        return l == null ? Outcome.FAILED : moved(() -> l.lensRecall(id));
     }
 
-    private Outcome moved(ProjectorFeatures.Result r) {
+    // ------------------------------------------------------------------ the four corners of the picture
+
+    /** The adapter's corners where the menu offers the manual keystone on this unit, else null. */
+    private ProjectorFeatures.CornerMoves cornerMoves() { return has(FeatureId.KEYSTONE_MANUAL) ? dev.corners() : null; }
+
+    @Override public boolean hasCorners() { return cornerMoves() != null; }
+
+    @Override public Corners corners() {
+        ProjectorFeatures.CornerMoves c = cornerMoves();
+        return c == null ? null : c.corners();
+    }
+
+    @Override public Outcome cornerStep(String corner, String dir, int steps) {
+        ProjectorFeatures.CornerMoves c = cornerMoves();
+        return c == null ? Outcome.FAILED : moved(() -> c.cornerStep(corner, dir, steps));
+    }
+
+    /** Whoever asks: nothing moves while the projector says that it may not ({@link #lensBusy}). */
+    private Outcome moved(Supplier<ProjectorFeatures.Result> move) {
+        String why = lensBusy();
+        if (why != null) return Outcome.refused(why);
+        ProjectorFeatures.Result r = move.get();
         if (r == null) return Outcome.FAILED;
         if (r.kind == ResultKind.DONE) main.post(store::refresh);
         switch (r.kind) {

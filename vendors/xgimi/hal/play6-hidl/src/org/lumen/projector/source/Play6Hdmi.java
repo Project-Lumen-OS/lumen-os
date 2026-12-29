@@ -10,6 +10,7 @@ import android.media.tv.TvInputManager;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.chipvolume.StockVolume;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.SourceFollow;
 import org.lumen.projector.Hal;
@@ -18,7 +19,6 @@ import org.lumen.projector.game.Play6Game;
 import org.lumen.projector.hal.AspectRatio;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.power.PowerActions;
-import org.lumen.xgimi.audio.StockVolume;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

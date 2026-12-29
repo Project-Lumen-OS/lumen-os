@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
-//                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
+//                    a projector that refuses, loses or changes them; CornerStepsTest: one corner without its card, for the network API; NetworkStepsTest: its gate, and the eye protection in the middle of a move; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
 //                    its screen; LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the
 //                    vendor; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
 //                    the zoom, and where the picture stands; LevelAnglesTest: when the level angles are read
@@ -11,8 +11,8 @@
 //                    AkRunTest: an auto keystone whose screen the user has hidden; EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
 //                    StrPrepareTest: one deep sleep after the other
 //                    LayerSetTest: which layers lie over the video while something covers it
-//                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu and for
-//                    older images
+//                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu, the first
+//                    setup and older images
 //                    PartsTest: the optional parts that the recipe of a family takes are the ones that its class Parts names
 //                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
 //                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
@@ -71,7 +71,7 @@ val manifests = lumen.manifests()
 val ofModels = lumen.models()
 tasks.named<Test>("test") {
     lumen.readsTree(this,
-        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
+        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml", "apps/setup/AndroidManifest.xml",
         "devices/g0058/apps/updater/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src")
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.manifests", manifests)

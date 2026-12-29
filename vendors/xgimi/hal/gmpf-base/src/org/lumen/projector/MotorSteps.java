@@ -5,7 +5,7 @@ import android.content.Context;
 
 import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures;
-import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.host.KeyActions;
 
 import java.util.Collections;
@@ -24,9 +24,6 @@ public final class MotorSteps {
     /** The motors these families step: the focus. */
     public static final Set<String> MOTORS = Collections.singleton(ProjectorFeatures.LensSteps.FOCUS);
 
-    /** A screen of the app or an auto keystone has the motors. */
-    public static String busy() { return GeometryOwner.taken() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null; }
-
     /** The stock direction of a focus step (stock LEFT 1 = nearer, RIGHT 0 = farther), -1 for any other word. */
     static int focusDir(String dir) {
         return ProjectorFeatures.LensSteps.NEAR.equals(dir) ? 1 : ProjectorFeatures.LensSteps.FAR.equals(dir) ? 0 : -1;
@@ -39,21 +36,21 @@ public final class MotorSteps {
         final Context app = ctx.getApplicationContext();
         KeyActions keys = Family.keys();
         if (keys.focusStepRefused(app, false)) return ProjectorFeatures.Result.notReady();   // no notice off the main thread
-        final Object run = new Object();
-        if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
-            return ProjectorFeatures.Result.refused(ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
-        }
-        try {
-            int n = LensPulse.run(new LensPulse.Motor() {
-                @Override public void start() { keys.focusStep(app, d, true); }
+        return NetworkSteps.run(app, may -> {
+            try {
+                int n = LensPulse.run(new LensPulse.Motor() {
+                    @Override public boolean start() {
+                        if (!may.getAsBoolean()) return false;
+                        keys.focusStep(app, d, true);
+                        return true;
+                    }
 
-                @Override public void stop() { keys.motorStop(app); }
-            }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);
-            return n == steps ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);
-        } catch (Exception e) {
-            return ProjectorFeatures.Result.failed(null);
-        } finally {
-            GeometryOwner.closed(run);
-        }
+                    @Override public void stop() { keys.motorStop(app); }
+                }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);
+                return n == steps ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);
+            } catch (Exception e) {
+                return ProjectorFeatures.Result.failed(null);
+            }
+        });
     }
 }

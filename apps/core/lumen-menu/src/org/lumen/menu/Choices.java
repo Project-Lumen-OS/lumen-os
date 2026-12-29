@@ -93,6 +93,7 @@ public enum Choices implements Fact {
 
     SIDES(option("left", R.string.lumen_m_menu_left), option("right", R.string.lumen_m_menu_right)),
     DENSITIES(option("normal", R.string.lumen_m_menu_normal), option("compact", R.string.lumen_m_menu_compact)),
+    ARROWS(option("at_once", R.string.lumen_m_menu_arrows_at_once), option("after_ok", R.string.lumen_m_menu_arrows_after_ok)),
     REFRESH(option("normal", R.string.lumen_m_signal_refresh_normal), option("fast", R.string.lumen_m_signal_refresh_fast)),
     ANIMATIONS(REFRESH, option("off", R.string.lumen_m_panel_off)),
     POWER_KEY(option("power_menu", R.string.lumen_m_power_key_menu), option("sleep", R.string.lumen_m_power_key_sleep)),

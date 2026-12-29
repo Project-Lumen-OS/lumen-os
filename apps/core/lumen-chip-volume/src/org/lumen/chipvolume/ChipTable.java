@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.xgimi.audio;
+package org.lumen.chipvolume;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,13 +8,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A model's chip volume table: which outputs the vendor DSP attenuates, with which HAL key, and the vendor path of each
- * output. Data only, one file per model (devices/&lt;code&gt;/audio/chip_volume.tsv, shipped as the app asset
- * lumen_audio/chip_volume.tsv), read from that model's stock AudioService.setDspVolumesToHal and the stock
- * libxgimiaudiopolicy threadInit path table. Plain Java, host tested. Lines ('#' starts a comment):
+ * A model's chip volume table: which outputs the vendor's audio HAL attenuates and with which key, and the vendor's path of each output. Data only: audio/chip_volume.tsv of the model or
+ * of its family, shipped as the app asset lumen_audio/chip_volume.tsv and read out of that stock. Plain Java, host tested. Lines ('#' starts a comment):
  * <pre>
- *   out    TYPE  KEY|-  DEVICE|-  PATH|-   an AudioDeviceInfo type, its HAL key (- none), ";device=" id, MediaPath
- *   path   PATH                            the path of every type the table does not list (stock: the speaker)
+ *   out    TYPE  KEY|-  DEVICE|-  PATH|-   an AudioDeviceInfo type, its HAL key (- none), ";device=" id, vendor path (- none)
+ *   path   PATH                            the path of every type the table does not list
  *   fixed  TYPE                            a fixed volume output (AudioService FIXED behaviour, stock device list)
  *   levels after-end                       the HAL takes a level only for its current sink: send it after switch_end
  * </pre>
@@ -37,14 +35,14 @@ public final class ChipTable {
 
     /** A table without rows: nothing is owned, every output keeps Android's volume (a model without the asset). */
     public static ChipTable empty() {
-        return new ChipTable(new ArrayList<>(), MediaPath.SPEAKER, new int[0], false);
+        return new ChipTable(new ArrayList<>(), ChipKey.SPEAKER_PATH, new int[0], false);
     }
 
     /** Parses the table text. Throws IllegalArgumentException naming the bad line. */
     public static ChipTable parse(String text) {
         List<ChipKey> rows = new ArrayList<>();
         List<Integer> fixed = new ArrayList<>();
-        int defaultPath = MediaPath.NONE;
+        int defaultPath = ChipKey.NO_PATH;
         boolean after = false;
         String[] lines = text == null ? new String[0] : text.split("\n");
         for (int i = 0; i < lines.length; i++) {
@@ -60,7 +58,7 @@ public final class ChipTable {
                         need(f, 5);
                         rows.add(new ChipKey(Integer.parseInt(f[1]), dash(f[2]) ? null : f[2],
                                 dash(f[3]) ? ChipKey.NO_DEVICE : Integer.parseInt(f[3]),
-                                dash(f[4]) ? MediaPath.NONE : Integer.parseInt(f[4])));
+                                dash(f[4]) ? ChipKey.NO_PATH : Integer.parseInt(f[4])));
                         break;
                     case "path":
                         need(f, 2);

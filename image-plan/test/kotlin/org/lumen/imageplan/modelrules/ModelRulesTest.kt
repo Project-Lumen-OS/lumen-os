@@ -318,6 +318,26 @@ class ModelRulesTest {
         named("[wallcolor] camera is not of the CameraType 6", change = with(FACTS, "camera_type\t5", "camera_type\t6"))
     }
 
+    /** The Z6X Pro took every corner and its menu did not move: its vendor leaves the interface to SurfaceFlinger, and its base had no patch for that. */
+    @Test fun keystoneThatTheBaseHasToDraw() {
+        val menu = "$ONE/menu.json"
+        val shown = with(menu, "\"zoom\": {}", "\"zoom\": {}, \"keystone.manual\": {}, \"zoom.digital\": {}") + second("keystone.manual", "zoom.digital")
+        val away = with(menu, "\"game_menu\"", "\"off\": {\"keystone.manual zoom.digital\": {\"state\": \"adapter\", \"why\": \"the base does not bend\"}}, \"game_menu\"") + second("keystone.manual", "zoom.digital")
+        val absent = with(menu, "\"game_menu\"", "\"off\": {\"keystone.manual zoom.digital\": \"no page\"}, \"game_menu\"") + second("keystone.manual", "zoom.digital")
+        val vendor = with(FACTS, "hw\tcamera_type", "hw\tkeystone\tSurfaceFlinger\tkstAdjust.ini\nhw\tcamera_type") + with("$ONE/model.toml", "budget = ", "base = 'b'\nbudget = ")
+        fun base(vararg patches: String) = vendor + ("image-plan/bases/b/sources.tsv" to (listOf("name\trevision", "patch/bt/1.patch\t0") + patches.map { "patch/$it\t0" }).joinToString("\n") + "\n")
+        val (bare, patched) = base() to base("sf/1.patch")
+        named("o0001: the row keystone.manual is there, and its base b does not bend the picture", "o0001: the row zoom.digital is there, and its base b does not bend", change = shown + bare)
+        named("o0001: the row keystone.manual is off, and its base b bends the picture", "o0001: the row zoom.digital is off, and its base b bends", change = away + patched)
+        for (good in listOf(shown + patched, away + bare, absent + patched, absent + bare)) named(change = good)
+        // What takes corners away stays on every base: those of the stock bend the video.
+        val back = arrayOf("keystone.restore", "keystone.realtime", "keystone.on_power")
+        named(change = with(menu, "\"zoom\": {}", "\"zoom\": {}" + back.joinToString("") { ", \"$it\": {}" }) + second(*back) + bare)
+        // A chip or the HWC bends the picture of the others, whatever their base has.
+        named(change = shown + with("$ONE/model.toml", "budget = ", "base = 'b'\nbudget = "))
+        named("image-plan/bases/b/sources.tsv: no such file", change = shown + vendor)
+    }
+
     @Test fun settingsOfTheStockAgainstThoseOfTheFirstModel() {
         val more = "diff\tzoom_and_shift\tstock only\tx\ndiff\timage_ai\tZ9X only\tx\n"
         fun tree(rows: String) = with(FACTS, "tree\tabsent", rows + "tree\tabsent")

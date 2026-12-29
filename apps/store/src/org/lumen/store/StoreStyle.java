@@ -87,7 +87,7 @@ final class StoreStyle {
     static final TextStyle HERO = Theme.Text.STORE_HERO, HERO_BY = Theme.Text.STORE_META;
     static final int BUTTONS_Y = 320, BUTTON_H = 76, BUTTON_GAP = Theme.Space.ITEM_GAP;
     static final float BUTTON_ZOOM = 1.2f; // theme: the page's buttons against those of a card
-    static final int RULE_Y = 428, RULE_H = 2, COLS_Y = 452, COLS_Y_STEPS = 480, COL_W = 560,
+    static final int RULE_Y = 428, RULE_H = 2, COLS_Y = 452, COLS_Y_STEPS = 480, COLS_Y_FAILED = 524, COL_W = 560,
             COL_GAP = Theme.Space.ITEM_GAP_STORE_COLUMNS, SECTION_GAP = Theme.Space.TEXT_GAP, BOTTOM = Theme.Space.SAFE;
     static final TextStyle SECTION = Theme.Text.BODY_STRONG, LIST = Theme.Text.STORE_LIST, FACT = Theme.Text.STORE_STATE;
     static final int BULLET = 9, BULLET_TOP = 13, BULLET_PAD = Theme.Space.ICON_GAP, BULLET_GAP = Theme.Space.SECTION_GAP,

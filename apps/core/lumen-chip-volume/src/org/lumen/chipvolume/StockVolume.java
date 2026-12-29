@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.xgimi.audio;
+package org.lumen.chipvolume;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -23,20 +23,21 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The stock volume split, one implementation for every model (data: the model's ChipTable).
+ * The stock volume split, one implementation for every maker and model (data: the model's ChipTable).
  *
- * Stock XGIMI AudioService (Z9X V6.15.62 VolumeStreamState.setDspVolumes / setDspVolumesToHal, the same code in the HB
- * G0130, X50 G0111, RS30 G0155 and Titan H0062 services.jar, the Android 11 form on the Play 6) pins Android's index of
- * every stream on every device to the maximum, so the mixer and the offload stream gain stay at 0 dB, and sends the
- * music index of each device to the vendor DSP with that device's key (spk_volume, headphone_volume,
- * bluetooth_volume, usb_volume, xgimi_pcm_volume), on every index or mute change, at boot and after an audio server
- * restart. The user's volume is applied once, after the Dolby chain, for every source alike (Android PCM, compressed
- * offload, the HDMI input). Here:
+ * The audio HAL of MediaTek keeps the level of each output and takes it with a key of its own (spk_volume, headphone_volume, bluetooth_volume, usb_volume). Android knows nothing of it, so each
+ * stock has something in the system partition that sends the music index of each device there, on every index or mute change, at boot and after an audio server restart, and keeps Android's own
+ * mixer and the gain of an offload stream at 0 dB:
+ *  - XGIMI in its AudioService (Z9X V6.15.62 VolumeStreamState.setDspVolumes / setDspVolumesToHal, the same code in the HB G0130, X50 G0111, RS30 G0155 and Titan H0062 services.jar, the
+ *    Android 11 form on the Play 6), with xgimi_pcm_volume beside it;
+ *  - JMGO in the policy manager of MediaTek (libaudiopolicymanagercustom.so, MAudioPolicyManager: checkAndSetMasterVolume sends the key, computeVolume says 0 dB for music and system).
+ * The user's volume is applied once, after the Dolby chain, for every source alike (Android PCM, compressed offload, the HDMI input). Without it the HAL stays where the audio server put it at
+ * its start, at full on JMGO, and what Android's mixer does not lower plays at full level whatever the volume bar says. Here:
  *  - every output with a key gets AudioService's absolute volume behaviour (DspOwned): Android at 0 dB on it for every
  *    stream, the UI clicks included, the index still moving with the keys;
  *  - each output's OWN music index (AudioDeviceVolumeManager.getDeviceVolume) goes to its key: at process start, at
  *    boot, after an audio server restart, on every music volume or mute change (unchanged slots skipped);
- *  - {@link #store} sends the levels of a path again right before its switch_end (PathSwitch: the HAL restores the
+ *  - {@link #store} sends the levels of a path again right before its switch_end (PathSwitch of xgimi-audio: the HAL restores the
  *    stored level of the new sink, it starts at 0 after adev_open);
  *  - the fixed volume outputs of the table get AudioService's fixed behaviour (stock device list).
  * Needs MODIFY_AUDIO_ROUTING and MODIFY_AUDIO_SETTINGS (every projector app has both). Log tag LumenChipVol.
@@ -78,9 +79,9 @@ public final class StockVolume {
     }
 
     /**
-     * Once per process (any thread): the split on, the levels sent, the volume and audio server listeners. All of it on lumen-chipvol: it is a
+     * Once per process (any thread): the levels sent, the split on, the volume and audio server listeners. All of it on lumen-chipvol: it is a
      * question to AudioService for every stream of every output, at a moment of the boot when that service is busy, and the app starts its parts
-     * on its main thread.
+     * on its main thread. The levels go first: a HAL that starts at full would play loud between the two.
      */
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
@@ -90,8 +91,9 @@ public final class StockVolume {
         HandlerThread th = new HandlerThread("lumen-chipvol");
         th.start();
         sH = new Handler(th.getLooper());
-        sH.post(() -> follow(app, t));
         sH.post(() -> sync("process start", true));
+        sH.post(() -> follow(app, t));
+        sH.post(() -> sync("followed", false));
     }
 
     /** lumen-chipvol: what AudioService has not taken yet. */
@@ -139,8 +141,8 @@ public final class StockVolume {
     /** BOOT_COMPLETED: every level again (the HAL may have been reopened since the process started). */
     public static void onBootCompleted(Context ctx) {
         install(ctx);
-        sH.post(() -> split(sApp, table(sApp), "boot completed"));
         sH.post(() -> sync("boot completed", true));
+        sH.post(() -> split(sApp, table(sApp), "boot completed"));
     }
 
     /** {@code r} after the audio server came back, once the levels are in the HAL again (PathSwitch: the sink again). */

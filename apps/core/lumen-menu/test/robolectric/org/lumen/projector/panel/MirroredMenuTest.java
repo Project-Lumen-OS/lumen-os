@@ -24,6 +24,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.Palette;
@@ -299,5 +300,63 @@ public final class MirroredMenuTest {
             if (arabic) assertWithMessage("the left arrow wakes: " + first + ", " + last).that(first).isGreaterThan(last + 9);
             else assertWithMessage("the right arrow fades: " + first + ", " + last).that(last).isGreaterThan(first + 9);
         }
+    }
+
+    /** With the arrows after OK the way out of a value is the one of the panes: RIGHT, where the menu is on the right. */
+    @Test
+    public void afterOkTheWayOutIsOnTheSideOfTheRail() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        for (String side : new String[] {"left", "right"}) {
+            if (screen != null) screen.close();
+            assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_SIDE, side)).isTrue();
+            start();
+            int out = side.equals("right") ? RIGHT : LEFT, in = side.equals("right") ? LEFT : RIGHT;
+            screen.settings(MenuSpec.PICTURE, "picture.memc");
+            screen.press(in);
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side).that(screen.row("picture.memc").isFocused()).isTrue();
+            screen.press(out);
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side + ": to the rail").that(all().inList(screen.root().findFocus())).isFalse();
+            assertWithMessage(side).that(device.sent).isEmpty();
+            screen.press(in);
+            assertWithMessage(side + ": back into the list").that(all().inList(screen.root().findFocus())).isTrue();
+            assertWithMessage(side).that(screen.row("picture.memc").requestFocus()).isTrue();
+            screen.press(MenuOnScreen.OK);
+            assertWithMessage(side + ": the strip").that(MenuOnScreen.all(screen.root(), AdjustStrip.class)).hasSize(1);
+            screen.press(RIGHT);                                 // in the strip RIGHT is more on either side
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side).that(device.sent).containsExactly("picture.memc=low");
+            screen.press(MenuOnScreen.BACK);
+        }
+    }
+
+    /** After OK the arrows of a choice wake when it is taken: until then they would promise what they do not do. */
+    @Test
+    public void afterOkTheArrowsOfAChoiceWakeWhenItIsTaken() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        start();
+        screen.settings(MenuSpec.PICTURE, "picture.memc");
+        int asleep = brightFromTheEnd(false);
+        screen.row("picture.memc").setActivated(true);
+        MenuOnScreen.idle(100);
+        assertThat(asleep).isGreaterThan(brightFromTheEnd(false) + 9);
+    }
+
+    /** A choice of a kind of its own (the ambient speaker of the Play 6, the sleep timer) is drawn as every other one and shows that it is taken. */
+    @Test
+    public void afterOkTheArrowsOfAChoiceOfAnotherKindWakeToo() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        start();
+        ChoiceRow plain = new ChoiceRow(app, "Level", new CharSequence[] {"1", "2", "3"}, null);
+        ChoiceRow other = new ChoiceRow(app, "Level", new CharSequence[] {"1", "2", "3"}, null) { };
+        MenuRowFrame shared = new MenuRowFrame(app, plain.setSelected(1), MenuRowFrame.LIST), own = new MenuRowFrame(app, other.setSelected(1), MenuRowFrame.LIST);
+        Drawn asleep = Drawn.of(own, 800, 0, MenuStyle.PANEL);
+        assertThat(asleep.bitmap.sameAs(Drawn.of(shared, 800, 0, MenuStyle.PANEL).bitmap)).isTrue();
+        other.setActivated(true);
+        plain.setActivated(true);
+        Drawn taken = Drawn.of(own, 800, 0, MenuStyle.PANEL);
+        assertThat(taken.bitmap.sameAs(asleep.bitmap)).isFalse();
+        assertThat(taken.bitmap.sameAs(Drawn.of(shared, 800, 0, MenuStyle.PANEL).bitmap)).isTrue();
     }
 }

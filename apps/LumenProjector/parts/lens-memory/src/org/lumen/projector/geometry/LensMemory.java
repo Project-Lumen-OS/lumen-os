@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * The list of the stored lens positions as the stock's settings keep it (DataRepository, DataViewModel), plain Java over {@link LensMemoryHal}
@@ -186,6 +187,9 @@ public final class LensMemory {
         }
     }
 
+    /** From the page. */
+    public Recall recall(int id) throws Exception { return recall(id, () -> true); }
+
     /**
      * The move to the stored position {@code id}: the vendor's one call of OK on its row, or, with the position's
      * option "restore without autofocus" on and Lumen's whole copy of it, Lumen's own restore (LensSnapshot: the vendor's
@@ -193,20 +197,22 @@ public final class LensMemory {
      * another move runs or a page has the lens: the vendor answers once the lens stopped and focused, seconds later, and it has
      * the motors until then. With the option on, a position without a whole copy and a restore whose zoom or shift did not
      * arrive are brought by the vendor too (WITH_AUTOFOCUS), so the picture is never left half way. Lumen reads then where the
-     * lens stands, and the next move there is its own.
+     * lens stands, and the next move there is its own. {@code may} is asked before each thing that moves; after a no
+     * nothing more goes out (REFUSED).
      */
-    public Recall recall(int id) throws Exception {
+    public Recall recall(int id, BooleanSupplier may) throws Exception {
         Object move = new Object();
         if (!GeometryOwner.take(GeometryOwner.Tool.MEMORY, move)) return Recall.BUSY;
         try {
             boolean own = noAutofocus(id);
             LensSnapshot copy = own ? copy(id) : null;
             if (copy != null) {
-                LensSnapshot.Outcome o = copy.restore(lens, clock);
+                LensSnapshot.Outcome o = copy.restore(lens, clock, may);
                 if (o == LensSnapshot.Outcome.DONE) return Recall.DONE;
                 if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;
             }
-            if (!h.lensApply(id)) return Recall.REFUSED;
+            h.stopOurs();
+            if (!may.getAsBoolean() || !h.lensApply(id)) return Recall.REFUSED;
             if (!own) return Recall.DONE;
             learn(id);
             return Recall.WITH_AUTOFOCUS;
