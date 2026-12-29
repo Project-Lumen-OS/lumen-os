@@ -77,7 +77,13 @@ public final class FailedPageTest {
                 View column = (View) title.getParent().getParent(), block = (View) column.getParent();
                 assertWithMessage(at + ": the steps under it").that(column.getHeight()).isAtLeast(((ViewGroup) column).getChildAt(2).getBottom());
                 assertWithMessage(at + ": the facts").that(with(page, FILE) != null).isEqualTo(why == Card.Why.STICK);
-                assertWithMessage(at + ": over the columns").that(block.getBottom()).isAtMost(StoreStyle.COLS_Y_STEPS);
+                assertWithMessage(at + ": over the columns").that(block.getBottom()).isAtMost(StoreStyle.COLS_Y_FAILED);
+                for (int i = page.indexOfChild(block) + 1; i < page.getChildCount(); i++) {
+                    View under = page.getChildAt(i);
+                    assertWithMessage(at + ": a column").that(under.getTop()).isEqualTo(StoreStyle.COLS_Y_FAILED);
+                    under.measure(View.MeasureSpec.makeMeasureSpec(under.getWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+                    assertWithMessage(at + ": what stands in the column " + i).that(under.getMeasuredHeight()).isAtMost(under.getHeight());
+                }
             }
         }
     }

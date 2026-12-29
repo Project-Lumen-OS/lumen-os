@@ -58,7 +58,7 @@ final class DetailView extends FrameLayout {
             block.addView(progress(c, p, card, step, row), new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
             block.addView(buttons, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STEPS_BUTTON_GAP));
             ShowcaseView.place(this, block, StoreStyle.SAFE_X, StoreStyle.STEPS_Y, StoreStyle.CONTENT_W, StoreStyle.STEPS_H);
-            block.setMinimumHeight(Ui.px(c, StoreStyle.STEPS_H));          // a reason of two lines takes more
+            block.setMinimumHeight(Ui.px(c, StoreStyle.STEPS_H));          // the reason of a failure takes one line more (COLS_Y_FAILED)
             block.getLayoutParams().height = Widgets.WRAP;
         } else {
             ShowcaseView.place(this, buttons, StoreStyle.SAFE_X, StoreStyle.BUTTONS_Y, StoreStyle.CONTENT_W, StoreStyle.BUTTON_H);
@@ -67,7 +67,7 @@ final class DetailView extends FrameLayout {
             ShowcaseView.place(this, rule, StoreStyle.SAFE_X, StoreStyle.RULE_Y, StoreStyle.CONTENT_W, StoreStyle.RULE_H);
         }
 
-        int y = steps ? StoreStyle.COLS_Y_STEPS : StoreStyle.COLS_Y;
+        int y = !steps ? StoreStyle.COLS_Y : card.state == Card.State.FAILED ? StoreStyle.COLS_Y_FAILED : StoreStyle.COLS_Y_STEPS;
         int h = org.lumen.ui.Grid.H - StoreStyle.BOTTOM - y;     // the columns end at the bottom safe line
         int x = StoreStyle.SAFE_X;
         ShowcaseView.place(this, about(c, p, m, lang, ex.art(m.art(card.offer.build))), x, y, StoreStyle.COL_W, h);
@@ -308,7 +308,7 @@ final class DetailView extends FrameLayout {
         LinearLayout col = Widgets.column(c);
         Catalog.Build b = card.offer.build;
         List<String> news = b == null ? java.util.Collections.emptyList() : b.changes(lang);
-        if (steps) {
+        if (steps && card.state != Card.State.FAILED) {        // nothing comes next after a failure but another try
             col.addView(section(c, p, c.getString(R.string.store_sec_next)));
             ModuleRows.Row r = mp.row();
             String page = Looks.page(c, r == null ? null : r.section, card.module().category);
