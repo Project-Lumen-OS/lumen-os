@@ -35,6 +35,8 @@ final class ControlCapTest {
         String input = "hdmi1", busy;
         List<String> inputs = Arrays.asList("home", "hdmi1");
         LensMemory memory;
+        boolean hasCorners;
+        Corners corners;
         Outcome end = Outcome.DONE;
 
         private Outcome did(String what) {
@@ -79,6 +81,12 @@ final class ControlCapTest {
         @Override public Outcome lensStep(String motor, String dir, int steps) { return did("lens " + motor + " " + dir + " " + steps); }
 
         @Override public Outcome lensRecall(int id) { return did("recall " + id); }
+
+        @Override public boolean hasCorners() { return hasCorners; }
+
+        @Override public Corners corners() { return corners; }
+
+        @Override public Outcome cornerStep(String corner, String dir, int steps) { return did("corner " + corner + " " + dir + " " + steps); }
 
         @Override public Map<String, String> info() { return Collections.emptyMap(); }
 
@@ -160,6 +168,9 @@ final class ControlCapTest {
             {CoreProtocol.CONTROL_LENS_STEP, CoreProtocol.KEY_VALUE, "near", CoreProtocol.KEY_STEPS, 1},
             {CoreProtocol.CONTROL_LENS_STEP, CoreProtocol.KEY_ID, "focus", CoreProtocol.KEY_STEPS, 1},
             {CoreProtocol.CONTROL_LENS_STEP, CoreProtocol.KEY_ID, "focus", CoreProtocol.KEY_VALUE, "near"},
+            {CoreProtocol.CONTROL_CORNER_STEP, CoreProtocol.KEY_VALUE, "up", CoreProtocol.KEY_STEPS, 1},
+            {CoreProtocol.CONTROL_CORNER_STEP, CoreProtocol.KEY_ID, "top_left", CoreProtocol.KEY_STEPS, 1},
+            {CoreProtocol.CONTROL_CORNER_STEP, CoreProtocol.KEY_ID, "top_left", CoreProtocol.KEY_VALUE, "up"},
         };
         for (Object[] b : bad) {
             assertWithMessage(Arrays.toString(b)).that(order((String) b[0], Arrays.copyOfRange(b, 1, b.length))).isEqualTo(CoreProtocol.ERR_BAD_ARGS);
@@ -196,6 +207,7 @@ final class ControlCapTest {
             {"standby", CoreProtocol.CONTROL_STANDBY}, {"picture off true", CoreProtocol.CONTROL_PICTURE_OFF_SET, CoreProtocol.KEY_ON, true},
             {"input hdmi2", CoreProtocol.CONTROL_INPUT_SET, CoreProtocol.KEY_VALUE, "hdmi2"}, {"autofocus", CoreProtocol.CONTROL_AUTOFOCUS},
             {"lens focus near 3", CoreProtocol.CONTROL_LENS_STEP, CoreProtocol.KEY_ID, "focus", CoreProtocol.KEY_VALUE, "near", CoreProtocol.KEY_STEPS, 3},
+            {"corner top_left up 5", CoreProtocol.CONTROL_CORNER_STEP, CoreProtocol.KEY_ID, "top_left", CoreProtocol.KEY_VALUE, "up", CoreProtocol.KEY_STEPS, 5},
             {"recall 4", CoreProtocol.CONTROL_LENS_RECALL, CoreProtocol.KEY_SLOT, 4},
         };
         for (Object[] o : orders) {
@@ -227,6 +239,17 @@ final class ControlCapTest {
         assertThat((int[]) r.get(CoreProtocol.KEY_SLOTS)).isEqualTo(new int[] {3, 8});
         assertThat((String[]) r.get(CoreProtocol.KEY_NAMES)).asList().containsExactly("Cinema", "").inOrder();
         assertThat(r).containsAtLeast(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_CURRENT, 8, CoreProtocol.KEY_MOVING, true);
+    }
+
+    /** No manual keystone, corners that cannot be read now, and the corners are three answers. */
+    @Test void theFourCorners() {
+        assertThat(facts(CoreProtocol.CONTROL_CORNERS)).containsExactly(CoreProtocol.KEY_ON, false);
+        engine.hasCorners = true;
+        assertThat(facts(CoreProtocol.CONTROL_CORNERS)).containsExactly(CoreProtocol.KEY_ON, true);
+        engine.corners = new Projector.Corners(1920, 1080, new int[] {1, 3, 5, 7}, new int[] {2, 4, 6, 8});
+        Map<String, Object> r = facts(CoreProtocol.CONTROL_CORNERS);
+        assertThat((int[]) r.remove(CoreProtocol.KEY_POINTS)).isEqualTo(new int[] {1, 2, 3, 4, 5, 6, 7, 8});
+        assertThat(r).containsExactly(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_WIDTH, 1920, CoreProtocol.KEY_HEIGHT, 1080);
     }
 
     @Test void theLensMotors() {

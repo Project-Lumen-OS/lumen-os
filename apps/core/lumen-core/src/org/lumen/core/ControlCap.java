@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 import org.lumen.control.Projector;
 import org.lumen.moduleapi.CorePort;
@@ -14,7 +15,7 @@ import org.lumen.moduleapi.CoreProtocol;
 /**
  * Core's capability {@link CoreProtocol#CAP_CONTROL} (API level 5, every model): what the remote and Lumen Home ask of
  * the projector besides the menu's rows (keys, volume, sleep, Turn off screen, the inputs, autofocus, a notice, the lens
- * memory and the lens steps), for the image's own apps only: a caller signed by this image's platform key (the network
+ * memory, the lens steps and the four corners), for the image's own apps only: a caller signed by this image's platform key (the network
  * API app, netapi of lumen-modules, which the Store installs and updates with the key of the image). A module
  * signed by the Lumen module key is denied: these act like the remote in the user's hand. Every verb is one method of
  * the menu engine ({@link Projector}, lumen-menu MenuRemote), the same one the menu operations use, so the network API
@@ -56,6 +57,9 @@ public final class ControlCap implements CoreCalls.Capability {
         TABLE.put(CoreProtocol.CONTROL_LENS_STEP, (p, a) -> CoreCalls.outcome(
                 p.lensStep(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE), number(a, CoreProtocol.KEY_STEPS))));
         TABLE.put(CoreProtocol.CONTROL_LENS_RECALL, (p, a) -> CoreCalls.outcome(p.lensRecall(number(a, CoreProtocol.KEY_SLOT))));
+        TABLE.put(CoreProtocol.CONTROL_CORNERS, (p, a) -> corners(p));
+        TABLE.put(CoreProtocol.CONTROL_CORNER_STEP, (p, a) -> CoreCalls.outcome(
+                p.cornerStep(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE), number(a, CoreProtocol.KEY_STEPS))));
     }
 
     static final String[] VERBS = TABLE.keySet().toArray(new String[0]);
@@ -136,5 +140,13 @@ public final class ControlCap implements CoreCalls.Capability {
         return Map.of(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_CURRENT, m.current, CoreProtocol.KEY_MOVING, m.moving,
                 CoreProtocol.KEY_SLOTS, m.slots.stream().mapToInt(s -> s.id).toArray(),
                 CoreProtocol.KEY_NAMES, m.slots.stream().map(s -> Objects.toString(s.name, "")).toArray(String[]::new));
+    }
+
+    private static Map<String, Object> corners(Projector p) {
+        boolean has = p.hasCorners();
+        Projector.Corners c = has ? p.corners() : null;
+        if (c == null) return Map.of(CoreProtocol.KEY_ON, has);
+        return Map.of(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_WIDTH, c.width, CoreProtocol.KEY_HEIGHT, c.height,
+                CoreProtocol.KEY_POINTS, IntStream.range(0, 2 * c.x.length).map(k -> k % 2 == 0 ? c.x[k / 2] : c.y[k / 2]).toArray());
     }
 }

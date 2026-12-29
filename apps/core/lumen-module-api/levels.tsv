@@ -84,3 +84,5 @@ colorspace.info	12
 colorspace.set	12
 colorspace.auto	12
 hud.line	13
+control.corners	16
+control.corner_step	16
