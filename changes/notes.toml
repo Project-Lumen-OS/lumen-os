@@ -2016,6 +2016,14 @@ en = "Nobody has started Lumen OS on this model yet. It is only for the Z6X Pro 
 ru = "На этой модели Lumen OS ещё никто не запускал. Она только для Z6X Pro Flagship с кодом модели G0147 и прошивкой XGIMI V3.2.1, для других Z6X Pro она не подходит: код написан вверху приложения Lumen OS Live. При первом запуске будьте рядом с проектором, он может идти десять минут. Выдерните вилку, если вентилятор остановился или корпус сильно нагрелся. Прежде чем оставить с проектором детей, проверьте, что картинка гаснет, когда кто-то проходит перед объективом. Памяти у проектора меньше, чем у Z9X HB, поэтому меню может работать медленнее."
 
 [[note]]
+id = "z6x-keystone-away"
+day = "2026-12-30"
+for = "z6xpro"
+from = "z6x-keystone-1230.md"
+en = "Keystone and picture rotation did not move the picture: in the system of XGIMI a part bends it that Lumen OS replaces, and ours does not do it on this model yet. The digital zoom goes the same way. The repair needs a new Android base, so until then these rows are not in the menu and not in the first setup. Please place the projector straight in front of the screen. The focus works."
+ru = "Коррекция трапеции и поворот не двигали изображение: в системе XGIMI его меняет часть, которую Lumen OS заменяет, а наша на этой модели так ещё не умеет. Цифровой зум устроен так же. Для исправления нужна новая основа Android, поэтому до неё этих строк нет ни в меню, ни в первой настройке. Поставьте проектор прямо перед экраном. Фокус работает."
+
+[[note]]
 id = "remote-old-bond"
 day = "2026-12-30"
 for = "all"

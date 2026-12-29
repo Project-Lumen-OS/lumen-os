@@ -159,6 +159,8 @@ another chip. Do not put the firmware of one onto the other.
 - **It is a beta that nobody has started on this projector yet.** Its settings were read from the XGIMI firmware V3.2.1,
   and everything was checked on a computer. The projector has less memory than the Z9X HB, so expect the first start to take several
   minutes and the menu to be slower.
+- **Keystone, picture rotation and digital zoom are not there yet.** The menu does not show them. Place the projector straight in front of the
+  screen. What you have set in the XGIMI system stays there.
 - **At the first start** stay beside the projector. Look whether the fan runs, whether the picture goes dark when somebody
   walks in front of the lens, and whether the remote connects.
 - **The way back is a restart.** Nothing of the XGIMI system is replaced. If Lumen OS does not come up, the projector restarts by itself

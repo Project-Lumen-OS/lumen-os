@@ -1,0 +1,3 @@
+# The optional parts of the projector app on the Z6X Pro Flagship: none. The rotation of its line (vendors/xgimi/lines/hb/app) goes with the keystone, which its Android base
+# does not draw yet. With such a base this folder goes, and the model takes the parts of the line again.
+base    devices/g0147/app/parts

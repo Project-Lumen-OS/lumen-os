@@ -41,6 +41,10 @@ The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corne
 and nobody has read it on a G0147.
 In a log of a unit that works stands `Lumen keystone on: lt ... rt ... rb ... lb ...`.
 
+**Today the rows are off.** The recorded base `arm32` is built without the patch (`lineage/bases/recorded.tsv`), so the vendor stores the corners and nobody draws them: the first owner saw it on 1.0.10-beta1. `menu.json`,
+`hal/model_features.tsv` and `app/LumenProjector.parts` leave the rows out until a base with the patch is recorded, and then `./gradlew :image-plan:modelRules` asks for them back. What was set meanwhile lies in the store of the vendor and counts from then on. It also counts in
+the XGIMI system, whose keystone reset puts the picture back.
+
 ## Same as the HB G0130 v6.16.24 (why it is a model of the HB line)
 | what | G0147 v3.2.1 | consequence |
 |---|---|---|

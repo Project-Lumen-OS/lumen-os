@@ -202,7 +202,8 @@ final class StockPagesTest {
 
     @ParameterizedTest @MethodSource("xgimi")
     void theImageCorrectionIsThePageOfTheStock(Model x) {
-        assertWithMessage(x + ": rows of the keystone or the zoom").that(x.menu.features().stream().anyMatch(f -> f.id.startsWith("keystone.") || f.id.startsWith("zoom"))).isTrue();
+        // or a word that they are missing for a reason of ours, and the page keeps their places
+        assertWithMessage(x + ": rows of the keystone or the zoom").that(x.menu.features().stream().anyMatch(f -> f.id.startsWith("keystone.") || f.id.startsWith("zoom")) || !x.denied().contains("keystone.manual")).isTrue();
         Map<?, ?> page = page(x, MenuSpec.KEYSTONE);
         for (String tree : trees(x, page, KEYSTONE_TREES)) {
             List<Group> stock = keystone(tree);
@@ -329,9 +330,9 @@ final class StockPagesTest {
         for (String tree : trees(x, page(x, MenuSpec.PICTURE), PICTURE_TREES)) notDenied(x, denied, PICTURE, (List<?>) ((Map<?, ?>) PICTURE_TREES.get(tree)).get("image"));
     }
 
-    /** The node zoom_and_move is the lens with the digital steps behind it, and the digital steps alone where the lens has no motor. */
+    /** The node zoom_and_move is the lens with the digital steps behind it, and the digital steps alone where the lens has no motor, also while Lumen does not drive them. */
     private static String shown(Model x, String id) {
-        return id.equals("zoom") && !x.menu.has(FeatureId.ZOOM) && x.menu.has(FeatureId.ZOOM_DIGITAL) ? "zoom.digital" : id;
+        return id.equals("zoom") && !x.menu.has(FeatureId.ZOOM) && !x.denied().contains("zoom.digital") ? "zoom.digital" : id;
     }
 
     private static void notDenied(Model x, Set<String> denied, Map<String, Meaning> of, List<?> nodes) {

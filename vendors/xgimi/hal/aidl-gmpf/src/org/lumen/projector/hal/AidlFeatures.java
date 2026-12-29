@@ -233,8 +233,9 @@ public final class AidlFeatures {
     /**
      * What a row may switch off besides: the hardware of a model, which its own row alone says. A model without a row and a list that
      * cannot be read keep the table here, because without these there is no safe answer to fall back to: they say how a call has to be sent.
+     * The keystone is among them because SurfaceFlinger bends the picture on some models, and not every Android base does it.
      */
-    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS};
+    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.AUTO_KEYSTONE, F.MANUAL_KEYSTONE, F.MOVE_AK};
 
     private static volatile Map<String, F[]> sRows = Map.of();
 
