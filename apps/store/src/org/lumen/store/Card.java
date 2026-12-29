@@ -35,9 +35,11 @@ final class Card {
 
     /**
      * Where a FAILED operation stopped (the page says why): the download (no connection, a file larger than its
-     * row), the check of the file against its catalog row, Android's install, Android's removal; NONE otherwise.
+     * row), the same with the list of a USB stick that has no intact copy of the file, no room
+     * for the file on the projector, the check of the file against its
+     * catalog row, Android's install, Android's removal; NONE otherwise.
      */
-    enum Why { NONE, DOWNLOAD, CHECK, INSTALL, REMOVE, SWITCH }
+    enum Why { NONE, DOWNLOAD, STICK, SPACE, CHECK, INSTALL, REMOVE, SWITCH }
 
     /** An operation on one package, running or failed. The card shows it in place of the offer. */
     static final class Op {

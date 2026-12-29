@@ -248,6 +248,8 @@ public final class ShowcaseTest {
     @Test
     public void aFailureStopsAtItsStep() throws Exception {
         assertThat(Steps.now(card(Card.Op.failed(Card.Why.DOWNLOAD)))).isEqualTo(Steps.Step.DOWNLOAD);
+        assertThat(Steps.now(card(Card.Op.failed(Card.Why.STICK)))).isEqualTo(Steps.Step.DOWNLOAD);
+        assertThat(Steps.now(card(Card.Op.failed(Card.Why.SPACE)))).isEqualTo(Steps.Step.DOWNLOAD);
         Card check = card(Card.Op.failed(Card.Why.CHECK));
         assertThat(Steps.now(check)).isEqualTo(Steps.Step.CHECK);
         assertThat(Steps.progress(check)).isWithin(1e-6f).of(0.55f);

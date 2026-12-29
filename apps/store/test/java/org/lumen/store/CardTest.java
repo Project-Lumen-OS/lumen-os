@@ -41,7 +41,7 @@ public final class CardTest {
         assertThat(Steps.now(refused)).isNull();
         Access.Offer update = offer("dd", Access.State.UPDATE, true);
         for (Card.Why why : Card.Why.values()) {                       // "try again" stands only on the button that does what has failed
-            boolean install = why == Card.Why.DOWNLOAD || why == Card.Why.CHECK || why == Card.Why.INSTALL;
+            boolean install = why == Card.Why.DOWNLOAD || why == Card.Why.STICK || why == Card.Why.SPACE || why == Card.Why.CHECK || why == Card.Why.INSTALL;
             assertThat(Actions.again(new Card(update, "0.9", Card.Op.failed(why)))).isEqualTo(install);
         }
         assertThat(Actions.again(on)).isFalse();

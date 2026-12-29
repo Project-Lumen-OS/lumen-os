@@ -6,6 +6,8 @@
     <string name="store_offline">无法连接 Lumen 服务器。显示的是上次收到的列表。</string>
     <string name="store_offline_none">无法连接 Lumen 服务器</string>
     <string name="store_bad">服务器上的模块列表未通过签名检查，不会使用。</string>
+    <string name="store_stick">此列表来自 U 盘，而不是 Lumen 服务器。</string>
+    <string name="store_stick_bad">U 盘上的列表已损坏或过旧，不会使用。</string>
     <string name="store_empty">暂时没有适用于此投影仪的模块</string>
     <string name="store_state_update">更新到 %1$s</string>
     <string name="store_state_refused">此名称已被其他应用使用，不作改动</string>
@@ -57,6 +59,7 @@
     <string name="store_sec_next">接下来</string>
     <string name="store_fact_needs">需要</string>
     <string name="store_fact_needs_value">Lumen OS %1$s 或更新版本</string>
+    <string name="store_fact_file">文件</string>
     <string name="store_fact_author">作者</string>
     <string name="store_fact_signature">签名</string>
     <string name="store_fact_signed">Lumen，已验证</string>
@@ -72,6 +75,8 @@
     <string name="store_step_checked">Lumen 签名已验证</string>
     <string name="store_step_install">安装</string>
     <string name="store_step_row">菜单行</string>
+    <string name="store_why_stick">U 盘上没有 %1$s 的完好副本，也无法连接 Lumen 服务器。</string>
+    <string name="store_why_space">投影仪可用空间不足，无法保存此文件。</string>
     <string name="store_why_check">文件未通过 Lumen 签名检查。</string>
     <string name="store_why_install">Android 未能安装。</string>
     <string name="store_why_remove">Android 未能删除。</string>

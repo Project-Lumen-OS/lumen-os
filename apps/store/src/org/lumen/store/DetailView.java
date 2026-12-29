@@ -58,6 +58,8 @@ final class DetailView extends FrameLayout {
             block.addView(progress(c, p, card, step, row), new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
             block.addView(buttons, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STEPS_BUTTON_GAP));
             ShowcaseView.place(this, block, StoreStyle.SAFE_X, StoreStyle.STEPS_Y, StoreStyle.CONTENT_W, StoreStyle.STEPS_H);
+            block.setMinimumHeight(Ui.px(c, StoreStyle.STEPS_H));          // the reason of a failure takes one line more (COLS_Y_FAILED)
+            block.getLayoutParams().height = Widgets.WRAP;
         } else {
             ShowcaseView.place(this, buttons, StoreStyle.SAFE_X, StoreStyle.BUTTONS_Y, StoreStyle.CONTENT_W, StoreStyle.BUTTON_H);
             View rule = new View(c);
@@ -65,7 +67,7 @@ final class DetailView extends FrameLayout {
             ShowcaseView.place(this, rule, StoreStyle.SAFE_X, StoreStyle.RULE_Y, StoreStyle.CONTENT_W, StoreStyle.RULE_H);
         }
 
-        int y = steps ? StoreStyle.COLS_Y_STEPS : StoreStyle.COLS_Y;
+        int y = !steps ? StoreStyle.COLS_Y : card.state == Card.State.FAILED ? StoreStyle.COLS_Y_FAILED : StoreStyle.COLS_Y_STEPS;
         int h = org.lumen.ui.Grid.H - StoreStyle.BOTTOM - y;     // the columns end at the bottom safe line
         int x = StoreStyle.SAFE_X;
         ShowcaseView.place(this, about(c, p, m, lang, ex.art(m.art(card.offer.build))), x, y, StoreStyle.COL_W, h);
@@ -215,8 +217,9 @@ final class DetailView extends FrameLayout {
         head.setGravity(Gravity.BOTTOM);
         TextView title = running = StoreStyle.text(c, StoreStyle.PROGRESS, failed ? p.error : p.text1);
         // a failure says where it stopped ("The file did not pass the Lumen signature check."), else the running state
-        title.setText(failed ? why(c, card.why) : Looks.state(c, card));
-        title.setSingleLine(true);
+        title.setText(failed ? why(c, card) : Looks.state(c, card));
+        title.setSingleLine(!failed);
+        if (failed) title.setMaxLines(2);          // the reason may name a file
         title.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(title, new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
         if (step != null && !failed) {
@@ -262,9 +265,12 @@ final class DetailView extends FrameLayout {
         return Widgets.line(c, icon, done ? p.ok : color, StoreStyle.STATE_ICON, text, StoreStyle.STEP, color, StoreStyle.STATE_GAP);
     }
 
-    static String why(Context c, Card.Why w) {
-        switch (w) {
+    static String why(Context c, Card card) {
+        Catalog.Build b = card.offer.build;
+        switch (card.why) {
             case DOWNLOAD: return c.getString(R.string.store_offline_none);
+            case STICK: return b == null ? c.getString(R.string.store_failed) : c.getString(R.string.store_why_stick, b.file());
+            case SPACE: return c.getString(R.string.store_why_space);
             case CHECK: return c.getString(R.string.store_why_check);
             case SWITCH: return c.getString(R.string.store_failed);
             case INSTALL: return c.getString(R.string.store_why_install);
@@ -302,7 +308,7 @@ final class DetailView extends FrameLayout {
         LinearLayout col = Widgets.column(c);
         Catalog.Build b = card.offer.build;
         List<String> news = b == null ? java.util.Collections.emptyList() : b.changes(lang);
-        if (steps) {
+        if (steps && card.state != Card.State.FAILED) {        // nothing comes next after a failure but another try
             col.addView(section(c, p, c.getString(R.string.store_sec_next)));
             ModuleRows.Row r = mp.row();
             String page = Looks.page(c, r == null ? null : r.section, card.module().category);
@@ -319,6 +325,8 @@ final class DetailView extends FrameLayout {
         col.addView(section(c, p, c.getString(R.string.store_sec_facts)),
                 Widgets.below(c, Widgets.MATCH, Widgets.WRAP, top ? 0 : StoreStyle.COL_GAP / 2));
         LinearLayout table = Widgets.column(c);
+        // here it has room, however many buttons stand beside the reason
+        if (b != null && card.why == Card.Why.STICK) fact(c, p, table, R.string.store_fact_file, b.file(), 0);
         if (b != null) fact(c, p, table, R.string.store_fact_needs, c.getString(R.string.store_fact_needs_value, b.minOs), 0);
         if (b != null && !steps) fact(c, p, table, R.string.store_fact_size, Looks.size(c, b.size), 0);
         fact(c, p, table, R.string.store_fact_author, card.module().developer, 0);
