@@ -33,6 +33,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.testkit.NamedResources;
@@ -73,6 +74,7 @@ public final class MenuBackTest {
     @Before
     public void setUp() throws Exception {
         NamedResources.use(R.class);
+        NewProcess.start();                                    // the host of another test would read the settings of that one
         app = RuntimeEnvironment.getApplication();
         String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.settings\": {}, \"picture.dynamic_contrast\": {},"

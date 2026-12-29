@@ -31,6 +31,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.quick.ItemKind;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
@@ -65,6 +66,7 @@ public final class MenuRowsTest {
     @Before
     public void setUp() throws Exception {
         NamedResources.use(R.class);
+        NewProcess.start();                                    // the host of another test would read the settings of that one
         app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100},"
                 + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.dynamic_contrast\": {}, \"picture.pro\": {}, \"picture.hdr_auto\": {},"
@@ -450,9 +452,10 @@ public final class MenuRowsTest {
         menu.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
         idle(1_000);
         ChoiceRow game = (ChoiceRow) focused("game.mode");
+        int depth = panel().depth();
         press(LEFT);
         idle(1_000);
-        assertThat(panel().depth()).isEqualTo(1);
+        assertThat(panel().depth()).isEqualTo(depth - 1);
         menu.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
         idle(1_000);
         press(OK);
@@ -480,20 +483,23 @@ public final class MenuRowsTest {
         menu();
         Guest guest = new Guest(app);
         MenuController.addExtension(MenuSpec.PICTURE, Collections.singletonList("picture.memc"), guest, menu);
-        for (int i = 0; i < 2; i++) {
-            menu.show(MenuRequest.PAGE + MenuSpec.PICTURE);
-            idle(1_000);
-            focused(SLIDER);
-            press(RIGHT);
-            assertThat(guest.slider.getValue()).isEqualTo(3 + i);
-            press(OK);
-            press(RIGHT);
-            assertThat(guest.slider.getValue()).isEqualTo(4 + i);
-            menu.dismiss();
-            idle(2_000);
-            assertThat(guest.slider.isActivated()).isFalse();
+        try {
+            for (int i = 0; i < 2; i++) {
+                menu.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+                idle(1_000);
+                focused(SLIDER);
+                press(RIGHT);
+                assertThat(guest.slider.getValue()).isEqualTo(3 + i);
+                press(OK);
+                press(RIGHT);
+                assertThat(guest.slider.getValue()).isEqualTo(4 + i);
+                menu.dismiss();
+                idle(2_000);
+                assertThat(guest.slider.isActivated()).isFalse();
+            }
+        } finally {
+            guest.removed = true;
         }
-        guest.removed = true;
     }
 
     /** A row that is closed now does not hold LEFT either, and says why only to somebody who wants to change it. */
@@ -510,9 +516,10 @@ public final class MenuRowsTest {
         idle(1_000);
         assertThat(game.getSelected()).isEqualTo(2);
         press(OK);
+        int depth = panel().depth();
         press(LEFT);
         idle(1_000);
-        assertThat(panel().depth()).isEqualTo(1);
+        assertThat(panel().depth()).isEqualTo(depth - 1);
         assertThat(device.sent).isEmpty();
     }
 

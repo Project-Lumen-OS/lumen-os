@@ -539,9 +539,7 @@ final class MenuView extends Panel {
         }
         boolean ours = okDown == ev.getDownTime() && !ev.isCanceled();
         okDown = -1;
-        if (!ours) return true;
-        take(held ? null : f);
-        if (ok) KeySound.click(f);
+        if (ours) take(held ? null : f);
         return true;
     }
 

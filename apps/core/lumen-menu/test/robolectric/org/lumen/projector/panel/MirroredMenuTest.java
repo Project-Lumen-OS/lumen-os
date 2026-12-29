@@ -301,7 +301,7 @@ public final class MirroredMenuTest {
         }
     }
 
-    /** With the arrows after OK the way out of a slider is the one of the panes: RIGHT, where the menu is on the right. */
+    /** With the arrows after OK the way out of a value is the one of the panes: RIGHT, where the menu is on the right. */
     @Test
     public void afterOkTheWayOutIsOnTheSideOfTheRail() {
         assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
@@ -310,18 +310,18 @@ public final class MirroredMenuTest {
             assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_SIDE, side)).isTrue();
             start();
             int out = side.equals("right") ? RIGHT : LEFT, in = side.equals("right") ? LEFT : RIGHT;
-            screen.settings(MenuSpec.PICTURE, "picture.pq.brightness");
+            screen.settings(MenuSpec.PICTURE, "picture.memc");
             screen.press(in);
             MenuOnScreen.idle(1_000);
-            assertWithMessage(side).that(screen.row("picture.pq.brightness").isFocused()).isTrue();
+            assertWithMessage(side).that(screen.row("picture.memc").isFocused()).isTrue();
             screen.press(out);
             MenuOnScreen.idle(1_000);
             assertWithMessage(side + ": to the rail").that(all().inList(screen.root().findFocus())).isFalse();
             assertWithMessage(side).that(device.sent).isEmpty();
-            screen.settings(MenuSpec.PICTURE, "picture.pq.brightness");
+            screen.settings(MenuSpec.PICTURE, "picture.memc");
             screen.press(MenuOnScreen.OK, RIGHT);                // in the strip RIGHT is more on either side
             MenuOnScreen.idle(1_000);
-            assertWithMessage(side).that(device.sent).containsExactly("picture.pq.brightness=11");
+            assertWithMessage(side).that(device.sent).containsExactly("picture.memc=low");
             screen.press(MenuOnScreen.BACK);
         }
     }
