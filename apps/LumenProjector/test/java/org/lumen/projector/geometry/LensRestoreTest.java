@@ -385,6 +385,17 @@ public final class LensRestoreTest {
         }
     }
 
+    /** A lens that did not get there, and one that did while the rest had to stay as it was, are two answers. */
+    @Test
+    void whatTheEyeProtectionLeftUndoneIsSaid() throws Exception {
+        sent.clear();
+        assertThat(new LensSnapshot(vendor.optical + 1, 0, 0, 0, 0, 40, 5, null).restore(vendor.lens, vendor, () -> false)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(sent).isEmpty();
+        int[] asked = {0};
+        assertThat(new LensSnapshot(vendor.optical, 0, 0, 0, 0, 40, 5, null).restore(vendor.lens, vendor, () -> asked[0]++ == 0)).isEqualTo(LensSnapshot.Outcome.PICTURE_AWAY);
+        assertThat(sent).containsExactly("zoomStart[]", "zoomFinish[]").inOrder();
+    }
+
     /** The clock of the app, which every other test here replaces. */
     @Test
     void theRealClockWaits() throws Exception {

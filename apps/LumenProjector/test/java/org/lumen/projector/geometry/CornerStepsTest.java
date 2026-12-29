@@ -80,7 +80,7 @@ public final class CornerStepsTest {
             before = holds;
             if (!deaf) holds = c.copy();
             covered |= coversAfter;
-            return 0;
+            return 5;
         }
 
         @Override public String reset() { throw new AssertionError("nobody asked for a reset"); }
@@ -148,6 +148,7 @@ public final class CornerStepsTest {
         assertThat(sent).containsExactly("open", "read", "first key", "check 3,0 999,0 999,499 0,499", "apply 3,0 999,0 999,499 0,499", "read", "read",
                 "finish true", "read", "close").inOrder();
         assertThat(waited).isEmpty();
+        assertWithMessage("what the vendor answered").that(log.stream().filter(l -> l.contains("-> 5, read 1"))).hasSize(1);
     }
 
     @ParameterizedTest
