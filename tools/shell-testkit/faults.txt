@@ -403,6 +403,11 @@ a phone, but headphones no more
 -setprop bluetooth.a2dp.src_sink_coexist.enabled true
 +setprop bluetooth.profile.a2dp.source.enabled false
 
+== lineage/patches/bt/0006-bt-avct-pid-with-both-a2dp-roles.patch
+the number is looked for in the header byte again
+-p_buf->offset + 1;
++p_buf->offset;
+
 == vendors/xgimi/image/lumen_edid.sh
 
 # who may ask, and what

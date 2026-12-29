@@ -1,54 +1,46 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.gradle.base
+package org.lumen.xgimi.image
 
-import java.io.File
-import org.junit.jupiter.api.Assertions.assertEquals
+import com.google.common.truth.Truth.assertThat
+import java.nio.file.Path
+import kotlin.io.path.writeText
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.gradle.put
+import org.lumen.shell.Native
+import org.lumen.shell.Tree
 
 /**
  * Who gets a packet of the remote control while Bluetooth audio runs in both directions (lineage/patches/bt/0006): with a wrong answer headphones lose their keys, and a
  * speaker with BlueZ hangs up. The function of Android stands in the patch as a whole, so it is taken from there, as it was and as it is, and compiled as C.
  */
 class BluetoothPatchTest {
-    @TempDir
-    lateinit var dir: File
+    @TempDir lateinit var dir: Path
 
-    private val change = File(System.getProperty("repository"), "lineage/patches/bt/0006-bt-avct-pid-with-both-a2dp-roles.patch").readLines().dropWhile { !it.startsWith("@@") }.drop(1)
+    private val change = Tree.text("lineage/patches/bt/0006-bt-avct-pid-with-both-a2dp-roles.patch").lines().dropWhile { !it.startsWith("@@") }.drop(1)
     private val android = change.filterNot { it.startsWith("+") }.map { it.drop(1) }
     private val ours = change.filterNot { it.startsWith("-") }.map { it.drop(1) }
 
     /** What the receivers say about [packets], each in hexadecimal, when they come to [function]. */
     private fun heard(function: List<String>, vararg packets: String): List<String> {
-        dir.put("avct.c", BEFORE + function.joinToString("\n") + BEHIND)
-        assertEquals("", run("cc", "-std=gnu11", "-Wall", "-Werror", "avct.c", "-o", "avct"))
-        return run("./avct", *packets).lines().filter { it.isNotEmpty() }
+        dir.resolve("avct.c").writeText(BEFORE + function.joinToString("\n") + BEHIND)
+        val end = Native.run(dir, "${Native.compile(dir, "avct", "-std=gnu11", "avct.c")}", *packets)
+        check(end.exit == 0) { end.said }
+        return end.lines
     }
 
-    private fun run(vararg command: String): String {
-        val process = ProcessBuilder(*command).directory(dir).redirectErrorStream(true).start()
-        val said = process.inputStream.bufferedReader().readText()
-        assertEquals(0, process.waitFor(), said)
-        return said
-    }
-
-    @Test
-    fun `both receivers of the remote control get its packets`() {
+    @Test fun bothReceiversOfTheRemoteControlGetItsPackets() {
         // a header byte, the number 110e, and behind them the message: a key of the headphones, and an answer about the volume
-        assertEquals(listOf("0 gets label 1 cr 0: 00487c44", "2 gets label 1 cr 0: 00487c44", "found", "0 gets label 10 cr 1: 0c4800", "2 gets label 10 cr 1: 0c4800", "found"),
-            heard(ours, "10110e00487c44", "a2110e0c4800"))
+        assertThat(heard(ours, "10110e00487c44", "a2110e0c4800"))
+            .containsExactly("0 gets label 1 cr 0: 00487c44", "2 gets label 1 cr 0: 00487c44", "found", "0 gets label 10 cr 1: 0c4800", "2 gets label 10 cr 1: 0c4800", "found").inOrder()
     }
 
-    @Test
-    fun `a packet for somebody else reaches nobody`() {
-        assertEquals(listOf("nobody", "nobody"), heard(ours, "10112400", "1010110e"))
+    @Test fun aPacketForSomebodyElseReachesNobody() {
+        assertThat(heard(ours, "10112400", "1010110e")).containsExactly("nobody", "nobody")
     }
 
     /** Without the repair no packet of the remote control has a receiver, and Android answers with a reject. */
-    @Test
-    fun `Android loses every packet`() {
-        assertEquals(listOf("nobody", "nobody"), heard(android, "10110e00487c44", "a2110e0c4800"))
+    @Test fun androidLosesEveryPacket() {
+        assertThat(heard(android, "10110e00487c44", "a2110e0c4800")).containsExactly("nobody", "nobody")
     }
 
     private companion object {
