@@ -40,7 +40,7 @@ final class TitanUxMenuTest {
         MenuProfile p = Model.of("g0111").menu;
         assertWithMessage("the default comes first in each option list")
                 .that(p.options(FeatureId.SETTINGS_MENU_SIDE).get(0).equals(MenuLook.LEFT) && p.options(FeatureId.SETTINGS_MENU_DENSITY).get(0).equals(MenuLook.NORMAL)).isTrue();
-        assertThat(p.options(FeatureId.SETTINGS_MENU_ARROWS)).containsExactly(MenuLook.AT_ONCE, MenuLook.AFTER_OK).inOrder();
+        assertWithMessage("the arrows: at once first").that(p.options(FeatureId.SETTINGS_MENU_ARROWS)).containsExactly(MenuLook.AT_ONCE, MenuLook.AFTER_OK).inOrder();
         assertWithMessage("both are module settings (no device call)")
                 .that(FeatureId.SETTINGS_MENU_SIDE.is(Trait.OWN) && FeatureId.SETTINGS_MENU_DENSITY.is(Trait.OWN)).isTrue();
     }
