@@ -95,12 +95,12 @@ public final class InstallerScreensTest {
         Map<String, Consumer<Installer>> all = new LinkedHashMap<>();
         all.put("welcome", a -> {
             a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
-            a.googleOn = a.statsOn = true;
+            a.googleOn = true;
             a.showIntro();
         });
-        all.put("welcome, both off", a -> {
+        all.put("welcome, Google off", a -> {
             a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
-            a.googleOn = a.statsOn = false;
+            a.googleOn = false;
             a.showIntro();
         });
         all.put("download failed", a -> a.downloadFailed(Fetch.NET + ": x"));

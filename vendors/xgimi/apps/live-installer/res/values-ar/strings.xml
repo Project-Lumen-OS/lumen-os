@@ -99,6 +99,5 @@
     <string name="about_lic_aosp">نظاما Android (AOSP) وLineageOS: رخصة Apache 2.0 ورخص أخرى مفتوحة المصدر.</string>
     <string name="about_lic_google">تأتي خدمات Google من مشروع MindTheGapps. وهي ملك لشركة Google وتخضع لشروط Google.</string>
     <string name="about_project_2">الأخبار والمساعدة: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">الطراز وإصدار Lumen OS ورمز من 4 أحرف مشتق من الرقم التسلسلي، ولا يمكن استنتاج الرقم منه. مرة واحدة فقط، عند إعادة التشغيل بعد التثبيت.</string>
-    <string name="stats_sub_off">لا يُرسل أي شيء، ولا حتى بعد التثبيت. يمكنك تغيير ذلك هنا قبل التثبيت.</string>
+    <string name="stats_what">الطراز وإصدار Lumen OS ورمز من 4 أحرف مشتق من الرقم التسلسلي، ولا يمكن استنتاج الرقم منه. تُرسل مرة واحدة عند بدء التثبيت. تُظهر لنا أجهزة العرض التي تستخدم Lumen OS وما يجب إصلاحه أولًا.</string>
 </resources>

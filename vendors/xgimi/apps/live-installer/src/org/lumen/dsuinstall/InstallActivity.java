@@ -64,12 +64,8 @@ public class InstallActivity extends Activity {
     ProgressBar bar;
     Google.Offer offer;
     boolean googleOn;
-    /**
-     * The statistics switch of this screen (2026-12-15): starts with the choice made in the app on the XGIMI
-     * system (persist.lumen.choice.stats, lumen_carry.sh choice), goes with the install to the installed system's first
-     * start (Engine.STATS_CHOICE, misc) and decides the one ping of this app, at Restart after the install.
-     */
-    boolean statsOn;
+    /** The message that an installation begins has reached the server (lumen-stats Ping.EVENT_LIVE_INSTALL). */
+    private volatile boolean told;
     /** Restart was pressed: the ping and the restart request are on their way */
     boolean restarting;
     /** the Google download of now, null for none: it goes with its screen */
@@ -81,7 +77,6 @@ public class InstallActivity extends Activity {
         page = new InstallPage(this);
         offer = readOffer();
         googleOn = Google.shown(offer, Google.load(getFilesDir()));
-        statsOn = getSharedPreferences("lumen_dsu", MODE_PRIVATE).getBoolean("stats", org.lumen.stats.Device.statsDefault());
         first();
     }
 
@@ -174,11 +169,7 @@ public class InstallActivity extends Activity {
             try { Google.save(getFilesDir(), googleOn); } catch (Exception ignored) { /* shown anyway; asked again next time */ }
             showIntro();
         });
-        page.toggle("stats", R.string.stats_title, statsOn ? R.string.stats_sub_on : R.string.stats_sub_off, statsOn, 0, go.getId(), () -> {
-            statsOn = !statsOn;
-            getSharedPreferences("lumen_dsu", MODE_PRIVATE).edit().putBoolean("stats", statsOn).apply();
-            showIntro();
-        });
+        page.body(getString(R.string.stats_title) + ". " + getString(R.string.stats_what));
         page.buttons(go, page.button(R.string.btn_not_now, false, v -> finish()));
     }
 
@@ -397,7 +388,9 @@ public class InstallActivity extends Activity {
     /** The install request: the consent to the copy (FwConsent.request), the plan id, then the request itself. */
     void startInstall() {
         SystemProperties.set(Engine.FW_CONSENT, FwConsent.request(planId, fwAllowedFor));
-        SystemProperties.set(Engine.STATS_CHOICE, statsOn ? "1" : "0");
+        // only what the user chose in an older Lumen OS Live. Else the installed system asks in its own setup
+        SystemProperties.set(Engine.STATS_CHOICE, SystemProperties.get(org.lumen.privacy.Choice.STATS_PROP, ""));
+        tell();                       // now, while the network is there: the installed system may never have it
         SystemProperties.set(P + "confirm", planId);
         SystemProperties.set(P + "state", InstallLock.WRITING);
         SystemProperties.set(P + "request", "install");
@@ -438,21 +431,25 @@ public class InstallActivity extends Activity {
     }
 
     /**
-     * Restart: the one statistics ping of Lumen OS Live (lumen-stats Ping.EVENT_LIVE_INSTALL, only with the switch of
-     * this screen on and "No contact with Lumen servers" off; the unit, never the serial), waited for at most
-     * PING_WAIT_MS, then the restart request. A ping that fails or hangs never holds the restart.
+     * The one statistics message of an installation (the unit, never the serial). The screen before says that it is sent. Only "No contact
+     * with Lumen servers" stops it. The installation does not wait for it.
      */
+    private Thread tell() {
+        Thread ping = new Thread(() -> {
+            if (!told) told = org.lumen.stats.StatsClient.sendEvent(getApplicationContext(), org.lumen.stats.Ping.EVENT_LIVE_INSTALL, org.lumen.stats.Device.release());
+        }, "lumen-live-ping");
+        ping.setDaemon(true);
+        ping.start();
+        return ping;
+    }
+
+    /** Restart: the message once more if it got through to nobody, waited for at most PING_WAIT_MS, then the restart request. */
     void restart() {
         if (restarting) return;
         restarting = true;
-        final boolean on = statsOn;
         new Thread(() -> {
-            Thread ping = new Thread(() -> org.lumen.stats.StatsClient.sendEvent(getApplicationContext(),
-                    org.lumen.stats.Ping.EVENT_LIVE_INSTALL, org.lumen.stats.Device.release(), on), "lumen-live-ping");
-            ping.setDaemon(true);
-            ping.start();
             try {
-                ping.join(PING_WAIT_MS);
+                if (!told) tell().join(PING_WAIT_MS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }

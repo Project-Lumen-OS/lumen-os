@@ -49,9 +49,9 @@ public final class Ping {
         return configured && on && setupDone && !trial && !noContact;
     }
 
-    /** May an event ping of the Live way be sent: a server, the switch of that screen on, no-contact off. */
-    public static boolean eventAllowed(boolean configured, boolean on, boolean noContact, String event) {
-        return configured && on && !noContact && (EVENT_LIVE_PREPARE.equals(event) || EVENT_LIVE_INSTALL.equals(event));
+    /** May an event ping of the Live way be sent: a server, no-contact off. The screens say that it is sent, and there is no other switch for it. */
+    public static boolean eventAllowed(boolean configured, boolean noContact, String event) {
+        return configured && !noContact && (EVENT_LIVE_PREPARE.equals(event) || EVENT_LIVE_INSTALL.equals(event));
     }
 
     /**

@@ -102,15 +102,14 @@ final class PingTest {
         eq("no contact with Lumen servers", false, Ping.allowed(true, true, true, false, true));
     }
 
-    /** eventAllowed(configured, on, noContact, event) */
+    /** eventAllowed(configured, noContact, event) */
     @Test void onlyTheTwoEventsOfTheLiveWay() {
-        eq("live prepare", true, Ping.eventAllowed(true, true, false, Ping.EVENT_LIVE_PREPARE));
-        eq("live install", true, Ping.eventAllowed(true, true, false, Ping.EVENT_LIVE_INSTALL));
-        eq("event switch off", false, Ping.eventAllowed(true, false, false, Ping.EVENT_LIVE_INSTALL));
-        eq("event no contact", false, Ping.eventAllowed(true, true, true, Ping.EVENT_LIVE_INSTALL));
-        eq("event no server", false, Ping.eventAllowed(false, true, false, Ping.EVENT_LIVE_INSTALL));
-        eq("no other event", false, Ping.eventAllowed(true, true, false, "boot"));
-        eq("no empty event", false, Ping.eventAllowed(true, true, false, ""));
+        eq("live prepare", true, Ping.eventAllowed(true, false, Ping.EVENT_LIVE_PREPARE));
+        eq("live install", true, Ping.eventAllowed(true, false, Ping.EVENT_LIVE_INSTALL));
+        eq("event no contact", false, Ping.eventAllowed(true, true, Ping.EVENT_LIVE_INSTALL));
+        eq("event no server", false, Ping.eventAllowed(false, false, Ping.EVENT_LIVE_INSTALL));
+        eq("no other event", false, Ping.eventAllowed(true, false, "boot"));
+        eq("no empty event", false, Ping.eventAllowed(true, false, ""));
         eq("events", "live_prepare live_install", Ping.EVENT_LIVE_PREPARE + " " + Ping.EVENT_LIVE_INSTALL);
     }
 
