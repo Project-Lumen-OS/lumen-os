@@ -15,8 +15,8 @@ home=${GRADLE_USER_HOME:-${LUMEN_GRADLE_USER_HOME:-${RUNNER_TEMP:?}/image-gradle
 key=$({ echo 2; sha256sum gradle/wrapper/gradle-wrapper.properties gradle/libs.versions.toml gradle/verification-metadata.xml build-logic/build.gradle.kts; } | sha256sum | cut -c 1-32)
 downloads=$LUMEN_SEED/$key.tar
 commit=${LUMEN_REVISION:-}; if [[ -z $commit && -d .git ]]; then commit=$(git rev-parse HEAD); fi # a rehearsal has no Git of its own
-# The newest files of one kind, the newest first. Another job may take one away meanwhile.
-newest() { find "$LUMEN_SEED" -maxdepth 1 -name "$1" -printf '%T@ %p\n' 2> /dev/null | sort -rn | cut -d ' ' -f 2-; }
+# The newest files of one kind, the newest first. Another job may take one away meanwhile, and a fresh runner of GitHub has no such folder.
+newest() { [[ ! -d $LUMEN_SEED ]] || find "$LUMEN_SEED" -maxdepth 1 -name "$1" -printf '%T@ %p\n' 2> /dev/null | sort -rn | cut -d ' ' -f 2-; }
 # usage: keep KIND FILE COMMAND..., which writes to the place in $draft. It comes to its own place when it is whole, and the newest four of its kind stay.
 keep() {
   local kind=$1 file=$2; shift 2
