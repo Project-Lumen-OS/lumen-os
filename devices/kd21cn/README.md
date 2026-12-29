@@ -48,7 +48,16 @@ So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
 ## What nobody knows yet
 
-**What its fan and its lasers do without hippo.** hippo drives the fan by the temperature of the lasers and dims them, and it does not run under Lumen. No file says what the fan does then. The files with which the vendor starts its services are the same as on the KD11CN.
+By weight, the heaviest first:
+
+1. **Heat.** hippo drives the fan by the temperature of the lasers, dims them at 58 degrees and switches them off at 58.5, and it does not run under Lumen. By the kernel and the device tree both fans then turn at 50 % all the time,
+   more than the stock gives them in its normal light modes ([where that was read](../kd11cn/README.md#features-of-stock-11526-and-the-jmgo-layer)). Nobody has seen it, nothing switches the light off when it gets hot all the same, and nobody knows
+   whether the fans come back after a sleep.
+2. **No eye protection.** The lasers stay as bright as they are when somebody stands in front of the lens.
+3. **The light after a sleep.** Lumen switches it off and on with the calls of the stock. If the second one fails, the picture stays dark until a restart.
+4. **The remote.** Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
+5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model.
+6. **The rows of the light and the picture.** Their calls are proven by reading, and none was ever sent to this model.
 
 An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.
 
@@ -62,8 +71,9 @@ Stop at the first answer that is not the expected one: restart the projector, an
 2. **The first start of Lumen**, somebody beside it, 5 minutes and no more. Wanted: a picture, and the fan turns (the tachometer, and the ear). Read the temperatures in Settings, Diagnostics each minute. A laser over 50 degrees, or a fan that stands still: pull the plug.
 3. **Back to the stock** by a restart. Its settings, its light and its picture are as before.
 4. **Twenty minutes with a picture**, the same reading as in step 1. Only if fan and temperatures are like those of the stock is there a step 5.
-5. **Sleep and wake** with the power key: the light goes off, and comes back a second after the wake.
-6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone.
+5. **Sleep and wake** with the power key: the light goes off, and comes back a second after the wake. Both fans have to turn again: the tachometer as before the sleep. In standby an arrow key must not wake the projector.
+6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone. Then a restart into the stock, use the remote there, and start Lumen once more. If it does not answer within a minute, hold Settings and Menu
+   until the light of the remote blinks: "Remote connected" has to come within ten seconds. If not, `adb logcat -s LumenRemote` has the line `advert` that says what the remote sends.
 7. **The light level**, one step down and back. It never gets brighter than at the start.
 8. **The picture rows**, first read against the settings of the stock, then contrast by ten and back.
 9. **The projection** (table, ceiling, rear), sound, Bluetooth, casting.
