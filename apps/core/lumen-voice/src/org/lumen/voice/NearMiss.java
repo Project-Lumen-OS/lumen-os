@@ -38,8 +38,7 @@ final class NearMiss {
     static Commands.Cmd of(String said, List<String> usual, boolean name, Function<String, Commands.Cmd> parse) {
         Matcher m = NUMBER.matcher(said);
         String number = m.find() ? m.group() : null;
-        if (number != null && m.find()) return null;                  // two numbers: nobody knows which one is meant
-        String[] heard = (number == null ? said : said.replace(number, "#")).split(" ");
+        String[] heard = (number == null ? said : said.replace(number, "#")).split(" ");   // a second number is like no word
         Commands.Cmd found = null;
         for (String u : usual) {
             int at = misheard(heard, u.split(" "));

@@ -468,4 +468,25 @@ final class CommandsTest {
             "звук кино | CHOICE(sound.mode=movie)", "автокоррекция | KEYSTONE", "включи автокоррекцию трапеции | KEYSTONE", "исправь трапецию | KEYSTONE", "fix the keystone | KEYSTONE", "auto keystone | KEYSTONE",
             "включи автофокус | AUTOFOCUS", "сфокусируй изображение | AUTOFOCUS", "наведи резкость | AUTOFOCUS", "run autofocus | AUTOFOCUS"})
     void theWholeSentenceIsTheCommand(String said, String command) { means(said, command); }
+
+    /** Where only one word of a sentence has a meaning, or its verb fits an app too, a usual sentence that is almost the same goes first. After "открой" there is a name. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "set brightness to 20 persent | LIGHT_SET(%)[20]", "swich to hdmi 2 | INPUT[2]", "покажи последние приложеньи | SCREEN(settings.recents)", "открой настройка | OPEN_APP(настройка)"})
+    void whenTheUsualSentenceGoesFirst(String said, String command) { means(said, command); }
+
+    @Test
+    void aSentenceThatEndsInItsMiddleIsUnfinished() {
+        for (String said : List.of("убавь громкость до", "volume down to", "перемотай вперед на")) assertWithMessage(said).that(Commands.unfinished(said)).isTrue();
+        assertThat(Commands.unfinished("убавь громкость")).isFalse();
+    }
+
+    /** The minutes behind an hour, when nobody says "minutes": from five to fifty nine. */
+    @Test
+    void theMinutesBehindAnHour() {
+        assertThat(Spoken.seconds("1 час 5")).isEqualTo(65 * 60);
+        assertThat(Spoken.seconds("1 час 59")).isEqualTo(119 * 60);
+        assertThat(Spoken.seconds("1 час 4")).isEqualTo(0);
+        assertThat(Spoken.seconds("1 час 60")).isEqualTo(0);
+    }
 }
