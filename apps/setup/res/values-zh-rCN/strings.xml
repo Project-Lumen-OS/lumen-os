@@ -84,6 +84,7 @@
     <string name="done_google">Google 账号</string>
     <string name="done_not_signed_in">未登录</string>
     <string name="done_tz_detected">%1$s（自动检测）</string>
+    <string name="done_stats_what">型号、Lumen OS 版本、国家、两个无法看出序列号的代码，以及崩溃后不含个人数据的日志。这样我们能知道哪些投影仪在使用 Lumen OS，以及应先修复什么。</string>
     <string name="done_start">开始使用</string>
     <string name="done_offline_hint">无互联网：可稍后在设置中登录 Google 并设置时区。</string>
     <string name="done_offline_hint_nogms">无互联网：可稍后在设置中设置时区。</string>

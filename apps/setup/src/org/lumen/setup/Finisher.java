@@ -49,10 +49,13 @@ public final class Finisher {
             if (!withoutHome) return Missing.HOME_SCREEN;
             step("home screen, written down", () -> writeDown(c, st));
         }
+        // before the flags: they let the statistics go, and a refusal that got lost on its way counts first
+        if (ends) step("answer about the statistics", () -> answer(c, st));
         if (step("end", () -> SetupWizard.end(c) ? Did.DONE : Did.FAILED) == Did.FAILED) return Missing.END;
         // the setup is over: what follows tidies up and promises nothing, a failure is only in the log
         step("Google's wizard off", () -> googlesWizardOff(c));
         step("told", () -> ends ? tell(c) : Did.NOT_NEEDED);
+        step("statistics", () -> !ends ? Did.NOT_NEEDED : Bridge.setupOverSync(c) ? Did.DONE : Did.FAILED);
         st.setState(SetupState.STATE_DONE);
         step("off", () -> SetupWizard.off(c) ? Did.DONE : Did.FAILED);
         L.i("finish over ms=" + (SystemClock.elapsedRealtime() - t0));
@@ -106,6 +109,17 @@ public final class Finisher {
             if (i < HOME_TRIES) SystemClock.sleep(HOME_AGAIN_MS);
         }
         return Did.FAILED;
+    }
+
+    /** What the user has answered in the last step, once more: the projector app may have been away in that moment. */
+    private static Did answer(Context c, SetupState st) {
+        Boolean on = st.statistics();
+        if (on == null) return Did.NOT_NEEDED;
+        for (int i = 1; !Bridge.ok(Bridge.statsSetSync(c, on)); i++) {
+            if (i == HOME_TRIES) return Did.FAILED;
+            SystemClock.sleep(HOME_AGAIN_MS);
+        }
+        return Did.DONE;
     }
 
     private static Did writeDown(Context c, SetupState st) {

@@ -84,6 +84,7 @@
     <string name="done_google">Google аккаунты</string>
     <string name="done_not_signed_in">Кірмегенсіз</string>
     <string name="done_tz_detected">%1$s (анықталды)</string>
+    <string name="done_stats_what">Модель, Lumen OS нұсқасы, ел, сериялық нөмірді ашпайтын екі код, ал ақаудан кейін жеке деректерсіз журнал. Осылайша Lumen OS қай проекторларда қолданылатынын және алдымен нені түзету керегін көреміз.</string>
     <string name="done_start">Бастау</string>
     <string name="done_offline_hint">Интернет жоқ: Google-ға кіруді және уақыт белдеуін кейін параметрлерде орнатуға болады.</string>
     <string name="done_offline_hint_nogms">Интернет жоқ: уақыт белдеуін кейін параметрлерде орнатуға болады.</string>

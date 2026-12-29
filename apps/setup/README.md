@@ -16,6 +16,10 @@ projector. When it is done it turns itself off, and Lumen Home or the Android TV
 | `Bridge` | the only way to the hardware: named calls to the projector app, which looks for the remote and drives autofocus and keystone |
 | `Finisher` | the end, step by step: the home screen, then the flags that the setup is over, both read back. While one of them is missing the wizard stays on and asks: once more, or on without it. A power cut in the middle is made good at the next start, by the projector app when HOME leads elsewhere already (`FirstSetupRescue`) |
 
+The last step asks whether anonymous statistics may be sent. The projector app keeps the answer
+([lumen-stats](../core/lumen-stats/README.md)) and says what the switch shows, and where nothing can be sent the question is not there. The end of the setup
+is told to the projector app and to the updater, for whichever of them sends waits for it.
+
 The setup asks the projector app for everything that moves or shines, so no limit and no motor rule is here.
 
 `./gradlew :setup:check` has the rules, and the steps on a made-up projector.

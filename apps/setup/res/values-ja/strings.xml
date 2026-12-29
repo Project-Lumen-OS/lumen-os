@@ -84,6 +84,7 @@
     <string name="done_google">Google アカウント</string>
     <string name="done_not_signed_in">未ログイン</string>
     <string name="done_tz_detected">%1$s（自動検出）</string>
+    <string name="done_stats_what">モデル、Lumen OS のバージョン、国、シリアル番号がわからない 2 つのコード、そして不具合の後は個人情報を除いたログ。どのプロジェクターで Lumen OS が使われ、何を先に直すべきかを知るためです。</string>
     <string name="done_start">開始</string>
     <string name="done_offline_hint">インターネットなし: Google へのログインとタイムゾーンの設定は、後で設定から行えます。</string>
     <string name="done_offline_hint_nogms">インターネットなし: タイムゾーンは後で設定から指定できます。</string>

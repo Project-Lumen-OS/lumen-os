@@ -84,6 +84,7 @@
     <string name="done_google">Google 帳戶</string>
     <string name="done_not_signed_in">未登入</string>
     <string name="done_tz_detected">%1$s（自動偵測）</string>
+    <string name="done_stats_what">型號、Lumen OS 版本、國家、兩個無法看出序號的代碼，以及當機後不含個人資料的記錄檔。這樣我們能知道哪些投影機在使用 Lumen OS，以及應先修復什麼。</string>
     <string name="done_start">開始使用</string>
     <string name="done_offline_hint">沒有網際網路：可稍後在設定中登入 Google 並設定時區。</string>
     <string name="done_offline_hint_nogms">沒有網際網路：可稍後在設定中設定時區。</string>

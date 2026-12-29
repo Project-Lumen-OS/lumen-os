@@ -116,6 +116,22 @@ public final class StatisticsConsent {
         }
     }
 
+    /**
+     * What a question about it shows before it is answered: the answer that the user has given, else off after a refusal from before (of an older
+     * switch, or in Lumen OS Live), else on. {@link #on} still says no while another app of the list has not looked for its old switch. To
+     * show it stores no answer.
+     */
+    public static boolean offered(Context c) {
+        try {
+            if (on(c)) return true;
+            String explicit = get(c, SETTING);
+            if (explicit != null) return isOn(explicit);
+            return apps() != null && get(c, DEFAULT) == null && !refused(c) && Choice.statsDefault(SystemProperties.get(Choice.STATS_PROP, ""), true);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     private static boolean isOn(String v) {
         return "1".equals(v) || v.startsWith("1:");
     }

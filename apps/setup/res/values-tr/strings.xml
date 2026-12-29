@@ -84,6 +84,7 @@
     <string name="done_google">Google hesabı</string>
     <string name="done_not_signed_in">Oturum açılmadı</string>
     <string name="done_tz_detected">%1$s (algılandı)</string>
+    <string name="done_stats_what">Model, Lumen OS sürümü, ülke, seri numarasını ele vermeyen iki kod ve bir çökmeden sonra kişisel veri içermeyen bir günlük. Böylece Lumen OS’in hangi projektörlerde kullanıldığını ve önce neyi düzeltmemiz gerektiğini görürüz.</string>
     <string name="done_start">Başla</string>
     <string name="done_offline_hint">İnternet yok: Google’da oturum açmayı ve saat dilimini daha sonra Ayarlar’dan yapın.</string>
     <string name="done_offline_hint_nogms">İnternet yok: saat dilimini daha sonra Ayarlar’dan seçin.</string>

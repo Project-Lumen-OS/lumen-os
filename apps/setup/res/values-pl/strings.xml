@@ -84,6 +84,7 @@
     <string name="done_google">Konto Google</string>
     <string name="done_not_signed_in">Niezalogowano</string>
     <string name="done_tz_detected">%1$s (wykryta)</string>
+    <string name="done_stats_what">Model, wersja Lumen OS, kraj, dwa kody, z których nie da się odczytać numeru seryjnego, a po awarii dziennik bez danych osobowych. Dzięki temu widzimy, na których projektorach działa Lumen OS i co naprawić najpierw.</string>
     <string name="done_start">Zaczynamy</string>
     <string name="done_offline_hint">Brak internetu: zaloguj się w Google i ustaw strefę czasową później w ustawieniach.</string>
     <string name="done_offline_hint_nogms">Brak internetu: ustaw strefę czasową później w ustawieniach.</string>

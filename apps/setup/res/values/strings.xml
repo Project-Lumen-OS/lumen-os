@@ -96,7 +96,9 @@
     <string name="done_tz_detected">%1$s (detected)</string>
     <string name="done_name">@string/lumen_projector_name</string>
     <string name="done_home">@string/lumen_home_screen_3</string>
-    <!-- the anonymous statistics switch (shared with the updater, which owns it); the note is the disclosure -->
+    <!-- the question about the anonymous statistics (StatisticsConsent): what is sent, and why it helps -->
+    <string name="done_stats">@string/lumen_send_anonymous_statistics</string>
+    <string name="done_stats_what">The model, the Lumen OS version, the country, two codes that do not reveal the serial number, and after a crash a log without personal data. This shows us which projectors use Lumen OS and what to repair first.</string>
     <string name="done_start">Start</string>
     <string name="done_offline_hint">No internet: sign in to Google and set the time zone later in Settings.</string>
     <string name="done_offline_hint_nogms">No internet: set the time zone later in Settings.</string>

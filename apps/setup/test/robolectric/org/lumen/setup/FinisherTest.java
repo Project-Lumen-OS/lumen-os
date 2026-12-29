@@ -19,7 +19,10 @@ import android.os.Bundle;
 import android.provider.Settings;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -53,6 +56,9 @@ public final class FinisherTest {
         wizard.applicationInfo = image(wizard.packageName);
         shadowOf(app.getPackageManager()).addOrUpdateActivity(wizard);
         ProjectorApp.says.clear();
+        ProjectorApp.told.clear();
+        ProjectorApp.answers.clear();
+        Updater.told.clear();
         Robolectric.setupContentProvider(ProjectorApp.class, Bridge.AUTHORITY);
         st.setLauncher(HomeApp.CLASSIC);
     }
@@ -87,6 +93,31 @@ public final class FinisherTest {
         assertThat(ProjectorApp.asked).isEqualTo("classic");
         assertThat(shadowOf(app).getBroadcastIntents().stream().map(Intent::getPackage)).contains(Sys.PKG_GMS);
         assertThat(Finisher.homeIntent(app, st).getPackage()).isNull();
+    }
+
+    /**
+     * The statistics wait for the end of the setup, and the job of this start has run long before it: whoever sends them hears of the end, the
+     * updater too, and only once the flags stand. Else a new projector was first counted at its next start.
+     */
+    @Test public void theEndStartsTheStatistics() {
+        Robolectric.setupContentProvider(Updater.class, Bridge.UPDATER);
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
+        assertThat(ProjectorApp.told).containsExactly("setup_over");
+        assertThat(Updater.told).containsExactly("setup_over");
+        assertThat(Updater.over).isTrue();
+        // a projector in use has no such end
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
+        assertThat(Updater.told).hasSize(1);
+    }
+
+    /** The projector app was away when the user said no: nothing may be sent before it knows. Without an answer nothing is stored. */
+    @Test public void aRefusalComesBeforeTheEnd() {
+        ProjectorApp.lost = 1;
+        st.setStatistics(false);
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
+        over(true);
+        assertThat(ProjectorApp.answers).containsExactly("false", "false");
+        assertThat(ProjectorApp.told).containsExactly("stats_set", "stats_set", "setup_over").inOrder();
     }
 
     /** The projector app is being restarted, or still at it when it has to answer. */
@@ -184,12 +215,39 @@ public final class FinisherTest {
         assertThat(ProjectorApp.asked).isEqualTo("classic");
     }
 
+    /** The updater of the image. */
+    public static final class Updater extends Quiet {
+        static final List<String> told = Collections.synchronizedList(new ArrayList<>());
+        /** The flags stood already when it was asked. */
+        static volatile boolean over;
+
+        @Override public Bundle call(String method, String arg, Bundle extras) {
+            told.add(method);
+            over = FirstSetup.done(getContext());
+            Bundle b = new Bundle();
+            b.putBoolean("ok", true);
+            return b;
+        }
+    }
+
     /** What it says to each request, "" and nothing: the home screen is switched. */
-    public static final class ProjectorApp extends ContentProvider {
+    public static final class ProjectorApp extends Quiet {
         static final Deque<String> says = new ArrayDeque<>();
         static volatile String asked;
+        /** The answers about the statistics, and how many of them it still loses. */
+        static final List<String> answers = Collections.synchronizedList(new ArrayList<>());
+        static int lost;
+        /** The other requests. */
+        static final List<String> told = Collections.synchronizedList(new ArrayList<>());
 
         @Override public synchronized Bundle call(String method, String arg, Bundle extras) {
+            if (!method.equals(Bridge.M_SET_LAUNCHER)) {
+                told.add(method);
+                if (method.equals(Bridge.M_STATS_SET)) answers.add(extras.getBoolean("on") + (FirstSetup.done(getContext()) ? " too late" : ""));
+                Bundle b = new Bundle();
+                b.putBoolean("ok", !method.equals(Bridge.M_STATS_SET) || lost-- <= 0);
+                return b;
+            }
             asked = extras.getString("target");
             String word = says.isEmpty() ? "" : says.remove();
             Bundle b = new Bundle();
@@ -198,7 +256,10 @@ public final class FinisherTest {
             else b.putString("err", word);
             return b;
         }
+    }
 
+    /** A provider that has nothing but its calls. */
+    abstract static class Quiet extends ContentProvider {
         @Override public boolean onCreate() { return true; }
 
         @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) { return null; }

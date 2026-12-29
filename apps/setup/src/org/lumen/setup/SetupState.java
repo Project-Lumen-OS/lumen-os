@@ -28,6 +28,7 @@ public final class SetupState {
     private static final String K_TZ_MANUAL = "tzManual";
     private static final String K_REMOTE_SEEN = "remoteSeen";
     private static final String K_GEO_CC = "geoCc";
+    private static final String K_STATISTICS = "statistics";
 
     private final SharedPreferences p;
 
@@ -71,6 +72,12 @@ public final class SetupState {
     public String geoCountry() { return p.getString(K_GEO_CC, null); }
 
     public void setGeoCountry(String country) { p.edit().putString(K_GEO_CC, country).apply(); }
+
+    /** The answer about the statistics, null while nobody has pressed the switch. The projector app keeps it for good. */
+    public Boolean statistics() { return p.contains(K_STATISTICS) ? p.getBoolean(K_STATISTICS, false) : null; }
+
+    /** Synchronous: a refusal must not get lost with the power. */
+    public void setStatistics(boolean on) { p.edit().putBoolean(K_STATISTICS, on).commit(); }
 
     // ------------------------------------------------------------------ crash guard
 

@@ -40,8 +40,8 @@ import java.util.TimeZone;
 /**
  * Done: "Lumen OS is ready", a summary (language, network, remote, Google,
  * time zone [Change], projector name [Change: the projector's own names / Projector / rooms / Other…],
- * home screen) and [Start], which runs the finish. Shows the "protected video components missing" line when sys.lumen.blobs is set and not
- * ok, and the offline hint when there was no internet.
+ * home screen), the question about the anonymous statistics and [Start], which runs the finish. Shows the "protected video components
+ * missing" line when sys.lumen.blobs is set and not ok, and the offline hint when there was no internet.
  */
 public class DoneStep extends Step {
     public static final String ID = "done";
@@ -49,6 +49,8 @@ public class DoneStep extends Step {
     private PaneRow mTz;
     private PaneRow mName;
     private PillButton mStart;
+    /** The question about the statistics: outside of the list, which scrolls, so that nobody passes it unseen. */
+    private PaneRow mStats;
 
     public DoneStep(SetupActivity h) {
         super(h);
@@ -111,6 +113,11 @@ public class DoneStep extends Step {
         }
 
         v.addView(box, ScrollBox.lp(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        mStats = Ui.row(ctx(), 0, s(R.string.done_stats), s(R.string.done_stats_what)).secondLines(5).withSwitch(false);
+        mStats.setVisibility(View.GONE);
+        mStats.setOnClickListener(x -> answerStats());
+        v.addView(mStats, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_BOTTOM));
+        askStats();
         mStart = Ui.button(ctx(), s(R.string.done_start), false).icon(R.drawable.lumen_ic_play);
         mStart.setOnClickListener(x -> host.finishSetup());
         LinearLayout btns = Ui.hbox(ctx());
@@ -118,6 +125,43 @@ public class DoneStep extends Step {
         btns.addView(mStart);
         v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_B));
         return root;
+    }
+
+    // ------------------------------------------------------------------ statistics
+
+    /** What is on now. The row shows when the projector app has said it, and not where the statistics cannot be sent. */
+    private void askStats() {
+        PaneRow row = mStats;
+        Bridge.stats(host, r -> showStats(row, r));
+    }
+
+    private static void showStats(PaneRow row, Bundle r) {
+        if (!Bridge.ok(r) || !r.getBoolean("available")) return;
+        row.setOn(r.getBoolean("on"));
+        row.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * Only a press is an answer: without one the choice from before stays, or the default. The switch says what is stored, and the end of the
+     * setup sends the answer once more ({@link org.lumen.setup.Finisher}).
+     */
+    private void answerStats() {
+        PaneRow row = mStats;
+        boolean on = !row.isOn();
+        row.setOn(on);
+        host.state.setStatistics(on);
+        Bridge.statsSet(host, on, r -> {
+            if (row != mStats || row.isOn() != on) return;         // pressed again meanwhile: that answer counts
+            if (Bridge.ok(r)) {
+                showStats(row, r);
+                return;
+            }
+            Bridge.stats(host, now -> {
+                if (row != mStats || row.isOn() != on) return;
+                showStats(row, now);
+                host.state.setStatistics(row.isOn());
+            });
+        });
     }
 
     private String network() {

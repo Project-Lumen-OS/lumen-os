@@ -84,6 +84,7 @@
     <string name="done_google">Аккаунт Google</string>
     <string name="done_not_signed_in">Вход не выполнен</string>
     <string name="done_tz_detected">%1$s (определён)</string>
+    <string name="done_stats_what">Модель, версия Lumen OS, страна, два кода, по которым нельзя узнать серийный номер, а после сбоя журнал без личных данных. Так мы видим, на каких проекторах работает Lumen OS и что чинить в первую очередь.</string>
     <string name="done_start">Начать</string>
     <string name="done_offline_hint">Нет интернета: войти в Google и выбрать часовой пояс можно позже в настройках.</string>
     <string name="done_offline_hint_nogms">Нет интернета: часовой пояс можно выбрать позже в настройках.</string>

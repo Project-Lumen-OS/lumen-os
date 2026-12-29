@@ -10,6 +10,7 @@ import android.app.Application;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
@@ -22,6 +23,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -136,6 +138,7 @@ public final class SetupScreensTest {
     @Test
     public void everyStepCanBeReadInEveryLanguage() throws Exception {
         List<String> faults = new ArrayList<>();
+        Robolectric.setupContentProvider(Statistics.class, Bridge.AUTHORITY);
         for (String language : AppTexts.languages(RES, "strings.xml")) {
             Map<String, String> t = speak(language);
             SetupActivity a = open();
@@ -143,6 +146,7 @@ public final class SetupScreensTest {
                 a.goTo(step);
                 idle(600);
                 assertWithMessage(language).that(a.current().id()).isEqualTo(step);
+                if (step.equals(DoneStep.ID)) until(() -> row(page(a), t.get("done_stats")) != null);
                 look(faults, language + " " + step, page(a));
             }
             row(page(a), t.get("done_name")).performClick();
@@ -183,6 +187,79 @@ public final class SetupScreensTest {
         a.back();
         idle(600);
         assertThat(a.current().id()).isEqualTo(way.get(way.size() - 2));
+    }
+
+    /** The last step asks whether the statistics may be sent. Only a press is an answer, and the switch says what is stored. */
+    @Test
+    public void theStatisticsAreAskedFor() throws Exception {
+        Map<String, String> t = speak("");
+        Robolectric.setupContentProvider(Statistics.class, Bridge.AUTHORITY);
+        for (boolean before : new boolean[] {true, false}) {
+            Statistics.on = before;
+            Statistics.answers.clear();
+            SetupActivity a = open();
+            a.goTo(DoneStep.ID);
+            idle(600);
+            until(() -> row(page(a), t.get("done_stats")) != null);
+            idle(100);
+            PaneRow question = row(page(a), t.get("done_stats"));
+            assertWithMessage("as it was before").that(question.isOn()).isEqualTo(before);
+            assertThat(Legible.texts(page(a)).stream().map(v -> v.getText().toString())).contains(t.get("done_stats_what"));
+            assertThat(focus(a)).isEqualTo(t.get("done_start"));
+            assertWithMessage("one key up from Start").that(a.current().initialFocus().focusSearch(View.FOCUS_UP)).isSameInstanceAs(question);
+            assertWithMessage("nobody has answered").that(Statistics.answers).isEmpty();
+            if (before) assertThat(a.state.statistics()).isNull();
+            question.performClick();
+            until(() -> !Statistics.answers.isEmpty());
+            idle(50);
+            assertThat(Statistics.answers).containsExactly(!before);
+            assertThat(question.isOn()).isEqualTo(!before);
+            // it is not stored: the switch does not say that it is
+            Statistics.refuses = true;
+            question.performClick();
+            until(() -> Statistics.answers.size() == 2 && question.isOn() == !before);
+            assertThat(a.state.statistics()).isEqualTo(!before);
+            Statistics.refuses = false;
+        }
+    }
+
+    /** An image that can send nothing: a question whose answer changes nothing is not asked. */
+    @Test
+    public void whereNothingIsSentNobodyIsAsked() throws Exception {
+        Map<String, String> t = speak("");
+        Robolectric.setupContentProvider(Statistics.class, Bridge.AUTHORITY);
+        Statistics.available = false;
+        try {
+            int asked = Statistics.asked;
+            SetupActivity a = open();
+            a.goTo(DoneStep.ID);
+            until(() -> Statistics.asked > asked);
+            idle(500);
+            assertThat(row(page(a), t.get("done_stats"))).isNull();
+        } finally {
+            Statistics.available = true;
+        }
+    }
+
+    /** The projector app, which knows nothing but the statistics. */
+    public static final class Statistics extends FinisherTest.Quiet {
+        static final List<Boolean> answers = Collections.synchronizedList(new ArrayList<>());
+        static volatile boolean on = true, available = true, refuses;
+        static volatile int asked;
+
+        @Override public synchronized Bundle call(String method, String arg, Bundle extras) {
+            boolean set = method.equals(Bridge.M_STATS_SET), known = set || method.equals(Bridge.M_STATS);
+            if (set) {
+                if (!refuses) on = extras.getBoolean("on");
+                answers.add(extras.getBoolean("on"));
+            }
+            Bundle b = new Bundle();
+            b.putBoolean("ok", known && !(set && refuses));
+            b.putBoolean("available", available);
+            b.putBoolean("on", on);
+            if (known) asked++;
+            return b;
+        }
     }
 
     /** The home screen does not switch, for there is no projector app: the setup asks, BACK tries again, and it ends only when the user goes on without it. */

@@ -84,6 +84,7 @@
     <string name="done_google">Google-Konto</string>
     <string name="done_not_signed_in">Nicht angemeldet</string>
     <string name="done_tz_detected">%1$s (erkannt)</string>
+    <string name="done_stats_what">Das Modell, die Version von Lumen OS, das Land, zwei Codes, die die Seriennummer nicht verraten, und nach einem Absturz ein Protokoll ohne persönliche Daten. So sehen wir, auf welchen Projektoren Lumen OS läuft und was wir zuerst reparieren sollten.</string>
     <string name="done_start">Los geht’s</string>
     <string name="done_offline_hint">Kein Internet: Google-Anmeldung und Zeitzone später in den Einstellungen.</string>
     <string name="done_offline_hint_nogms">Kein Internet: Zeitzone später in den Einstellungen festlegen.</string>
