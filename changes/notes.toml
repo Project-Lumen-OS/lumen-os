@@ -25,6 +25,8 @@ rs30 = "g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171"
 mira = "g0109 g0110"
 aura = "g0104"
 hb = "g0130"
+# alone, so that its first beta has a note of its own
+z6xpro = "g0147"
 z9x = "g0082"
 dangbei = "g0153"
 jmgo = "kd11cn"
@@ -71,7 +73,6 @@ n5s-ultra = "kd21cn"
 "updater-words-1226.md" = "words that a projector shows only when it cannot take an update"
 "values-1227.md" = "moments in which the projector does not answer or the power goes, and nobody has reported one"
 "voice-late-1226.md" = "rare moments, and only with a key of one's own for the Gemini voice or a keyboard that is closed while it listens"
-"z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 [[note]]
@@ -1824,3 +1825,12 @@ for = "n5s-ultra"
 way = "live"
 en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
 ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
+
+[[note]]
+id = "z6x-pro-first"
+day = "2026-12-29"
+for = "z6xpro"
+way = "live"
+from = "z6x-pro-flagship-live-1218.md"
+en = "Nobody has started Lumen OS on this model yet. It is only for the Z6X Pro Flagship with the model code G0147 and XGIMI firmware V3.2.1, not for another Z6X Pro: the code is at the top of the app Lumen OS Live. Stay beside the projector at the first start, which can take ten minutes, and pull the plug if the fan stops or the case gets hot. Check that the picture goes dark when somebody walks in front of the lens before you leave it alone with children. The projector has less memory than the Z9X HB, so the menu may be slower."
+ru = "На этой модели Lumen OS ещё никто не запускал. Она только для Z6X Pro Flagship с кодом модели G0147 и прошивкой XGIMI V3.2.1, для других Z6X Pro она не подходит: код написан вверху приложения Lumen OS Live. При первом запуске будьте рядом с проектором, он может идти десять минут. Выдерните вилку, если вентилятор остановился или корпус сильно нагрелся. Прежде чем оставить с проектором детей, проверьте, что картинка гаснет, когда кто-то проходит перед объективом. Памяти у проектора меньше, чем у Z9X HB, поэтому меню может работать медленнее."

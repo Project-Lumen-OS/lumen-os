@@ -55,8 +55,8 @@ tag = '{slug}-{v}'
 tag = '{slug}-{version}'
 image = 'system_dsu.img'
 certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
-'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the XGIMI system. Restart the projector to go back to XGIMI.'
-'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему XGIMI. Чтобы вернуться в XGIMI, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only, and nobody has tried it on this model yet. It runs from the projector memory and never replaces the XGIMI system. Stay beside the projector at the first start. Restart the projector to go back to XGIMI.'
+'note.ru' = 'Только Lumen OS Live, и на этой модели её ещё никто не пробовал. Система запускается из памяти проектора и никогда не заменяет систему XGIMI. При первом запуске будьте рядом с проектором. Чтобы вернуться в XGIMI, перезагрузите проектор.'
 
 [cast]
 # no 4K (HEVC) mirroring offer: the projector shows 1080p
