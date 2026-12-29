@@ -96,6 +96,7 @@ R=${LUMEN_OTA_ROOT:-}  # empty on the projector, a folder of the test in :ota-im
 D=$R/metadata/lumen_ota
 CONF=$R/system/etc/lumen/ota_gate.conf
 LOG_MAX=65536
+ODSIGN_MAX=330  # seconds that the watch of one half gives odsign before its own limit begins
 TAG=lumen_ota
 
 say() { log -t "$TAG" "$*"; echo "$(date +%m%d-%H%M%S) $*" 2>/dev/null >> "$D/log.txt"; }
@@ -443,7 +444,7 @@ watch)
     case "$(getprop sys.lumen.ota)" in pending) ;; '') [ "$(getprop sys.lumen.half.state)" = try ] ;; *) return 1 ;; esac
   }
   back() { rollback "$1" || return 1; [ "$HK" != areas ] || area_hard 60; exit 0; }
-  t=0; sct=; zp=; zn=0
+  t=0; od=0; sct=; zp=; zn=0
   while [ $t -lt $DEADLINE ]; do
     [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
     unjudged || exit 0
@@ -462,7 +463,10 @@ watch)
       [ -n "$sct" ] || [ "$zn" -lt "$START_MAX" ] || sct="zygote restarted ($zn starts)"
       [ -z "$sct" ] || back "$sct"
     fi
-    sleep 10; t=$((t + 10))
+    sleep 10
+    # one half: the watch begins at init, and init waits for odsign, which compiles for minutes after a change of the boot classes. That is no hang, so
+    # the limit begins behind it, or after $ODSIGN_MAX seconds
+    if [ "$HK" = areas ] && [ $od -lt $ODSIGN_MAX ] && [ "$(getprop odsign.verification.done)" != 1 ]; then od=$((od + 10)); else t=$((t + 10)); fi
   done
   [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
   unjudged || exit 0

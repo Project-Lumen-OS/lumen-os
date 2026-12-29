@@ -31,7 +31,7 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
 
 **One half** (`hal=areas`, the Play 6). There is no slot and no boot HAL, and the boot loader counts nothing. Two areas stand in for the halves, and the partition table of super for
 the HAL: which one starts is what its first table names, and the second table keeps the one before ([lumen-areas](../../../apps/core/lumen-areas/README.md)). So `lumen_ota.sh early` counts the starts of a new
-version at `init`, in one sector of misc, and puts the one before back at the 4th. The watch of the gate begins at `init` too and gives a start 150 seconds
+version at `init`, in one sector of misc, and puts the one before back at the 4th. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
 (`devices/g0058/image/ota_gate.conf`), because init can stand still before it says `pending`, and without a way back it leaves the start alone. The state files of the gate lie in `/data/misc/lumen_ota`, because such a system has no `/metadata`.
 
 `ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the

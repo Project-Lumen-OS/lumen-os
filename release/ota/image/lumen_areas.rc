@@ -6,7 +6,8 @@
 #                  new version and puts the one before back after too many of them. A few reads and one write of 512 bytes on
 #                  the starts of a new version, reads alone on every other one
 #                  lumen_ota_watch: the time limit of a new version and its crash loops, from here on. At post-fs-data init
-#                  first waits for odsign, for minutes if that has to compile, and only then runs lumen_ota.sh count
+#                  first waits for odsign, for minutes if that has to compile, and only then runs lumen_ota.sh count. The
+#                  limit begins behind odsign, the count of the crashes at once
 #   request        sys.lumen.area.request=update (the updater app, which has left its order beside the package): lumen_area_update
 #                  writes the new version into the area that does not run, asks it, and makes it the one that starts
 #                  sys.lumen.area.request=undo (the updater, before the restart): the running version is the one that starts

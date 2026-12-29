@@ -269,8 +269,13 @@ area_back() {
 }
 
 # Init that hangs in a step of its own does not hear the request for a restart. The table is right by then, so the start may end hard. An init that does restart
-# ends this script long before.
-area_hard() { sleep "$1"; echo b 2>/dev/null > "$R/proc/sysrq-trigger"; }  # seconds
+# ends this script long before. The kernel leaves no word for the boot loader then, and without one the Play 6 stays off until somebody presses its button. So
+# the word stands here, at the begin of misc, unless a request is there already. The boot loader takes it away again.
+area_hard() {  # seconds
+  sleep "$1"
+  [ -n "$(dd if="$AREA_MISC" bs=32 count=1 2>/dev/null | tr -d '\000')" ] || printf boot-poweron | dd of="$AREA_MISC" conv=notrunc,fsync 2>/dev/null
+  echo b 2>/dev/null > "$R/proc/sysrq-trigger"
+}
 
 # 'early': init waits for it, and nothing of Android runs yet. Without a note there is nothing to do but to say where the system lies.
 areas_early() {

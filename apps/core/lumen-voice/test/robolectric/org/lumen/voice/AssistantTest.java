@@ -461,6 +461,23 @@ public final class AssistantTest {
         assertThat(done).containsAtLeast("keystone", "menu " + Commands.SEC_INPUT);
     }
 
+    /** Whoever holds the key and says nothing reads an example, and never one that this projector cannot do. */
+    @Test
+    public void noExampleNamesWhatThisProjectorLacks() {
+        installed(GOOGLE);
+        lacks.add(FeatureId.of(Commands.SEC_INPUT));
+        StringBuilder offered = new StringBuilder();
+        for (int i = 0; i < 2 * Commands.examples("ru").size(); i++) {
+            down();
+            idle(3_000);
+            offered.append(((OrbView) ((ViewGroup) windows.get(0)).getChildAt(0)).live()).append('\n');
+            up();
+            idle(20_000);
+        }
+        assertThat(offered.toString()).contains("30");
+        assertThat(offered.toString()).doesNotContain("HDMI");
+    }
+
     /** A row of the menu changes by its rules, and the eye protection is never turned off. */
     @Test
     public void theVoiceChangesTheRowsOfTheMenu() {

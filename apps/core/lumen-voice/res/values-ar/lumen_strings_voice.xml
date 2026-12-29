@@ -22,7 +22,7 @@
     <string name="lumen_voice_not_now">هذا غير ممكن الآن</string>
     <string name="lumen_voice_not_here">لا تتوفر هذه الميزة في جهاز العرض هذا</string>
     <string name="lumen_voice_eye_menu">لا يمكن إيقاف حماية العين إلا من القائمة</string>
-    <string name="lumen_voice_examples">تعمل الأوامر بالروسية والإنجليزية، مثل “louder” أو “HDMI 1” أو “movie mode”</string>
+    <string name="lumen_voice_examples">تعمل الأوامر بالروسية والإنجليزية، مثل “louder” أو “pause” أو “movie mode”</string>
     <string name="lumen_voice_hold_hint">اضغط مع الاستمرار على زر الميكروفون وتحدّث</string>
     <string name="lumen_voice_key_off">صوت الجهاز</string>
     <string name="lumen_voice_key_on">Gemini</string>

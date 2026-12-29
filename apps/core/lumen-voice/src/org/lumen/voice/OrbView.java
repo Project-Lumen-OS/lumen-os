@@ -148,6 +148,9 @@ public final class OrbView extends View {
         invalidate();
     }
 
+    /** The words that stand on the capsule now. */
+    String live() { return live; }
+
     /** What was said until now is something that the projector can do, so the key may go up. */
     public void setKnown(boolean is) {
         known = is;

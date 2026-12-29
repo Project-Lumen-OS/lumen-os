@@ -94,6 +94,7 @@ huanglong, Android 12, one slot). This image is not for it, and Lumen OS Live, w
 walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture;
 zoom, each way; picture modes Bright and Movie, colour temperature Balanced; a game mode over HDMI at top speed; sleep and wake.
 
-**Why it is safe to try:** Lumen OS Live writes into the user data and into no partition of the stock, and it starts once. A start that does not
+**Why it is safe to try:** Lumen OS Live writes into the user data and into no partition of the stock system, and it starts once. One store it shares with the stock, as on every
+model: the vendor's own settings (xgimidatabase, xgimicri). Corners, zoom and eye protection stay as they were set, and the keystone reset in the XGIMI settings puts the picture back. A start that does not
 complete ends itself after 15 minutes or 8 crashes of the system (`lumen_escape`), and pulling the plug does the same at any
 moment: the next start is the XGIMI system. The vendor's own programs drive the fan, the lasers and the temperature as under the stock.
