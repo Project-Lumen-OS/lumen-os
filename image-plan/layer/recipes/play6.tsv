@@ -5,6 +5,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	include	-	-	xgimi_image	-	-	-	-	-
 *	include	-	-	nui_fifo	-	-	-	-	-
 *	include	-	-	live_install	-	-	-	-	-
+*	directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 ota	include	-	-	update_client	-	-	-	-	-
 ota	include	-	-	start_watch	-	-	-	-	-
 ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -22,7 +23,6 @@ ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u
 *	file	-	etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc	-	0644	0	0	u:object_r:system_file:s0
 *	check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 *	check	services	.	-	p6	-	-	-	-
-*	directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 *	directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
