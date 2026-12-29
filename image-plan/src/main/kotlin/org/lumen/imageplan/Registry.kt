@@ -32,7 +32,7 @@ data class Candidate(val version: String, val decision: String)
 
 /**
  * What the planner, the packers and the workflows ask about a model that gets an image. There is one image for all of its [members] and [versions]: a version of the stock says only where that image may be
- * started ([starts]) or installed for good ([verdicts], those of its main code). [projector] is its build of the Projector: the models with one build share their classes and resources and differ only in their assets.
+ * started ([starts]) or installed for good ([verdicts], the widest one that any of its codes has there). [projector] is its build of the Projector: the models with one build share their classes and resources and differ only in their assets.
  */
 data class Profile(
     val id: String, val hardware: Hardware, val capabilities: Capabilities, val routes: DeclaredRoutes, val versions: List<String>, val apps: AppLists, val members: List<String>, val recipe: String,
@@ -106,7 +106,7 @@ class Registry private constructor(val profiles: Map<String, Profile>, val descr
             val code = model.image(VERSION_CODE)?.let { word -> VersionCode.entries.singleOrNull { it.name == word } ?: model.refuse(Model.IMAGE, VERSION_CODE, "is ${VersionCode.entries.joinToString(" or ")}, not $word") } ?: VersionCode.ORDERED
             return Profile(model.id, Hardware(model.brand, model.vendor, model.device("platform"), model.line), Capabilities(Target.of(model.abi.word), model.fileSystem.word), DeclaredRoutes(model.flow.word, model.engine.word),
                 model.stocks, apps, codes, model.need(Model.IMAGE, RECIPE), release.decision, projector, code, candidates(model, release, code),
-                release.install.filter { it.code == model.codes.first() }.associate { it.stock to it.verdict }, release.starts)
+                release.install.groupBy { it.stock }.mapValues { (_, lines) -> lines.minOf { it.verdict } }, release.starts)
         }
 
         /** Each one is "<version> <decision>". Only a model that can have a beta has any, and one that is only for Lumen Live can: its image is a release like every other. */
