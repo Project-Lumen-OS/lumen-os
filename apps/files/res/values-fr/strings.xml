@@ -79,7 +79,7 @@
     <string name="files_open_forget">Ne plus ouvrir ces fichiers avec %1$s</string>
     <string name="files_open_forgotten">%1$s n’ouvre plus ces fichiers par défaut</string>
     <string name="files_play_failed">Ce fichier ne peut pas être lu sur le projecteur.</string>
-    <string name="files_play_silent">Le son du projecteur ne répond pas. Redémarrez le projecteur, et ce fichier pourra de nouveau être lu.</string>
+    <string name="files_play_silent">Le lecteur ne répond pas. Si cela persiste, redémarrez le projecteur.</string>
     <string name="files_drive_removed">Le support a été retiré</string>
     <string name="files_d_type">Type</string>
     <string name="files_d_counting">Calcul…</string>

@@ -22,7 +22,8 @@ import java.util.function.Consumer;
  * The picture of the built-in player, and behind it Android's MediaPlayer on a thread of its own. Every call of that player, even the
  * question where it is, waits for the sound service of the projector, and when that one hangs it never comes back. Android's VideoView
  * makes them on the main thread, and Android closed Files over it. Here only the thread of the player waits. The screen has what the player
- * said last, and is told when it has not answered for {@link #ANSWER_MS} and when it does again.
+ * said last, and is told when it has not answered for {@link #ANSWER_MS} and when it does again. Why it does not, nobody here knows: a server
+ * that is gone or a drive that wakes up can hold it too.
  *
  * <p>Main thread only, but for the part at the end.
  */
@@ -120,9 +121,9 @@ final class FilmView extends SurfaceView {
         tell(p -> p.seekTo(ms));
     }
 
-    /** Asks the player where it is, for {@link Listener#changed}. */
+    /** Asks the player where it is, for {@link Listener#changed}, and before the film is ready whether it answers at all. */
     void look() {
-        if (mReady && mAnswered == mAsked) tell(p -> {});
+        if (mAnswered == mAsked) tell(p -> {});
     }
 
     /** The screen goes away. The thread ends when the player has let go of the file, whenever that is. */

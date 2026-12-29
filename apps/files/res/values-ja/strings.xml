@@ -79,7 +79,7 @@
     <string name="files_open_forget">これらのファイルを %1$s で開かない</string>
     <string name="files_open_forgotten">%1$s はこれらのファイルの既定のアプリではなくなりました</string>
     <string name="files_play_failed">このファイルはプロジェクターで再生できません。</string>
-    <string name="files_play_silent">プロジェクターの音声が応答していません。プロジェクターを再起動すると、このファイルを再び再生できます。</string>
+    <string name="files_play_silent">プレーヤーが応答していません。この状態が続く場合は、プロジェクターを再起動してください。</string>
     <string name="files_drive_removed">ドライブが取り外されました</string>
     <string name="files_d_type">種類</string>
     <string name="files_d_counting">計算中…</string>

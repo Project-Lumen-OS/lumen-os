@@ -59,7 +59,7 @@ public class PlayerActivity extends Activity {
     private File mFile;
     private Uri mUri;
     private boolean mAudio, mFailed;
-    /** The sound service of the projector hangs, and the player with it. The keys do nothing then but BACK and STOP. */
+    /** The player does not answer, as when the sound service of the projector hangs. The keys do nothing then but BACK and STOP. */
     private boolean mSilent;
     /** On screen; and whether the user wants it to play then. Android takes the picture of a hidden player away and prepares the file anew. */
     private boolean mShown, mPlays;
@@ -133,6 +133,10 @@ public class PlayerActivity extends Activity {
     /** What the player says. */
     private final class Film implements FilmView.Listener {
         @Override public void ready() {
+            if (mFailed) {                                   // the picture came back, and the file could be opened this time
+                mFailed = false;
+                mTime.setText("");
+            }
             if (mAt > 0) mVideo.seekTo(mAt);
             if (mShown && mPlays) mVideo.start();
             showBar();

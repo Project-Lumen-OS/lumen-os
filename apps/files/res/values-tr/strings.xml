@@ -79,7 +79,7 @@
     <string name="files_open_forget">Bu dosyaları artık %1$s ile açma</string>
     <string name="files_open_forgotten">%1$s artık bu dosyaları varsayılan olarak açmıyor</string>
     <string name="files_play_failed">Bu dosya projektörde oynatılamıyor.</string>
-    <string name="files_play_silent">Projektörün sesi yanıt vermiyor. Projektörü yeniden başlatın, bu dosya yeniden oynatılır.</string>
+    <string name="files_play_silent">Oynatıcı yanıt vermiyor. Böyle kalırsa projektörü yeniden başlatın.</string>
     <string name="files_drive_removed">Sürücü çıkarıldı</string>
     <string name="files_d_type">Tür</string>
     <string name="files_d_counting">Hesaplanıyor…</string>

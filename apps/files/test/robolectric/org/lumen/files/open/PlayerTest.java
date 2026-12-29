@@ -155,11 +155,11 @@ public final class PlayerTest {
     private int hidden() {
         player.pause();
         AppProcess.settle();
+        assertThat(film.isPlaying()).isFalse();                  // by the pause: without a picture there is no film to ask
         int at = film.getCurrentPosition();
         player.stop();
         noPicture();
         AppProcess.settle();
-        assertThat(film.isPlaying()).isFalse();
         return at;
     }
 
@@ -238,6 +238,23 @@ public final class PlayerTest {
         assertThat(time()).isEqualTo("files_play_failed");
     }
 
+    /** The service of the player was started anew: the film has failed, and with the picture it is opened once more. */
+    @Test public void afterAFailureItPlaysWhenThePictureComesBack() {
+        picture();
+        ReflectionHelpers.<Handler>getField(film, "mWork").post(() ->
+                shadowOf(ReflectionHelpers.<MediaPlayer>getField(film, "mPlayer")).invokeErrorListener(MediaPlayer.MEDIA_ERROR_SERVER_DIED, 0));
+        AppProcess.settle();
+        assertThat(time()).isEqualTo("files_play_failed");
+        hidden();
+        player.restart().resume();
+        picture();
+        assertThat(film.isPlaying()).isTrue();
+        assertThat(time()).isEqualTo("0:00 / 1:40");
+        key(KeyEvent.KEYCODE_DPAD_CENTER);
+        AppProcess.settle();
+        assertThat(film.isPlaying()).isFalse();
+    }
+
     // ------------------------------------------------------------------ the sound service hangs
 
     /** From now on this call hangs, and the thread of the player with it. */
@@ -274,6 +291,18 @@ public final class PlayerTest {
         hangsIn("open");
         for (SurfaceHolder.Callback c : callbacks()) c.surfaceCreated(film.getHolder());
         await(Sound.hung);
+        leave();
+    }
+
+    /** The file is open, and the first question to the film never comes back. Nobody has touched the remote. */
+    @Test public void aFilmThatHangsBeforeItIsReady() {
+        hangsIn("playing");
+        for (SurfaceHolder.Callback c : callbacks()) c.surfaceCreated(film.getHolder());
+        await(Sound.hung);
+        later(500);
+        assertThat(time()).isEmpty();
+        later(FilmView.ANSWER_MS);
+        assertThat(time()).isEqualTo("files_play_silent");
         leave();
     }
 

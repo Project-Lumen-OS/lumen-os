@@ -79,7 +79,7 @@
     <string name="files_open_forget">Не открывать эти файлы в %1$s</string>
     <string name="files_open_forgotten">%1$s больше не открывает эти файлы по умолчанию</string>
     <string name="files_play_failed">Этот файл нельзя воспроизвести на проекторе.</string>
-    <string name="files_play_silent">Звук проектора не отвечает. Перезапустите проектор, и этот файл снова будет воспроизводиться.</string>
+    <string name="files_play_silent">Плеер не отвечает. Если это не пройдёт, перезапустите проектор.</string>
     <string name="files_drive_removed">Накопитель отключён</string>
     <string name="files_d_type">Тип</string>
     <string name="files_d_counting">Считаю…</string>
