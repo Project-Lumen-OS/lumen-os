@@ -30,11 +30,11 @@ public final class Ping {
     /** 4: "unit" (lumen-privacy UnitId: 16 bits of scrypt of the serial) instead of the serial, and "event". */
     public static final int VERSION = 4;
     /**
-     * The two pings of the Lumen OS Live way, each sent once and only while the statistics switch is
-     * on: the Live app on the XGIMI system when the user starts Lumen OS Live (before the restart into it), and Lumen
-     * OS Live when the user restarts after the permanent install was written. Nothing else is sent from a trial.
+     * The three pings of the Lumen OS Live way, each sent once: the Live app on the XGIMI system when the user starts Lumen OS Live
+     * (before the restart into it), and Lumen OS Live when an installation for good begins and when it is written. Nothing else is
+     * sent from a trial.
      */
-    public static final String EVENT_LIVE_PREPARE = "live_prepare", EVENT_LIVE_INSTALL = "live_install";
+    public static final String EVENT_LIVE_PREPARE = "live_prepare", EVENT_LIVE_INSTALL = "live_install", EVENT_LIVE_DONE = "live_installed";
 
     private static final Pattern PRERELEASE = Pattern.compile("-(beta|rc|trial)[0-9]*$");
     private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?(-trial[1-9][0-9]?)?$");
@@ -51,7 +51,7 @@ public final class Ping {
 
     /** May an event ping of the Live way be sent: a server, no-contact off. The screens say that it is sent, and there is no other switch for it. */
     public static boolean eventAllowed(boolean configured, boolean noContact, String event) {
-        return configured && !noContact && (EVENT_LIVE_PREPARE.equals(event) || EVENT_LIVE_INSTALL.equals(event));
+        return configured && !noContact && (EVENT_LIVE_PREPARE.equals(event) || EVENT_LIVE_INSTALL.equals(event) || EVENT_LIVE_DONE.equals(event));
     }
 
     /**

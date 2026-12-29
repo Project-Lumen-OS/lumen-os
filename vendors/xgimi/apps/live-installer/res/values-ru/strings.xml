@@ -113,5 +113,5 @@
     <string name="about_lic_aosp">Android (AOSP) и LineageOS: Apache License 2.0 и другие открытые лицензии.</string>
     <string name="about_lic_google">Сервисы Google берутся из проекта MindTheGapps. Они принадлежат Google, для них действуют условия Google.</string>
     <string name="about_project_2">Новости и помощь: t.me/projector_lumenos</string>
-    <string name="stats_what">Модель, версия Lumen OS и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Отправляется один раз, когда начинается установка. Так мы видим, на каких проекторах работает Lumen OS и что чинить в первую очередь.</string>
+    <string name="stats_what">Модель, версия Lumen OS и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Отправляется два раза: когда установка начинается и когда она закончена. Так мы видим, на каких проекторах работает Lumen OS и что чинить в первую очередь.</string>
 </resources>
