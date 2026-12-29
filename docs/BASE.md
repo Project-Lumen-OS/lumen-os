@@ -71,4 +71,4 @@ It lands in `build/gradle/framework-headers`. You need your own only if you chan
 
 A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet.
 
-What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. Today all three are those of the recipes here.
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. Today all three lack one change: `sf`, the keystone in SurfaceFlinger, has moved into `every`. The recorded `arm64` and `arm32` have no part of it. That is nothing to the projectors on `arm64`, but on `arm32` the Z6X Pro Flagship has no keystone, and the Z9X HB does not bend the picture while a correction runs, until that base is built anew. The recorded `arm32-legacy` has the patch as it was before, which is the same for the Play 6.

@@ -1,4 +1,4 @@
-Lumen OS, XGIMI Play 6 only: software keystone in SurfaceFlinger, as the stock XGIMI SurfaceFlinger did.
+Lumen OS: software keystone in SurfaceFlinger, as the stock XGIMI SurfaceFlinger did.
 
 The vendor trapezoidServer publishes the keystone corners as vendor.mstar.pos_*_offset and bumps
 vendor.mstar.trapezoid.trigger.osd.offset; the vendor HWC then asks for a refresh. The stock (Android 11)
@@ -10,7 +10,10 @@ sampled every layer with GL_LINEAR and drew into a 4x MSAA target; here every bu
 linear while the keystone is on, rectangular layers get edge anti-aliasing, and the client target is
 rendered with 4x MSAA like stock (AutoBackendTexture, GL_EXT_multisampled_render_to_texture on the
 Mali-G52, falls back to no MSAA if the driver refuses).
-In the set play6 of lineage/bases/sets.toml: every other projector bends the picture in its own hardware.
+In the set every of lineage/bases/sets.toml. The vendor of the Play 6 and of the Z6X Pro Flagship (G0147) leaves the whole keystone to
+SurfaceFlinger (KstAdjustDeviceType 0), that of the Z9X HB (type 10, the same MT9660) as long as the correction or the lens moves.
+On the others that were read the HWC or a chip bends the picture: vendor.mstar.hwc.glcomposite is 1 and nobody publishes corners, so
+nothing of this draws there.
 
 diff -ruN a/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h b/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h
 --- a/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h	2026-10-29 02:16:12
@@ -28,7 +31,7 @@ diff -ruN a/frameworks/native/libs/renderengine/include/renderengine/DisplaySett
  
      std::vector<renderengine::BorderRenderInfo> borderInfoList;
 +
-+    // Lumen (XGIMI Play 6): software keystone of the whole client target, as the stock XGIMI
++    // Lumen: software keystone of the whole client target, as the stock XGIMI
 +    // SurfaceFlinger did. Set only for a physical display while the vendor publishes corners.
 +    // keystoneQuad holds where the display's corners land: TL x, y, TR x, y, BR x, y, BL x, y, in
 +    // physicalDisplay pixels. Part of operator== so the client composition cache misses on a change.
@@ -66,17 +69,22 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/AutoBackendTexture.cpp b/fr
  #include "ColorSpaces.h"
  #include "log/log_main.h"
  #include "utils/Trace.h"
-@@ -195,11 +196,26 @@
+@@ -195,11 +196,31 @@
      ATRACE_CALL();
      LOG_ALWAYS_FATAL_IF(!mIsOutputBuffer, "You can't generate a SkSurface for a read-only texture");
      if (!mSurface.get() || mDataspace != dataspace) {
-+        // Lumen (XGIMI Play 6): the stock XGIMI SurfaceFlinger renders the client target with 4x
-+        // MSAA wherever the vendor keystone exists (GLESTrapezoidalRenderEngine::bindFrameBuffer:
++        // Lumen: the stock XGIMI SurfaceFlinger renders the client target with 4x
++        // MSAA wherever it draws the vendor keystone (GLESTrapezoidalRenderEngine::bindFrameBuffer:
 +        // glFramebufferTexture2DMultisampleEXT, 4 samples). The Play 6 Mali-G52 has
 +        // GL_EXT_multisampled_render_to_texture, so the samples resolve on the tile (no extra
 +        // buffer). Same here; without MSAA if the driver refuses the wrapped surface.
++        // None where the HWC composes with GL and bends the picture itself: the vendor sets
++        // trapezoid.enable there too, and the samples would be drawn for nothing.
 +        static const int kStockSamples =
-+                base::GetIntProperty("vendor.mstar.trapezoid.enable", 0) == 1 ? 4 : 0;
++                base::GetIntProperty("vendor.mstar.trapezoid.enable", 0) == 1 &&
++                                base::GetIntProperty("vendor.mstar.hwc.glcomposite", 0) != 1
++                        ? 4
++                        : 0;
          sk_sp<SkSurface> surface =
                  SkSurfaces::WrapBackendTexture(context, mBackendTexture,
 -                                               kTopLeft_GrSurfaceOrigin, 0, mColorType,
@@ -102,7 +110,7 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
  
      canvas->clipRect(getSkRect(display.physicalDisplay));
 +
-+    // Lumen (XGIMI Play 6): keystone. Map the display rectangle onto the corner quad the vendor
++    // Lumen: keystone. Map the display rectangle onto the corner quad the vendor
 +    // published (a perspective transform, exact for four corners), before every other transform, so
 +    // the whole client target is warped as on stock. Outside the quad stays the transparent clear.
 +    if (CC_UNLIKELY(display.keystone)) {
@@ -127,7 +135,7 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
              sk_sp<SkShader> shader;
  
 -            if (layer.source.buffer.useTextureFiltering) {
-+            // Lumen (XGIMI Play 6): under the keystone warp every layer is resampled, so filter it as the
++            // Lumen: under the keystone warp every layer is resampled, so filter it as the
 +            // stock XGIMI SurfaceFlinger did (GL_LINEAR for every layer); nearest sampling gave stair-steps.
 +            if (layer.source.buffer.useTextureFiltering || CC_UNLIKELY(display.keystone)) {
                  shader = image->makeShader(SkTileMode::kClamp, SkTileMode::kClamp,
@@ -137,7 +145,7 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
              paint.setAntiAlias(true);
              canvas->drawRRect(bounds, paint);
          } else {
-+            // Lumen (XGIMI Play 6): the keystone warp turns the rectangle into a quad; smooth its edges
++            // Lumen: the keystone warp turns the rectangle into a quad; smooth its edges
 +            // (stock rendered the warped frame with 4x MSAA).
 +            if (CC_UNLIKELY(display.keystone)) paint.setAntiAlias(true);
              canvas->drawRect(bounds.rect(), paint);
@@ -181,7 +189,7 @@ diff -ruN a/frameworks/native/services/surfaceflinger/CompositionEngine/src/Disp
  
 +namespace {
 +
-+// Lumen (XGIMI Play 6): the keystone corners. The vendor trapezoidServer stores them as inward
++// Lumen: the keystone corners. The vendor trapezoidServer stores them as inward
 +// offsets "x:y" from each corner of the 1920x1080 panel, then bumps the trigger counter; the vendor
 +// HWC sees the counter and asks SurfaceFlinger for a refresh. The stock (Android 11) XGIMI
 +// SurfaceFlinger warped the client target with them; this does the same. The props are read again
@@ -255,7 +263,7 @@ diff -ruN a/frameworks/native/services/surfaceflinger/CompositionEngine/src/Disp
 +        const std::shared_ptr<renderengine::ExternalTexture>& buffer) const {
 +    renderengine::DisplaySettings settings = Output::generateClientCompositionDisplaySettings(buffer);
 +
-+    // Lumen (XGIMI Play 6): keystone for a physical display only. Virtual displays, screen captures
++    // Lumen: keystone for a physical display only. Virtual displays, screen captures
 +    // (not a Display) and the planner's cached layer sets are never warped.
 +    if (mIsDisconnected || !PhysicalDisplayId::tryCast(mId)) {
 +        return settings;
