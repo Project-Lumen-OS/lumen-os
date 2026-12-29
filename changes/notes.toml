@@ -2076,3 +2076,11 @@ from = "hdmi-no-signal-1230.md"
 en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after about ten seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
 ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, примерно через десять секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
 short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]
+
+[[note]]
+id = "z6x-hdmi-silent"
+day = "2026-12-30"
+for = "z6xpro"
+from = "hdmi-silent-source-1230.md"
+en = "HDMI on this projector can stay at \"No signal\" although the same device works in the system of XGIMI. The cause is not found yet, and this version does not repair it. Worth a try: connect the device and switch it on before Lumen OS starts, or set \"HDMI mode\" to Compatible and back. If it stays at \"No signal\", wait 20 seconds and send a report before you restart the projector. It now says what the HDMI input of the projector sees."
+ru = "HDMI на этом проекторе может оставаться без сигнала, хотя в системе XGIMI то же устройство работает. Причина пока не найдена, и эта версия её не устраняет. Попробуйте подключить и включить устройство до запуска Lumen OS или переключить «Режим HDMI» на «Совместимый» и обратно. Если надпись «Нет сигнала» осталась, подождите 20 секунд и отправьте отчёт до перезапуска проектора. Теперь в нём видно, что происходит на HDMI-входе проектора."

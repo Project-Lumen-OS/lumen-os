@@ -56,6 +56,8 @@ public final class RelinkSession {
     private int source = APPS;
     /** The vendor takes no other source. */
     private boolean refuses;
+    /** So many times the receiver was asked what it sees. */
+    private int looks;
 
     /** {@code process}: the static fields of {@link HdmiRelink}, seen before its first start. */
     public RelinkSession(Application app, World world, AppProcess process) {
@@ -91,6 +93,7 @@ public final class RelinkSession {
         world.answers(source, stored.get(source));
         HdmiApp.install(app);
         world.starts();
+        HdmiRelink.onNoSignal(() -> looks++);
         shows();
         order.clear();
     }
@@ -221,6 +224,26 @@ public final class RelinkSession {
         assertWithMessage("at once").that(told()).containsExactly("1 signal");
         world.pass(60_000);
         assertWithMessage("a picture").that(told()).isEmpty();
+    }
+
+    /** One question can hold the receiver for a moment: once in a session, and never while something comes. */
+    public void theReceiverIsAskedOnceWhenNothingComes() {
+        looks = 0;
+        nothingComes();
+        assertThat(looks).isEqualTo(1);
+        world.pass(30_000);
+        signal(HdmiLink.STABLE);
+        signal(NONE);
+        world.pass(12_000);
+        assertWithMessage("once in a session").that(looks).isEqualTo(1);
+        shows();
+        shows(HDMI_1);
+        world.pass(12_000);
+        assertWithMessage("the next session").that(looks).isEqualTo(2);
+        signal(HdmiLink.STABLE);
+        shows(HDMI_2);
+        world.pass(30_000);
+        assertWithMessage("a picture").that(looks).isEqualTo(2);
     }
 
     /** What may be a picture is never covered: an unstable signal, one whose event was lost, a projector that sleeps, another input. */

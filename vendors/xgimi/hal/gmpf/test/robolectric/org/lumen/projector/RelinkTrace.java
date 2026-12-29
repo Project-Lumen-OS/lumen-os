@@ -76,6 +76,8 @@ public abstract class RelinkTrace extends MenuSession {
 
     @Test public final void theHdmiAppHearsThatNothingComes() { relink.theHdmiAppHearsThatNothingComes(); }
 
+    @Test public final void theReceiverIsAskedOnceWhenNothingComes() { relink.theReceiverIsAskedOnceWhenNothingComes(); }
+
     @Test public final void inDoubtThereIsAPicture() { relink.inDoubtThereIsAPicture(); }
 
     @Test public final void theStatusOfAnotherSourceSaysNothing() { relink.theStatusOfAnotherSourceSaysNothing(); }

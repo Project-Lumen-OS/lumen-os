@@ -24,6 +24,8 @@
 # whitelisted info lines without the time stamps (receiver blocks, colour space and depth, AVI / VS / GC / HDR / SPD
 # packet bytes, the port on screen and its size, the receiver's own depth and link rate). No EDID bytes, no HDCP lines,
 # nothing of other drivers.
+# Output /dev/lumen_hdmirx/ports.txt 0644, for the problem report (helpers/lumen_hdmirx.txt): what each port saw the last time that one had the 5 V of a
+# cable and no clock, or that none had a clock (ports() below). With a picture and no such cable it stays as it is.
 # mksh + toybox only, no number above 2^31 in $(( )).
 
 # R is empty on the device (init gives services a clean environment); the host test sets it.
@@ -79,6 +81,42 @@ wait_dump() {
   since | grep -qE 'Mstar HDMI IP[0-9] Info'
 }
 
+# A line for each port of the receiver (signal.tsv says which HDMI input it is): its 5 V, its clock and the EDID that a source reads there, as kind, size
+# and md5 of the bytes in the receiver. The vendor writes its files unchanged (seen on two units), so the md5 is that of one of
+# xgimiconfig/<model>/tv/edid*.bin, or the EDID is spoiled. An EDID with a row that the kernel log has lost gets no md5. Behind them the eARC block. The
+# hot plug line has no read here: the kernel log has the vendor's commands (HPD High, HPD Low), and the eARC state fell to that of no cable with each Low.
+ports() {
+  echo "asked at ${now%??} s of uptime, $req"
+  awk '
+    function byte(k) { return 16 * (index(D, substr(hex, 3 * k + 2, 1)) - 1) + index(D, substr(hex, 3 * k + 3, 1)) - 1 }
+    BEGIN { D = "0123456789ABCDEF" }
+    $2 == "Mstar" && $4 ~ /^port[0-9]$/ { port = substr($4, 5); hex = ""; rows = 0; whole = 1; next }
+    port == "" && /^(bEnableHPDInvert|u8EARCSupportMode|u8EARCTXConnectState) / { print $1 " " $2; next }
+    port == "" { next }
+    rows < 32 && /^[01][0-9A-F]: [0-9A-F][0-9A-F] / {
+      if (16 * (index(D, substr($1, 1, 1)) - 1) + index(D, substr($1, 2, 1)) - 1 != rows) whole = 0
+      for (k = 2; k <= 17; k++) hex = hex " " $k
+      rows++
+    }
+    /^Input clock / {
+      line = "port " port ": 5 V " $NF ", clock " ($3 == "stable," ? "stable" : "unstable")
+      bytes = ""
+      if (!whole || rows < 32) line = line ", EDID not read whole"
+      else if (substr(hex, 1, 24) != " 00 FF FF FF FF FF FF 00") line = line ", no EDID"
+      else {
+        size = 128 * (1 + byte(126))
+        if (size > 512) size = 512
+        line = line ", EDID HDMI " (index(hex, " D8 5D C4") ? "2.0" : "1.4") ", " size " bytes"
+        for (k = 0; k < size; k++) bytes = bytes sprintf("\\%03o", byte(k))
+      }
+      print line "|" bytes
+      port = ""
+    }' "$OUT/dump" | while IFS='|' read -r line bytes; do
+    [ -z "$bytes" ] || line="$line, md5 $(printf "$bytes" | md5sum | cut -c1-32)"
+    echo "$line"
+  done
+}
+
 trigger=read
 cat "$NODE" > /dev/null 2>&1
 if ! wait_dump; then
@@ -87,11 +125,16 @@ if ! wait_dump; then
   wait_dump || answer none
 fi
 
+since | sed 's/^\[[ 0-9.]*\] //' > "$OUT/dump" 2>/dev/null || answer none
 {
   echo "token $req"
   echo "trigger $trigger"
-  since | sed 's/^\[[ 0-9.]*\] //' | grep -E "$KEEP" | head -n 400
+  grep -E "$KEEP" "$OUT/dump" | head -n 400
 } > "$OUT/info.new" 2>/dev/null || answer none
 chmod 0644 "$OUT/info.new"
 mv -f "$OUT/info.new" "$OUT/info.txt" || answer none
+if grep -q '^Input clock unstable, 5V cable detected: 1' "$OUT/dump" || ! grep -q '^Input clock stable' "$OUT/dump"; then
+  ports > "$OUT/ports.new" 2>/dev/null && chmod 0644 "$OUT/ports.new" && mv -f "$OUT/ports.new" "$OUT/ports.txt"
+fi
+rm -f "$OUT/dump"
 answer ok

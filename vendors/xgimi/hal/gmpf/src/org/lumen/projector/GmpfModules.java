@@ -165,6 +165,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("SourceFollow", () -> SourceFollow.install(app)));
         s.add(ModuleStep.of("HdmiRelink", () -> {
             HdmiRelink.install(app, new GmpfRelinkHost());
+            HdmiRelink.onNoSignal(SignalPanel::onNoSignal);               // the receiver's own look at it, for the problem report
             TvEvents.add(HdmiRelink::onTvEvent);                          // signal reads only without a stable picture
         }));
         // what Lumen Core offers the modules, before its start: the colour space, the CEC history and the inputs' EDID

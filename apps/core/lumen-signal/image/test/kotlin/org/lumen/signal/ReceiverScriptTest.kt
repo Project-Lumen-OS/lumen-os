@@ -25,6 +25,7 @@ class ReceiverScriptTest {
     private var speaks = Speaks.AFTER_A_READ
     private var dump = "z9x_hdmirx_ps5_4k60.txt"
     private var read = false
+    private var heard: (String) -> String = { it }
 
     init {
         on("G0082")
@@ -35,7 +36,7 @@ class ReceiverScriptTest {
         unit.program("cat") { (file) -> if (file == "${unit.file(NODE)}") Answer().also { read = true } else Answer(file = java.nio.file.Path.of(file)) }
         unit.program("dmesg") {
             val spoken = speaks == Speaks.AFTER_A_READ && read || speaks == Speaks.AFTER_HELP && node == "help"
-            Answer(out = "[ 9000.000000] [PQ] PQ_DBG_ERROR old noise\n" + unit.read("/dev/kmsg") + if (spoken) Tree.text("apps/core/lumen-signal/test/fixtures/$dump") else "")
+            Answer(out = "[ 9000.000000] [PQ] PQ_DBG_ERROR old noise\n" + unit.read("/dev/kmsg") + if (spoken) heard(Tree.text("apps/core/lumen-signal/test/fixtures/$dump")) else "")
         }
     }
 
@@ -122,6 +123,37 @@ class ReceiverScriptTest {
         nothingAsked()
     }
 
+    /** What a source without a picture could read, for the problem report. The md5 is that of the vendor's file. */
+    @Test fun aCableWithoutAClockIsWrittenDownForTheReport() {
+        dump = "hb_hdmirx_yuv420_4k60.txt"
+        assertThat(ask("hb-1")).isEqualTo("ok")
+        assertWithMessage("every cable has its clock").that(unit.has(PORTS)).isFalse()
+
+        fun ports(second: Int, change: (String) -> String): List<String> {
+            heard = change
+            uptime("$second.00")
+            assertThat(ask("hb-$second")).isEqualTo("ok")
+            return unit.lines(PORTS)
+        }
+        val silent = { log: String -> log.replace("Input clock stable", "Input clock unstable") }
+        val black = ports(9010, silent)
+        assertThat(black).containsExactly(
+            "asked at 9010 s of uptime, hb-9010",
+            "port 0: 5 V 1, clock unstable, EDID HDMI 2.0, 256 bytes, md5 4a53662e60c6a7956565d64b0dab5f08",
+            "port 1: 5 V 1, clock unstable, EDID HDMI 2.0, 256 bytes, md5 0ef6a0884917e42310c1eb23119a466b",
+            "port 2: 5 V 0, clock unstable, no EDID",
+            "port 3: 5 V 0, clock unstable, no EDID",
+            "bEnableHPDInvert 0", "u8EARCSupportMode 2", "u8EARCTXConnectState ARC_MODE",
+        ).inOrder()
+        assertThat(PosixFilePermissions.toString(Files.getPosixFilePermissions(unit.file(PORTS)))).isEqualTo("rw-r--r--")
+        assertWithMessage("the log of the kernel is not left behind").that(unit.has("/dev/lumen_hdmirx/dump")).isFalse()
+        assertWithMessage("a picture leaves it").that(ports(9020) { it }).isEqualTo(black)
+
+        assertThat(ports(9030) { silent(it).replace("D8 5D C4", "00 00 00") }[1]).startsWith("port 0: 5 V 1, clock unstable, EDID HDMI 1.4, 256 bytes, md5 ")
+        assertWithMessage("no md5 of a part").that(ports(9040) { log -> silent(log).lines().filterNot { "] 0B: " in it }.joinToString("\n") }[1])
+            .isEqualTo("port 0: 5 V 1, clock unstable, EDID not read whole")
+    }
+
     private fun refused(token: String) {
         assertThat(ask(token)).isEqualTo("refused")
         nothingAsked()
@@ -165,5 +197,6 @@ class ReceiverScriptTest {
         const val HAS = "ro.lumen.cap.hdmi_receiver"
         const val NODE = "/proc/utopia_mdb/HDMIRX"
         const val INFO = "/dev/lumen_hdmirx/info.txt"
+        const val PORTS = "/dev/lumen_hdmirx/ports.txt"
     }
 }

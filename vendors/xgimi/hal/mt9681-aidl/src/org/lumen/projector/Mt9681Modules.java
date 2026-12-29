@@ -156,7 +156,10 @@ public final class Mt9681Modules implements ProjectorModules {
         })));
         s.add(ModuleStep.of("Mt9681Peq", () -> Mt9681Peq.install(app)));
         s.add(CommonSteps.bootSound(app));
-        s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new Mt9681RelinkHost())));
+        s.add(ModuleStep.of("HdmiRelink", () -> {
+            HdmiRelink.install(app, new Mt9681RelinkHost());
+            HdmiRelink.onNoSignal(SignalPanel::onNoSignal);               // the receiver's own look at it, for the problem report
+        }));
         // Core API 8: the CEC history and the inputs' EDID, read only
         s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));
         s.add(ModuleStep.of("HdmiAudio", () -> HdmiAudio.install(app, Mt9681RelinkHost.audioSource())));

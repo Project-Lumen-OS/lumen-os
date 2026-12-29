@@ -39,7 +39,7 @@ import org.lumen.hdmiports.HdmiPorts;
  * calls nobody has checked does not install this class.
  *
  * <p>The same reads tell the HDMI app that nothing comes from the source ({@link #signal}): it shows its card "No signal" in place of a
- * black picture, as the stock player does.
+ * black picture, as the stock player does. {@link #onNoSignal} hears the first of these words in a session.
  */
 public final class HdmiRelink {
     private static final String TAG = "LumenRelink";
@@ -63,6 +63,9 @@ public final class HdmiRelink {
     private static long sNoSignalSince;
     /** The last word to the HDMI app in this session was not "no signal". */
     private static boolean sToldSignal;
+    /** "No signal" was said in this session. */
+    private static boolean sSaidNone;
+    private static volatile Runnable sOnNoSignal = () -> { };
     private static int sSessionRelinks;
     private static int sBootRelinks;
     private static int sLastStatus = Integer.MIN_VALUE;
@@ -104,6 +107,9 @@ public final class HdmiRelink {
         Log.i(TAG, "armed: one EDID flip when a powered CEC source gives no picture for " + HdmiLink.NO_LOCK_MS / 1000
                 + " s");
     }
+
+    /** {@code r} runs once in a session, when its source has sent nothing for {@value HdmiLink#NO_SIGNAL_MS} ms (main thread, it must only post). */
+    public static void onNoSignal(Runnable r) { sOnNoSignal = r; }
 
     // ================================================================== events (main thread)
 
@@ -162,6 +168,7 @@ public final class HdmiRelink {
         sSourceOnSince = 0;
         sNoSignalSince = SystemClock.uptimeMillis();            // nothing has come from this input yet
         sToldSignal = false;
+        sSaidNone = false;
         sSessionRelinks = 0;
         sLastStatus = Integer.MIN_VALUE;
         sKnown = HdmiLink.UNKNOWN;
@@ -246,6 +253,10 @@ public final class HdmiRelink {
         sToldSignal = !none;
         final Context app = sApp;
         sTell.post(() -> HdmiPorts.tellSignal(app, port, none));
+        if (!none || sSaidNone) return;
+        sSaidNone = true;
+        Log.i(TAG, "HDMI " + port + " nothing from the source for " + (now - sNoSignalSince) / 1000 + " s");
+        sOnNoSignal.run();
     }
 
     private static void onSource(Context app, int port, int gen, boolean on) {

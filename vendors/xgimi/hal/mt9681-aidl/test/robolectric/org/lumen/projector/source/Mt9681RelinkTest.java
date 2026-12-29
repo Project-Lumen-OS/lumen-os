@@ -70,6 +70,8 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
 
     @Test public void theHdmiAppHearsThatNothingComes() { everywhere(RelinkSession::theHdmiAppHearsThatNothingComes); }
 
+    @Test public void theReceiverIsAskedOnceWhenNothingComes() { everywhere(RelinkSession::theReceiverIsAskedOnceWhenNothingComes); }
+
     @Test public void inDoubtThereIsAPicture() { everywhere(RelinkSession::inDoubtThereIsAPicture); }
 
     @Test public void theStatusOfAnotherSourceSaysNothing() { everywhere(RelinkSession::theStatusOfAnotherSourceSaysNothing); }
