@@ -66,7 +66,7 @@ final class ViewerCards {
     void picture() { status.setVisibility(View.GONE); }
 
     /**
-     * Why there is no picture. {@code error}: a session error's text, 0 = none; {@code waking}: OK has just woken the device;
+     * Why there is no picture. {@code error}: a session error's text, 0 = none; {@code waking}: Lumen has just woken the device;
      * {@code canWake}: OK would; {@code goesHome}: the viewer returns to the home screen soon. Idempotent: BrandCard only changes when
      * its content does.
      */

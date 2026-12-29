@@ -34,7 +34,7 @@ from the others.
 - `HdmiRelink` (Android): the cable replug made by the projector. While an HDMI port is shown, the vendor signal
   status is read every 2 s; after 10 s without a picture while a CEC source behind the port has reported power on
   for 10 s too, one EDID flip (the other stock version, the user's again 2 s later), one per session, three per boot.
-  The same reads tell the HDMI app when nothing comes from the source (status 1 for 5 s, `HdmiPorts.tellSignal`): its session then has
+  The same reads tell the HDMI app when nothing comes from the source (status 1 for 8 s, `HdmiPorts.tellSignal`): its session then has
   no video although the stream is open, and the viewer shows "No signal" (`HdmiSession`). Status 2 or 3, a read that failed and a sleep take it back at
   once, and the HDMI app forgets it after 7 s without a new word.
 - `EdidFlip` (plain Java): the flip and the way back. The vendor keeps the version of each input for good, and the original

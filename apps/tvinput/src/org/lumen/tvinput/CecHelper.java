@@ -121,11 +121,16 @@ final class CecHelper {
     static void route(Context c, int deviceId, int portId) {
         HdmiDeviceInfo d = deviceId < 0 ? null : device(c, deviceId);
         HdmiPortInfo p = d == null ? null : portInfo(c, portId);
-        boolean on = d != null && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_ON;
+        int power = d == null ? HdmiControlManager.POWER_STATUS_UNKNOWN : d.getDevicePowerStatus();
+        boolean on = power == HdmiControlManager.POWER_STATUS_ON;
         boolean direct = p != null && d.getPhysicalAddress() == p.getAddress();
         if (Route.forMain(deviceId, on, direct) == Route.PORT) {
             portSelect(c, portId);
         } else {
+            if (!on && power != HdmiControlManager.POWER_STATUS_UNKNOWN) {      // it slept, and this wakes it
+                Waking.begins(portId, power, SystemClock.uptimeMillis());
+                PortState.changed(c, "woken");
+            }
             deviceSelect(c, deviceId, portId);
         }
     }

@@ -34,9 +34,10 @@ public final class HdmiLink {
     public static final int MAX_PER_BOOT = 3;
     /**
      * Nothing from the source, without a break, this long before the HDMI app says "No signal". A source that changes its mode sends
-     * nothing for a moment too (an RS30 with a PS5: 3.4 s).
+     * nothing for a while too. An RS30 with a PS5, 2026-12-25: 3.4 s when the game mode goes off, 4.9 s when it goes on, 7.5 s when Lumen flips the EDID
+     * in between ({@link HdmiRelink#reloadShown} does that under a picture).
      */
-    public static final long NO_SIGNAL_MS = 5_000;
+    public static final long NO_SIGNAL_MS = 8_000;
     /** The flipped EDID stays this long before the user's version goes back (500 ms HPD low plus the EDID read). */
     public static final long FLIP_HOLD_MS = 2_000;
 

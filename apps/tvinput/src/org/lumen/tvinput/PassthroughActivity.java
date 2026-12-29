@@ -85,8 +85,6 @@ public class PassthroughActivity extends Activity {
      */
     static final String REASON_SOURCE_KEY = "source_key";
     private static final long SOURCE_KEY_QUIET_MS = 3500;
-    /** "Turning on…" after OK woke a device, while there is no picture, for this long. */
-    private static final long WAKE_MS = 15000;
     private static final int MAX_RETRIES = 3;
     /** The image says whether BACK, which goes to a CEC source, first shows its one-time hint (README.md). */
     private static final String PROP_BACK_HINT = "ro.lumen.tvinput.back_hint";
@@ -116,8 +114,6 @@ public class PassthroughActivity extends Activity {
     private int mError;
     /** A "source unplugged -> home" countdown is running. */
     private boolean mUnplugPending;
-    /** uptimeMillis of the last OK wake; 0 = none. */
-    private long mWakeAt;
     private int mRetries;
     private int mDensityDpi;
 
@@ -136,7 +132,7 @@ public class PassthroughActivity extends Activity {
         if (mStarted && mInput.id() != null) tune(false);
     });
 
-    /** PortState changed (also the end of the "Turning on…" time). */
+    /** PortState changed (also the end of the "Turning on…" time, {@link Waking}). */
     private final Runnable mRefresh = Safe.wrap(TAG, "refresh", this::refreshState);
 
     private final TvInputManager.TvInputCallback mStateCallback = new TvInputManager.TvInputCallback() {
@@ -208,7 +204,7 @@ public class PassthroughActivity extends Activity {
             Safe.run(TAG, "onVideoAvailable", () -> {
                 mRetries = 0;
                 mVideoAvailable = true;
-                mError = 0;                                // mWakeAt stays: the stream is open before the woken device sends anything
+                mError = 0;
                 refreshState();
                 if (mBannerOnSignal) {
                     mBannerOnSignal = false;
@@ -402,7 +398,6 @@ public class PassthroughActivity extends Activity {
         Safe.run(TAG, "onStop", () -> {
             mStarted = false;
             mUnplugPending = false;
-            mWakeAt = 0;                                     // its end is one of the callbacks that go now
             mHandler.removeCallbacksAndMessages(null);
             mInput.forget();
             PortState.removeListener(mRefresh);
@@ -485,8 +480,10 @@ public class PassthroughActivity extends Activity {
         boolean gone = s.state == PortState.DISCONNECTED;
         if (!gone) cancelGoHome();
         if (gone || s.state == PortState.ASLEEP) mBannerOnSignal = true;
-        boolean waking = mWakeAt != 0 && SystemClock.uptimeMillis() - mWakeAt < WAKE_MS;
-        mCards.state(s, mInput.name(s), mError, waking, canWake(), gone && mError == 0 && scheduleGoHome());
+        long waking = Waking.left(s.port, SystemClock.uptimeMillis());
+        mHandler.removeCallbacks(mRefresh);
+        if (waking > 0) mHandler.postDelayed(mRefresh, waking);
+        mCards.state(s, mInput.name(s), mError, waking > 0, canWake(), gone && mError == 0 && scheduleGoHome());
     }
 
     /** Starts the "unplugged -> home" countdown once (setting on); true while it runs. */
@@ -525,9 +522,7 @@ public class PassthroughActivity extends Activity {
         Log.i(TAG, "OK: wake CEC device " + deviceId + " on HDMI " + port);
         HdmiInputService.hwHandler().post(Safe.wrap(TAG, "wake",
                 () -> CecHelper.deviceSelect(app, deviceId, port)));
-        mWakeAt = SystemClock.uptimeMillis();
-        mHandler.removeCallbacks(mRefresh);
-        mHandler.postDelayed(mRefresh, WAKE_MS);
+        Waking.begins(port, s.power(), SystemClock.uptimeMillis());
         refreshState();
     }
 

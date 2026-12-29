@@ -55,7 +55,7 @@ public abstract class RelinkTrace extends MenuSession {
         family.tables(Model.of(model));
         Vendor.effect = call -> {
             if (call.startsWith(edid + "(")) relink.edid(GmpfFamily.argument(call, 0));
-            else if (call.startsWith(input + "(")) relink.switched(GmpfFamily.argument(call, 0));
+            else if (call.startsWith(input + "(")) Vendor.ANSWERS.put(input, relink.switched(GmpfFamily.argument(call, 0)) ? 1 : 0);
         };
     }
 
@@ -77,6 +77,8 @@ public abstract class RelinkTrace extends MenuSession {
     @Test public final void theHdmiAppHearsThatNothingComes() { relink.theHdmiAppHearsThatNothingComes(); }
 
     @Test public final void inDoubtThereIsAPicture() { relink.inDoubtThereIsAPicture(); }
+
+    @Test public final void theStatusOfAnotherSourceSaysNothing() { relink.theStatusOfAnotherSourceSaysNothing(); }
 
     @Test public final void aChangeOfTheModeIsNoLostSignal() { relink.aChangeOfTheModeIsNoLostSignal(); }
 

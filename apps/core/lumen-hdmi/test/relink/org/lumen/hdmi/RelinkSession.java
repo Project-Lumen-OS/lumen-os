@@ -54,6 +54,8 @@ public final class RelinkSession {
     private final Map<Integer, Integer> stored = new HashMap<>();
     private final List<String> order = new ArrayList<>();
     private int source = APPS;
+    /** The vendor takes no other source. */
+    private boolean refuses;
 
     /** {@code process}: the static fields of {@link HdmiRelink}, seen before its first start. */
     public RelinkSession(Application app, World world, AppProcess process) {
@@ -62,11 +64,12 @@ public final class RelinkSession {
         this.process = process;
     }
 
-    /** The vendor gets switchInputSource. */
-    public void switched(int to) {
-        source = to;
-        order.add("source " + to);
+    /** The vendor gets switchInputSource. False when it does not take it. */
+    public boolean switched(int to) {
+        if (!refuses) source = to;
+        order.add("source " + to + (refuses ? " refused" : ""));
         world.answers(source, stored.get(source));
+        return !refuses;
     }
 
     /** The vendor gets setEdidVersion. */
@@ -202,7 +205,7 @@ public final class RelinkSession {
         evening();
         world.signal(NONE);
         shows(HDMI_1);
-        world.pass(4_000);
+        world.pass(7_000);
         assertWithMessage("a source needs its time").that(told()).doesNotContain("1 none");
         world.pass(4_000);
         assertWithMessage("5 V and no signal").that(told()).contains("1 none");
@@ -237,25 +240,44 @@ public final class RelinkSession {
         assertThat(told()).contains("1 signal");
         world.pass(10_000);
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(true);
-        world.pass(4_000);
+        world.pass(7_000);
         assertWithMessage("the time begins anew").that(told()).isEmpty();
         nothingComes();
         shows(HDMI_2);
-        world.pass(4_000);
+        world.pass(7_000);
         assertWithMessage("the other input").that(told()).doesNotContain("2 none");
     }
 
-    /** The vendor reports none for a moment, and once more when the picture is there already. */
+    /** The vendor refuses the switch, so its status is that of the source that is still on its window, while the HDMI app shows HDMI 1. */
+    public void theStatusOfAnotherSourceSaysNothing() {
+        evening();
+        world.signal(NONE);
+        refuses = true;
+        shows(HDMI_1);
+        world.pass(15_000);
+        assertWithMessage("HDMI 1 is not on the window").that(order).containsExactly("source 1 refused", "source 1 refused");
+        assertThat(told()).doesNotContain("1 none");
+        refuses = false;
+        shows(HDMI_1);
+        world.pass(7_000);
+        assertWithMessage("now it is, and its source gets the whole time").that(told()).doesNotContain("1 none");
+        world.pass(4_000);
+        assertThat(told()).contains("1 none");
+    }
+
+    /** The vendor reports none for a while, as long as recorded ({@link HdmiLink#NO_SIGNAL_MS}), and once more when the picture is there already. */
     public void aChangeOfTheModeIsNoLostSignal() {
         evening();
         world.signal(HdmiLink.STABLE);
         shows(HDMI_1);
         world.pass(5_000);
         told();
-        signal(NONE);
-        world.pass(3_400);
-        signal(HdmiLink.STABLE);
-        world.pass(20_000);
+        for (long pause : new long[] {3_400, 4_900, 7_500}) {
+            signal(NONE);
+            world.pass(pause);
+            signal(HdmiLink.STABLE);
+            world.pass(20_000);
+        }
         HdmiRelink.onTvEvent(TvEvents.SIGNAL, "status:" + NONE);
         world.pass(20_000);
         assertThat(told()).isEmpty();

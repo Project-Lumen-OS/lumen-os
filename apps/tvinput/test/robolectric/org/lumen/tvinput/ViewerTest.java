@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -19,6 +20,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
@@ -30,10 +32,12 @@ import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The HDMI viewer while its input has no picture: what it says, what OK does, and when it goes back to the home screen. */
 @RunWith(RobolectricTestRunner.class)
@@ -95,9 +99,8 @@ public final class ViewerTest {
         Cec.woken.clear();
         Ports.onMain.clear();
         Inputs.boxGone = false;
-        port(PortState.ASLEEP);
-        Ports.now.device = FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "Console");
-        Ports.now.title = "Console";
+        ReflectionHelpers.<Map<?, ?>>getStaticField(Waking.class, "DEVICES").clear();
+        console(PortState.ASLEEP, HdmiControlManager.POWER_STATUS_STANDBY);
         viewer = Robolectric.buildActivity(PassthroughActivity.class,
                 input("in1")).setup();
         AppProcess.settle();
@@ -115,6 +118,20 @@ public final class ViewerTest {
         Ports.now.port = 1;
         Ports.now.portLabel = "HDMI 1";
         Ports.now.state = state;
+    }
+
+    /** The port with the console on it, as the framework lists it. */
+    private static void console(int state, int power) {
+        port(state);
+        Ports.now.device = FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "Console").toBuilder().setDevicePowerStatus(power).build();
+        Ports.now.title = "Console";
+    }
+
+    /** The session has its stream open, and the vendor says that nothing comes from the source. */
+    private static void sendsNothing(String input) {
+        Picture.callback.onVideoAvailable(input);
+        Picture.callback.onVideoUnavailable(input, TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN);
+        AppProcess.settle();
     }
 
     private static void pass(long ms) { AppProcess.run(ms, 250); }
@@ -165,6 +182,63 @@ public final class ViewerTest {
         assertThat(says()).contains("state_waking");
         pass(16_000);
         assertThat(says()).contains("status_no_signal");
+    }
+
+    /** The user goes on to another input, where nobody woke anything, and back. */
+    @Test public void onlyTheInputOfTheWokenConsoleIsTurningOn() {
+        ok();
+        port(PortState.NO_SIGNAL);
+        Ports.now.port = 2;
+        Ports.now.portLabel = "HDMI 2";
+        viewer.newIntent(input("in2"));
+        sendsNothing("in2");
+        assertThat(says()).containsAtLeast("status_no_signal", "HDMI 2");
+        assertThat(says()).doesNotContain("state_waking");
+        console(PortState.NO_SIGNAL, HdmiControlManager.POWER_STATUS_ON);
+        viewer.newIntent(input("in1"));
+        sendsNothing("in1");
+        assertThat(says()).contains("state_waking");
+    }
+
+    /** It gave a picture, and somebody switched it off. */
+    @Test public void aConsoleThatSleepsAgainIsNotTurningOn() {
+        ok();
+        console(PortState.ON, HdmiControlManager.POWER_STATUS_ON);
+        Picture.callback.onVideoAvailable("in1");
+        changed();
+        console(PortState.ASLEEP, HdmiControlManager.POWER_STATUS_STANDBY);
+        Picture.callback.onVideoUnavailable("in1", TvInputManager.VIDEO_UNAVAILABLE_REASON_NOT_CONNECTED);
+        changed();
+        assertThat(says()).containsAtLeast("state_asleep", "state_press_ok_wake");
+        assertThat(says()).doesNotContain("state_waking");
+    }
+
+    /** Lumen Home opens the input of the console itself, and the session has HDMI-CEC select it, which wakes it. Nobody has pressed OK. */
+    @Test public void aConsoleWhoseInputWasOpenedIsTurningOn() {
+        selected(HdmiControlManager.POWER_STATUS_STANDBY);
+        assertThat(says()).contains("state_waking");
+        port(PortState.NO_SIGNAL);
+        sendsNothing("in1");
+        assertThat(says()).contains("state_waking");
+        pass(16_000);
+        assertThat(says()).contains("status_no_signal");
+    }
+
+    @Test public void aConsoleThatWasOnIsNotTurningOn() {
+        selected(HdmiControlManager.POWER_STATUS_ON);
+        port(PortState.NO_SIGNAL);
+        sendsNothing("in1");
+        assertThat(says()).contains("status_no_signal");
+    }
+
+    /** What the session of the console's own input does, with the console as the framework lists it. */
+    private void selected(int power) {
+        console(PortState.ASLEEP, power);
+        new FakeCec(RuntimeEnvironment.getApplication()).sources.add(Ports.now.device);
+        ReflectionHelpers.setStaticField(CecHelper.class, "sDeviceList", null);
+        CecHelper.route(viewer.get(), Ports.now.device.getId(), 1);
+        pass(1_000);
+        assertThat(Cec.woken).containsExactly(1);
     }
 
     /** the viewer goes and comes back while the console wakes: the end of that time has gone with it, so it must not say so for ever */

@@ -67,7 +67,7 @@ final class PortRule {
         return state >= 0 && state < NAMES.length ? NAMES[state] : NAMES[UNKNOWN];
     }
 
-    private static boolean standby(int power) {
+    static boolean standby(int power) {
         return power == POWER_STANDBY || power == POWER_TRANSIENT_TO_STANDBY;
     }
 

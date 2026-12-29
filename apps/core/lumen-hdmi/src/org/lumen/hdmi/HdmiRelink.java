@@ -232,15 +232,16 @@ public final class HdmiRelink {
 
     /**
      * The HDMI app hears whether anything comes from the source. "No signal" may not cover a picture, so it is said only after a
-     * {@code read} of the vendor, never after an event alone, with this input on the window, and when nothing has come for
-     * {@value HdmiLink#NO_SIGNAL_MS} ms. The HDMI app believes it for a few seconds only: it is said again at every read. Every other status takes
-     * it back at once.
+     * {@code read} of the vendor, never after an event alone, and when nothing has come for {@value HdmiLink#NO_SIGNAL_MS} ms. The vendor's status is that
+     * of the source on the window: while that is not this input (the vendor has refused the switch, or its service has just started again), it says
+     * nothing about it, and the time begins anew. The HDMI app believes the word for a few seconds only: it is said again at every read. Every
+     * other status takes it back at once.
      */
     private static void signal(int status, boolean read) {
         long now = SystemClock.uptimeMillis();
-        sNoSignalSince = HdmiLink.noSignalSince(sNoSignalSince, status, now);
         final int port = sPort;
-        final boolean none = HdmiLink.noSignal(sNoSignalSince, now) && InputWindow.get().port() == port;
+        sNoSignalSince = InputWindow.get().port() == port ? HdmiLink.noSignalSince(sNoSignalSince, status, now) : 0;
+        final boolean none = HdmiLink.noSignal(sNoSignalSince, now);
         if (none ? !read : sToldSignal) return;
         sToldSignal = !none;
         final Context app = sApp;

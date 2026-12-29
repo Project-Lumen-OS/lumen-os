@@ -183,6 +183,7 @@ final class PortState {
         Context c = sApp;
         if (c == null) return;
         for (Snapshot s : all(c)) {
+            Waking.seen(s.port, s.power());
             Integer last = sLast.get(s.port);
             int prev = last == null ? -1 : last;
             if (prev != s.state) {
