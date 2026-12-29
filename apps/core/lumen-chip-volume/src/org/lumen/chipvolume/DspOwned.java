@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.xgimi.audio;
+package org.lumen.chipvolume;
 
 import android.content.Context;
 import android.media.AudioDeviceAttributes;

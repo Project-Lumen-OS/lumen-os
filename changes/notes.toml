@@ -2093,3 +2093,12 @@ from = "hdmi-no-signal-1230.md"
 en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after about ten seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
 ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, примерно через десять секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
 short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]
+
+[[note]]
+id = "jmgo-volume"
+day = "2026-12-30"
+for = "jmgo n5s-ultra"
+from = "jmgo-volume-1230.md"
+en = "The volume keys should now change how loud the projector really is. Before, the bar on the screen moved, but the sound stayed equally loud. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Кнопки громкости теперь должны менять громкость самого проектора. Раньше ползунок на экране двигался, а звук оставался таким же громким. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["The volume keys change the sound. Not tried yet.", "Кнопки громкости меняют звук. Не проверено."]

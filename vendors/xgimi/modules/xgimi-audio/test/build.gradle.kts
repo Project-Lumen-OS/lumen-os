@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // xgimi-audio host tests (docs/TESTING.md): ./gradlew :xgimi-audio:check
-//   test             JUnit 5 + Truth (test/java): the vendor's path of a route and the steps of a switch, the chip levels, every chip volume
-//                    table of the tree against its stock, and what the images say about Bluetooth volume
-//   robolectricTest  PathSwitch, HalSink, DspOwned (test/robolectric) over a sound system that behaves as that of Android 14
+//   test             JUnit 5 + Truth (test/java): the vendor's path of a route and the steps of a switch, every chip volume
+//                    table of XGIMI against its stock, and what the images say about Bluetooth volume
+//   robolectricTest  PathSwitch, HalSink (test/robolectric) over a sound system that behaves as that of Android 14
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

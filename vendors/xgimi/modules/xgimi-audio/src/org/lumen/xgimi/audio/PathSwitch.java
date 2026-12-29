@@ -14,6 +14,8 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
+import org.lumen.chipvolume.ChipTable;
+import org.lumen.chipvolume.StockVolume;
 
 import java.util.ArrayList;
 import java.util.List;
