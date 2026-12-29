@@ -42,7 +42,7 @@ g0169	1.0.10-beta3	2026-12-25	1.0.10-beta4	ota	5	owner-20261229
 g0170	1.0.10-beta18	2026-12-25	1.0.10-beta19	ota	5	owner-20261229
 g0171	1.0.10-beta8	2026-12-25	1.0.10-beta9	ota	1	owner-20261229
 g0153	1.0.10-beta5	2026-12-29	1.0.10-beta6	live	6	owner-20261229
-kd11cn	1.0.10-beta8	2026-12-28	1.0.10-beta9	live	6	owner-20261229
-kd21cn	1.0.10-beta1	2026-12-28	1.0.10-beta2	live	6	owner-20261229
+kd11cn	1.0.10-beta8	2026-12-28	1.0.10-beta9	live	6	open
+kd21cn	1.0.10-beta1	2026-12-28	1.0.10-beta2	live	6	open
 g0147	1.0.10-beta1	2026-12-29	1.0.10-beta2	live	6	open
 g0058	1.0.11-beta1	2026-12-29	1.0.11-beta2	ota	1	open

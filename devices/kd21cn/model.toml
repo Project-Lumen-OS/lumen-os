@@ -24,4 +24,4 @@ starts = [
     'KD21CN 1.1.31.16 owner 28.12.2026, released for Lumen OS Live without an earlier start on a projector',
     'KD21CN 1.1.31.18 owner 28.12.2026, released for Lumen OS Live without an earlier start on a projector',
 ]
-candidates = ['1.0.10-beta2 owner-20261229']
+candidates = ['1.0.10-beta1 owner-20261228']
