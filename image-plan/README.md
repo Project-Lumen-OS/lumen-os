@@ -142,9 +142,10 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `[image]` share theirs, and their resources, and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
 | `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, with the NDK r27c of `android-sdk.lock`, compared with its recorded SHA-256. It brings the NDK if there is none |
+| `givenSpeech` | the library of LumenSpeech for both processors, as its makers have compiled it, out of the row `speech-sherpa-onnx` of `inputs.lock` |
 | `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the rows `airplay-*` of `inputs.lock`, with the NDK r29 of `android-sdk.lock`. It brings the NDK if there is none |
 
-Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that the build has not made itself. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
+Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that come neither out of the build nor, by their SHA-256, out of `inputs.lock`. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
 
 **What an app may send to a projector** is asked twice, before a package is made and in its finished classes (`appRules` and `dexRules`, the package `apprules` of the planner). An app reaches a vendor HAL through one class alone, and that class takes only the calls of a typed list. The list is `calls.tsv` beside the sources of the adapter, and the class with the calls is made of it. It is compared with what is known of every firmware of the models that have the app (`hal_tables` and `hal_firmwares` in `model.toml`): the number is this call on each of them, and no banned one is in the list. What the arguments may be and which firmwares have a call stands in the list too, and there the transport refuses the rest. An app that reaches a vendor HAL and has no such list, or whose model says nothing about its vendor, is refused.
 
@@ -174,7 +175,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 
 A new part needs nothing here, and neither does a new model. The task prints model, stock versions, base, image and the size of each optional part (of its sources, before anything is compiled), and writes them to `build/reports/isolation/images.tsv` and `parts.tsv`.
 
-LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)). Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
+LumenAirPlay and LumenSpeech are the apps with code for the processor. No image has them, and only `storeApps` and `app -Papp=LumenAirPlay` or `-Papp=LumenSpeech` build them ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)). Their libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 The tests of the modules read about recipes, menus and manifests what `./gradlew appReports` writes with the program behind `assembleApps`.
 

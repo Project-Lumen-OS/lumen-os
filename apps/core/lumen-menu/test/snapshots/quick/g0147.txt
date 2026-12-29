@@ -50,7 +50,7 @@ catalogue
   keystone
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
-    zoom action wide/small/round
+    zoom.digital action wide/small/round
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
@@ -157,9 +157,9 @@ catalogue
     projection section wide/small/round
   game
     game section wide/small/round
-default tiles [theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, network small, game wide, mirroring small, eye small, lamp slider]
+default tiles [theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom.digital small, picture wide, sound small, focus small, input wide, bluetooth small, network small, game wide, mirroring small, eye small, lamp slider]
 top [theme round, edit round, general round]
-148+120 tiles [keystone.ak_now wide, keystone small, zoom small]
+148+120 tiles [keystone.ak_now wide, keystone small, zoom.digital small]
 284+120 tiles [picture wide, sound small, focus small]
 420+120 tiles [input wide, bluetooth small, network small]
 556+120 tiles [game wide, mirroring small, eye small]

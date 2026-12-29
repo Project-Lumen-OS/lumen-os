@@ -24,7 +24,7 @@
     <string name="lumen_apps">Apps</string>
     <string name="lumen_ask_before_connecting">Preguntar antes de conectar</string>
     <string name="lumen_aspect_ratio">Relación de aspecto</string>
-    <string name="lumen_at_every_start_and_once">En cada encendido y una vez al día: modelo, versión, compilación, datos de actualización, país, un número de instalación aleatorio y el número de serie (el servidor solo guarda su hash). Tu dirección IP no se guarda.</string>
+    <string name="lumen_at_every_start_and_once">En cada encendido y una vez al día: modelo, versión, compilación, datos de actualización, país, un número de instalación aleatorio y un código de 4 caracteres creado a partir del número de serie, que no permite recuperarlo. Tu dirección IP no se guarda.</string>
     <string name="lumen_at_least_8_characters">Al menos 8 caracteres</string>
     <string name="lumen_audio_format">Formato de audio</string>
     <string name="lumen_auto">Automático</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Automático</string>
     <string name="lumen_auto_short">Automático</string>
     <string name="lumen_autofocus_now">Enfocar ahora</string>
+    <string name="lumen_autofocus_at_power_on">Enfoque automático al encender</string>
     <string name="lumen_af_in_progress">Enfoque automático en curso</string>
     <string name="lumen_back">Atrás</string>
     <string name="lumen_backup_of_the_menus_and">Copia de los menús y del inicio</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Cerrar</string>
     <string name="lumen_computer">ordenador</string>
     <string name="lumen_connection">Conexión</string>
+    <string name="lumen_delete">Eliminar</string>
     <string name="lumen_gallery">Galería</string>
     <string name="lumen_install">Instalar</string>
     <string name="lumen_not_now">Ahora no</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Alto</string>
     <string name="lumen_high_2">Alto</string>
     <string name="lumen_hold_back_and_home_together">Mantén pulsados Atrás e Inicio a la vez durante 3 segundos hasta que la luz parpadee.</string>
+    <string name="lumen_hold_settings_and_menu_together">Mantén pulsados Ajustes y Menú a la vez hasta que la luz parpadee.</string>
     <string name="lumen_home_screen">Pantalla de inicio</string>
     <string name="lumen_home_screen_2">Pantalla de inicio</string>
     <string name="lumen_home_screen_3">Pantalla de inicio</string>

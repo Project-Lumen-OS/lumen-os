@@ -23,6 +23,7 @@
     <string name="ready_google_off">Google-Dienste: nein</string>
     <string name="what_1">Alles auf dem Projektor wird einmal gelöscht. Apps, Konten, Einstellungen und Dateien werden entfernt.</string>
     <string name="what_2">Dein XGIMI-System bleibt an seinem Platz. Falls Lumen OS einmal nicht startet, kehrt der Projektor von selbst dorthin zurück.</string>
+    <string name="what_2_single">Dein XGIMI-System bleibt an seinem Platz. Kann Lumen OS nicht starten, bringt nur der XGIMI-Wiederherstellungsstick für dieses Modell das XGIMI-System zurück.</string>
     <string name="what_3">Lass den Projektor am Strom, bis Lumen OS gestartet ist. Halte den XGIMI-Wiederherstellungsstick für dieses Modell bereit.</string>
     <string name="what_dark">Während der Installation startet der Projektor mehrmals neu. Er kann dabei einige Minuten dunkel und still sein. Schalte ihn nicht aus.</string>
     <string name="blocked_title">Lumen OS kann gerade nicht installiert werden</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Lumen OS Live wird entfernt</string>
     <string name="done_title">Lumen OS ist installiert</string>
     <string name="done_body">Drücke „Neu starten“. Der Projektor leert einmal seinen Speicher, das dauert ein paar Minuten. Dann startet Lumen OS mit der Einrichtung. Startet Lumen OS nicht, kehrt der Projektor nach einigen Versuchen von selbst zum XGIMI-System zurück. Bleibt das Bild länger als 15 Minuten dunkel, zieh den Netzstecker, steck ihn wieder ein und schalte den Projektor mit einem kurzen Druck ein.</string>
+    <string name="done_body_single">Drücke „Neu starten“. Der Projektor leert einmal seinen Speicher, das dauert ein paar Minuten. Dann startet Lumen OS mit der Einrichtung. Kann Lumen OS nicht starten, bringt nur der XGIMI-Wiederherstellungsstick für dieses Modell das XGIMI-System zurück. Bleibt das Bild länger als 15 Minuten dunkel, zieh den Netzstecker, steck ihn wieder ein und schalte den Projektor mit einem kurzen Druck ein.</string>
     <string name="failed_title">Die Installation wurde abgebrochen</string>
     <string name="failed_safe">Dein XGIMI-System ist unverändert und startet wie gewohnt. Du kannst es noch einmal versuchen.</string>
     <string name="failed_unsafe">Nach dem Umschalten auf Lumen OS ist etwas schiefgegangen. Starte den Projektor noch nicht neu. Fotografiere diesen Bildschirm mit dem Hilfecode und bitte um Hilfe. Der XGIMI-Wiederherstellungsstick für dieses Modell kann das XGIMI-System zurückbringen.</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">Was passiert</string>
     <string name="about_what_1">Lumen OS wird neben dein XGIMI-System geschrieben. Das XGIMI-System selbst wird nicht verändert.</string>
     <string name="about_what_3">Kann Lumen OS nicht starten, kehrt der Projektor von selbst zum XGIMI-System zurück.</string>
+    <string name="about_what_3_single">Kann Lumen OS nicht starten, bringt nur der XGIMI-Wiederherstellungsstick für dieses Modell das XGIMI-System zurück.</string>
     <string name="about_back_title">So geht es zurück</string>
     <string name="about_back_1">In Lumen OS Live genügt ein Neustart des Projektors. Er kehrt zum XGIMI-System zurück.</string>
     <string name="about_lic_lumen">Lumen OS und diese App: PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) und LineageOS: Apache License 2.0 und andere Open-Source-Lizenzen.</string>
     <string name="about_lic_google">Die Google-Dienste stammen aus dem Projekt MindTheGapps. Sie gehören Google, für sie gelten die Bedingungen von Google.</string>
     <string name="about_project_2">Neuigkeiten und Hilfe: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Das Modell, die Version von Lumen OS und ein Code aus 4 Zeichen. Er wird aus der Seriennummer gebildet und lässt sich nicht zurückrechnen. Einmal, beim Neustart nach der Installation.</string>
-    <string name="stats_sub_off">Es wird nichts gesendet, auch nach der Installation nicht. Vor der Installation kannst du das hier ändern.</string>
+    <string name="stats_what">Das Modell, die Version von Lumen OS und ein Code aus 4 Zeichen. Er wird aus der Seriennummer gebildet und lässt sich nicht zurückrechnen. Wird zweimal gesendet, wenn die Installation beginnt und wenn sie fertig ist. So sehen wir, auf welchen Projektoren Lumen OS läuft und was wir zuerst reparieren sollten.</string>
 </resources>

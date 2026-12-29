@@ -18,6 +18,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
 
 /** What is left after an install that stops: the stock starts as before, or nothing is taken back that the new slot needs. */
 @ExtendWith(FreshFolder.class)

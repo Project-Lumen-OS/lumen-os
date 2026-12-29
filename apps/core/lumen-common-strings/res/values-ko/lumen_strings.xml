@@ -24,7 +24,7 @@
     <string name="lumen_apps">앱</string>
     <string name="lumen_ask_before_connecting">연결 전에 묻기</string>
     <string name="lumen_aspect_ratio">화면 비율</string>
-    <string name="lumen_at_every_start_and_once">켤 때마다 그리고 하루 한 번: 모델, 버전, 빌드, 업데이트 정보, 국가, 무작위 설치 번호, 일련번호(서버는 해시만 저장). IP 주소는 저장되지 않습니다.</string>
+    <string name="lumen_at_every_start_and_once">켤 때마다 그리고 하루 한 번: 모델, 버전, 빌드, 업데이트 정보, 국가, 무작위 설치 번호, 일련번호로 만든 4자리 코드(번호를 알아낼 수 없음). IP 주소는 저장되지 않습니다.</string>
     <string name="lumen_at_least_8_characters">8자 이상</string>
     <string name="lumen_audio_format">오디오 형식</string>
     <string name="lumen_auto">자동</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">자동</string>
     <string name="lumen_auto_short">자동</string>
     <string name="lumen_autofocus_now">지금 자동 초점</string>
+    <string name="lumen_autofocus_at_power_on">전원을 켤 때 자동 초점</string>
     <string name="lumen_af_in_progress">자동 초점 진행 중</string>
     <string name="lumen_back">뒤로</string>
     <string name="lumen_backup_of_the_menus_and">메뉴와 홈 백업</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">닫기</string>
     <string name="lumen_computer">컴퓨터</string>
     <string name="lumen_connection">연결</string>
+    <string name="lumen_delete">삭제</string>
     <string name="lumen_gallery">갤러리</string>
     <string name="lumen_install">설치</string>
     <string name="lumen_not_now">나중에</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">높음</string>
     <string name="lumen_high_2">높음</string>
     <string name="lumen_hold_back_and_home_together">표시등이 깜박일 때까지 뒤로 버튼과 홈 버튼을 함께 3초 동안 누르세요.</string>
+    <string name="lumen_hold_settings_and_menu_together">표시등이 깜박일 때까지 설정 버튼과 메뉴 버튼을 함께 길게 누르세요.</string>
     <string name="lumen_home_screen">홈 화면</string>
     <string name="lumen_home_screen_2">홈 화면</string>
     <string name="lumen_home_screen_3">홈 화면</string>

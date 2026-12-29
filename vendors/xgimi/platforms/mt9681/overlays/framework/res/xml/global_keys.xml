@@ -2,7 +2,7 @@
 <!-- The global keys of the MT9681 family (org.lumen.x50.overlay.power). The same buttons as in the shared list
      apps/overlays/framework/res/xml/global_keys.xml, which says how Android reads it and why each key is in it; here they go to
      org.lumen.x50.projector, the projector app of this family. Its KeyReceiver says what each one does.
-     What is different: KEYCODE_STB_POWER comes from the power keys of the Bluetooth remotes alone, IR and keypad stay
+     What is different: KEYCODE_STB_POWER comes from the power keys of the Bluetooth remotes and from the RS-232 port alone, IR and keypad stay
      KEYCODE_POWER of the system (LayerEditKeys.kt of image-plan, res/values/config.xml), and KEYCODE_TV_AUDIO_DESCRIPTION, the
      sound mode button of 000d:3840, is a key only here. -->
 <global_keys version="1">

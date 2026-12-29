@@ -201,8 +201,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         }
     }
 
-    /** Of every model with updates: its name in them, and whether its vendor keeps the snapshots of an update compressed. */
-    private fun snapshots(): List<UpdaterTargetRenderer.SnapshotFact> = checkout.entries("devices").map { "devices/$it" }.associateWith { folders.table("$it/ota.conf") }.filterValues { it.isNotEmpty() }.map { (model, ota) ->
+    /** Of every model whose updates update_engine installs: its name in them, and whether its vendor keeps the snapshots of an update compressed. One with two areas (`spare`) has none. */
+    private fun snapshots(): List<UpdaterTargetRenderer.SnapshotFact> = checkout.entries("devices").map { "devices/$it" }.associateWith { folders.table("$it/ota.conf") }.filterValues { it.isNotEmpty() && "spare" !in it }.map { (model, ota) ->
         val (wire, compressed) = listOf("wire_id", "vabc").map { ota[it] ?: refuse("$model: the table ota has no $it") }
         UpdaterTargetRenderer.SnapshotFact(wire, compressed == "yes")
     }

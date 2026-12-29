@@ -36,7 +36,7 @@ import java.util.Arrays;
  * <p>The dial ({@link ZoomScale}): the limit position, read by IGmpf2 13 as -1 while 116 says 0, then the steps 0..12 of the lens (117),
  * then the digital ones. One press is one place, one unit of the motor: IGmpf2 14 at the limit, 119 on the lens, 118 past its end. Both
  * calls of the lens block until the motor stopped, so 116 and 13 read right after them are final, and the clients refuse a step that is
- * not next to a fresh read.
+ * not next to a fresh read. A projector whose lens has no motor ({@link Family#zoomLens}) has the digital steps alone, and nothing asks for its lens.
  *
  * <p>The other page moves the picture into the pixels that the digital zoom left free: 141 as a check, 141, while the real-time
  * keystone is paused; then 186 and the four checks say where it stands. A picture that was moved gets its boot logo at the end (158).
@@ -90,7 +90,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
             @Override public Gear gear() { return Gear.RESETS; }
 
-            @Override public int title() { return R.string.lumen_optical_zoom; }
+            @Override public int title() { return Family.zoomLens() ? R.string.lumen_optical_zoom : R.string.lumen_digital_zoom; }
 
             @Override public int text(Says says) { return says == Says.RESET ? R.string.zoom_reset_done : 0; }
 
@@ -160,6 +160,12 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     @Override public Size size(Size last) throws Exception {
         if (last != null) return read(last);
         int[] range = g.getZoomStepRange();
+        if (!Family.zoomLens()) {
+            dial = new ZoomScale(DIAL, 0, 0, 0, digitalSteps(range));
+            Log.i(TAG, "97 " + Arrays.toString(range) + ", no lens that moves");
+            if (dial.digital() == 0) throw new IllegalStateException("no digital steps, and no lens that moves");
+            return read(new Size(dial, 0, -1, 0, 0));
+        }
         int limit = g.getZoomLimitTotal();
         Log.i(TAG, "117 " + Arrays.toString(range) + ", limit positions " + limit);
         if (range[1] != 0 || range[2] < 1 || range[2] > DIAL.optical) throw new IllegalStateException("unexpected zoom range");
@@ -195,9 +201,10 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     private Size read(Size on) throws Exception {
         int[] z = g.getZoomStep();
         int limit = on.dial.limit() > 0 ? Family.zoomLimitStep(g, g2) : 0, digital = on.dial.digital() > 0 ? z[2] : 0;
-        int at = on.dial.progress(z[1], limit, digital);
+        boolean lens = Family.zoomLens();                                           // without a motor the vendor's number for it says nothing
+        int at = on.dial.progress(lens ? z[1] : 0, limit, digital);
         if (at < 0) throw new IllegalStateException("lens " + z[1] + ", limit " + limit + ", digital " + digital + " is no place of the dial");
-        return on.at(at, z[1]);
+        return on.at(at, lens ? z[1] : -1);
     }
 
     @Override public Press press(Size last, int dir) throws Exception {
@@ -219,6 +226,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     }
 
     @Override public int lens() {
+        if (!Family.zoomLens()) return -1;                                          // nothing that the focus depends on
         try {
             int step = g.getZoomStep()[1];
             return step >= 0 && step <= dial.max() ? step : -1;
@@ -231,7 +239,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     @Override public long reset() throws Exception {
         int digital = dial.digital() > 0 ? g.getZoomStep()[2] : 0;
         if (digital > 0) Log.i(TAG, "digital " + digital + " -> " + g.digitalZoomHome(digital));
-        Log.i(TAG, "lens home -> " + g.zoomHome());
+        if (Family.zoomLens()) Log.i(TAG, "lens home -> " + g.zoomHome());
         return -1;
     }
 

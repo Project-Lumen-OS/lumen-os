@@ -125,8 +125,7 @@ final class BondedRemotes {
         boolean byIdentity = false;
         for (InputDevice dev : inputs()) {
             if (addr.equalsIgnoreCase(address(dev))) return true;
-            String dn = dev.getName();
-            if (RemoteMatch.isRemoteVendor(dev.getVendorId()) || (btName != null && !btName.isEmpty() && dn != null && dn.startsWith(btName))) {
+            if (RemoteMatch.isRemoteVendor(dev.getVendorId()) || RemoteMatch.isInputOf(dev.getName(), btName)) {
                 byIdentity = true;
             }
         }

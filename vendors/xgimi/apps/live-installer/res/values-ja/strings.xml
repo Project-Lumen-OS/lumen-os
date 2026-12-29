@@ -23,6 +23,7 @@
     <string name="ready_google_off">Google サービス：いいえ</string>
     <string name="what_1">プロジェクターの内容は一度すべて消去されます。アプリ、アカウント、設定、ファイルが削除されます。</string>
     <string name="what_2">XGIMI システムは元の場所に残ります。Lumen OS が起動しなくなった場合、プロジェクターは自動で XGIMI システムに戻ります。</string>
+    <string name="what_2_single">XGIMI システムは元の場所に残ります。Lumen OS が起動できない場合、XGIMI システムに戻すにはこのモデル用の XGIMI 復元用 USB メモリが必要です。</string>
     <string name="what_3">Lumen OS が起動するまで電源プラグを抜かないでください。このモデル用の XGIMI 復元用 USB メモリを手元に用意しておいてください。</string>
     <string name="what_dark">インストール中、プロジェクターは何度か再起動し、数分間暗く静かになることがあります。電源を切らないでください。</string>
     <string name="blocked_title">今は Lumen OS をインストールできません</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Lumen OS Live を削除しています</string>
     <string name="done_title">Lumen OS をインストールしました</string>
     <string name="done_body">「再起動」を押してください。プロジェクターはメモリを一度消去します。これには数分かかります。その後 Lumen OS が初期設定から始まります。Lumen OS が起動しない場合、プロジェクターは数回試した後、自動で XGIMI システムに戻ります。15 分以上画面が暗いままの場合は、電源プラグを抜き、もう一度差し込んで、電源ボタンを短く押してください。</string>
+    <string name="done_body_single">「再起動」を押してください。プロジェクターはメモリを一度消去します。これには数分かかります。その後 Lumen OS が初期設定から始まります。Lumen OS が起動できない場合、XGIMI システムに戻すにはこのモデル用の XGIMI 復元用 USB メモリが必要です。15 分以上画面が暗いままの場合は、電源プラグを抜き、もう一度差し込んで、電源ボタンを短く押してください。</string>
     <string name="failed_title">インストールが止まりました</string>
     <string name="failed_safe">XGIMI システムは変更されておらず、いつもどおり起動します。もう一度お試しいただけます。</string>
     <string name="failed_unsafe">Lumen OS への切り替え後に問題が起きました。まだ再起動しないでください。サポートコードが写るようにこの画面を撮影し、サポートに相談してください。このモデル用の XGIMI 復元用 USB メモリで XGIMI システムに戻せます。</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">インストールの内容</string>
     <string name="about_what_1">Lumen OS は XGIMI システムの隣に書き込まれます。XGIMI システム自体は変更されません。</string>
     <string name="about_what_3">Lumen OS が起動できない場合、プロジェクターは自動で XGIMI システムに戻ります。</string>
+    <string name="about_what_3_single">Lumen OS が起動できない場合、XGIMI システムに戻すにはこのモデル用の XGIMI 復元用 USB メモリが必要です。</string>
     <string name="about_back_title">元に戻す方法</string>
     <string name="about_back_1">Lumen OS Live では、プロジェクターを再起動するだけで XGIMI システムに戻ります。</string>
     <string name="about_lic_lumen">Lumen OS とこのアプリ：PolyForm Noncommercial License 1.0.0。</string>
     <string name="about_lic_aosp">Android（AOSP）と LineageOS：Apache License 2.0 とその他のオープンソースライセンス。</string>
     <string name="about_lic_google">Google サービスは MindTheGapps プロジェクトのものです。権利は Google にあり、Google の規約が適用されます。</string>
     <string name="about_project_2">ニュースとサポート：t.me/projector_lumenos</string>
-    <string name="stats_sub_on">モデル、Lumen OS のバージョン、シリアル番号から作られた 4 文字のコード。コードから番号には戻せません。インストール後の再起動時に一度だけ送信します。</string>
-    <string name="stats_sub_off">インストール後も含めて、何も送信されません。インストール前ならここで変更できます。</string>
+    <string name="stats_what">モデル、Lumen OS のバージョン、シリアル番号から作られた 4 文字のコード。コードから番号には戻せません。インストールの開始時と完了時に 1 回ずつ送信します。どのプロジェクターで Lumen OS が使われ、何を先に直すべきかを知るためです。</string>
 </resources>

@@ -7,8 +7,10 @@ import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.random.Random
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.packsign.SignOrderRow
 
@@ -28,15 +30,19 @@ internal class FarPlaceTest {
         return handover.ask(QuestionKind.FILES, model, "1.0.10-beta5", null, source, names + "$model/order.tsv")
     }
 
+    /** The folder through the real rsync, which tells [each] what it is asked first. */
+    private fun far(each: (List<String>, String?) -> Unit = { _, _ -> }): FarPlace {
+        val ssh = Lab.write(t.resolve("ssh"), "#!/bin/sh\n[ \"\$1\" = far ] || exit 9\nshift\nexec \"\$@\"\n").also { Lab.mode(it, "rwx------") }
+        return FarPlace("far:$place", t.resolve("work")) { words, input -> each(words, input); run(listOf("rsync") + words, mapOf("RSYNC_RSH" to "$ssh"), input) }
+    }
+
     /** Signs with a few bytes behind each file. */
     private fun answer(vararg names: String, check: Boolean = false): Pair<Boolean, String> {
         fetched.clear()
-        val ssh = Lab.write(t.resolve("ssh"), "#!/bin/sh\n[ \"\$1\" = far ] || exit 9\nshift\nexec \"\$@\"\n").also { Lab.mode(it, "rwx------") }
         val out = ByteArrayOutputStream()
-        val far = FarPlace("far:$place", t.resolve("work")) { words, input ->
+        val far = far { words, input ->
             input?.lines()?.filter { it.isNotEmpty() }?.let(fetched::addAll)
             if (cut && words.first() == "-t") throw LineBroken("the line is gone")
-            run(listOf("rsync") + words, mapOf("RSYNC_RSH" to "$ssh"), input).let { (code, said) -> need(code == 0) { said }; said }
         }
         val good = Answers(Handover(far.here), far.here, Lab.closed(t.resolve("keys")), { folder, model, only ->
             asked += model
@@ -51,7 +57,8 @@ internal class FarPlaceTest {
     @Test fun `a file that two questions have comes once, and never again`() {
         val big = Random(1).nextBytes(1 shl 20)
         val (one, two) = ask("g0111", big, "one".encodeToByteArray()) to ask("g0063", big, "two".encodeToByteArray())
-        Files.createDirectory(place.resolve(".ask-half"))
+        // Somebody is still at work on it, or was killed there: nobody else can read it, and that ends no look.
+        Lab.closed(place.resolve(".ask-half/ask")).also { Lab.mode(it.parent, "---------") }
         assertThat(answer().second).contains("5 files taken")
         assertThat(asked).containsExactly("g0063", "g0111")
         for (question in listOf(one, two)) {
@@ -63,6 +70,7 @@ internal class FarPlaceTest {
         ask("g0100", big, "three".encodeToByteArray())
         answer()
         assertThat(fetched.size to asked.size).isEqualTo(2 to 3)
+        Lab.mode(place.resolve(".ask-half"), "rwx------")
     }
 
     @Test fun `only the named question is answered, and a look answers none`() {
@@ -99,12 +107,45 @@ internal class FarPlaceTest {
         assertThat(handover.answered(good)).isTrue()
     }
 
+    /** An older commit writes for itself alone: the folder of its question is closed, or only the table in it. */
+    @Test fun `a question that cannot be read over there stops itself and none of the others`() {
+        val (closed, table, good) = listOf(ask("g0111", "one".encodeToByteArray()), ask("g0130", "two".encodeToByteArray()), ask("g0063", "three".encodeToByteArray()))
+        Lab.mode(place.resolve(closed.name), "---------")
+        Lab.mode(place.resolve(table.name).resolve(Handover.JOB), "---------")
+        val out = ByteArrayOutputStream()
+        val far = far()
+        // A minute without news writes nothing, also when the same questions are still closed.
+        fun look() = Watch(Handover(far.here), Proof({ null }), t.resolve("notes"), PrintStream(out)).look(far) { _, _, _ -> error("nobody has approved it") }.let { fine -> fine to out.toString().also { out.reset() } }
+        val (fine, said) = look()
+        assertThat(fine).isTrue()
+        for (question in listOf(closed, table)) assertThat(said).containsMatch("(?m)^UNREAD   ${question.name}: .*Permission denied")
+        assertThat(said).contains("WAITS    ${good.name}")
+        assertThat(look()).isEqualTo(true to "")
+        assertThat(Files.exists(place.resolve(Handover.SEEN))).isTrue()
+
+        val (signed, told) = answer()
+        assertThat(signed).isTrue()
+        assertThat(told).contains("UNREAD   ${closed.name}: ")
+        assertThat(asked).containsExactly("g0063")
+        assertThat(handover.answered(good)).isTrue()
+        // Whoever opens them gets the answer at the next look.
+        Lab.mode(place.resolve(closed.name), "rwxrwxr-x")
+        Lab.mode(place.resolve(table.name).resolve(Handover.JOB), "rw-r--r--")
+        assertThat(answer().second).doesNotContain("UNREAD")
+        assertThat(handover.answered(closed) && handover.answered(table)).isTrue()
+    }
+
+    @Test fun `a line that is broken is no closed question`() {
+        ask("g0111", "one".encodeToByteArray())
+        val far = FarPlace("far:$place", t.resolve("work")) { _, _ -> 255 to "no way there" }
+        assertThat(assertThrows<LineBroken> { far.questions() }).hasMessageThat().contains("no way there")
+    }
+
     /** As the watch does it: no two dots in a path, because rrsync over there takes none, and what is gone there goes here. */
     @Test fun `the folder over there is all that a restricted key needs`() {
         val question = ask("g0111", "one".encodeToByteArray())
         val words = mutableListOf<String>()
-        val ssh = Lab.write(t.resolve("ssh"), "#!/bin/sh\nshift\nexec \"\$@\"\n").also { Lab.mode(it, "rwx------") }
-        val far = FarPlace("far:$place", t.resolve("work")) { all, input -> words += all; run(listOf("rsync") + all, mapOf("RSYNC_RSH" to "$ssh"), input).let { (code, said) -> need(code == 0) { said }; said } }
+        val far = far { all, _ -> words += all }
         Lab.write(place.resolve("asked-${"0".repeat(64)}.tsv"), "a table\n")
         assertThat(far.questions()).containsExactly(question.name)
         assertThat(Files.readString(far.here.resolve("asked-${"0".repeat(64)}.tsv"))).isEqualTo("a table\n")
@@ -119,6 +160,10 @@ internal class FarPlaceTest {
         far.bring(question)
         assertThat(Files.readString(place.resolve(question.name).resolve("answer/g0111/order.tsv"))).isEqualTo("signed")
         assertThat(words.none { ".." in it }).isTrue()
+        // The account that has asked reads the answer and takes it away one day. It is another one than the one that brings it.
+        val answer = place.resolve(question.name).resolve("answer")
+        for ((file, mode) in listOf(answer to "rwxrwxrwx", answer.resolve("g0111") to "rwxrwxrwx", answer.resolve("g0111/order.tsv") to "rw-r--r--", answer.resolveSibling("answer.tsv") to "rw-r--r--"))
+            assertThat(PosixFilePermissions.toString(Files.getPosixFilePermissions(file))).isEqualTo(mode)
         place.resolve(question.name).wipe()
         assertThat(far.questions()).isEmpty()
         far.questions()

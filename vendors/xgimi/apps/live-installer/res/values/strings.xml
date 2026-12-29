@@ -36,6 +36,7 @@
     <string name="ready_google_off">Google services: no</string>
     <string name="what_1">Everything on the projector is erased once. Apps, accounts, settings and files are removed.</string>
     <string name="what_2">Your XGIMI system stays in its own place. If Lumen OS ever fails to start, the projector goes back to it by itself.</string>
+    <string name="what_2_single">Your XGIMI system stays in its own place. If Lumen OS cannot start, only the XGIMI recovery USB stick for this model brings the XGIMI system back.</string>
     <string name="what_3">Keep the projector plugged in until Lumen OS has started. Keep the XGIMI recovery USB stick for this model nearby.</string>
     <string name="what_dark">During the install the projector restarts several times and may go dark and quiet for a few minutes. Do not switch it off.</string>
     <string name="blocked_title">Lumen OS cannot be installed right now</string>
@@ -105,6 +106,7 @@
     <string name="step_dsu">Removing Lumen OS Live</string>
     <string name="done_title">Lumen OS is installed</string>
     <string name="done_body">Press Restart. The projector clears its memory once, which takes a few minutes. Then Lumen OS starts with its setup. If Lumen OS does not start, the projector goes back to the XGIMI system by itself after a few tries. If the picture stays dark for more than 15 minutes, unplug the projector, plug it in again and switch it on with a short press.</string>
+    <string name="done_body_single">Press Restart. The projector clears its memory once, which takes a few minutes. Then Lumen OS starts with its setup. If Lumen OS cannot start, only the XGIMI recovery USB stick for this model brings the XGIMI system back. If the picture stays dark for more than 15 minutes, unplug the projector, plug it in again and switch it on with a short press.</string>
     <string name="btn_restart">@string/lumen_restart</string>
     <string name="failed_title">Installing stopped</string>
     <string name="failed_safe">Your XGIMI system has not changed and starts as usual. You can try again.</string>
@@ -121,6 +123,7 @@
     <string name="about_what_1">Lumen OS is written next to your XGIMI system. The XGIMI system itself is not changed.</string>
     <string name="about_what_2">@string/what_1</string>
     <string name="about_what_3">If Lumen OS cannot start, the projector goes back to the XGIMI system by itself.</string>
+    <string name="about_what_3_single">If Lumen OS cannot start, only the XGIMI recovery USB stick for this model brings the XGIMI system back.</string>
     <string name="about_back_title">How to go back</string>
     <string name="about_back_1">In Lumen OS Live just restart the projector. It goes back to the XGIMI system.</string>
     <string name="about_back_2">@string/lumen_the_xgimi_recovery_usb_stick</string>
@@ -132,6 +135,5 @@
     <string name="about_project_1" translatable="false">github.com/Project-Lumen-OS/lumen-os</string>
     <string name="about_project_2">News and help: t.me/projector_lumenos</string>
     <string name="stats_title">@string/lumen_send_anonymous_statistics</string>
-    <string name="stats_sub_on">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Once, when you restart after the install.</string>
-    <string name="stats_sub_off">Nothing is sent, also after the install. You can change this here before installing.</string>
+    <string name="stats_what">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Sent twice, when the installation begins and when it is done. It shows us which projectors use Lumen OS and what to repair first.</string>
 </resources>

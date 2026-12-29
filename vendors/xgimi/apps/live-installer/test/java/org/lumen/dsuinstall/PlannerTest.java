@@ -18,6 +18,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
 
 /** Where the new system goes in super, and the table that says so. Only the tables themselves, without a projector around them. */
 @ExtendWith(FreshFolder.class)
@@ -31,7 +34,7 @@ final class PlannerTest {
         Lp.Metadata m = stock();
         LpPlan.Spec sp = hbSpec();
         c.on(m, sp);
-        return LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), sp);
+        return LpPlan.of(SuperHead.of(m, 3, 65536, 4096), sp);
     }
 
     private static Lp.Group group(Lp.Metadata m, String name) { return m.groups.stream().filter(g -> g.name.equals(name)).findFirst().get(); }
@@ -87,7 +90,7 @@ final class PlannerTest {
     @Test
     void whatATableNeedsForAPlan() throws Exception {
         refused("no free region", () -> planned((m, sp) -> sp.fresh.put("system", 500L << 20)));
-        refused("source table has -cow partitions", () -> planned((m, sp) -> m.parts.add(Scenario.part("system_b-cow", "default", 61440, 8))));
+        refused("source table has -cow partitions", () -> planned((m, sp) -> m.parts.add(SuperHead.part("system_b-cow", "default", 61440, 8))));
         refused("source partition product_a is not in this projector's profile", () -> planned((m, sp) -> sp.share.remove("product")));
         refused("source and target slot are the same", () -> planned((m, sp) -> sp.targetSuffix = "_a"));
         for (long flags : new long[] {0, 2}) refused("is not a virtual A/B table (flags 0x" + flags + ")", () -> planned((m, sp) -> m.flags = flags));
@@ -101,12 +104,12 @@ final class PlannerTest {
     @Test
     void whatHasNoSlotIsKept() throws Exception {
         LpPlan p = planned((m, sp) -> {
-            m.parts.add(Scenario.part("factory", "default", 60000, 8));
+            m.parts.add(SuperHead.part("factory", "default", 60000, 8));
             Lp.Group g = new Lp.Group();
             g.name = "cow";
             m.groups.add(g);
-            m.parts.add(Scenario.part("system_a-cow", "cow", 61440, 8));
-            m.parts.add(Scenario.part("notes", "cow", 63488, 8));
+            m.parts.add(SuperHead.part("system_a-cow", "cow", 61440, 8));
+            m.parts.add(SuperHead.part("notes", "cow", 63488, 8));
             sp.staleCow.add("system_a-cow");
         });
         assertThat(p.table.find("factory").extents.get(0).targetData).isEqualTo(60000);
@@ -168,16 +171,16 @@ final class PlannerTest {
         Lp.Metadata m = stock();
         m.parts.removeIf(p -> p.name.endsWith("_b"));
         int free = 0;
-        while (LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length % 512 != 0) {
+        while (LpPlan.of(SuperHead.of(m, 3, 65536, 4096), Updates.hbSpec()).blob.length % 512 != 0) {
             // a group is 48 bytes, a partition 52
-            if (++free % 13 != 0) m.parts.add(Scenario.part("free" + free, "default", 0, 0));
+            if (++free % 13 != 0) m.parts.add(SuperHead.part("free" + free, "default", 0, 0));
             else { Lp.Group g = new Lp.Group(); g.name = "group" + free; m.groups.add(g); }
         }
-        int size = LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length;
-        assertThat(LpPlan.of(Scenario.buildHead(m, 3, size, 4096), Updates.hbSpec()).blob).hasLength(size);
+        int size = LpPlan.of(SuperHead.of(m, 3, 65536, 4096), Updates.hbSpec()).blob.length;
+        assertThat(LpPlan.of(SuperHead.of(m, 3, size, 4096), Updates.hbSpec()).blob).hasLength(size);
         LpPlan.Spec more = Updates.hbSpec();
         more.fresh.put("more", 4096L);
-        refused("new table " + (size + 52 + 24) + " bytes > metadata_max_size", () -> LpPlan.of(Scenario.buildHead(m, 3, size, 4096), more));
+        refused("new table " + (size + 52 + 24) + " bytes > metadata_max_size", () -> LpPlan.of(SuperHead.of(m, 3, size, 4096), more));
     }
 
     /** update_engine names 512 bytes for an alignment, and a partition may end anywhere: a place still starts at 4 KiB */
@@ -225,7 +228,7 @@ final class PlannerTest {
 
     private static Lp.Metadata cows(Lp.Metadata m, String group, long at, String... names) {
         if (m.groups.stream().noneMatch(g -> g.name.equals("cow"))) { Lp.Group g = new Lp.Group(); g.name = "cow"; m.groups.add(g); }
-        for (String n : names) { m.parts.add(Scenario.part(n, group, at, 2048)); at += 2048; }
+        for (String n : names) { m.parts.add(SuperHead.part(n, group, at, 2048)); at += 2048; }
         return m;
     }
 
@@ -240,7 +243,7 @@ final class PlannerTest {
     void whichLeftoversAreFree() throws Exception {
         long at = Scenario.STOCK_END;
         String[] two = {"system_a-cow", "vendor_a-cow"};
-        byte[] head = Scenario.buildHead(stock(), 3, 65536, 4096), run = with(head, 0, cows(stock(), "cow", at, two));
+        byte[] head = SuperHead.of(stock(), 3, 65536, 4096), run = with(head, 0, cows(stock(), "cow", at, two));
         LpPlan p = LpPlan.of(run, stale(two));
         assertThat(p.placed.get("system_b").start()).isEqualTo(at);
         assertThat(p.cleared).containsExactlyElementsIn(two).inOrder();
@@ -276,10 +279,10 @@ final class PlannerTest {
             // odm_a is no copy by its name, and vendor_a-cow is one in another group
             Lp.Metadata m = cows(stock(), "cow", 61440, "system_a-cow", "odm_a");
             if (no.equals("vendor_a-cow")) cows(m, "default", 71680, no);
-            byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
+            byte[] head = SuperHead.of(m, 3, 65536, 4096);
             refused("stale COW partition " + no + " is not a -cow partition of group cow", () -> LpPlan.of(head, stale("system_a-cow", no)));
         }
-        byte[] clean = Scenario.buildHead(cows(stock(), "cow", 61440, "system_a-cow"), 3, 65536, 4096);
+        byte[] clean = SuperHead.of(cows(stock(), "cow", 61440, "system_a-cow"), 3, 65536, 4096);
         LpPlan.Spec other = stale("system_a-cow");
         other.staleOld.add("system_b");
         refused("old COW partition system_b is not a -cow partition", () -> LpPlan.of(clean, other));
@@ -330,10 +333,10 @@ final class PlannerTest {
         long at = Scenario.STOCK_END, mib = 2048, end = 64 * mib;
         Lp.Metadata stock = stock(), old = stock(), spare = stock();
         long[][] pieces = {{at, 4 * mib}, {at + 4 * mib, 4 * mib}, {at + 8 * mib, end - at - 8 * mib}};
-        for (int i = 0; i < 3; i++) old.parts.add(Scenario.part("old" + i + "_b", "default", pieces[i][0], pieces[i][1]));
+        for (int i = 0; i < 3; i++) old.parts.add(SuperHead.part("old" + i + "_b", "default", pieces[i][0], pieces[i][1]));
         // the first piece is in the spare table too, so it stays taken, and the new system fills the second one
-        spare.parts.add(Scenario.part("kept", "default", pieces[0][0], pieces[0][1]));
-        byte[] head = Scenario.buildHead(stock, 3, 65536, 4096);
+        spare.parts.add(SuperHead.part("kept", "default", pieces[0][0], pieces[0][1]));
+        byte[] head = SuperHead.of(stock, 3, 65536, 4096);
         Lp.Geometry g = Lp.geometry(head);
         for (boolean backup : new boolean[] {false, true}) {
             for (Object[] t : new Object[][] {{1, old}, {2, spare}}) {

@@ -5,7 +5,7 @@
 > version without a line is refused. The task `modelTables` makes `InstallModels.java` of these lines, `Revisions` looks them up,
 > and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `WriteGuard`
 > (section 4.3). On every model the stock vbmeta gets flags 3 after the verified switch, because updates go to the
-> stock slot. A model without a profile (MIRA, AURA, the Play 6) is refused by its code. The dates in this document are those of
+> stock slot. A model without a profile (MIRA, AURA) is refused by its code. The dates in this document are those of
 > the first installs, its lists of versions are not kept up: the file of the model has them. The "computer install" that it names is an
 > installer that the project had until December 2026. It is gone, and the systems that it has made are still in use.
 
@@ -251,6 +251,23 @@ Tests: `BegunUpdateTest`, with the numbers of that G0148.
 
 A refusal for want of space says how much is needed and how much is free, and when only the Google services do not fit, it says so and leads back to
 their switch. What an image may weigh is `budget` in the file of its line, held against `super_room` by `./gradlew :image-plan:modelRules`.
+
+## 2d. A projector with one half (the Play 6)
+
+It has no slots, no vbmeta and no boot HAL, so nothing above about slot t applies. `Spare` says what is written, `SpareCheck` asks, `SpareInstall`
+runs, and `Spare.why` is the whole list of writes that `WriteGuard` allows:
+
+1. the image as a file on `cache` (`lumen/system.img`), which the stock hardly uses. The trial has it mounted as `/metadata`. The file system is held for
+   a moment (`fsfreeze`), then `Ext4` reads from the partition itself where the file lies, and the image is read back from there,
+2. the second copy of the table of super that starts: `system` = these pieces of `cache` (a table over two block devices, `SpareTable`),
+3. zeros in the first 4096 bytes of `userdata`, so that Android formats it. Not by the recovery, because the recovery of the stock empties `cache` too,
+4. the first copy of the table. This one write decides: before it the stock starts, after it Lumen OS (`SpareTest.startsAtEveryMoment`).
+
+The stock stays in super until the first update, which takes its place (`apps/core/lumen-areas`, where the table and the reader of ext4 are too), and the
+second table keeps naming it. The installation has **no way back by itself**: the boot loader knows of no other system. When the
+installed system does not start, the XGIMI recovery USB stick is needed, and the screens say so (`*_single` of the strings). An update has one. The image must not
+mount `/cache` (`skip_mount.cfg`, asked by the check and by `modelRules`), and it answers a factory reset itself
+(`devices/g0058/image/lumen_reset.rc`).
 
 ## 3. Why not update_engine during the DSU
 

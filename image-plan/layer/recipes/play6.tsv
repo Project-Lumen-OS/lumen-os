@@ -4,6 +4,15 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	include	-	-	arm32_layer	-	-	-	-	-
 *	include	-	-	xgimi_image	-	-	-	-	-
 *	include	-	-	nui_fifo	-	-	-	-	-
+*	include	-	-	live_install	-	-	-	-	-
+*	directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
+ota	include	-	-	update_client	-	-	-	-	-
+ota	include	-	-	start_watch	-	-	-	-	-
+ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_reset.rc	devices/g0058/image/lumen_reset.rc	-	0644	0	0	u:object_r:system_file:s0
+*	append	-	system_ext/etc/init/config/skip_mount.cfg	devices/g0058/image/skip_mount.cfg	-	-	-	-	-
 *	file	-	product/usr/idc/Vendor_000d_Product_3841.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc	-	0644	0	0	u:object_r:system_file:s0
 *	edit	patch	product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/Vendor_000d_Product_3841.diff	-	-	-	-	-
 *	edit	resume-key	product/usr/keylayout	-	play6	-	-	-	-
@@ -14,7 +23,6 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc	-	0644	0	0	u:object_r:system_file:s0
 *	check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 *	check	services	.	-	p6	-	-	-	-
-*	directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 *	directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

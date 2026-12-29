@@ -11,6 +11,7 @@ import org.lumen.imageplan.items
 import org.lumen.imageplan.readJsonObject
 import org.lumen.imageplan.textOrNull
 import org.lumen.models.Model
+import org.lumen.models.Verdict
 import org.lumen.models.words
 
 /** The finished menu of a model. */
@@ -47,11 +48,11 @@ internal class StockFacts(files: RuleFiles, model: Model) {
     fun values(kind: String, key: String): List<String> = all.filter { it.kind == kind && it.key == key }.map { it.values.first() }
     fun keys(kind: String, value: String? = null): Set<String> = all.filter { it.kind == kind && (value == null || it.values.first() == value) }.map { it.key }.toSet()
 
-    /** The facts about each firmware by its version. */
-    val firmware: Map<String, Map<String, String>> = documents.mapNotNull { rows ->
+    /** The facts about each firmware by its version, which its file has as its fingerprint or in plain words. */
+    val firmware: Map<String, Map<String, String>> = values("fact", "firmware").associateWith { emptyMap<String, String>() } + documents.mapNotNull { rows ->
         val facts = rows.filter { it.kind == "fact" }.associate { it.key to it.values.first() }
-        facts["fingerprint"]?.let { it.split('/')[4].substringBefore(':') to facts }
-    }.toMap() + values("fact", "firmware").associateWith { emptyMap() }
+        (facts["fingerprint"]?.let { it.split('/')[4].substringBefore(':') } ?: facts["firmware"])?.let { it to facts }
+    }
 
     private companion object { val kinds = setOf("fact", "tree", "node", "diff", "gap", "feature", "hw") }
 }
@@ -84,7 +85,7 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val rows = menus.of(model) ?: return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
-        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows, settings(model)?.nodes.orEmpty()) + features(model, facts, menu)).map { "${model.id}: $it" }
+        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + start(model, facts) + choices(facts, menu) + tree(facts, menu, rows, settings(model)?.nodes.orEmpty()) + features(model, facts, menu)).map { "${model.id}: $it" }
     }
 
     /** To be asked behind all models. */
@@ -158,6 +159,16 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val ways = words(model.waysBack).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
         return wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
             model.codes.flatMap { code -> same("[catalog] restore_stock of $code", ways[code]?.keys?.sorted(), stocks.sorted()) + ways[code].orEmpty().values.filter { to -> offered.none { it[0] == to } }.map { "[catalog] restore_stock of $code goes back to $it, which has no file" } }
+    }
+
+    /**
+     * Where the stock cannot start a trial, Lumen OS Live does it out of a kernel that the signed list names in `[start]`, and out of no other one. So the kernel of each stock on which a code of the
+     * model may at least try Lumen OS stands there. A model without that table is started by its stock.
+     */
+    private fun start(model: Model, facts: StockFacts): List<String> {
+        val named = words(model[Model.START, "kernels"] ?: return emptyList())
+        val open = model.release.install.filter { it.verdict != Verdict.REFUSE }.map { it.stock }.toSet()
+        return facts.firmware.filterKeys { it in open }.mapNotNull { (stock, said) -> said["kernel_sha256"]?.takeIf { it !in named }?.let { "[start] kernels has no $it, the kernel of $stock, and [release] install does not refuse that stock" } }
     }
 
     private fun choices(facts: StockFacts, menu: Menu): List<String> = listOf("iris" to "picture.iris", "memc" to "picture.memc", "color_temp" to "picture.color_temp", "picture_modes" to "picture.mode").flatMap { (tree, row) ->

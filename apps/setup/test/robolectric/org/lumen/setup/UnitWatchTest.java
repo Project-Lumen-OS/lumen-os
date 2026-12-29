@@ -19,6 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.setup.steps.PictureStep;
+import org.lumen.setup.steps.RemoteStep;
 import org.lumen.setup.steps.Step;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.NamedResources;
@@ -27,6 +28,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowSystemProperties;
 
 /** The first start of a projector: its projector app is still busy when the wizard asks for it the first time. */
 @RunWith(RobolectricTestRunner.class)
@@ -38,6 +40,7 @@ public final class UnitWatchTest {
         NamedResources.use(R.class);
         NamedResources.texts(AppTexts.shown("", new File(System.getProperty("shared.res")), new File(System.getProperty("setup.res"))));
         Busy.there = false;
+        Busy.picture = null;
         Robolectric.setupContentProvider(Busy.class, Bridge.AUTHORITY);
     }
 
@@ -61,8 +64,29 @@ public final class UnitWatchTest {
         assertThat(a.state.remoteSeen()).isTrue();
     }
 
+    /** The step had five tiles there, and each of them would have answered that it cannot be done. */
+    @Test
+    public void aProjectorWhosePictureLumenDoesNotMoveHasNoStepForIt() throws Exception {
+        Busy.there = true;
+        Busy.picture = false;
+        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        until(() -> Boolean.TRUE.equals(a.unit.bridgeOk));
+        assertThat(new PictureStep(a).available()).isFalse();
+    }
+
+    /** The remote of another maker is paired with other keys, and nobody finds that out from the ones that are not told. */
+    @Test
+    public void theKeysToHoldAreThoseOfTheRemoteOfThisProjector() {
+        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        assertThat(new RemoteStep(a).subtitle().toString()).contains("Back and Home");
+        ShadowSystemProperties.override("ro.lumen.remote.pair", "settings_menu");
+        assertThat(new RemoteStep(a).subtitle().toString()).contains("Settings and Menu");
+    }
+
     public static final class Busy extends ContentProvider {
         static volatile boolean there;
+        /** What the app says about the picture, null as one that says nothing. */
+        static volatile Boolean picture;
 
         @Override public boolean onCreate() { return true; }
 
@@ -73,6 +97,7 @@ public final class UnitWatchTest {
             b.putInt("version", Bridge.API);
             b.putBoolean("connected", true);
             b.putBoolean("enabled", true);
+            if (picture != null) b.putBoolean("picture", picture);
             return b;
         }
 

@@ -22,7 +22,7 @@ The tables are UTF-8 with tabs, a kind and the version 1 in the first line, then
 | --- | --- |
 | `state` | the product file says `subject`, and every line about it in every property file says `want`. With `write` the build puts that there itself, whatever the recipe has left |
 | `value` | who says `subject` says `want` |
-| `version` | the line of `subject` that is in force is made of `ro.lumen.version`: `{version}`, `{code}` (1.0.12-beta3 is 1001203) or `{number}` (10012) |
+| `version` | the line of `subject` that is in force is made of `ro.lumen.version`: `{version}` or `{code}` (1.0.12-beta3 is 1001203) |
 | `no-key` `no-line` | no property file has such a key, or such a line written as `key=value` |
 | `no-import` | no property file reads another one |
 | `no-set` | no init file and no script sets a property of these rules. An exception names the file, the line above the command and what it sets |

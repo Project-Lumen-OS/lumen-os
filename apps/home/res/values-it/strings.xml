@@ -37,6 +37,7 @@
     <string name="search_clear">Cancella</string>
     <string name="search_no_results">Nessun risultato. Prova un’altra parola o cerca in un’app qui sotto.</string>
     <string name="voice_listening">In ascolto…</string>
+    <string name="voice_thinking">Un momento…</string>
     <string name="voice_nothing_heard">Non ho capito. Tieni premuto il tasto del microfono e parla.</string>
     <string name="voice_unavailable">Ricerca vocale non disponibile: digita il testo</string>
     <string name="voice_unavailable_hint">Digita la ricerca. Di recente la ricerca vocale non era disponibile.</string>
@@ -45,6 +46,7 @@
     <string name="kb_get_app">Ottieni una tastiera: %1$s</string>
     <string name="kb_no_store">Installa un’app tastiera da una chiavetta USB: App &gt; Installa da USB.</string>
     <string name="voice_none">La ricerca vocale richiede un’app di riconoscimento vocale. Digita la ricerca.</string>
+    <string name="voice_get">Per parlare, installa Lumen Speech da Lumen Store. Oppure scrivi la ricerca.</string>
     <string name="cz_hidden_apps">App nascoste</string>
     <string name="cz_continue">Continua a guardare nella Home</string>
     <string name="safe_mode_title">Lumen Home ha avuto un problema</string>

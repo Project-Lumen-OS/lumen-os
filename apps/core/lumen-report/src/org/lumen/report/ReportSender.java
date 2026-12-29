@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.stats.Device;
 import org.lumen.system.UnitModel;
 
 import java.io.File;
@@ -54,7 +55,7 @@ final class ReportSender {
                     || !StatisticsConsent.on(c) : nc;
             try {
                 String id = ReportPrefs.installId(c), version = ReportConfig.prop("ro.lumen.version");
-                String code = new ReportUploader(blocked).send(urls, e.zip, id, version, model(), e.kind, (s, t) -> true);
+                String code = new ReportUploader(blocked, unit(c)).send(urls, e.zip, id, version, model(), e.kind, (s, t) -> true);
                 ReportPrefs.setLast(c, e.kind, code, System.currentTimeMillis());
                 q.remove(e.id);
                 Log.i(TAG, e.kind.wire + " report sent: " + code);
@@ -83,6 +84,12 @@ final class ReportSender {
         }
         return q.nextDueIn(System.currentTimeMillis());
     }
+
+    /**
+     * The unit of this projector while the statistics are on, asked for each report right before it goes: the server counts projectors by it.
+     * "" for none, also on a projector whose model code is not known, for the server counts by both. The first time costs about a second.
+     */
+    static String unit(Context c) { return UnitModel.code().isEmpty() || !StatisticsConsent.on(c) ? "" : Device.unit(); }
 
     /** The model as the server keys it: the model code of the maker in lower case (g0082, g0111), else the device. */
     static String model() {

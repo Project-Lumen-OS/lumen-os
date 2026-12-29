@@ -1,0 +1,3 @@
+- Every model: the menu moves smoothly. Its shade beside the panels is painted once and no longer with every step of the focus. Measured on a Play 6: a picture of the quick menu took 64 ms and takes 13, and none of them comes too late any more. The code is the same on every model, and nobody has looked at another one yet.
+- Every model: the keyboard needs no processor time any more after it has been closed. Its circle behind the microphone went on 60 times a second behind every other app where no voice input is installed. Checked by tests.
+- Every model: the log for a problem report needs a little more than half of the processor time that it took, above all while the projector starts. Measured on a Play 6, the log is the same.

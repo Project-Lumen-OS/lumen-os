@@ -132,7 +132,9 @@ public final class EveryMenuTest {
     @Test
     public void everyPlaceThatTheVoiceNamesIsThere() {
         assumeTrue(model.menu.has(FeatureId.VOICE_KEY));
-        for (String place : new String[] {Commands.SEC_SOUND, Commands.SEC_PICTURE, Commands.SEC_LAMP}) {
+        List<String> places = new ArrayList<>(List.of(Commands.SEC_SOUND, Commands.SEC_PICTURE, Commands.SEC_LAMP));
+        if (model.menu.has(FeatureId.SETTINGS_SCREENSAVER_DELAY)) places.add(Commands.SEC_SCREENSAVER);
+        for (String place : places) {
             screen.menu.dismiss();
             MenuOnScreen.idle(2_000);
             screen.show(place);

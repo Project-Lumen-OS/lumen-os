@@ -114,6 +114,18 @@ function run(s, p, set,   c) {
   while ((c = substr(s, p, 1)) != "" && index(set, c)) p++
   return p
 }
+# hdr() of a line as nearly all are: the second of the line before it, three digits, and a user, process, thread and level that hdr() has read in another
+# line at the same place. Nothing else decides about the first HEAD characters, so the answer is the same
+function head(s,   h, k) {
+  k = substr(s, 19, HEAD - 18)
+  if (substr(s, 1, 15) == second && substr(s, 16, 3) in D3 && k in WHO) return HEAD
+  h = hdr(s)
+  if (h == HEAD) {
+    if (++nwho > IMPC_MAX) { split("", WHO); nwho = 1 }
+    second = substr(s, 1, 15); WHO[k]
+  }
+  return h
+}
 function hdr(s,   p, q, c, k) {
   for (p = 1; p <= 15; p++) {
     c = substr(s, p, 1); k = substr("dd-dd dd:dd:dd.", p, 1)
@@ -188,10 +200,11 @@ function load(   l, a, k, ok) {
 BEGIN {
   scrub_init(); n = n0 + 0; ni = i0 + 0; cur = ""; icur = ""; win = -1; buf = "main"; after = after + 0; wins = 0
   DIG = "0123456789"; IMPC_MAX = 4096; NEXT_LINE = "\001lumen-logkeep next writer\001"
+  HEAD = 39; for (i = 0; i < 1000; i++) D3[sprintf("%03d", i)]
   if (gen + 0 > 1) load()
 }
 {
-  line = $0; tag = ""; lvl = ""; w = win
+  line = $0; tag = ""; lvl = ""; w = win; h = 0
   if (line == NEXT_LINE) { save(); rotated = 1; exit }
   if (stream == "log") {
     if (substr(line, 1, 10) == "--------- ") {
@@ -200,7 +213,7 @@ BEGIN {
       else buf = line
       put(line); next
     }
-    if ((h = hdr(line)) > 0) {
+    if ((h = head(line)) > 0) {
       lvl = substr(line, h - 1, 1); rest = substr(line, h + 1)
       c = index(rest, ": "); tag = c ? substr(rest, 1, c - 1) : rest
       while (substr(tag, length(tag), 1) == " ") tag = substr(tag, 1, length(tag) - 1)
@@ -216,7 +229,8 @@ BEGIN {
   if (stamp != "") last = stamp
   keep = buf == "crash" || (tag != "" && isimp(tag))
   if (tag != "" && !keep && wins > open && ++cnt[tag] > cap) { drop[tag]++; next }
-  line = scrub(line)
+  # the head of a line (time, user, numbers, level) has nothing to hide
+  line = h > 0 ? substr(line, 1, h) scrub(substr(line, h + 1)) : scrub(line)
   put(line)
   if (stream == "log" && (keep || lvl == "E" || lvl == "F")) put_imp(line)
 }

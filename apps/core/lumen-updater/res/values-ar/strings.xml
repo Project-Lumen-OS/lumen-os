@@ -108,10 +108,9 @@
     <string name="n_available_body">افتح للتنزيل والتثبيت.</string>
     <string name="n_ready_title">أعِد التشغيل لإكمال التحديث</string>
     <string name="n_auto_title">جارٍ تثبيت Lumen OS %1$s تلقائيًا</string>
-    <string name="blk_recovery">لا يمكن لهذا الجهاز تثبيت التحديثات عبر الإنترنت بعد: الإعداد لمرة واحدة غير مكتمل. راجع دليل جهاز العرض على lumen-os.net.</string>
     <string name="blk_power">وصّل محوّل الطاقة: يستغرق التحديث بضع دقائق.</string>
-    <string name="consent_title_recovery">هل تريد تثبيت التحديث؟</string>
-    <string name="consent_body_recovery">يُعاد تشغيل جهاز العرض على شاشة التحديث لمدة 5 دقائق تقريبًا، ثم يبدأ Lumen OS من جديد. أبقِ محوّل الطاقة موصولًا ولا تطفئ جهاز العرض. يُستبدل نظام Lumen OS فقط: تبقى تطبيقاتك وإعداداتك وبرنامج XGIMI الثابت كما هي.</string>
-    <string name="ready_title_recovery">إعادة التشغيل للتحديث</string>
-    <string name="ready_body_recovery">يُعاد تشغيل جهاز العرض الآن لتثبيت Lumen OS %1$s، حوالي 5 دقائق. أبقِ محوّل الطاقة موصولًا.</string>
+    <string name="consent_title_areas">هل تريد استبدال نظام XGIMI؟</string>
+    <string name="consent_body_areas">يُكتب التحديث بينما يستمر Lumen OS في العمل. إذا كان نظام XGIMI لا يزال على جهاز العرض هذا، فإن الإصدار الجديد يحل محله. بعد ذلك يحتفظ جهاز العرض بإصدارين من Lumen OS، هذا الإصدار والإصدار الجديد. إذا لم يبدأ الإصدار الجديد، يعود جهاز العرض عادةً إلى هذا الإصدار تلقائيًا. لا يعود نظام XGIMI إلا بواسطة ذاكرة USB من XGIMI، وهي تساعد أيضًا إذا لم يبدأ جهاز العرض على الإطلاق. تبقى تطبيقاتك وإعداداتك. أبقِ محول الطاقة موصولًا.</string>
+    <string name="err_install_half">لم يكتمل التحديث، ولم يتمكن جهاز العرض من التراجع عنه.</string>
+    <string name="err_install_half_body">بعد إعادة التشغيل قد يبدأ هذا الإصدار أو الإصدار الجديد. جهّز ذاكرة USB من XGIMI قبل إعادة التشغيل، تحسبًا لعدم بدء جهاز العرض.</string>
 </resources>

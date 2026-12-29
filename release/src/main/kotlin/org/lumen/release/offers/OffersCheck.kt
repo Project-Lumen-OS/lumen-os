@@ -127,7 +127,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     // ---- the update channels
 
     /** What the updates of a model are called, null as long as it has none. */
-    private fun updates(one: Released): ReleaseFacts.Updates? = one.whole.firstOrNull { !it.alone }?.takeIf { one.model.engine == OtaEngine.UPDATE_ENGINE }?.let { ReleaseFacts.of(one.model, it.version, Wave(emptyList())) as? ReleaseFacts.Updates }
+    private fun updates(one: Released): ReleaseFacts.Updates? = one.whole.firstOrNull { !it.alone }?.takeIf { one.model.engine != OtaEngine.NONE }?.let { ReleaseFacts.of(one.model, it.version, Wave(emptyList())) as? ReleaseFacts.Updates }
 
     private fun ota(one: Released): List<Answer> {
         val model = one.model
@@ -159,7 +159,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     private fun withoutUpdates(model: Model): Answer {
         val open = listOf(Released.BETA, Released.STABLE).mapNotNull { model[Model.CATALOG, it] }.filter { outside.file(it.split('/').takeLast(2).first(), it.substringAfterLast('/')) != null }
         if (open.isNotEmpty()) return answer(Source.OTA, model, "updater", NEWEST, UNKNOWN, null, State.WRONG, "${open.joinToString(" ") { it.substringAfterLast('/') }} is out, and no release of this model has updates")
-        return answer(Source.OTA, model, "updater", NEWEST, null, null, State.RIGHT, if (model.engine == OtaEngine.UPDATE_ENGINE) "it has no release with updates yet" else "it takes no updates over the air")
+        return answer(Source.OTA, model, "updater", NEWEST, null, null, State.RIGHT, if (model.engine != OtaEngine.NONE) "it has no release with updates yet" else "it takes no updates over the air")
     }
 
     /** What [asker] gets of a [channel], whose file says [said], and whether that is the version that he [should] get. */

@@ -4,6 +4,7 @@ package org.lumen.imageplan.profile
 import org.lumen.models.Model
 import org.lumen.models.ModelRefused
 import org.lumen.models.Release
+import org.lumen.models.Slots
 import org.lumen.models.Verdict
 
 /**
@@ -13,12 +14,14 @@ import org.lumen.models.Verdict
 internal class InstallTables(models: List<Model>) {
     private val open = models.filter { it.release.profile != null }
 
-    /** How the partitions of a model lie and what may be done with them. Profile.java has a function of the same name for each one, and FwModel.java a row. */
-    private enum class Layout { HB, Z9X, X50, RS20, RS30; val word = name.lowercase() }
+    /** How the partitions of a model lie and what may be done with them. Profile.java has a function of the same name for each one, and FwModel.java a row if
+     * there are two halves with firmware files in both. */
+    private enum class Layout { HB, Z9X, X50, RS20, RS30, SINGLE; val word = name.lowercase() }
 
+    /** Without slots there is one way to install, so the two words belong together. */
     private fun layout(model: Model): Layout = model.need(Model.INSTALLER, LAYOUT).let { said ->
         Layout.entries.singleOrNull { it.word == said } ?: model.refuse(Model.INSTALLER, LAYOUT, "is one of ${Layout.entries.joinToString { it.word }}, not $said")
-    }
+    }.also { if ((it == Layout.SINGLE) != (model.slots == Slots.SINGLE)) model.refuse(Model.INSTALLER, LAYOUT, "is ${it.word}, and [${Model.DEVICE}] slots is ${model.slots.word}") }
 
     /** The name that the stock of [code] has for itself. The installer takes a projector that says another one for a unit with the firmware of a sister, so each open stock needs it. */
     private fun product(model: Model, code: String): String = model.product(code)
@@ -78,7 +81,7 @@ internal class InstallTables(models: List<Model>) {
                 }
             }
         }
-    """, open.flatMap { model -> model.codes.map { it to layout(model) } }.sortedBy { it.first }.map { (code, layout) -> "case \"$code\": return \"${layout.word}\";" })
+    """, open.filter { layout(it) != Layout.SINGLE }.flatMap { model -> model.codes.map { it to layout(model) } }.sortedBy { it.first }.map { (code, layout) -> "case \"$code\": return \"${layout.word}\";" })
 
     fun all(): Map<String, String> = linkedMapOf(FILE to java(), CODES to codes())
 

@@ -45,7 +45,8 @@
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows; IdleTimeTest: the
 //                    time until it after an update, and whose choice it was
-//                    StatsJobTest: the statistics go once a day where the updater sends them too
+//                    StatsJobTest: the statistics go once a day where the updater sends them too; setup/SetupBridgeTest: the question about
+//                    them in the first setup, and its end
 //                    HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).

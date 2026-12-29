@@ -117,7 +117,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         /** It goes out as Lumen OS Live alone, also if the model could take updates. */
         private val live = wave[model.id]?.let { "${it.next}" == version && it.way == Way.LIVE } == true
         /** One that only goes out live may say nothing about a gate and then takes no updates. */
-        private val updates = model.engine == OtaEngine.UPDATE_ENGINE && !(live && "ro.lumen.ota.gate" !in properties)
+        private val updates = model.engine != OtaEngine.NONE && !(live && "ro.lumen.ota.gate" !in properties)
 
         fun wrong(): List<String> = buildList {
             addAll(policy.ask(tree, PolicyScope(model.image("recipe").orEmpty(), model.flags)).lines(model.id).map { "POLICY $it" })
@@ -184,8 +184,10 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
                 if (!has(rc, "^on post-fs-data") || !has(rc, "^on property:sys\\.boot_completed=1 && property:sys\\.lumen\\.ota=pending")) add("gate: /$GATE_RC does not count the starts or does not wait for the end of the start")
             }
             val script = tree.text(GATE)
-            if (script == null) add("gate: no /$GATE") else if (!has(script, "mark-boot-successful|mark_ok") || "reboot,lumen-ota-rollback" !in script) add("gate: /$GATE does not keep a good start or does not go back from a bad one")
+            if (script == null) add("gate: no /$GATE") else if (!has(script, "mark-boot-successful|mark_ok") || "restart lumen-ota-rollback" !in script) add("gate: /$GATE does not keep a good start or does not go back from a bad one")
             for (part in parts.findAll(script.orEmpty()).map { it.groupValues[1] }.distinct()) if (tree.text(part) == null) add("gate: no /$part, which /$GATE reads")
+            // on a projector with one half nobody else counts a start that ends before the data are there, ends one that hangs there, or knows which system was before
+            if (model.engine == OtaEngine.TWO_AREAS && (!has(inits[EARLY_RC], "^on init\\n[ \\t]+exec .* /$GATE early\\n[ \\t]+start lumen_ota_watch$") || !has(tree.text(GATE_CONF), "^hal=areas$"))) add("gate: /$EARLY_RC does not count and watch from init on, or /$GATE_CONF is not for the tables of super (hal=areas)")
             // the first start after an installation for good has no other way back
             if (!has(inits[ESCAPE_RC], "^on post-fs-data\\n(?:[ \\t]+.*\\n)*?[ \\t]+start lumen_escape$") || tree.text(ESCAPE) == null) add("gate: nobody watches a start that never completes: no /$ESCAPE_RC that starts /$ESCAPE")
             if (Regex("^last=(?:fastbootd|restart)$", RegexOption.MULTILINE).findAll(tree.text(GATE_CONF).orEmpty()).count() != 1) add("gate: /$GATE_CONF does not say what ends a start that never completes (last=)")
@@ -197,7 +199,10 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         private fun MutableList<String>.updateCertificates() {
             val got = if (tree.nodes[OTACERTS] == null) null else ZipInputStream(ByteArrayInputStream(tree.bytes(OTACERTS))).use { zip -> generateSequence(zip::getNextEntry).map { SignCertificate.pem(zip.readAllBytes()).sha256 }.toList() }
             if (got == null) add("certificates: no /$OTACERTS")
-            else if (got.size != 2 || got != certificates.updates) add("certificates: /$OTACERTS has not exactly the two update certificates of the model, the one in use first")
+            // The Play 6 has had one since its first image. A second one for later is the matter of an image like any other.
+            else (if (model.engine == OtaEngine.TWO_AREAS) model.certificates.size else 2).let { wanted ->
+                if (got.size != wanted || got != certificates.updates) add("certificates: /$OTACERTS has not exactly the ${if (wanted == 1) "one update certificate" else "two update certificates"} of the model, the one in use first")
+            }
         }
 
         /** A vendor that enforces the lists restarts for ever if a privileged package asks for a permission that the list of its own partition does not know. A denied one is an answer too. */
@@ -243,6 +248,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         const val GATE = "system/etc/lumen/lumen_ota.sh"
         val parts = Regex("(?m)^\\s*\\. \"\\\$R/(system/etc/[^\"]+)\"")
         const val GATE_CONF = "system/etc/lumen/ota_gate.conf"
+        const val EARLY_RC = "system/etc/init/lumen_areas.rc"
         const val ESCAPE_RC = "system/etc/init/lumen_escape.rc"
         const val ESCAPE = "system/etc/lumen/lumen_escape.sh"
     }

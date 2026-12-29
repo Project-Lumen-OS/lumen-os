@@ -32,7 +32,17 @@ enum class AirPlaySource(val folder: String, val input: String, vararg val parts
 }
 
 /**
- * The sources of another project out of its archive in `inputs.lock`. Its SHA-256 and the names of the [parts] decide the result, so a build that finds them in the
+ * What the makers of sherpa-onnx have compiled for LumenSpeech: a library for each processor of our projectors, out of the archive of their release. The archive has others too.
+ */
+object SpeechLibrary {
+    const val INPUT = "speech-sherpa-onnx"
+    const val FOLDER = "sherpa-onnx"
+    const val TASK = "speechLibrary"
+    val PARTS = listOf("arm64-v8a", "armeabi-v7a")
+}
+
+/**
+ * The files of another project out of its archive in `inputs.lock`. Its SHA-256 and the names of the [parts] decide the result, so a build that finds them in the
  * build cache downloads nothing.
  */
 @CacheableTask
@@ -59,7 +69,8 @@ abstract class OthersSources : DefaultTask() {
         store.fetch(listOf(file))
         files.sync {
             // The one directory at the top has the name of the version.
-            from(archives.tarTree(archives.gzip(store.place(file)))) {
+            val packed = store.place(file)
+            from(archives.tarTree(if (file.file.endsWith(".bz2")) archives.bzip2(packed) else archives.gzip(packed))) {
                 include(parts.get().map { "*/$it/**" })
                 exclude("**/test/**", "**/*.txt") // what the projects are tested with is more than all their sources, and nothing here compiles it
                 eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }

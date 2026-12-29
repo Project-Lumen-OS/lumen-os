@@ -12,6 +12,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
+
 /**
  * What an update of the stock leaves on a projector: the -cow partitions in super, made step by step as libsnapshot and liblp of
  * Android do, the state in /metadata/ota, and the message of the boot HAL in misc.
@@ -37,8 +43,8 @@ final class Updates {
         long at = 2048;
         for (int i = 0; i < PARTS.length; i++) {
             long n = Z9X_PARTS[i] / scale / 4096 * 8;
-            m.parts.add(Scenario.part(PARTS[i] + "_a", "group_oem_a", at, n));
-            m.parts.add(Scenario.part(PARTS[i] + "_b", "group_oem_b", 0, 0));
+            m.parts.add(SuperHead.part(PARTS[i] + "_a", "group_oem_a", at, n));
+            m.parts.add(SuperHead.part(PARTS[i] + "_b", "group_oem_b", 0, 0));
             at += (n + 2047) / 2048 * 2048;
         }
         for (String[] g : new String[][] {{"default", "0"}, {"group_oem_a", "4613734400"}, {"group_oem_b", "4613734400"}}) {
@@ -49,7 +55,7 @@ final class Updates {
         Lp.BlockDevice b = new Lp.BlockDevice();
         b.firstLogicalSector = 2048; b.alignment = 1048576; b.size = Z9X_SUPER / scale; b.name = "super";
         m.bdevs.add(b);
-        return Scenario.buildHead(m, 3, 65536, 4096);
+        return SuperHead.of(m, 3, 65536, 4096);
     }
 
     // ---------------------------------------------------------------------- libsnapshot's steps, rebuilt for fixtures
@@ -320,7 +326,7 @@ final class Updates {
     /** the running table of an HB fake rewritten into every copy (first stage maps it again) */
     static void setTable(Scenario s, Lp.Metadata m) throws Exception {
         s.table = m;
-        s.head = Scenario.buildHead(m, 3, 65536, 4096);
+        s.head = SuperHead.of(m, 3, 65536, 4096);
         try (RandomAccessFile r = new RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) {
             r.seek(0);
             r.write(s.head);

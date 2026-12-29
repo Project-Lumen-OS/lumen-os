@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Mkfs;
 import org.lumen.fwcopy.FwModel;
 import org.lumen.fwcopy.FwSet;
 

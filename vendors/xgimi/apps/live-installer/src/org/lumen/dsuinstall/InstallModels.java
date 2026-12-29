@@ -12,6 +12,7 @@ final class InstallModels {
     /** One for each image. */
     static List<Profile> profiles() {
         return Arrays.asList(
+                Profile.single("play6", "G0058", "XGIMI Play 6"),
                 Profile.rs20("g0063", "G0063", "XGIMI RS 20 Plus"),
                 Profile.rs20("g0067", "G0067", "XGIMI RS 20 Ultra"),
                 Profile.rs20("g0070", "G0070", "XGIMI T10"),
@@ -44,6 +45,15 @@ final class InstallModels {
     /** One for each model code and stock version. A version without one is refused ({@link Revisions#lookup}). */
     static List<Revisions.Row> rows() {
         return Arrays.asList(
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.7.116", RevisionVerdict.LIVE, "Product_dayao", null, null),
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.8.127", RevisionVerdict.DRY, "Product_dayao", null, "nobody has started it from Lumen OS Live yet: the units with the other Wi-Fi chip have it"),
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.1.10", RevisionVerdict.REFUSE, null, null, "it is the firmware of the G0080, so this projector is cross-flashed"),
+                new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.7.116", RevisionVerdict.DRY, "Product_dayaolite", null, "no G0066 was started from Lumen OS Live yet"),
+                new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.8.127", RevisionVerdict.REFUSE, null, null, "nobody has read it for a G0066, and XGIMI has no file of it for this code"),
+                new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.1.10", RevisionVerdict.REFUSE, null, null, "it is the firmware of the G0080, so this projector is cross-flashed"),
+                new Revisions.Row("play6", "G0080", "XGIMI Play 6 Speed", "1.7.116", RevisionVerdict.REFUSE, null, null, "it has no settings of a G0080, so this projector is cross-flashed"),
+                new Revisions.Row("play6", "G0080", "XGIMI Play 6 Speed", "1.8.127", RevisionVerdict.REFUSE, null, null, "it has no settings of a G0080, so this projector is cross-flashed"),
+                new Revisions.Row("play6", "G0080", "XGIMI Play 6 Speed", "1.1.10", RevisionVerdict.DRY, "Product_dayaospeed", null, "no G0080 was started from Lumen OS Live yet"),
                 new Revisions.Row("g0063", "G0063", "XGIMI RS 20 Plus", "1.6.52", RevisionVerdict.LIVE, "Product_athena", null, null),
                 new Revisions.Row("g0067", "G0067", "XGIMI RS 20 Ultra", "1.6.52", RevisionVerdict.LIVE, "Product_athenaultra", null, null),
                 new Revisions.Row("g0070", "G0070", "XGIMI T10", "1.6.3", RevisionVerdict.LIVE, "Product_xwgnjy", null, null),

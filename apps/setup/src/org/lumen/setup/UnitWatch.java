@@ -26,6 +26,8 @@ public final class UnitWatch {
     private final SetupActivity host;
     /** null = not known yet, then whether the projector app (SetupBridge) has answered. */
     public Boolean bridgeOk;
+    /** Lumen moves the focus and the keystone of this projector. The projector app says it when it has none of them. */
+    public boolean placesPicture = true;
     public boolean remoteConnected;
     /** Alice of this projector, null = none, or not known yet. */
     public Bundle alice;
@@ -56,6 +58,7 @@ public final class UnitWatch {
             boolean ok = Bridge.ok(r) && r.getInt("version", 0) >= Bridge.API;
             if (bridgeOk == null || ok != bridgeOk) L.i("bridge ping ok=" + ok + " projector=" + (r == null ? "?" : r.get("projectorVersion")));
             bridgeOk = ok;
+            if (ok) placesPicture = r.getBoolean("picture", true);
             host.refreshDots();
             if (!ok) {
                 host.main.postDelayed(again, AGAIN_MS);

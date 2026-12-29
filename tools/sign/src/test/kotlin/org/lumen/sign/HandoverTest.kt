@@ -6,6 +6,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.attribute.FileTime
+import java.nio.file.attribute.PosixFilePermissions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -38,6 +39,22 @@ internal class HandoverTest {
         assertThat(place.entries()).containsExactly(first.name)
         assertThat(ask("another kit\n").name).isNotEqualTo(first.name)
         assertThat(place.names().filter { it.startsWith(".") }).isEmpty()
+    }
+
+    /** The jobs of a runner write with umask 077, and the person who carries the questions is somebody else. */
+    @Test fun `another account can read all of a question and lay the answer beside it`() {
+        val folder = handover.folder(ask("a kit\n", "channel/update-x50.json"))
+        val modes = Files.walk(folder).use { all -> all.toList() }.associate { "${folder.relativize(it)}" to PosixFilePermissions.toString(Files.getPosixFilePermissions(it)) }
+        val (open, read) = "rwxrwxr-x" to "rw-r--r--"
+        assertThat(modes).containsExactly("", open, "ask", open, "ask/channel", open, "ask/channel/update-x50.json", read, "job.tsv", read)
+    }
+
+    @Test fun `an old question that another account has laid there holds nobody`() {
+        val old = handover.folder(ask("old"))
+        Files.setLastModifiedTime(old.resolve("job.tsv"), FileTime.fromMillis(1000))
+        Lab.mode(old, "r-xr-xr-x")
+        val new = try { ask("new") } finally { Lab.mode(old, "rwxr-xr-x") }
+        assertThat(place.entries()).contains(new.name)
     }
 
     @Test fun `an old question goes when a new one comes, and nothing else does`() {

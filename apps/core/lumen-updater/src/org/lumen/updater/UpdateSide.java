@@ -34,7 +34,7 @@ final class UpdateSide {
         set.addView(Ui.row(a, a.getString(R.string.row_auto), a.getString(autoNames[mode]), v -> {
             st.setAutoMode(AutoMode.next(st.autoMode()));
             if (AutoMode.checks(st.autoMode())) CheckJob.schedule(a);
-            if (AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) IdleInstall.schedule(a);
+            if (AutoMode.installsAlone(st.autoMode())) IdleInstall.schedule(a);
             else IdleInstall.cancel(a);
         }, true), Ui.match());
         // only an edition with a beta channel shows the switch, only while it is on or a beta is published, and
@@ -49,7 +49,7 @@ final class UpdateSide {
         set.addView(Ui.row(a, a.getString(R.string.row_usb), "", v -> actions.checkUsb()), Ui.match());
         int p = Ui.px(a, Space.PAGE_PAD_H_UPDATER_SIDE);
         boolean stats = Stats.configured();
-        int autoHint = AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart) ? R.string.auto_hint_install
+        int autoHint = AutoMode.installsAlone(mode) ? R.string.auto_hint_install
                 : R.string.auto_hint;
         int[] hints = beta ? (stats ? new int[] {autoHint, R.string.beta_hint, R.string.stats_hint}
                         : new int[] {autoHint, R.string.beta_hint})

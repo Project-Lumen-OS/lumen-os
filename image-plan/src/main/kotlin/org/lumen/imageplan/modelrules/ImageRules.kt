@@ -3,8 +3,10 @@ package org.lumen.imageplan.modelrules
 
 import org.lumen.imageplan.systemlayer.LayerModelProps
 import org.lumen.models.Model
+import org.lumen.models.OtaEngine
 import org.lumen.models.PlanFile
 import org.lumen.models.Release
+import org.lumen.models.Slots
 import org.lumen.models.Verdict
 
 /**
@@ -14,7 +16,8 @@ import org.lumen.models.Verdict
  *    storage after 45 seconds, because a bind mount failed. So is a part that a script of the plan reads (`. "$R/system/etc/lumen/lumen_ota_hal.sh"`).
  * 2. An image has what every image has, the rows of the parts [COMMON], whichever recipe it follows.
  * 3. One that Lumen OS Live can install for good can also get the Google services and has the net under its first start: the watch over a start that never completes, and the
- *    gate with its data that takes the projector back.
+ *    gate with its data that takes the projector back. A projector with one half has nothing to be taken back to by its first start. Its image leaves out the mount of the partition that it can lie
+ *    on, and if it updates itself, it has the gate too, with the count of its starts at init: that is all that brings the version before back.
  * 4. One that is only started from Lumen OS Live has nothing of the updates, nothing of the installation, and nothing for the Google services, which only an installation can bring.
  * 5. Nothing takes compiled files of the framework away. Android would compile them at the first start, before the watchdog of the projector is fed.
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
@@ -25,7 +28,7 @@ internal class ImageRules(private val files: RuleFiles) {
     /** Operation, by, path and source of each row. */
     private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] != "include" }.map { it.subList(1, 5) }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no row") } }
 
-    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan) + room(model, plan)).map { "${plan.model}: $it" } + properties(model, plan)
+    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(model, plan) + compiled(plan) + room(model, plan)).map { "${plan.model}: $it" } + properties(model, plan)
 
     private fun paths(plan: PlanFile): List<String> {
         val made = plan.rows.filter { it.operation in makers }.map { it.path }.toSet()
@@ -38,10 +41,18 @@ internal class ImageRules(private val files: RuleFiles) {
 
     private fun everywhere(plan: PlanFile): List<String> = plan.rows.map { it.first }.toSet().let { own -> common.map { row -> row.map { it.replace("{codename}", plan.model) } }.filter { it !in own } }.map { "the plan has no row \"${it.joinToString(" ")}\", which every image has" }
 
-    private fun installation(plan: PlanFile): List<String> {
+    private fun installation(model: Model, plan: PlanFile): List<String> {
         val placed = plan.rows.filter { it.operation in setOf("file", "empty", "link") }.map { it.path }
-        val lost = if (INSTALL in placed) (google + net).filter { it !in placed }.map { "it can be installed for good and has no $it" } else emptyList()
+        val lost = if (INSTALL !in placed) emptyList() else if (model.slots == Slots.SINGLE) beside(model, plan, placed) else (google + net).filter { it !in placed }.map { "it can be installed for good and has no $it" }
         return lost + if (LIVE in plan.flags) placed.filter { it in google || update.containsMatchIn(it) }.map { "it is only started from Lumen OS Live and has $it" } else emptyList()
+    }
+
+    private fun beside(model: Model, plan: PlanFile, placed: List<String>): List<String> {
+        val spare = model[Model.OTA, "spare"]
+        val left = plan.rows.filter { it.operation == "append" && it.path == SKIPPED }.flatMap { it.sources }.flatMap { files.need(it).lines() }
+        return listOfNotNull("it is installed on a partition of the stock, and $SKIPPED does not leave out its mount".takeIf { if (spare == null) left.isEmpty() else "/$spare" !in left }) +
+            if (model.engine != OtaEngine.TWO_AREAS || UPDATER !in plan.flags) emptyList() else (net + EARLY).filter { it !in placed }.map { "it updates itself and has no $it" } +
+                listOfNotNull("its gate does not count by the tables of super (hal=areas)".takeIf { plan.files[GATE]?.let(files::need)?.lines().orEmpty().none { it == "hal=areas" } })
     }
 
     private fun compiled(plan: PlanFile): List<String> = plan.rows.filter { it.operation == "remove" }.flatMap { row -> listOf(row.path) + row.sources.flatMap { files.need(it).lines() }.map { it.substringBefore('\t').trim() } }
@@ -84,7 +95,12 @@ internal class ImageRules(private val files: RuleFiles) {
         const val ADD_ON = "etc/lumen/gapps_allow.txt"
         val COMMON = listOf("every_image", "every_image_end")
         const val INSTALL = "etc/lumen/lumen_dsu_install.sh"
+        const val SKIPPED = "system_ext/etc/init/config/skip_mount.cfg"
         const val LIVE = "liveonly"
+        const val UPDATER = "ota"
+        /** What counts the starts of a new version on a projector with one half, at init. */
+        const val EARLY = "etc/init/lumen_areas.rc"
+        const val GATE = "etc/lumen/ota_gate.conf"
         val google = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml",
             "bin/lumen_gmsprops", "etc/init/lumen_gmsprops.rc", "etc/lumen/gms_props.conf")
         val net = listOf("etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh", "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf")

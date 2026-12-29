@@ -64,7 +64,7 @@ final class ProfileTest {
     @Test
     void whatStaysOfTheStockIsNeverWritten() {
         for (Profile p : Profile.ALL) {
-            assertWithMessage(p.name).that(p.share).contains("vendor");
+            if (p.spare == null) assertWithMessage(p.name).that(p.share).contains("vendor");   // with one half the table keeps all that it does not name
             assertWithMessage(p.name).that(Profile.NEVER_WRITE).containsAtLeastElementsIn(p.share);
         }
     }

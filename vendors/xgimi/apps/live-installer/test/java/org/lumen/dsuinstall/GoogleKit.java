@@ -11,6 +11,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
+import org.lumen.areas.Bin;
+
 /** Google services for a made-up projector: a small package with the structure of MindTheGapps, and its allow-list. */
 final class GoogleKit {
     private GoogleKit() {}

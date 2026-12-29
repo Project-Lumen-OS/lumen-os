@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">リモコンをペア設定しています…</string>
     <string name="lumen_remote_pair_searching">リモコンを探しています…</string>
     <string name="lumen_remote_pair_hint">リモコンの「戻る」と「ホーム」を長押ししてください</string>
+    <string name="lumen_remote_pair_hint_menu">リモコンの「設定」と「メニュー」を長押ししてください</string>
     <string name="lumen_remote_pair_window">2 分間検索します</string>
     <string name="lumen_remote_pair_not_found">リモコンが見つかりません</string>
     <string name="lumen_remote_pair_failed">リモコンをペア設定できませんでした</string>

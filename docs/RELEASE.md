@@ -149,13 +149,25 @@ A build for one of our own projectors takes no number of a beta. Its name is tha
 
 The number of a trial is the one below the version that it tries, here 1010020, and both sticks offer 1010021. So an updater of any age takes the trial over 1.1.0-beta20, the next trial and the way back over the trial, and 1.1.0-beta21 itself over all of them. `trialUpdate` asks GitHub whether the version is the next one: after a trial of a later one the projector would miss those between them.
 
+## A projector with one half
+
+The Play 6 (`ota_engine = 'two-areas'`) has no update_engine. The package of its update is the system image itself, compressed, `system.img` in `lumen-os-play6-<version>-nogms-full-ota.zip`, and its image
+writes it ([lumen-areas](../apps/core/lumen-areas/README.md)). Nothing in that package waits for a signature, so its queue has no `unsigned` and no `digests`: the signed file of the channel names the
+digest of the package and that of the image. There is no package for the difference. `trialUpdate` and `wayBack` make a stick for it like for any other model.
+
+Its stock cannot start a trial, so its row in the list of Lumen OS Live has `start`, out of the table `[start]` of its model.toml: the kernel module, its parameters, and the kernels that it was tried with. The
+module lies on the release `build-inputs-1`. `liveCatalogue` reads it there, and as long as it does not answer with the size and the digest of `[start]`, the rows of this model stay as they are.
+
+The row goes into the list of the newest apps alone. The apps 1.0.15 to 1.0.17 read that list too and do not know the word: they show the projector with its build and refuse the start before they download
+anything. So the app that knows it goes out before the list, and owners of a Play 6 update the app first.
+
 ## Version codes
 
 An installed system compares numbers, not names. A version `x.y.z` gives
 
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
-So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. A trial has the number below that of the version that it tries. `version_code` in `[image]` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. The Z9X and the Play 6 began with small numbers: everything of the Z9X up to `1.0.11-beta1` keeps them, and the releases of the Play 6 up to `1.0.10`. A trial has the number below that of the version that it tries. `version_code` in `[image]` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
 
 ### Another version of an app
 

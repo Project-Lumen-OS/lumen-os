@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwPlan;
 import org.lumen.fwcopy.FwResult;
 import org.lumen.fwcopy.Mode;
@@ -17,7 +20,7 @@ import org.lumen.snapshot.UpdateState;
  * order of the writes. In a dry run every read and check is made too, and each write is a WOULD line. A step that fails ends it, and
  * {@link #undo} takes back what the stock must not find.
  */
-final class Install {
+final class Install extends InstallRun {
     /** How far the install has come, and so what a failure takes back. */
     private enum Reached {
         /** nothing that the stock would notice */
@@ -35,32 +38,20 @@ final class Install {
 
     private static final int UNDO_TRIES = 3;
 
-    private final Device d;
-    private final Engine.Listener l;
-    private final Plan p;
     /** the user has allowed the copy of the XGIMI files for this very plan */
     private final boolean copyAllowed;
-    private final Writer w;
     private final XgimiCopy xgimi;
-    private final String sup, misc;
     /** the boot request as it was */
     private byte[] miscHead;
-    /** of the running image, as it was read before the first write */
-    private String imageSha;
     private Reached reached = Reached.NOTHING;
 
     Install(Device d, Engine.Listener l, Plan p, boolean copyAllowed, boolean real) {
-        this.d = d;
-        this.l = l;
-        this.p = p;
+        super(d, l, p, real, Engine.STEPS);
         this.copyAllowed = copyAllowed;
-        w = new Writer(d, l, real, new WriteGuard(d, p));
         xgimi = new XgimiCopy(d, l);
-        sup = d.byName("super");
-        misc = d.byName("misc");
     }
 
-    void run() throws Engine.Failure {
+    @Override void run() throws Engine.Failure {
         try {
             miscHead = read(misc, Misc.BCB_SIZE);
         } catch (IOException e) {
@@ -99,31 +90,7 @@ final class Install {
         }
     }
 
-    private void say(String s) { l.line(s); }
-
-    private void step(String id) { l.step(id, Arrays.asList(Engine.STEPS).indexOf(id) + 1, Engine.STEPS.length); }
-
-    private byte[] read(String path, int n) throws IOException {
-        try (Blk b = d.open(path, false)) {
-            return b.read(0, n);
-        }
-    }
-
     // ---- before the first write
-
-    /** the image as it will be written: its own hash tree, and its sha256 */
-    private void verifyImage() throws IOException, Engine.Failure {
-        step("verify");
-        try (Blk image = d.open(p.sourcePath, false)) {
-            if (p.hashtree != null) {
-                if (!Avb.verifyHashtree(image, p.hashtree, l::progress))
-                    throw new Engine.Failure("verify", "the running image does not match its AVB hash tree: the DSU copy in /data is damaged", true);
-                say("image matches its hash tree (" + Bin.mib(p.hashtree.imageSize) + " MiB)");
-            }
-            imageSha = Bin.sha256Of(image, p.sourceBytes);
-            say("image sha256 " + imageSha);
-        }
-    }
 
     /**
      * stale COW partitions of a finished stock update (Snapshots.clearable): unmapped first, the way
@@ -194,11 +161,8 @@ final class Install {
         say("ended " + what);
     }
 
-    /** what is overwritten goes to the DSU's own /data, for a retry after a failure; the wipe deletes it */
     private void backUp() throws IOException, Engine.Failure {
-        step("backup");
-        File to = new File(d.workDir(), "backup");
-        if (!to.isDirectory() && !to.mkdirs()) throw new Engine.Failure("backup", "cannot create " + to, true);
+        File to = backupFolder();
         String vbmeta = d.byName(Profile.VBMETA + p.t);
         w.saveFile(new File(to, "super_metadata.bin"), p.head);
         w.saveFile(new File(to, "misc_head.bin"), read(misc, 4096));
@@ -320,20 +284,6 @@ final class Install {
     // ---- Lumen OS is installed: what follows is told when it fails, and no failed install any more
 
     /**
-     * The choice of the install screen for the installed system's first start (lumen-privacy Choice, misc + 48 KiB): lumen_carry.sh
-     * reads it there before anything could be sent and zeroes it.
-     */
-    private void keepStatisticsChoice() {
-        String choice = d.prop(Engine.STATS_CHOICE);
-        if (!"0".equals(choice) && !"1".equals(choice)) return;
-        try {
-            w.put(misc, Choice.MISC_OFFSET, Choice.miscBlock("1".equals(choice)), "misc: the statistics choice " + choice);
-        } catch (Exception e) {
-            say("the statistics choice was not kept: " + e.getMessage());
-        }
-    }
-
-    /**
      * The stock slot's vbmeta with verification off too, only now: the first update goes to slot s and must boot. Same bytes but the 4 flag bytes;
      * stock starts with it. A failure here leaves a stock vbmeta that verifies (the updater then refuses updates), no undo.
      */
@@ -346,18 +296,6 @@ final class Install {
             say("WARNING: vbmeta" + p.s + " not changed (" + x.getMessage() + "): Lumen OS runs, updates stay refused"
                     + " until vbmeta" + p.s + " has flags 3");
         }
-    }
-
-    /** the DSU goes (the data wipe removes it anyway) */
-    private void removeTrial() {
-        step("dsu");
-        if (!w.real) say("WOULD: gsi_tool wipe");
-        else {
-            Device.Result wipe = d.gsiTool("wipe");
-            if (wipe.rc == 0) say("DSU scheduled for removal (gsi_tool wipe)");
-            else say("gsi_tool wipe failed (" + wipe.rc + "), disable: " + d.gsiTool("disable").rc + " (the data wipe removes the DSU anyway)");
-        }
-        d.sync();
     }
 
     // ---- the way back

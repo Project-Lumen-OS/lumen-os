@@ -124,7 +124,7 @@ edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:obje
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 no-name	final	.	-	*.capex	-	-	-	-
 link	final	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
-no-line	final	product/usr/keylayout/*.kl	-	^key\s+(?!(113|185)\s)[0-9]+\s+STB_POWER	-	-	-	-
+no-line	final	product/usr/keylayout/*.kl	-	^key\s+(?!(113|185|260)\s)[0-9]+\s+STB_POWER	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(113|185)\s+(?=\S)(?!STB_POWER\s+WAKE\b)	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(135|136)\s+(?=\S)(?!MACRO_[12]\b)	-	-	-	-
 check	image-asked	.	vendors/xgimi/lines/rs30/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	model=G0110|product=Product_bollywoodpro	-	-	-	-

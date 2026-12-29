@@ -25,7 +25,7 @@
     "keystone.manual keystone.restore zoom.digital": {"state": "adapter", "why": "hippo JmGOKeystoneNative (KEYSTONE_COMPATIBLE_ID, 520 on the KD11CN) computes the warp tables of the calls 217, 218, 219 and 427 in a closed library: record the tables of known corners on a unit"},
     "keystone.rotation keystone.color_uniformity keystone.angle_h keystone.angle_v": "the stock has no page for it (jmgo.option.projection, projectionS and manadjust)",
     "keystone.wall_color": {"state": "adapter", "why": "the stock app JmGOAutoColorTemp measures the wall with the camera and writes gains over the TV service of the chip"},
-    "focus.af_now focus.smart": {"state": "adapter", "why": "com.jmgo.tofautofocus measures the sharpness with the camera in the closed libAutoFocus"},
+    "focus.af_now focus.smart focus.on_power focus.on_move": {"state": "adapter", "why": "com.jmgo.tofautofocus measures the sharpness with the camera in the closed libAutoFocus"},
     "focus.manual": {"state": "adapter", "why": "hippo handleForwardFocus: motor 220 focus_motor in steps of 16, a motor whose end stops are magnet sensors and the calibration of the unit in the private storage of the stock: no move before both were read on a unit"},
     "focus.settings focus.guide": "the page and its picture are about the rows of the focus, and this model has none",
     "zoom": {"state": "adapter", "why": "optical zoom and lens shift (vendor.jmgo.optical_zoom, jmgo.lens.zoomCount=80, shiftAxisXCount=30, shiftAxisYCount=50): a motor whose end stops are magnet sensors and the calibration of the unit in the private storage of the stock: no move before both were read on a unit"},
@@ -52,7 +52,7 @@
     "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": "the settings of the stock have Wi-Fi alone (jmgo.option.net=wlan). Without a hotspot the tile Network opens the page of Android",
     "settings.update": "Lumen OS Live has no updates: it starts from the memory of the projector, and the next version is started like the first",
     "settings.temperature": "the settings of the stock have no such row. The temperature of the lasers is in the sensor card",
-    "settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "the settings of the stock have no such row (jmgo.option.sys, general and advance)",
+    "settings.high_altitude settings.quiet settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "the settings of the stock have no such row (jmgo.option.sys, general and advance)",
     "settings.ambient_speaker": {"state": "adapter", "why": "the stock can be a Bluetooth loudspeaker (jmgo.enable.bt.a2dpsink, its app JmGOA2dpSinkService): the role of the Bluetooth stack has to be tried on a unit"},
     "power.on_ac": "it decides what a cold start does, and after one the stock runs again: its own setting counts (jmgo.option.general powerboot)"
   },

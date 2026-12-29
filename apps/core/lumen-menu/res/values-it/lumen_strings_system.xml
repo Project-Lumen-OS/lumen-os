@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">Suoni dei tasti</string>
     <string name="lumen_m_colour_vision">Visione dei colori</string>
     <string name="lumen_m_high_altitude">Modalità alta quota</string>
+    <string name="lumen_m_quiet">Modalità silenziosa</string>
+    <string name="lumen_m_quiet_note">Ventole più silenziose. L’immagine può diventare un po’ più scura</string>
     <string name="lumen_m_colour_vision_gray">Scala di grigi</string>
     <string name="lumen_m_colour_vision_red_green">Rosso/verde</string>
     <string name="lumen_m_colour_vision_green_red">Verde/rosso</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the JMGO adapter adds: the pages of the menu that other apps and the keys of the remote ask for -->
+<!-- What the JMGO adapter adds: the pages of the menu that other apps and the keys of the remote ask for, and the bridge of the first setup -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <receiver
@@ -16,5 +16,12 @@
                 <action android:name="org.lumen.projector.action.GAME_MENU" />
             </intent-filter>
         </receiver>
+        <!-- call() only, named methods, the signature permission is checked in call() -->
+        <provider
+            android:name="org.lumen.projector.setup.JmgoSetupBridge"
+            android:directBootAware="false"
+            android:authorities="org.lumen.projector.setupbridge"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />
     </application>
 </manifest>

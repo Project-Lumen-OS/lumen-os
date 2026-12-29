@@ -73,7 +73,7 @@ core not restarted
 -  content query --uri content://org.lumen.core/info > /dev/null 2>&1
 +:
 no restart
--    setprop sys.powerctl reboot,lumen-core-rescue
+-    setprop sys.powerctl "reboot,${w:+$w,}lumen-core-rescue"
 +:
 restart every time
 -*) again=1 ;;
@@ -1621,8 +1621,12 @@ taken back without knowing the mark
 -
 
 the restart forgotten
--  setprop sys.powerctl "reboot,lumen-ota-rollback"
+-  restart lumen-ota-rollback
 -
+
+a restart that the boot loader does not know
+-"reboot,${rw:+$rw,}$1"
++"reboot,$1"
 
 no reason kept
 -  put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
@@ -1649,13 +1653,33 @@ the marker of the crash loop later
 +[ "$sc" -gt "$START_MAX" ]
 
 no time limit
--  rollback "no boot_completed within ${DEADLINE}s" && exit 0
+-  back "no boot_completed within ${DEADLINE}s"
 -
 
 a start that hangs stays
--  setprop sys.powerctl "reboot,lumen-ota-stuck"
+-  restart lumen-ota-stuck
 -  ;;
 +  ;;
+
+only system_server counts
+-|| sct="zygote restarted ($zn starts)"
++|| :
+
+every look counts as a start of zygote
+-[ -z "$z" ] || [ "$z" = "$zp" ] ||
++[ -z "$z" ] ||
+
+the watch waits for pending
+-'') [ "$(getprop sys.lumen.half.state)" = try ] ;;
++'') return 1 ;;
+
+one half without a way back restarts for ever
+-  [ "$HK" != areas ] || { say "$cur goes on without a way back (lumen_escape decides)"; exit 0; }
+-
+
+an init that hangs is waited for
+-[ "$HK" != areas ] || area_hard 60; exit 0
++exit 0
 
 # a good one
 
@@ -1822,6 +1846,32 @@ a service with any name
 a missing key
 -    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
 +    :
+
+# one half: the table of super in the place of a boot HAL
+
+one start more
+-      if [ "$NN" -ge $AREA_TRIES ]; then
++      if [ "$NN" -gt $AREA_TRIES ]; then
+
+one start less
+-      if [ "$NN" -ge $AREA_TRIES ]; then
++      if [ "$NN" -ge $((AREA_TRIES - 1)) ]; then
+
+the starts not counted
+-        area_say try $((NN + 1)) || say "the start cannot be counted"
++        :
+
+a table that is not the one before
+-  for af in 0 1; do [ "$(area_sum 1 $af)" = "$OLD" ] && break; af=; done
++  af=0
+
+a good version still on trial
+-  area_say kept 0 || return 2
++  :
+
+nobody hears that it went back
+-    back:old) setprop sys.lumen.half.state back; area_say kept 0 ;;
++    back:old) area_say kept 0 ;;
 
 == release/ota/image/lumen_ota_escape.sh
 
@@ -1999,6 +2049,16 @@ the user cannot keep it
 
 nobody makes the last copy
 -    start lumen_ota_finish
+-
+
+== release/ota/image/lumen_areas.rc
+
+nobody counts at init
+-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh early
+-
+
+nobody watches from init on
+-    start lumen_ota_watch
 -
 
 == release/ota/image/lumen_escape.sh

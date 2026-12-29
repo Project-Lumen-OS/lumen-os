@@ -4,28 +4,72 @@
 
 [Русская версия](ru.md). Other projectors: [Installing Lumen OS](../en.md).
 
-This page is for the XGIMI Play 6, model code G0058. Installation through Lumen OS Live is being prepared. Until
-it is ready there is no new version of Lumen OS for this projector, and the Lumen OS Live app cannot start it here.
+This page is for the XGIMI Play 6, model code G0058, and for its sisters, the Play 6e (G0066) and the Play 6 Speed (G0080). You install Lumen OS
+from the projector itself, with the Lumen OS Live app. You need no computer and no USB cable.
+
+| Projector | Model code | Lumen OS Live starts on XGIMI firmware | Install permanently |
+|---|---|---|---|
+| Play 6 | G0058 | V1.7.116 or V1.8.127 | V1.7.116 |
+| Play 6e | G0066 | V1.7.116 | not yet |
+| Play 6 Speed | G0080 | V1.1.10 | not yet |
+
+The newest version is the beta Lumen OS 1.0.11-beta1. A test build of it was started and installed on one Play 6 with V1.7.116. Nobody has started it on V1.8.127, on a
+Play 6e or on a Play 6 Speed yet, so there you can only try it in Lumen OS Live. If you do, please write how it went.
 
 <a name="play6-need"></a><a name="play6-choose"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-one-pass"></a><a name="play6-gsf"></a><a name="play6-changes"></a>
 
 <a id="what-you-need"></a><a id="1-prepare-the-projector"></a><a id="2-download-the-files"></a><a id="3-install"></a><a id="4-first-start"></a><a id="check-the-install"></a><a id="google-services"></a>
 
-## The last released version
+## Install
 
-The last released version is Lumen OS 1.0.10. It is installed with a computer, and its own installer is in the
-archive `lumen-os-play6-1.0.10-installer.zip` of
-[its release](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/play6-1.0.10). Every step, Google services
-too, is in [the guide for this installer](https://github.com/Project-Lumen-OS/lumen-os/blob/2083b1b74efc32ad7409f063da0ddd5cdc0eaafc/docs/install/computer-install/en.md).
+Prepare the [XGIMI recovery stick](#stock) before you install Lumen OS permanently. If Lumen OS does not start after the install, only this stick
+brings the projector back.
 
-It needs XGIMI firmware V1.7.116 or V1.8.127, and the installation erases everything on the projector.
+1. On a computer or a phone, download the Lumen OS Live file that ends in `.apk1` from the
+   [latest Lumen OS Live release](https://github.com/Project-Lumen-OS/lumen-installer/releases/latest). Copy it to a USB stick as it is.
+   On the Play 6 the app has to be newer than 1.0.17. An older one shows the projector and refuses the start.
+2. Plug the stick into the projector. Open the file in the XGIMI file manager and confirm the install.
+3. Connect the projector to the internet and open Lumen OS Live. At the top it shows your model and its XGIMI firmware.
+4. Press **Prepare Lumen OS Live**. The app downloads and checks Lumen OS. You can press **Pause** and continue later.
+5. Press **Start Lumen OS Live** and confirm. Then press **Restart now**. Your XGIMI system and your files stay as they are.
+   If the picture stays dark for more than three minutes, pull the power adapter, wait 30 seconds, plug it in again and press the power button once.
+6. Go through the setup on the screen and try Lumen OS. To go back, just restart the projector.
+7. To keep Lumen OS, plug in the power adapter and open **Install Lumen OS permanently**. It is on the home screen of Lumen OS Live. Press
+   **Continue**. The app checks the projector, and nothing changes yet.
+8. When it says **All set**, press **Install** and confirm with **Erase and install**. This erases everything on the projector once.
+9. Do not switch the projector off. When it says **Lumen OS is installed**, press **Restart**. The projector clears its memory, then Lumen OS
+   starts with its setup.
+
+Google services cannot be added on the Play 6 in this version.
 
 <a name="updates"></a>
 
 ## Lumen OS is on your projector already
 
-It keeps working as it does now, with the Google services if you have added them. The Play 6 does not update over
-Wi-Fi yet. When the installation through Lumen OS Live is ready, this page will say what to do.
+**Lumen OS 1.0.10 or older.** It keeps working as it does now, with the Google services if you have added them. It cannot update itself. The new version
+has to be installed by hand once: put the XGIMI system [back with the stick](#stock), then install Lumen OS as described above. Both erase everything on
+the projector, and the Google services are gone then. If you need them, stay on 1.0.10.
+
+**Lumen OS 1.0.11-beta1 or newer.** Updates come over the internet: Settings > Device Preferences > About > Lumen OS update. Your apps, settings and
+files stay.
+
+- The new version is written while you use the projector and starts at the next restart. Keep the power adapter connected.
+- The first update takes the place of the XGIMI system. From then on the projector keeps two versions of Lumen OS, and only the
+  [XGIMI recovery stick](#stock) brings the XGIMI system back.
+- After the restart leave the projector switched on for about three minutes. Only then does it count the new version as good. If you switch it off earlier
+  three times in a row, it goes back to the version before and says that the update could not start.
+- If a new version does not start, the projector should go back to the one before after a few tries. It can switch itself off meanwhile, then switch it on
+  again. A version that fails in the very first moment of the start cannot be taken back. Then the stick helps.
+- This is new. On one Play 6 an update was written in both directions. An update over the internet has not been tried yet, so keep the stick at hand.
+
+<a name="play6-1.0.10"></a>
+
+## The version before, 1.0.10
+
+Lumen OS 1.0.10 is installed with a computer, and its own installer is in the archive `lumen-os-play6-1.0.10-installer.zip` of
+[its release](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/play6-1.0.10). Every step, Google services too, is in
+[the guide for this installer](https://github.com/Project-Lumen-OS/lumen-os/blob/2083b1b74efc32ad7409f063da0ddd5cdc0eaafc/docs/install/computer-install/en.md).
+It needs XGIMI firmware V1.7.116 or V1.8.127, and the installation erases everything on the projector.
 
 <a name="play6-problems"></a><a name="play6-noboot"></a><a name="problems"></a>
 
@@ -40,7 +84,7 @@ The projector does not start, or it switches off after the XGIMI logo:
    logo, repeat item 2 three to five times.
 4. If it still does not start, write to us, or put the XGIMI system back as described below.
 
-If Google refuses the sign-in, the
+If Google refuses the sign-in on Lumen OS 1.0.10, the
 [guide for 1.0.10](https://github.com/Project-Lumen-OS/lumen-os/blob/2083b1b74efc32ad7409f063da0ddd5cdc0eaafc/docs/install/computer-install/en.md#problems)
 says how to register the projector.
 
@@ -52,15 +96,21 @@ and what you did.
 
 ## Back to the XGIMI system
 
-The XGIMI recovery USB stick brings the XGIMI system back. It erases everything on the projector.
+In Lumen OS Live, just restart the projector. After an install, the XGIMI recovery USB stick brings the XGIMI system back. It erases everything on the projector.
 
-1. Download the official XGIMI file for your projector. Both files have the same name,
-   `XGIMI_DRAGONHEALTHY_XN03C.bin`.
+1. Download the official XGIMI file for your projector. The file of the Play 6 is called
+   `XGIMI_DRAGONHEALTHY_XN03C.bin`. The Play 6e and the Play 6 Speed look for another name, the one in the table, and
+   everywhere below it stands in place of that of the Play 6.
 
    | Firmware | For | File | Size in bytes, MD5 |
    |---|---|---|---|
    | V1.8.127 | units with the AIC Wi-Fi chip or serial XHF, and every Play 6 that ran V1.8.x | [V1.8.127](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2,115,834,528, `a14277a6c73676487a7de5ede36dc017` |
    | V1.7.116 | only units with the MediaTek Wi-Fi chip that came with V1.7.116 or lower | [V1.7.116](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.7.116 | the Play 6e (G0066) | [V1.7.116, XN03D](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.1.10 | the Play 6 Speed (G0080) | [V1.1.10, XN03C01](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin) | 1,881,215,552, `4570bfee124b68f25dc7f2d9161e970e` |
+
+   Nobody here has tried the stick on a Play 6e or a Play 6 Speed yet. The names are those that their own firmware
+   looks for, and the files are those of XGIMI's server.
 
    Never put V1.7.116 on a unit with the AIC chip or on one that ran V1.8.x, Wi-Fi and Bluetooth then stop
    working. If you do not know the chip and cannot see the serial number, ask us first.
@@ -89,9 +139,9 @@ The XGIMI recovery USB stick brings the XGIMI system back. It erases everything 
      `.Spotlight-V100` and `System Volume Information`, which a computer makes itself, do no harm.
 5. Take everything out of the projector's USB port and put the stick in. Switch the projector off and unplug the
    power cable.
-6. Hold the power button on the projector, plug the power cable in and keep holding for about 5 seconds. The
-   screen shows 正在检测加载更新包 (looking for the update), then 系统更新中，请勿断开电源，预计4分钟 (updating,
-   about 4 minutes).
+6. Hold the power button on the projector, plug the power cable in and keep holding for about 5 seconds, on the
+   Play 6e for at least 7. The screen shows 正在检测加载更新包 (looking for the update), then
+   系统更新中，请勿断开电源，预计4分钟 (updating, about 4 minutes).
 7. Do not cut the power. If it does go off, do steps 5 and 6 again with the same stick. Then the XGIMI system
    starts as it came from the factory.
 8. Take the stick out and delete `factory.txt` from it, so it does not restore again by accident.

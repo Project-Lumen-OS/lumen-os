@@ -1,0 +1,3 @@
+- MIRA 4K, MIRA 4K Pro and AURA 3 Max: Quiet mode, in General, Advanced settings. The projector runs its fans more quietly and may lower its light a little for that. The projector keeps the switch, so it is the same one as in the system of XGIMI.
+- The row shows what the projector answers after the change, and not what was pressed.
+- Checked by tests, not yet on a projector.

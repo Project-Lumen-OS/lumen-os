@@ -46,7 +46,7 @@ class ModelProblemsTest {
     }
 
     @Test fun `installation and updates`() {
-        named(said("slots = 'single'"), problem = "$LINE: [device] install_flow is live-install, which needs a second half, and slots is single")
+        named(said("slots = 'single'"), problem = "$LINE: [device] install_flow is live-install, which needs a second half or [installer] layout = 'single', and slots is single")
         named(edit(ONE, "id = 'one'" to "id = 'One-1'"), problem = "$VENDOR: [device] installer_id has small letters and digits, not One-1")
         // A projector has one name in downloads and updates.
         named(edit(ONE, "[image]" to "[ota]\nwire_id = 'other'\n[image]"), problem = "$ONE: [ota] wire_id is other, and [device] installer_id is one. A projector has one name in downloads and updates")

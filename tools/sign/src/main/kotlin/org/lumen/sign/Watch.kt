@@ -20,7 +20,9 @@ internal class Watch(private val place: Handover, private val proof: Proof, priv
         val there = far?.questions() ?: place.questions()
         far?.seen() ?: place.seen()
         val open = there.filterNot { place.answered(it) || place.refused(it) }
-        tidy(open)
+        val unread = far?.unread.orEmpty()
+        tidy(open + unread.keys)
+        for ((name, why) in unread) once(name, "UNREAD   $name: $why")
         if (open.isEmpty()) return true
         fun refuse(name: String, why: String) {
             place.refuse(name, why)
@@ -64,9 +66,9 @@ internal class Watch(private val place: Handover, private val proof: Proof, priv
         return Duration.between(Instant.ofEpochSecond(said[1].toLong()), now()) >= pause
     }
 
-    private fun tidy(open: List<String>) {
+    private fun tidy(there: List<String>) {
         if (!Files.isDirectory(notes)) return
-        val known = open + place.asked().map { it.name }
+        val known = there + place.asked().map { it.name }
         for (name in notes.entries()) if (name !in known) Files.delete(notes.resolve(name))
     }
 

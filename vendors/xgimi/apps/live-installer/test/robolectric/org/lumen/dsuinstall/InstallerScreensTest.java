@@ -10,6 +10,8 @@ import android.app.Application;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Rect;
 import android.os.Looper;
+import android.os.SystemProperties;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -27,6 +29,7 @@ import java.util.function.Consumer;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.privacy.Choice;
 import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -95,12 +98,12 @@ public final class InstallerScreensTest {
         Map<String, Consumer<Installer>> all = new LinkedHashMap<>();
         all.put("welcome", a -> {
             a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
-            a.googleOn = a.statsOn = true;
+            a.googleOn = true;
             a.showIntro();
         });
-        all.put("welcome, both off", a -> {
+        all.put("welcome, Google off", a -> {
             a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
-            a.googleOn = a.statsOn = false;
+            a.googleOn = false;
             a.showIntro();
         });
         all.put("download failed", a -> a.downloadFailed(Fetch.NET + ": x"));
@@ -193,6 +196,20 @@ public final class InstallerScreensTest {
         for (TextView v : Legible.texts(page(a))) shown.add(v.getText().toString());
         assertThat(shown).containsAtLeast(t.get("chk_data"), "Нужно 800 МБ, свободно 90 МБ.");
         assertThat(shown).doesNotContain(t.get("dl_failed"));
+    }
+
+    /** The last answer in this Lumen OS Live goes with the installation, before one that an older app has carried in. Without any the installed system asks. */
+    @Test
+    public void theAnswerAboutTheStatisticsGoesWithTheInstallation() throws Exception {
+        speak("en");
+        String[][] cases = {{null, "", ""}, {null, "1", "1"}, {null, "0", "0"}, {"0", "1", "0"}, {"0", "", "0"}, {"1", "", "1"}, {"1", "0", "1"}};
+        for (String[] c : cases) {
+            Installer a = open(Installer.class);
+            Settings.Global.putString(app.getContentResolver(), "lumen_statistics", c[0]);
+            SystemProperties.set(Choice.STATS_PROP, c[1]);
+            a.startInstall();
+            assertWithMessage("answer " + c[0] + ", carried in " + c[1]).that(SystemProperties.get(Engine.STATS_CHOICE, "none")).isEqualTo(c[2]);
+        }
     }
 
     /** Arabic from right to left: the first button is the one on the right, its edge under that of the title. */

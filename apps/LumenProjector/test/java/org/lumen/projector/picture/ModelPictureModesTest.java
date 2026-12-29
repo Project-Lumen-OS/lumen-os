@@ -52,7 +52,14 @@ public final class ModelPictureModesTest {
         assertThat(of("g0130").mode(1)).isEqualTo("standard");
         assertThat(of("g0147").mode(1)).isEqualTo("movie");
         assertThat(of("g0058").mode(1)).isEqualTo("movie");
-        for (String rs20 : List.of("g0063", "g0086", "g0070")) assertWithMessage(rs20 + " has no Standard").that(of(rs20).mode(1)).isNull();
+        for (String rs20 : List.of("g0063", "g0086", "g0070")) {
+            assertWithMessage(rs20 + " has no Standard").that(of(rs20).wire(FeatureId.PICTURE_MODE, "standard")).isNull();
+            assertThat(of(rs20).mode(1)).isEqualTo("movie");
+            assertThat(of(rs20).mode(7)).isEqualTo("tv");
+            assertThat(of(rs20).mode(0)).isEqualTo("gorgeous");
+            assertThat(of(rs20).mode(27)).isEqualTo("filmmaker");
+            for (int left : new int[] {2, 38, 39}) assertWithMessage(rs20 + ": " + left + " is never sent").that(of(rs20).mode(left)).isNull();
+        }
     }
 
     @Test

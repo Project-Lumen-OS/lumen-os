@@ -57,7 +57,6 @@
     <string name="pic_fit">스크린에 맞추기</string>
     <string name="pic_kst_manual">수동 키스톤</string>
     <string name="pic_focus_manual">수동 초점</string>
-    <string name="pic_poweron_af">전원을 켤 때 자동 초점</string>
     <string name="pic_move_ak">이동 시 자동 키스톤</string>
     <string name="pic_starting">프로젝터 시작 중…</string>
     <string name="pic_busy">조정 중…</string>
@@ -84,6 +83,7 @@
     <string name="done_google">Google 계정</string>
     <string name="done_not_signed_in">로그인 안 됨</string>
     <string name="done_tz_detected">%1$s(자동 감지)</string>
+    <string name="done_stats_what">모델, Lumen OS 버전, 국가, 일련번호를 알 수 없는 코드 두 개, 그리고 오류가 난 뒤에는 개인 정보를 뺀 로그. 어떤 프로젝터에서 Lumen OS를 쓰는지, 무엇을 먼저 고쳐야 하는지 알 수 있습니다.</string>
     <string name="done_start">시작</string>
     <string name="done_offline_hint">인터넷 없음: Google 로그인과 시간대는 나중에 설정에서 지정하세요.</string>
     <string name="done_offline_hint_nogms">인터넷 없음: 시간대는 나중에 설정에서 지정하세요.</string>
@@ -104,6 +104,7 @@
     <string name="name_hint">이름(최대 32자)</string>
     <string name="remote_not_found">리모컨을 찾을 수 없음</string>
     <string name="remote_not_found_hint">새 건전지를 넣고 리모컨을 프로젝터 가까이 가져간 다음 뒤로 버튼과 홈 버튼을 다시 3초 동안 누르세요.</string>
+    <string name="remote_not_found_hint_menu">새 건전지를 넣고 리모컨을 프로젝터 가까이 가져간 다음 설정 버튼과 메뉴 버튼을 다시 함께 길게 누르세요.</string>
     <string name="action_search_again">다시 찾기</string>
     <string name="net_nearby">주변 Wi-Fi 네트워크</string>
     <string name="net_secured">보안 네트워크</string>

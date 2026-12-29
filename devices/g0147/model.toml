@@ -21,6 +21,7 @@ id = 'z6xproflagship'
 slug = 'z6xproflagship'
 
 [device]
+product = 'Product_mengqinpro'
 vendor_firmware = 'v3.2.1'
 # the stock phone remote: FULL package v3.2.1 (apk sha256 8107cd71)
 phone_remote = '20500501 v2.5.5.1'
@@ -54,15 +55,19 @@ tag = '{slug}-{v}'
 tag = '{slug}-{version}'
 image = 'system_dsu.img'
 certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
-'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the XGIMI system. Restart the projector to go back to XGIMI.'
-'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему XGIMI. Чтобы вернуться в XGIMI, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only, and nobody has tried it on this model yet. It runs from the projector memory and never replaces the XGIMI system. Stay beside the projector at the first start. Restart the projector to go back to XGIMI.'
+'note.ru' = 'Только Lumen OS Live, и на этой модели её ещё никто не пробовал. Система запускается из памяти проектора и никогда не заменяет систему XGIMI. При первом запуске будьте рядом с проектором. Чтобы вернуться в XGIMI, перезагрузите проектор.'
 
 [cast]
 # no 4K (HEVC) mirroring offer: the projector shows 1080p
 mirror_4k = '0'
 
 [wallcolor]
-camera = 'CameraType 7 (camera/camera.ini); the feature is off on this model'
+camera = 'CameraType 7, camera/camera.ini; the feature is off on this model'
 
 [release]
-decision = 'OPEN'
+decision = 'LIVE_ONLY'
+starts = [
+    'G0147 v3.2.1 owner 29.12.2026, released for Lumen OS Live without an earlier start on a projector',
+]
+candidates = ['1.0.10-beta1 owner-20261229']

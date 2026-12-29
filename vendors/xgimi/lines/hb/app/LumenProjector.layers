@@ -11,6 +11,8 @@ module    lumen-wallcolor
 file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 # which rows of the menu each model code hides (aidl-gmpf AidlFeatures)
 file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv
+# the rows of the signal panel that a model has otherwise than its line
+file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 # the gmpf layer and the AIDL gmpf adapter: clients, codes, rules, its part of the menu
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/aidl-gmpf

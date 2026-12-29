@@ -57,7 +57,6 @@
     <string name="pic_fit">符合布幕</string>
     <string name="pic_kst_manual">手動梯形校正</string>
     <string name="pic_focus_manual">手動對焦</string>
-    <string name="pic_poweron_af">開機時自動對焦</string>
     <string name="pic_move_ak">移動後自動梯形校正</string>
     <string name="pic_starting">投影機正在啟動…</string>
     <string name="pic_busy">調整中…</string>
@@ -84,6 +83,7 @@
     <string name="done_google">Google 帳戶</string>
     <string name="done_not_signed_in">未登入</string>
     <string name="done_tz_detected">%1$s（自動偵測）</string>
+    <string name="done_stats_what">型號、Lumen OS 版本、國家、兩個無法看出序號的代碼，以及當機後不含個人資料的記錄檔。這樣我們能知道哪些投影機在使用 Lumen OS，以及應先修復什麼。</string>
     <string name="done_start">開始使用</string>
     <string name="done_offline_hint">沒有網際網路：可稍後在設定中登入 Google 並設定時區。</string>
     <string name="done_offline_hint_nogms">沒有網際網路：可稍後在設定中設定時區。</string>
@@ -104,6 +104,7 @@
     <string name="name_hint">名稱（最多 32 個字元）</string>
     <string name="remote_not_found">找不到遙控器</string>
     <string name="remote_not_found_hint">請換上新電池，將遙控器靠近投影機，再次同時按住返回鍵和主畫面鍵 3 秒。</string>
+    <string name="remote_not_found_hint_menu">請換上新電池，將遙控器靠近投影機，再次同時按住設定鍵和選單鍵。</string>
     <string name="action_search_again">重新搜尋</string>
     <string name="net_nearby">附近的 Wi-Fi 網路</string>
     <string name="net_secured">加密網路</string>

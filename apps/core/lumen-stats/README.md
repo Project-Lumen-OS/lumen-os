@@ -5,8 +5,9 @@ channel of a version), `Models` the table of the models (made by the task `model
 serial, a DSU trial run, version and build), `StatsClient.maybeSend` the send with a host's `StatsState`.
 
 The updater sends through `StatsClient`, and on a projector without one the job of the projector app (`StatsJob`), each with a
-delivery state of its own but the same `StatisticsConsent` choice as automatic problem reports. The existing switch in All settings > General > Help writes
-`Settings.Global` through that accessor. A previous opt-out is carried forward; otherwise a new system starts with
+delivery state of its own but the same `StatisticsConsent` choice as automatic problem reports. The last step of the first setup asks for it
+(`StatisticsConsent.offered` is what the question shows: a refusal from before as off, and only a press is an answer), and the switch in All settings >
+General > Help changes it later. Both write `Settings.Global` through that accessor. A previous opt-out is carried forward; otherwise a new system starts with
 the choice made before install, or on when there is no such choice. The user's choice, each app's import of its own
 old opt-out and the migrated default are separate keys, so a late migration write never undoes a choice. Without a
 choice of the user, statistics and automatic reports are on only while every fact behind the default holds, read again
@@ -18,7 +19,9 @@ ends as off after two boots or a day of uptime (details in `StatisticsConsent`).
 on the next use in each app, even if consent was restored in the meantime. The separate No contact switch still blocks all
 requests to Lumen servers.
 
-Nothing is sent before the setup is finished, from a trial in Lumen OS Live (but for its two events) or while the switch is off.
+Nothing is sent before the setup is finished, from a trial in Lumen OS Live (but for its events) or while the switch is off. The end of the setup
+starts the job of the updater or of the projector app anew (`setup_over`), because the one of that start may have run while the setup was open. Where nobody hears the end, that run asks again by itself. The job has a
+network as its condition and no deadline, so a projector that gets one hours later is told then. The updater sends in its mode Off too.
 
 ## The ping
 
@@ -36,7 +39,7 @@ The server has the same body as a sample in its own tests, so a new field goes t
 | `channel` | `beta` for a version with `-beta`, `-rc` or `-trial`, else `stable` |
 | `trial` | whether this is a trial in Lumen OS Live |
 | `prev_version`, `prev_version_code`, `method` | the version before and how the new one came: `ota_full`, `ota_delta`, `usb`, `installer`, or `first` for a new installation. Empty, 0 and empty when nothing has changed |
-| `event` | empty, or `live_prepare` and `live_install`: Lumen OS Live is about to start, and the installation for good is ready |
+| `event` | empty, or `live_prepare`, `live_install` and `live_installed`: Lumen OS Live is about to start, an installation for good begins, and it is written. The screens before say that they are sent, and only No contact stops them |
 
 | answer | |
 |---|---|

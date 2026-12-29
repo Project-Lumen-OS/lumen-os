@@ -25,14 +25,17 @@ rs30 = "g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171"
 mira = "g0109 g0110"
 aura = "g0104"
 hb = "g0130"
+# alone, so that its first beta has a note of its own
+z6xpro = "g0147"
 z9x = "g0082"
+play6 = "g0058"
 dangbei = "g0153"
 jmgo = "kd11cn"
 # alone, so that its first beta has a note of its own
 n5s-ultra = "kd21cn"
 
 [left_out]
-"about-play6-1225.md" = "that model is not in this wave"
+"play6-restart-1229.md" = "a repair of the updates that the Play 6 gets with this release, and on the others it is about a version that does not start"
 "adb-every-file-1225.md" = "nothing is different for a user, the value was never in force"
 "airplay-pairing-1226.md" = "an app of the Store, its page there tells it"
 "airplay-pause-1226.md" = "an app of the Store, its page there tells it"
@@ -58,22 +61,91 @@ n5s-ultra = "kd21cn"
 "menu-hints-1226.md" = "the colours of small drawings, and a page that only the network asks for"
 "module-debts-1227.md" = "it takes a service of the projector that refuses or does not answer just when a module ends, and no user has reported one"
 "module-ends-1226.md" = "it takes two modules at once, or one that ends and begins within a moment"
-"play6-battery-1226.md" = "that model is not in this wave"
+"lumen-speech-1229.md" = "an app of the Store, its page there tells it"
 "parity-rows-1218.md" = "RS 20 and T10 have it since their last beta"
 "phone-remote-device-1225.md" = "a word between the projector and the phone app of XGIMI, and nobody has seen a difference yet"
-"play6-inputs-1226.md" = "that model is not in this wave"
-"play6-lamp-1226.md" = "that model is not in this wave"
-"play6-way-1226.md" = "that model is not in this wave"
 "rs30-guide-1225.md" = "it is about the guide, which everybody reads as it is now"
 "rs-public-1216.md" = "a check of ours, nobody sees it"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
-"standby-1226.md" = "it changes the Play 6 alone, which is not in this wave"
 "updater-words-1226.md" = "words that a projector shows only when it cannot take an update"
 "values-1227.md" = "moments in which the projector does not answer or the power goes, and nobody has reported one"
 "voice-late-1226.md" = "rare moments, and only with a key of one's own for the Gemini voice or a keyboard that is closed while it listens"
-"z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
+
+# ---------------------------------------------------------------- the Play 6 after 1.0.10
+
+[[note]]
+id = "play6-without-a-computer"
+day = "2026-12-29"
+for = "play6"
+from = "play6-way-1226.md"
+en = "Lumen OS needs no computer any more: the Lumen OS Live app starts it on the projector and leaves the XGIMI system as it is. On a Play 6 (G0058) with XGIMI firmware 1.7.116 you can then install it permanently. Coming from 1.0.10, you do this by hand once: put the XGIMI system back with its USB stick, then install Lumen OS. That erases everything on the projector, and Google services cannot be added in this version."
+ru = "Компьютер больше не нужен: приложение Lumen OS Live запускает Lumen OS прямо на проекторе и не трогает систему XGIMI. На Play 6 (G0058) с прошивкой XGIMI 1.7.116 её потом можно установить насовсем. С 1.0.10 это один раз делается вручную: верните систему XGIMI её флешкой и поставьте Lumen OS. Всё на проекторе при этом сотрётся, а сервисы Google в этой версии добавить нельзя."
+short = ["Lumen OS Live and the installation without a computer.", "Lumen OS Live и установка без компьютера."]
+
+[[note]]
+id = "play6-updates"
+day = "2026-12-29"
+for = "play6"
+from = "updates-one-half-1229.md"
+en = "From this version on updates come over the internet. The first one takes the place of the XGIMI system, then the projector keeps two versions of Lumen OS, the new one and the one before. After an update leave the projector switched on for about three minutes, only then does the new version count as good. On one Play 6 an update was written in both directions. Nobody has tried one over the internet yet, so keep the XGIMI USB stick at hand and please write how it went."
+ru = "Начиная с этой версии обновления приходят через интернет. Первое займёт место системы XGIMI, дальше проектор хранит две версии Lumen OS, новую и прежнюю. После обновления не выключайте проектор около трёх минут: только тогда новая версия считается исправной. На одном Play 6 обновление записалось в обе стороны. Через интернет его ещё никто не пробовал, поэтому держите под рукой флешку XGIMI и напишите, пожалуйста, как прошло."
+short = ["Updates over the internet. After one, leave the projector on for three minutes.", "Обновления через интернет. После обновления не выключайте проектор три минуты."]
+
+[[note]]
+id = "play6-start"
+day = "2026-12-29"
+for = "play6"
+from = "play6-start-1229.md"
+en = "The projector starts faster: 26 seconds to the home screen instead of 30, measured on one Play 6."
+ru = "Проектор запускается быстрее: 26 секунд до главного экрана вместо 30, измерено на одном Play 6."
+short = ["The start is 4 seconds shorter.", "Запуск на 4 секунды короче."]
+
+[[note]]
+id = "play6-live-decoder"
+day = "2026-12-29"
+for = "play6"
+from = "play6-live-decoder-1229.md"
+en = "Lumen OS Live plays films with the hardware decoder of the projector."
+ru = "В Lumen OS Live фильмы идут через аппаратный декодер проектора."
+
+[[note]]
+id = "play6-hdmi-cec"
+day = "2026-12-26"
+for = "play6"
+from = "hdmi-cec-1226.md"
+en = "All settings, Source has the page HDMI-CEC: which device turns the projector on, what turns off with it, the soundbar and the remote. HDMI devices now also turn off when the power key only puts the light out."
+ru = "В «Все настройки», «Источник» есть страница HDMI-CEC: какое устройство включает проектор, что выключается вместе с ним, саундбар и пульт. Устройства HDMI теперь выключаются и тогда, когда кнопка питания только гасит лампу."
+short = ["A page for HDMI-CEC.", "Страница HDMI-CEC."]
+
+[[note]]
+id = "play6-light-off"
+day = "2026-12-26"
+for = "play6"
+from = "standby-1226.md play6-lamp-1226.md"
+en = "While the power key has put the light out, a soundbar on HDMI keeps its own mute, and a player that starts again does not bring the sound back. The lamp comes on again if the projector app ends while the color None has put it out."
+ru = "Пока лампа погашена кнопкой питания, саундбар на HDMI сохраняет своё отключение звука, а плеер, который снова запустился, не включает звук. Лампа загорится снова, если приложение проектора закрылось, пока её гасил цвет «Нет»."
+
+[[note]]
+id = "play6-battery"
+day = "2026-12-26"
+for = "play6"
+from = "play6-battery-1226.md play6-inputs-1226.md about-play6-1225.md"
+en = "Lumen Home shows the battery in its corner again. Picture on every input copies your picture mode Custom to the other inputs. Settings, About shows the version of Lumen OS."
+ru = "Главный экран Lumen снова показывает заряд батареи в углу. «Изображение на всех входах» копирует ваш режим «Пользовательский» на другие входы. В разделе «Об устройстве» видна версия Lumen OS."
+short = ["The battery on the home screen.", "Заряд батареи на главном экране."]
+
+[[note]]
+id = "store-apps-play6"
+day = "2026-12-18"
+for = "play6"
+way = "ota"
+from = "store-apps-1216.md"
+en = "Lumen Store has a tab Apps: Lumen AirPlay, Lumen Play and Network control (beta). They are no longer a part of the system, install the ones that you want. Screen mirroring from phones and Windows stays in the system."
+ru = "В Lumen Store есть вкладка «Приложения»: Lumen AirPlay, Lumen Play и управление по сети (бета). В систему они больше не входят, поставьте те, что нужны. Повтор экрана с телефонов и из Windows остаётся в системе."
+short = ["AirPlay, Lumen Play and Network control are in Lumen Store.", "AirPlay, Lumen Play и управление по сети теперь в Lumen Store."]
 
 # ---------------------------------------------------------------- since the betas of 25 December
+
 [[note]]
 id = "setup-late"
 day = "2026-12-27"
@@ -176,7 +248,7 @@ ru = "Пауза и отмена обновления срабатывают с�
 [[note]]
 id = "screensaver-everywhere"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura"
+for = "x50 titan rs30 mira aura play6"
 from = "screensaver-everywhere-1226.md"
 en = "The screensaver comes by itself now, lowers the light and lets the projector sleep after it. All settings, General has its switch, its light, its time and a clock."
 ru = "Заставка теперь включается сама, убавляет яркость, а потом проектор засыпает. В разделе «Все настройки», «Общие» есть её выключатель, яркость, время и часы."
@@ -441,7 +513,7 @@ ru = "Проекция при включённом «Авто»: стол, по�
 [[note]]
 id = "hdr10-plus-mark"
 day = "2026-12-26"
-for = "all -kd11cn -kd21cn"
+for = "all -kd11cn -kd21cn -play6"
 from = "format-names-1226.md"
 en = "A film in HDR10+ shows the mark HDR10+ when it starts, as Dolby Vision does."
 ru = "Когда начинается фильм в HDR10+, появляется знак HDR10+, как у Dolby Vision."
@@ -586,7 +658,7 @@ ru = "Управление по сети и дополнения могут вк
 [[note]]
 id = "store-pins"
 day = "2026-12-26"
-for = "z9x hb rs20 t10"
+for = "z9x hb rs20 t10 play6"
 en = "Lumen Store can pin a row of an add-on to the quick menu or to a button of the remote."
 ru = "Lumen Store закрепляет строку дополнения в быстром меню или на кнопке пульта."
 
@@ -617,7 +689,7 @@ ru = "Маленькая карточка сигнала пишет VRR, ког�
 [[note]]
 id = "source-announces"
 day = "2026-12-26"
-for = "all -jmgo -n5s-ultra"
+for = "all -jmgo -n5s-ultra -play6"
 from = "signal-state-1226.md"
 en = "Auto 3D hears when the source itself announces 3D over HDMI."
 ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
@@ -633,7 +705,7 @@ ru = "3D надёжнее выключается само после видео,
 [[note]]
 id = "sleep-timer-stays"
 day = "2026-12-26"
-for = "z9x hb rs20 t10"
+for = "z9x hb rs20 t10 play6"
 from = "sleep-timer-1226.md"
 en = "The sleep timer goes on when Lumen Core is updated or starts again. Before, it was lost, and the projector stayed on."
 ru = "Таймер сна продолжает идти, когда Lumen Core обновляется или запускается заново. Раньше он сбрасывался, и проектор оставался включённым."
@@ -749,7 +821,7 @@ ru = "Управление по последовательному порту: �
 [[note]]
 id = "vendor-halt"
 day = "2026-12-26"
-for = "z9x rs20 t10 x50"
+for = "z9x rs20 t10 x50 play6"
 from = "vendor-halt-1226.md"
 en = "Power off and restart stop the picture, the sound and the mechanics of the projector first, as the {maker} system does."
 ru = "При выключении и перезагрузке проектор сначала останавливает картинку, звук и механику, как в системе {maker}."
@@ -808,7 +880,7 @@ short = ["The menu follows the projector at once.", "Меню сразу сле�
 [[note]]
 id = "tiles-input-game"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb"
+for = "x50 titan rs30 mira aura dangbei hb play6"
 from = "menu-rows-1226.md"
 en = "In the quick menu the Input tile shows what is on screen and its format, and the Game mode tile shows the mode."
 ru = "В быстром меню плитка входа показывает, что сейчас на экране и в каком формате, а плитка игрового режима показывает сам режим."
@@ -824,7 +896,7 @@ ru = "Настройки заставки можно переставлять, �
 [[note]]
 id = "picture-strip"
 day = "2026-12-26"
-for = "z9x hb rs20 t10"
+for = "z9x hb rs20 t10 play6"
 from = "menu-rows-1226.md"
 en = "OK on a slider of the professional picture settings hides the menu and leaves a small strip, so you see the picture while you change it."
 ru = "Кнопка OK на ползунке профессиональных настроек изображения убирает меню и оставляет узкую полоску: картинку видно, пока вы её меняете."
@@ -842,7 +914,7 @@ short = ["Voice search does not stop too early.", "Голосовой поиск
 [[note]]
 id = "voice-assistant"
 day = "2026-12-26"
-for = "z9x hb rs20 t10"
+for = "z9x hb rs20 t10 play6"
 from = "voice-1226.md"
 en = "The microphone button also works after a speech recognition app was removed: another one listens, or the search opens. What you say is no longer kept in the system log."
 ru = "Кнопка микрофона работает и после удаления приложения распознавания речи: слушает другое или открывается поиск. Сказанное больше не попадает в системный журнал."
@@ -859,7 +931,7 @@ ru = "«Общие»: вместо «Не просить переподключ�
 [[note]]
 id = "remote-battery-notice"
 day = "2026-12-26"
-for = "z9x rs20 t10 hb"
+for = "z9x rs20 t10 hb play6"
 from = "remote-reminder-1226.md"
 en = "The projector says when the batteries of the remote are low, at most once in half an hour."
 ru = "Проектор сообщает, что батарея пульта разряжена, не чаще раза в полчаса."
@@ -868,7 +940,7 @@ short = ["Notice of a low remote battery.", "Сообщение о батаре�
 [[note]]
 id = "remote-picture-buttons"
 day = "2026-12-26"
-for = "z9x rs20 t10 hb x50 titan"
+for = "z9x rs20 t10 hb x50 titan play6"
 from = "remote-keys-1226.md"
 en = "The picture buttons of an RS30 remote work here too: picture mode, professional settings and brightness."
 ru = "Кнопки изображения на пульте от RS30 работают и здесь: режим изображения, профессиональные настройки и яркость."
@@ -893,7 +965,7 @@ ru = "После перезапуска проектор ищет пульт с 
 [[note]]
 id = "color-vision"
 day = "2026-12-26"
-for = "z9x rs20 t10"
+for = "z9x rs20 t10 play6"
 from = "remote-reminder-1226.md"
 en = "General has Color vision: filters for people who find some colors hard to tell apart."
 ru = "В «Общих» есть «Коррекция цвета»: фильтры для тех, кто плохо различает некоторые цвета."
@@ -1291,7 +1363,7 @@ short = ["The sound page marks what plays.", "Видно, какой выход 
 [[note]]
 id = "soundbar-back"
 day = "2026-12-26"
-for = "z9x rs20 t10"
+for = "z9x rs20 t10 play6"
 from = "sound-output-1226.md"
 en = "Choose the soundbar in Sound output, and it comes back from its Bluetooth input by itself. It stays in the list while it is away, and the volume keys change the projector while the projector plays."
 ru = "Выберите саундбар на странице «Вывод звука», и он сам вернётся со своего входа Bluetooth. Он остаётся в списке, пока его звука нет, а кнопки громкости меняют громкость проектора, пока играет сам проектор."
@@ -1423,6 +1495,7 @@ en = "A download in Lumen Store can be cancelled, and one that was interrupted g
 ru = "Загрузку в Lumen Store можно отменить, а прерванная продолжается с того места, где остановилась."
 
 # ---------------------------------------------------------------- since the betas of 19 December
+
 [[note]]
 id = "for-good"
 day = "2026-12-25"
@@ -1521,7 +1594,7 @@ short = ["Picture settings as a quick menu tile.", "Настройки изоб�
 [[note]]
 id = "marks"
 day = "2026-12-24"
-for = "all"
+for = "all -play6"
 from = "format-marks-1224.md"
 en = "The Dolby Vision, Dolby Audio and Dolby Atmos marks have their name in the middle, it no longer runs over the border."
 ru = "В знаках Dolby Vision, Dolby Audio и Dolby Atmos название стоит посередине и больше не выходит за рамку."
@@ -1546,10 +1619,11 @@ ru = "«HUD изображения» теперь бесплатный моду�
 short = ["Picture HUD is in Lumen Store now.", "«HUD изображения» теперь в Lumen Store."]
 
 # ---------------------------------------------------------------- since the betas of 13 December: RS30 and Z9X HB
+
 [[note]]
 id = "store-apps"
 day = "2026-12-18"
-for = "all"
+for = "all -play6"
 way = "ota"
 from = "store-apps-1216.md"
 en = "Lumen Store has a tab Apps: Lumen AirPlay, Lumen Play and Network control (beta). They are no longer a part of the system, install the ones that you want. Update each of them once in Lumen Store before you install this beta, then they keep their settings. Screen mirroring from phones and Windows stays in the system."
@@ -1727,6 +1801,7 @@ ru = "Если автофокус не смог запуститься, прое
 short = ["Autofocus says when it cannot start.", "Автофокус сообщает, если не запустился."]
 
 # ---------------------------------------------------------------- since the beta of 8 December: Z9X
+
 [[note]]
 id = "full-menu"
 day = "2026-12-12"
@@ -1782,6 +1857,24 @@ en = "Lumen Home updates the weather by itself again, and the Gallery screensave
 ru = "Lumen Home снова сама обновляет погоду, а заставка «Галерея» скачивает фото и тогда, когда стоит по умолчанию."
 
 [[note]]
+id = "menu-smooth"
+day = "2026-12-29"
+for = "all"
+from = "menu-smooth-1229.md"
+en = "The menu moves smoothly. The projector painted the shade behind it again with every step, and now paints it once. The closed keyboard no longer keeps the processor busy either."
+ru = "Меню двигается плавно. Раньше проектор заново рисовал затемнение за меню при каждом шаге, теперь рисует его один раз. И закрытая клавиатура больше не нагружает процессор."
+short = ["A smooth menu.", "Плавное меню."]
+
+[[note]]
+id = "first-start"
+day = "2026-12-29"
+for = "all"
+from = "first-start-1229.md"
+en = "The first start of Lumen OS should be shorter, also each first start of Lumen OS Live. A whole first start has not been timed yet."
+ru = "Первый запуск Lumen OS должен стать короче, в том числе в Lumen OS Live. Целиком его ещё не замеряли."
+short = ["The first start should be shorter.", "Первый запуск должен стать короче."]
+
+[[note]]
 id = "home-recommend"
 day = "2026-12-29"
 for = "all"
@@ -1818,9 +1911,106 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "menu-focus"
+day = "2026-12-29"
+for = "all"
+from = "menu-focus-1229.md"
+en = "The quick menu and All settings no longer stop answering OK. It happened after the menu had closed by itself over the small strip of a picture setting, and only a restart helped."
+ru = "Быстрое меню и «Все настройки» больше не перестают отвечать на OK. Так бывало, если меню закрылось само, пока была открыта узкая полоска настройки изображения, и помогал только перезапуск."
+short = ["The menu no longer stops answering OK.", "Меню больше не перестаёт отвечать на OK."]
+
+[[note]]
+id = "rs232-power"
+day = "2026-12-29"
+for = "x50 titan"
+from = "rs232-power-1229.md"
+en = "RS-232: the command Power does what the power key of the remote does, so it opens the power menu if you have chosen that. Until now it always went to sleep."
+ru = "RS-232: команда Power делает то же, что кнопка питания пульта, и открывает меню питания, если вы так выбрали. Раньше она всегда усыпляла проектор."
+short = ["RS-232 Power works as the key of the remote.", "Команда Power по RS-232 работает как кнопка пульта."]
+
+[[note]]
+id = "statistics-question"
+day = "2026-12-29"
+for = "all"
+from = "statistics-question-1229.md"
+en = "The setup now asks about the anonymous statistics: the model, the version and a short code of the projector, never names or what you watch. The switch is on, and you can turn it off there or later in General > Help. An installation for good also tells our server that it has begun and that it is done."
+ru = "Мастер настройки теперь спрашивает про анонимную статистику: это модель, версия и короткий код проектора, без имён и без того, что вы смотрите. Переключатель включён, выключить его можно там же или позже в разделе «Общие > Помощь». Установка насовсем тоже сообщает нашему серверу, что она началась и закончилась."
+
+[[note]]
+id = "mirroring-sound"
+day = "2026-12-29"
+for = "all"
+from = "mirroring-sound-1229.md"
+en = "Screen mirroring (Miracast): the sound of the phone is heard on projectors where only the picture came, such as the Z9X HB. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Повтор экрана (Miracast): звук телефона теперь слышен и на проекторах, где была только картинка, например на Z9X HB. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["Sound in screen mirroring.", "Звук при повторе экрана."]
+
+[[note]]
+id = "home-stremio"
+day = "2026-12-29"
+for = "all"
+from = "home-stremio-1229.md"
+en = "Lumen Home opens popular films in Stremio too, if you have it. The button has not been tried on a projector yet, so please write how it went."
+ru = "Lumen Home открывает популярные фильмы и в Stremio, если он у вас стоит. Кнопку на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
+
+[[note]]
+id = "rs20-film-modes"
+day = "2026-12-29"
+for = "rs20 t10"
+from = "rs20-film-modes-1229.md"
+en = "New picture modes, as in the system of XGIMI: Movie, TV, Vivid and Filmmaker Mode."
+ru = "Новые режимы изображения, как в системе XGIMI: «Кино», «ТВ», «Яркий» и Filmmaker Mode."
+short = ["Picture modes Movie, TV, Vivid and Filmmaker Mode.", "Режимы «Кино», «ТВ», «Яркий» и Filmmaker Mode."]
+
+[[note]]
+id = "focus-two-switches"
+day = "2026-12-29"
+for = "mira aura t10"
+from = "focus-switches-1229.md"
+en = "Focus settings: autofocus at power-on and autofocus after moving can be turned on and off, as in the system of XGIMI."
+ru = "Настройки фокуса: автофокус при включении и автофокус после перемещения можно включать и выключать, как в системе XGIMI."
+short = ["Switches for autofocus at power-on and after moving.", "Автофокус при включении и после перемещения."]
+
+[[note]]
+id = "quiet-mode"
+day = "2026-12-29"
+for = "mira aura"
+from = "quiet-mode-1229.md"
+en = "Quiet mode in General, Advanced settings: the fans are quieter, and the picture may get a little darker."
+ru = "Тихий режим («Общие», «Расширенные настройки»): вентиляторы работают тише, а изображение может стать чуть темнее."
+short = ["Quiet mode.", "Тихий режим."]
+
+[[note]]
+id = "voice-commands"
+day = "2026-12-29"
+for = "x50 titan rs20 t10 rs30 mira aura hb z9x dangbei jmgo n5s-ultra"
+from = "voice-commands-1229.md"
+en = "The voice assistant understands much more, in Russian and English: inputs, light, picture and sound modes, the sleep timer, a jump in a film. It forgives words that were heard a little wrong. The command runs when you let go of the button."
+ru = "Голосовой помощник понимает намного больше, по-русски и по-английски: входы, яркость, режимы картинки и звука, таймер сна, перемотка. Он прощает слова, которые расслышал не совсем точно. Команда выполняется, когда вы отпускаете кнопку."
+short = ["The voice assistant understands much more.", "Голосовой помощник понимает намного больше."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"
 way = "live"
-en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
-ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
+en = "Nobody has reported yet how Lumen OS starts on this model. The app Lumen OS Live does not offer it yet. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
+ru = "Никто ещё не сообщил, как Lumen OS запускается на этой модели. Приложение Lumen OS Live её пока не предлагает. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
+
+[[note]]
+id = "jmgo-remote"
+day = "2026-12-29"
+for = "jmgo n5s-ultra"
+from = "jmgo-remote-1229.md"
+en = "The JMGO remote should pair again after you have used it with the system of JMGO. Hold Settings and Menu on it, not Back and Home. The first setup should now see that the remote is connected. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Пульт JMGO должен снова привязываться после того, как вы пользовались им в системе JMGO. Удерживайте на нём «Настройки» и «Меню», а не «Назад» и «Домой». Первая настройка теперь должна видеть, что пульт подключён. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["To pair the JMGO remote again, hold Settings and Menu. Not tried yet.", "Чтобы снова привязать пульт JMGO, удерживайте «Настройки» и «Меню». Ещё не проверено."]
+
+[[note]]
+id = "z6x-pro-first"
+day = "2026-12-29"
+for = "z6xpro"
+way = "live"
+from = "z6x-pro-flagship-live-1218.md"
+en = "Nobody has started Lumen OS on this model yet. It is only for the Z6X Pro Flagship with the model code G0147 and XGIMI firmware V3.2.1, not for another Z6X Pro: the code is at the top of the app Lumen OS Live. Stay beside the projector at the first start, which can take ten minutes, and pull the plug if the fan stops or the case gets hot. Check that the picture goes dark when somebody walks in front of the lens before you leave it alone with children. The projector has less memory than the Z9X HB, so the menu may be slower."
+ru = "На этой модели Lumen OS ещё никто не запускал. Она только для Z6X Pro Flagship с кодом модели G0147 и прошивкой XGIMI V3.2.1, для других Z6X Pro она не подходит: код написан вверху приложения Lumen OS Live. При первом запуске будьте рядом с проектором, он может идти десять минут. Выдерните вилку, если вентилятор остановился или корпус сильно нагрелся. Прежде чем оставить с проектором детей, проверьте, что картинка гаснет, когда кто-то проходит перед объективом. Памяти у проектора меньше, чем у Z9X HB, поэтому меню может работать медленнее."

@@ -110,7 +110,10 @@ final class AdjustMode {
         sync();
     }
 
-    /** Leaves the mode: the strip goes, the menu comes back with the focus on the last row adjusted. */
+    /**
+     * Leaves the mode: the strip goes, the menu comes back with the focus on the last row adjusted. When the window has closed the row is in none
+     * any more. Android gives it the focus all the same, and nothing would take it away again.
+     */
     void stop() {
         if (!active()) return;
         if (slide != null) slide.cancel();
@@ -120,7 +123,7 @@ final class AdjustMode {
         View to = walk == null ? row : null;                 // a tile's strip: the focus never left the tile
         walk = null;
         row = null;
-        if (to != null) to.requestFocus();
+        if (to != null && to.isAttachedToWindow()) to.requestFocus();
     }
 
     /** Redraws the strip from the rows (a value read back, a step taken). */

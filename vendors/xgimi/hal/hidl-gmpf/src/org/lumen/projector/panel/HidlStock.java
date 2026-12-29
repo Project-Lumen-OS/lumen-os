@@ -27,7 +27,7 @@ final class HidlStock implements GmpfStock {
             FeatureId.ZOOM, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_MOVE,
             FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_RESTORE,
             FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V,
-            FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
+            FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.FOCUS_ON_POWER, FeatureId.FOCUS_ON_MOVE, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
             FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER,
             FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE, FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_HDR,

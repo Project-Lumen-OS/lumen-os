@@ -12,7 +12,7 @@ import java.util.Locale;
  *
  * <p>Which projectors there are, and which layout each one has, is said by its description, devices/&lt;code&gt;/model.toml
  * ({@code layout} in [installer]; {@link InstallModels} is made of it). A layout is one of the functions here:
- * {@link #hb}, {@link #z9x}, {@link #x50}, {@link #rs20} and {@link #rs30}. On which stock version one may be installed is
+ * {@link #hb}, {@link #z9x}, {@link #x50}, {@link #rs20}, {@link #rs30} and {@link #single}. On which stock version one may be installed is
  * decided by {@link Revisions} alone.
  */
 public final class Profile {
@@ -46,10 +46,13 @@ public final class Profile {
      * another stock build's boot chain ({@link SlotSet}); the rest of the set stays slot t's own then.
      */
     public final List<String> vendorPaired;
+    /** The partition beside the stock that Lumen OS goes to on a projector with one half ({@link Spare}), null for one with two. */
+    public final String spare;
 
     private Profile(String id, String model, String name, List<String> share, List<String> drop, int blobsSize, String hal,
             boolean arm64, String allowList, boolean eyeSwitch, String image, String imageFamily,
-            List<SlotMark> marks, List<String> vendorPaired) {
+            List<SlotMark> marks, List<String> vendorPaired, String spare) {
+        this.spare = spare;
         this.marks = marks; this.vendorPaired = vendorPaired;
         this.id = id; this.model = model; this.name = name; this.share = share; this.drop = drop;
         this.blobsSize = blobsSize; this.hal = hal;
@@ -80,7 +83,7 @@ public final class Profile {
      */
     static Profile hb(String id, String model, String name) {
         return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, 4 << 20, "bootctl", false, ALLOW_SHARED, false,
-                "goat_elegant", null, Collections.emptyList(), Collections.emptyList());
+                "goat_elegant", null, Collections.emptyList(), Collections.emptyList(), null);
     }
 
     /**
@@ -106,7 +109,7 @@ public final class Profile {
                         new SlotMark("tvconfig", MarkKind.EXT4_SHA256, "config/dtbo_mapping.ini"),
                         new SlotMark("tvservice", MarkKind.EXT4_SHA256, "glibc/directfb/libdirectfb-1.4.so.0.2.0"),
                         new SlotMark("bootdata", MarkKind.EXT4_SHA256, "config/dtbo_mapping.ini")),
-                Collections.singletonList("xgimiconfig"));
+                Collections.singletonList("xgimiconfig"), null);
     }
 
     /**
@@ -120,7 +123,7 @@ public final class Profile {
     private static Profile ownImage(String id, String model, String name, boolean arm64, int blobsSize, String allowList, boolean eyeSwitch,
             String imageFamily) {
         return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, blobsSize, "aidl", arm64, allowList, eyeSwitch,
-                model.toLowerCase(Locale.ROOT), imageFamily, Collections.emptyList(), Collections.emptyList());
+                model.toLowerCase(Locale.ROOT), imageFamily, Collections.emptyList(), Collections.emptyList(), null);
     }
 
     /**
@@ -162,6 +165,18 @@ public final class Profile {
     }
 
     /**
+     * A projector with one half (the Play 6, MT5889): no slots, no vbmeta, no boot HAL, a 32-bit Android 11 stock with system and vendor in super, and a
+     * cache of 2.8 GB that it hardly uses. Its vendor stays where it is, and the codec files come from there at every start.
+     */
+    static Profile single(String id, String model, String name) {
+        return new Profile(id, model, name, Collections.emptyList(), Collections.emptyList(), 0, "none", false, "", false, id, null,
+                Collections.emptyList(), Collections.emptyList(), "cache");
+    }
+
+    /** where the stock vendor says the name of its product: that of a projector with one half is older and has another word */
+    String productProp() { return spare == null ? "ro.vendor.xgimi.product.name" : "ro.xgimi.product.name"; }
+
+    /**
      * Partition base names no write of this engine may ever open, on any projector, whatever a profile says (
      * rules: never vendor / recovery / the eMMC boot areas by their kernel names / GPT / uenv / calibration / project_id;
      * the first boot stage rom_emmc_boot_t only as the planned copy of a model whose stock post-install step writes it,
@@ -170,7 +185,7 @@ public final class Profile {
      * suffix. The XGIMI set (boot, dtbo, mboot, tvconfig, tvservice, bootdata and the rest of vendors/xgimi/modules/lumen-fwcopy
      * FwSet) is written only as the verified copy from the running slot into slot t (2026-11-15), never on its
      * own; the stock slot's own partitions are refused by the guard separately (only vbmeta_s after the switch: every
-     * model's images carry an updater whose updates go to the stock slot).
+     * model's images carry an updater whose updates go to the stock slot). On a projector with one half {@link Spare#why} lists the few writes there are.
      */
     public static final List<String> NEVER_WRITE = Collections.unmodifiableList(Arrays.asList(
             "init_boot", "vendor_boot", "recovery", "mmcblk0boot0", "mmcblk0boot1", "mmcblk0", "uenv",

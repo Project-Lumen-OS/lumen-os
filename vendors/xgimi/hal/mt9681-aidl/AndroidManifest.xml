@@ -113,10 +113,5 @@
                 <action android:name="org.lumen.projector.action.SHOW_SOURCE" />
             </intent-filter>
         </receiver>
-        <!-- The anonymous statistics (lumen-stats StatsJob): after the boot and once a day -->
-        <service
-            android:name="org.lumen.stats.StatsJob"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

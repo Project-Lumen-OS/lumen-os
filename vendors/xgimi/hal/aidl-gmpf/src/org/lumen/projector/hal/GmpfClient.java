@@ -73,7 +73,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
 
     /**
      * DISPLAY 16 getCorrectKeystoneFullPiont(mode 0) -> KstPoint: the current corners. Throws ReplyException if the
-     * reply is not an 81-point KstPoint or a corner is outside the 3840x2160 panel.
+     * reply is not an 81-point KstPoint or a corner is outside the panel.
      */
     public KstPoint getKeystonePoints() throws RemoteException {
         AidlFeatures.require(AidlFeatures.F.MANUAL_KEYSTONE, "getCorrectKeystoneFullPiont");

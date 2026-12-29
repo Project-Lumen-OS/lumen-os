@@ -121,7 +121,7 @@ class OwnUpdatesTest {
         refused("signed: the receipt says unsigned") { trial(image(TRIAL) { receipt += listOf("unsigned", "The packages.") }) }
         assertThat(org.lumen.release.ReleaseTags(checkout.models.all).of("z9x-$TRIAL")).isNull()
         // Lumen OS Live starts a trial of such a model, and nothing is installed.
-        assertThat(org.junit.jupiter.api.assertThrows<Exception> { ReleaseFacts.trial(checkout.models["g0058"], TrialVersion.read("1.0.11-trial1")!!) }).hasMessageThat().contains("is started by Lumen OS Live")
+        assertThat(org.junit.jupiter.api.assertThrows<Exception> { ReleaseFacts.trial(checkout.models["g0104"], TrialVersion.read("1.0.11-trial1")!!) }).hasMessageThat().contains("is started by Lumen OS Live")
     }
 
     private companion object {

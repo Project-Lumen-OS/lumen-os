@@ -4,6 +4,7 @@ package org.lumen.projector.hal;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.Keystone;
 import org.lumen.projector.geometry.Placement;
@@ -150,11 +151,6 @@ public class GeometryGmpf extends Gmpf implements GeometryHal {
                 Parcel::readBoolean);
     }
 
-    /** MotionDetectionManager 4, only after 85 inside smart auto focus (GeometrySequences.toggle). */
-    @Override public boolean moveAfSet(boolean on) throws RemoteException {
-        return call(GmpfCall.SET_ANG_TRIGGER_AF, p -> p.writeBoolean(on), Parcel::readBoolean);
-    }
-
     @Override public boolean moveAk() throws RemoteException {
         return get(HalToggle.MOVE_AK);
     }
@@ -210,6 +206,10 @@ public class GeometryGmpf extends Gmpf implements GeometryHal {
     @Override public boolean get(HalToggle t) throws RemoteException {
         switch (t) {
             case SMART_AF: return call(GmpfCall.GET_POWER_ON_AF_USE_DISTANCE, null, Parcel::readBoolean);
+            case POWER_ON_AF:
+                extraGuard(FeatureId.FOCUS_ON_POWER, "isPowerOnAFEnabled");
+                return call(GmpfCall.IS_POWER_ON_AF_ENABLED, null, Parcel::readBoolean);
+            case MOVE_AF: return call(GmpfCall.GET_ANG_TRIGGER_AF, null, Parcel::readBoolean);
             case MOVE_AK: return call(GmpfCall.GET_ACC_TRIGGER_AK, null, Parcel::readBoolean);
             case POWER_ON_AK: return call(GmpfCall.GET_POWER_ON_AK_FLAG, null, Parcel::readBoolean);
             case OBSTACLE: return call(GmpfCall.GET_PROJ_SCREEN_ADP, null, Parcel::readBoolean);
@@ -222,6 +222,11 @@ public class GeometryGmpf extends Gmpf implements GeometryHal {
     @Override public void set(HalToggle t, boolean on) throws RemoteException {
         switch (t) {
             case SMART_AF: call(GmpfCall.SET_POWER_ON_AF_USE_DISTANCE, p -> p.writeBoolean(on), Parcel::readBoolean); return;
+            case POWER_ON_AF:
+                extraGuard(FeatureId.FOCUS_ON_POWER, "powerOnAFEnable");
+                call(GmpfCall.POWER_ON_AF_ENABLE, p -> p.writeBoolean(on), p -> null);
+                return;
+            case MOVE_AF: call(GmpfCall.SET_ANG_TRIGGER_AF, p -> p.writeBoolean(on), Parcel::readBoolean); return;
             case MOVE_AK: call(GmpfCall.SET_ACC_TRIGGER_AK, p -> p.writeBoolean(on), Parcel::readBoolean); return;
             case POWER_ON_AK: call(GmpfCall.SAVE_POWER_ON_AK_FLAG, p -> p.writeBoolean(on), p -> null); return;
             case OBSTACLE: call(GmpfCall.SET_PROJ_SCREEN_ADP, p -> p.writeBoolean(on), p -> null); return;

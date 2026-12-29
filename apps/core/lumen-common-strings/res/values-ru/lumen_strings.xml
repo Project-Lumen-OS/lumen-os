@@ -24,7 +24,7 @@
     <string name="lumen_apps">Приложения</string>
     <string name="lumen_ask_before_connecting">Спрашивать перед подключением</string>
     <string name="lumen_aspect_ratio">Формат изображения</string>
-    <string name="lumen_at_every_start_and_once">При каждом включении и раз в день: модель, версия, сборка, сведения об обновлении, страна, случайный номер установки и серийный номер (сервер хранит только его хеш). Ваш IP-адрес не сохраняется.</string>
+    <string name="lumen_at_every_start_and_once">При каждом включении и раз в день: модель, версия, сборка, сведения об обновлении, страна, случайный номер установки и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Ваш IP-адрес не сохраняется.</string>
     <string name="lumen_at_least_8_characters">Не менее 8 символов</string>
     <string name="lumen_audio_format">Формат звука</string>
     <string name="lumen_auto">Автоматически</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Автоматически</string>
     <string name="lumen_auto_short">Авто</string>
     <string name="lumen_autofocus_now">Автофокус сейчас</string>
+    <string name="lumen_autofocus_at_power_on">Автофокус при включении</string>
     <string name="lumen_af_in_progress">Выполняется автофокусировка</string>
     <string name="lumen_back">Назад</string>
     <string name="lumen_backup_of_the_menus_and">Резервная копия меню и главного экрана</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Закрыть</string>
     <string name="lumen_computer">компьютер</string>
     <string name="lumen_connection">Подключение</string>
+    <string name="lumen_delete">Удалить</string>
     <string name="lumen_gallery">Галерея</string>
     <string name="lumen_install">Установить</string>
     <string name="lumen_not_now">Не сейчас</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Высокая</string>
     <string name="lumen_high_2">Высокий</string>
     <string name="lumen_hold_back_and_home_together">Удерживайте кнопки «Назад» и «Домой» 3 секунды, пока не замигает индикатор.</string>
+    <string name="lumen_hold_settings_and_menu_together">Удерживайте вместе кнопки «Настройки» и «Меню», пока не замигает индикатор.</string>
     <string name="lumen_home_screen">Главный экран</string>
     <string name="lumen_home_screen_2">Главный экран</string>
     <string name="lumen_home_screen_3">Главный экран</string>

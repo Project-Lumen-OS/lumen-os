@@ -4,8 +4,8 @@
 //                    the recorded sequences of a check, a dry run and an install (SequenceTest, test/recorded)
 //                    and the readers of the formats of a stock system. It needs mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
-//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), and the entry on the home
-//                    screen (OfferReceiverTest)
+//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), what the server hears of
+//                    one (InstallNewsTest), and the entry on the home screen (OfferReceiverTest)
 //   pitCheck         whether the tests see a guard that is gone (pit-equivalents.tsv has the proofs of what no test can see)
 // What the scripts of an image and erofs-utils say about what it writes is asked in :ota-image, which gets these classes as "written" (Written).
 plugins {
@@ -16,8 +16,15 @@ plugins {
 
 lumen.app("LumenDsuInstall", "g0111")
 
-// the server that redirects, of the tests of lumen-download
-sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/support")); include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java") } }
+// the installer tells the server of the project that an installation begins and that it is done. A test is no installation: nothing gets out
+tasks.withType<Test>().configureEach {
+    systemProperty("https.proxyHost", "127.0.0.1")
+    systemProperty("https.proxyPort", "1")
+}
+
+// the server that redirects, of the tests of lumen-download, and the made-up super and file systems of lumen-areas
+sourceSets.test { java { srcDirs(listOf("lumen-download", "lumen-areas").map { lumen.core(it).resolve("test/support") })
+    include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java", "org/lumen/areas/Mkfs.java", "org/lumen/areas/SuperHead.java") } }
 
 tasks.test {
     maxHeapSize = "1g"
@@ -42,8 +49,8 @@ tasks.named<Test>("robolectricTest") {
 // answer about the copy and the lock. Only the tests that ask them directly, for a whole install takes a second
 pitest {
     val guards = listOf("WriteGuard", "Writer", "Misc*", "Lp*", "Revisions*", "FwConsent", "InstallLock*")
-    val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock")
-    targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet()
+    val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock", "Spare")
+    targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet() + "org.lumen.areas.Lp*"
     targetTests = tests.map { "org.lumen.dsuinstall.${it}Test" }.toSet()
 }
 

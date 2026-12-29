@@ -83,9 +83,9 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `JAVA_HOME` | JDK 21, needed |
 | `LUMEN_IMAGE_RUNNER` | `r_1`, `r_2` and so on, one name for each computer, needed |
 | `LUMEN_IMAGE_STATE` | a directory of this computer where running images hold their place, needed |
-| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960). One for all computers. Without it an image is made, compared and thrown away |
+| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960): all models once are 26 GB, and the image of a release stays for three days at least. One for all computers. Without it an image is made, compared and thrown away |
 | `LUMEN_IMAGE_POOL` | a directory with one table for each computer, `runner seen slots memory-mib disk-mib free-disk-mib bases`, not older than 15 minutes. The plan counts the free places in it. Without it the computer of the plan is the only one |
-| `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a beta or a stable. One for all computers |
+| `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a trial, a beta or a stable. One for all computers. A model has about 340 MB in it with the answer, for a week |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
 | `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it |
@@ -110,7 +110,7 @@ The form has these fields:
 | `kind` | `check` is built and goes nowhere. `trial` is signed, for our own projectors alone, and tries the version that comes next ([RELEASE.md](RELEASE.md#a-trial)). `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. How a model goes out is written in [wave.tsv](../tools/release/wave.tsv), and another word here is refused. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta. `trial2` is the second trial of a version |
-| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already |
+| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already. A trial, a beta or a stable needs one whose questions the computer with the keys can read (`open` in `Handover.kt`): an older one waits for its signature for ever |
 | `repeat` | the number of an earlier run: only the images that it did not finish |
 | `approval` | only in the private form: the number of the public run that has started it. Nobody types it |
 
@@ -149,11 +149,11 @@ A person can answer too, for a run that somebody has started in the private repo
 
 ```sh
 # on the computer with the keys, out of the archive that signerArchive makes (tools/sign)
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR --check     # what is asked, signs nothing
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR --check     # what is asked, signs nothing
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR
 ```
 
-How the watch is turned on stands in [tools/sign](../tools/sign/README.md#the-watch).
+`lumen-handover` is the key for this one folder. How it is made and how the watch is turned on stands in [tools/sign](../tools/sign/README.md#the-watch).
 
 The answer is believed by nobody: the build holds each file to the unsigned one and to the public certificates, and only Lumen Home may have one file more, the key of the film database. That key is with the other ones and on no runner.
 
@@ -221,4 +221,4 @@ A stable follows a published beta of the same model, its code is above every kno
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-The first line presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
+The first line presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. The neutral one needs the last of them too, for the libraries of the build. The gate of a stage takes no home of anybody, so with a beta or a stable it also needs `LUMEN_OFFLINE=no`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

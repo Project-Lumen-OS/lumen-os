@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">送信されないもの</string>
     <string name="lumen_report_exc_accounts">アカウント、メールアドレス、電話番号</string>
     <string name="lumen_report_exc_network">Wi-Fi ネットワーク名、IP アドレス、MAC アドレス</string>
-    <string name="lumen_report_exc_serial">シリアル番号（代わりにこのプロジェクターのランダムな ID を使用）</string>
+    <string name="lumen_report_exc_serial">シリアル番号（代わりにこのプロジェクターのランダムな ID を使用）。統計情報がオンのときは 4 文字のコードも送ります。コードから番号には戻せません</string>
     <string name="lumen_report_exc_apps">ご自身でインストールしたアプリのログ</string>
     <string name="lumen_report_exc_files">写真、ファイル、パスワード</string>
     <string name="lumen_report_footer">レポートは 30 日間保存されます。開けるのは Lumen OS の開発者だけです。</string>

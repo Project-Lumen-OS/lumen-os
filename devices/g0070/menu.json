@@ -5,9 +5,13 @@
     "picture.mode": {
       "options": [
         "ai",
+        "tv",
+        "movie",
+        "gorgeous",
         "sport",
         "hdr_vivid",
         "color_accuracy",
+        "filmmaker",
         "performance",
         "dv_bright",
         "dv_dark"
@@ -20,6 +24,12 @@
           "sdr",
           "hdr",
           "hdr10"
+        ],
+        "filmmaker": [
+          "sdr",
+          "hdr",
+          "hdr10",
+          "filmmaker"
         ],
         "dv_bright": [
           "dolby"
@@ -34,6 +44,8 @@
       "iface": "ap0"
     },
     "keystone.on_move": {},
+    "focus.on_power": {},
+    "focus.on_move": {},
     "picture.dynamic_black_level": {"options": ["low", "medium", "high"], "ordered": true, "note": "with picture.dynamic_black the four steps of image_mode_set_dynamic_state: off is the switch"},
     "picture.black_tuning": {"min": -40, "max": 40},
     "picture.hdr": {"note": "picture_hdr_enhancement of the T10 tree; hidden in SDR, Dolby Vision and HLG (capacity_hdr_screen=55 in feature.xml)"},
@@ -59,7 +71,7 @@
     "keystone.curtain": "the T10 tree has no curtain_projection_self_adapt node and feature.xml no support_smartcurtain_service (devices/g0070/stock.tsv)",
     "keystone.wall_color": "support_wall_color_adjust is false in its feature.xml, and the T10 tree has no wall_color_calibration node (devices/g0070/stock.tsv)",
     "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
-    "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)"
+    "focus.smart": "the T10 focus page has no smart_auto_focus node (boot_focus and displacement_focus instead: focus.on_power and focus.on_move)"
   },
   "hints": {"focus.guide": "focus_guide_front"},
   "sections": {
@@ -92,7 +104,7 @@
             "keystone.manual",
             "focus.af_now",
             "focus.manual",
-            {"page": "focus.settings", "groups": [{"rows": ["focus.guide"]}]},
+            {"page": "focus.settings", "groups": [{"rows": ["focus.on_power", "focus.on_move", "focus.guide"]}]},
             "zoom",
             "zoom.digital",
             "zoom.memory",

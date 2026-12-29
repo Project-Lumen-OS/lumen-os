@@ -30,6 +30,7 @@ private val profile = """
     vendor = 'v'
     vendor_firmware = 'v1.0.1 v1.0.2'
     install_flow = 'live-install'
+    slots = 'ab-virtual'
     apps = 'LumenHome LumenMiracast LumenWifiP2pOverlay'
     product = 'Product_one'
     phone_remote = '205 v2.5'
@@ -170,6 +171,21 @@ class ModelRulesTest {
         named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
     }
 
+    /** On a projector with one half the gate of the image is all that brings the version before back, and a mount of the partition with the system would stop the start. */
+    @Test fun imageOfAProjectorWithOneHalf() {
+        val half = with("$ONE/model.toml", "slots = 'ab-virtual'", "slots = 'single'\nota_engine = 'two-areas'").mapValues { it.value + "[ota]\nspare = 'other'\n" }
+        val skips = "append\t-\tsystem_ext/etc/init/config/skip_mount.cfg\t$ONE/image/skip.txt\t-"
+        val early = "file\t-\tetc/init/lumen_areas.rc\tmade/x\t-"
+        val conf = "etc/lumen/ota_gate.conf\tmade/x" to "etc/lumen/ota_gate.conf\t$ONE/image/gate.conf"
+        fun plan(vararg rows: String) = mapOf(PLAN to (rows.fold(sound.getValue(PLAN).replace(conf.first, conf.second)) { text, row -> text.replaceFirst("directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\n$row") }))
+        val files = mapOf("$ONE/image/skip.txt" to "/other\n", "$ONE/image/gate.conf" to "hal=areas\n")
+        named(change = half + files + plan(skips, early))
+        named("o0001: it is installed on a partition of the stock, and system_ext/etc/init/config/skip_mount.cfg does not leave out its mount", change = half + files + plan(early))
+        named("o0001: it is installed on a partition of the stock", change = half + files + ("$ONE/image/skip.txt" to "/other/x\n") + plan(skips, early))
+        named("o0001: it updates itself and has no etc/init/lumen_areas.rc", change = half + files + plan(skips))
+        named("o0001: its gate does not count by the tables of super", change = half + files + ("$ONE/image/gate.conf" to "hal=aidl\n") + plan(skips, early))
+    }
+
     @Test fun spaceForTheInstallation() {
         val profile = "$ONE/model.toml"
         named("o0001: an image of its budget needs 21979394 bytes of super for the install from Lumen OS Live, and beside its stock there are 21979393", change = with(profile, "30000000", "21979393"))
@@ -263,6 +279,21 @@ class ModelRulesTest {
         named("[catalog] restore_stock of O0001 is [v1.0.1], and the stock says [v1.0.1, v1.0.2]", change = with("$ONE/model.toml", ",v1.0.2>v1.0.2", ""))
         named(change = with("$ONE/model.toml", "restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'\n", ""))
         named("$FACTS: \"facts a b c\" is no kind, key, value and evidence", change = with(FACTS, "# what", "facts\ta\tb\tc\n# what"))
+    }
+
+    /** A trial that is offered on a stock whose kernel the signed list does not name ends before it begins, and nothing else says so. */
+    @Test fun kernelsOfATrial() {
+        val (first, second) = "a".repeat(64) to "b".repeat(64)
+        val read = with(FACTS, "tree\tabsent", "fact\tkernel_sha256\t$first\tboot image\ntree\tabsent") + ("$ONE/stock/v1.0.2.tsv" to "fact\tfirmware\tv1.0.2\tbuild.prop\nfact\tkernel_sha256\t$second\tboot image\n")
+        fun model(word: String, start: String) = read + ("$ONE/model.toml" to with("$ONE/model.toml", "v1.0.2 refuse", "v1.0.2 $word").getValue("$ONE/model.toml") + start)
+        fun start(vararg kernels: String) = "[start]\nroute = 'jump'\nkernels = '${kernels.joinToString(" ")}'\n"
+        // The table of the properties has no row for the second stock, and says so as soon as that is open.
+        val row = "a_model_props.tsv has no row for O0001 on v1.0.2"
+        named(row, change = model("dry", ""))
+        named(change = model("refuse", start(first)))
+        named(row, change = model("dry", start(second, first)))
+        named(row, "o0001: [start] kernels has no $second, the kernel of v1.0.2, and [release] install does not refuse that stock", change = model("dry", start(first)))
+        named(row, "[start] kernels has no $first, the kernel of v1.0.1", "[start] kernels has no $second, the kernel of v1.0.2", change = model("dry", start("c".repeat(64))))
     }
 
     @Test fun menuAgainstTheStock() {

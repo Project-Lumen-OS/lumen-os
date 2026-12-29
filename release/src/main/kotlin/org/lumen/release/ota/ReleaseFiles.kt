@@ -63,17 +63,20 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
     fun unsigned(facts: ReleaseFacts, image: Path, out: Path, say: (String) -> Unit) {
         val rules = UpdateRules(root, updates(facts))
         val new = rules.accept(ask(facts, image, say))
+        need(!rules.facts.areas) { "the package of ${facts.tag} is its image, and nothing in it waits for a signature" }
         // Nothing older than the payload can be under it. The Z9X has units whose build is younger than that of the image, because its images once had the day on which they were packed.
         UpdatePackage(rules, out, programs(), say).prepare(new, time = if (rules.facts.hasTable) new.built else Instant.now().epochSecond)
     }
 
-    /** Makes the package with the signatures in [out], and the files of the channels that an updater reads. */
+    /** Makes the package with the signatures in [out], or that of a projector with one half, and the files of the channels that an updater reads. */
     fun finish(facts: ReleaseFacts, image: Path, out: Path, notes: Path, say: (String) -> Unit) {
         val rules = UpdateRules(root, updates(facts))
         val new = rules.accept(ask(facts, image, say))
-        val own = certificates.of(facts)
-        val pack = UpdatePackage(rules, out, programs(), say).finish(image, own, certificates.others(own))
-        val said = ChannelFile(rules, new, pack.payload.timestamp!!, ChannelFile.news(notes.resolve(NEWS)))
+        val (pack, built) = if (rules.facts.areas) AreaPackage.make(image, out.resolve(rules.facts.fullPackage)) to new.built else {
+            val own = certificates.of(facts)
+            UpdatePackage(rules, out, programs(), say).finish(image, own, certificates.others(own)).let { it to it.payload.timestamp!! }
+        }
+        val said = ChannelFile(rules, new, built, ChannelFile.news(notes.resolve(NEWS)))
         for (channel in rules.facts.channels.filter { it.packages }) {
             ChannelFile.write(said.packages(channel, pack), out.resolve(CHANNELS).resolve(channel.file))
             say("ok   ${channel.file} offers ${pack.file.fileName}, unsigned")
@@ -86,6 +89,7 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
      */
     fun delta(facts: ReleaseFacts, image: Path, out: Path, from: Path, sign: (Path) -> Unit, say: (String) -> Unit) {
         val rules = UpdateRules(root, updates(facts))
+        need(!rules.facts.areas) { "${facts.model.id} writes a whole system with every update, so there is no package for the difference" }
         val new = rules.accept(ask(facts, image, say))
         val own = certificates.of(facts)
         val published = OwnUpdates.published(from, own)
@@ -129,8 +133,9 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
     private fun updates(facts: ReleaseFacts.Updates, image: FinishedImage, out: Path, notes: Path, kit: Path) {
         val rules = UpdateRules(root, facts)
         val whole = out.resolve(facts.fullPackage).takeIf(Files::isRegularFile) ?: throw Refused("$out has no ${facts.fullPackage}")
-        for (pack in listOf(whole) + Files.newDirectoryStream(out, "*-from-*${UpdateRules.ZIP}").use { it.sorted() }) for (file in listOf(pack, FinishedPackage.metadataFile(pack))) Files.createLink(kit.resolve(file.fileName), file)
-        val said by lazy { ChannelFile(rules, rules.accept(image), FinishedPackage(whole, null).payload.timestamp!!, ChannelFile.news(notes.resolve(NEWS))) }
+        if (facts.areas) Files.createLink(kit.resolve(whole.fileName), whole)
+        else for (pack in listOf(whole) + Files.newDirectoryStream(out, "*-from-*${UpdateRules.ZIP}").use { it.sorted() }) for (file in listOf(pack, FinishedPackage.metadataFile(pack))) Files.createLink(kit.resolve(file.fileName), file)
+        val said by lazy { rules.accept(image).let { ChannelFile(rules, it, if (facts.areas) it.built else FinishedPackage(whole, null).payload.timestamp!!, ChannelFile.news(notes.resolve(NEWS))) } }
         for (channel in facts.channels) {
             val file = Files.createDirectories(kit.resolve(CHANNELS)).resolve(channel.file)
             if (channel.packages) Files.copy(out.resolve(CHANNELS).resolve(channel.file), file)

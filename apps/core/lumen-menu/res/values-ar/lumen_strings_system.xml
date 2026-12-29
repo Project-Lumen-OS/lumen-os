@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">أصوات الأزرار</string>
     <string name="lumen_m_colour_vision">تحسين رؤية الألوان</string>
     <string name="lumen_m_high_altitude">وضع الارتفاعات العالية</string>
+    <string name="lumen_m_quiet">الوضع الهادئ</string>
+    <string name="lumen_m_quiet_note">مراوح أهدأ. قد تصبح الصورة أغمق قليلًا</string>
     <string name="lumen_m_colour_vision_gray">تدرج الرمادي</string>
     <string name="lumen_m_colour_vision_red_green">أحمر/أخضر</string>
     <string name="lumen_m_colour_vision_green_red">أخضر/أحمر</string>

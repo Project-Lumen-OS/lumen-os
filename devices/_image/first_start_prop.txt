@@ -41,3 +41,9 @@ ro.surface_flinger.use_content_detection_for_refresh_rate=false
 # ro.config.density_override' of a base rc (LineageOS 320 on HB, Play 6 and RS30, the Z9X 1.0.9 rc in the X50 images)
 # is refused. Lumen's own themed screens size by the screen width (Ui.scale), not by density: they keep their size.
 ro.config.density_override=240
+# ---- System UI without a compilation of its own at the first start
+# The base asks for all of System UI compiled (speed), and its image has no such code. So every first start, which each start
+# of Lumen OS Live on an empty /data is, stopped for it: 15 s of all four cores on a Play 6, a part of the 27 to 30 s that
+# a Z9X and an RS30 Pro Flagship stood there. By its use, as every other app, it is compiled at rest, in the background.
+# Started without the code it was ready as fast: 2.2 s, with it 2.3 and 2.4 (measured on a Play 6, 2026-12-29)
+dalvik.vm.systemuicompilerfilter=speed-profile

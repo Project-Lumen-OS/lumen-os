@@ -11,7 +11,8 @@ import org.lumen.release.publish.HubRelease
 import org.lumen.release.refusal
 
 class ModelsTableTest {
-    private val table = ModelsTable(Checkout.models, Guides.of(Checkout.root))
+    /** The Play 6 of this test is one that is still being prepared, whatever has been decided about the real one. */
+    private val table = ModelsTable(Checkout.with("devices/g0058/model.toml") { it.replace(Regex("(?m)^status = '.*'$"), "status = 'not_yet'") }, Guides.of(Checkout.root))
     private fun list(vararg models: Pair<String, Boolean>) = jsonObject("models" to models.map { (code, install) -> jsonObject("model" to code, "stock" to listOf(jsonObject("version" to "v1", "install" to install))) })
     private fun out(vararg tags: String) = tags.map { HubRelease(0, it.removeSuffix("!"), false, !it.endsWith("!"), emptyList()) }
     private val list = list("G0082" to true, "G0058" to false, "H0063" to false, "G0130" to true, "G0148" to true, "G9999" to false)
@@ -22,6 +23,8 @@ class ModelsTableTest {
             ModelsTable.Line("XGIMI Play 6", listOf("G0058"), ModelsTable.Use.PREPARED, true, "play6"), ModelsTable.Line("XGIMI TITAN Noir Max", listOf("H0063"), ModelsTable.Use.LIVE, false, "mt9681-aidl")).inOrder()
         assertThat(table.lines(list("G0130" to true, "G0118" to true, "G0153" to false), emptyList()).map { "${it.name} ${it.codes} ${it.guide}" })
             .containsExactly("XGIMI Z9X Flagship [G0118] aidl", "XGIMI Z9X HB [G0130] aidl", "Dangbei S9 Ultra Max [G0153] null").inOrder()
+        val open = ModelsTable(Checkout.with("devices/g0058/model.toml") { it.replace(Regex("(?m)^status = '.*'$"), "status = 'supported'") }, Guides.of(Checkout.root))
+        assertThat(listOf(false, true).map { open.lines(list("G0058" to it), emptyList()).single().use }).containsExactly(ModelsTable.Use.LIVE, ModelsTable.Use.INSTALL).inOrder()
     }
 
     @Test fun `every file of the checkout takes its table, and the README of the installer a shorter one`() {

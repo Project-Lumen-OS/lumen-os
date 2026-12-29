@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import org.lumen.icons.StateIcon;
 import org.lumen.remote.RemoteMatch;
+import org.lumen.remote.art.PairKeys;
 import org.lumen.remote.art.RemoteArt;
 import org.lumen.setup.Bridge;
 import org.lumen.setup.L;
@@ -58,6 +59,8 @@ public class RemoteStep extends Step {
     private RemoteSearch mSearch = new RemoteSearch(0);
     /** Connected seen on this showing of the step (bridge or a remote key); never flips back. */
     private boolean mConnected;
+    /** What the projector app calls the remote that is connected, "" while it has none: that of another maker is not in the table. */
+    private String mName = "";
     /** OK pressed on the remote while connected: its UP continues. */
     private boolean mOkDown;
 
@@ -76,7 +79,7 @@ public class RemoteStep extends Step {
     public CharSequence title() { return s(R.string.remote_title); }
 
     @Override
-    public CharSequence subtitle() { return s(R.string.remote_subtitle); }
+    public CharSequence subtitle() { return s(PairKeys.text(R.string.remote_subtitle, R.string.remote_subtitle_menu)); }
 
     /** The remote drawing at y 236, the status block beside it 136 lower (174 once found). */
     @Override
@@ -251,6 +254,7 @@ public class RemoteStep extends Step {
     private void apply(Bundle r) {
         if (!mVisible || mStatus == null || mConnected) return;
         if (r.getBoolean("connected", false)) {
+            mName = r.getString("name", "");
             onConnected();
             return;
         }
@@ -283,7 +287,7 @@ public class RemoteStep extends Step {
                 status(R.drawable.lumen_ic_check_circle, Ui.OK, s(R.string.remote_connected), s(R.string.remote_press_ok));
                 break;
             case NOT_FOUND:
-                status(R.drawable.lumen_ic_alert, Ui.ERROR, s(R.string.remote_not_found), s(R.string.remote_not_found_hint));
+                status(R.drawable.lumen_ic_alert, Ui.ERROR, s(R.string.remote_not_found), s(PairKeys.text(R.string.remote_not_found_hint, R.string.remote_not_found_hint_menu)));
                 L.i("remote: not found in " + RemoteSearch.TIMEOUT_MS / 1000 + " s");
                 break;
             case FOUND:
@@ -329,9 +333,10 @@ public class RemoteStep extends Step {
                 || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
     }
 
-    /** A key from a remote of the table of remotes (not the projector's keypad, the IR receiver or a keyboard). */
-    private static boolean fromRemote(KeyEvent e) {
+    /** A key from a remote of the table of remotes or from the one that is connected (not the projector's keypad, the IR receiver or a keyboard). */
+    private boolean fromRemote(KeyEvent e) {
         InputDevice d = e.getDevice();
-        return d != null && d.isExternal() && RemoteMatch.isRemoteVendor(d.getVendorId());
+        if (d == null || !d.isExternal()) return false;
+        return RemoteMatch.isRemoteVendor(d.getVendorId()) || RemoteMatch.isInputOf(d.getName(), mName);
     }
 }

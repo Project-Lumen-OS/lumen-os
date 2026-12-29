@@ -4,6 +4,7 @@ package org.lumen.setup;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.system.HomeApp;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public final class SetupState {
     private static final String K_TZ_MANUAL = "tzManual";
     private static final String K_REMOTE_SEEN = "remoteSeen";
     private static final String K_GEO_CC = "geoCc";
+    private static final String K_STATISTICS = "statistics";
 
     private final SharedPreferences p;
 
@@ -71,6 +73,31 @@ public final class SetupState {
     public String geoCountry() { return p.getString(K_GEO_CC, null); }
 
     public void setGeoCountry(String country) { p.edit().putString(K_GEO_CC, country).apply(); }
+
+    /** The answer about the statistics, null while nobody has pressed the switch. */
+    public Boolean statistics() { return p.contains(K_STATISTICS) ? p.getBoolean(K_STATISTICS, false) : null; }
+
+    /** Synchronous: a refusal must not get lost with the power. */
+    public void setStatistics(boolean on) { p.edit().putBoolean(K_STATISTICS, on).commit(); }
+
+    /**
+     * Puts the answer where every app that sends looks for it, and reads it back. The setup writes it itself: a projector app that hangs would
+     * lose it, or take an older answer after a newer one. False: it is not there. On the worker of the wizard, one after the other.
+     */
+    public boolean storeStatistics(Context c) {
+        Boolean on = statistics();
+        return on == null || on.equals(StatisticsConsent.chosen(c)) || StatisticsConsent.set(c, on) && on.equals(StatisticsConsent.chosen(c));
+    }
+
+    /**
+     * The setup is over and begins once more, for its flags are gone. A yes from then is forgotten, the user may have taken it back in the settings
+     * since. A no stays, and the question shows it.
+     */
+    public void beginAgain() {
+        SharedPreferences.Editor e = p.edit().putString(K_STATE, STATE_UI).remove(K_LAUNCHER_APPLIED);
+        if (Boolean.TRUE.equals(statistics())) e.remove(K_STATISTICS);
+        e.commit();
+    }
 
     // ------------------------------------------------------------------ crash guard
 

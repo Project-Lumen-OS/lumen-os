@@ -20,6 +20,8 @@ import android.widget.TextView;
 
 import org.lumen.icons.IconStatus;
 import org.lumen.icons.IconText;
+import org.lumen.privacy.Choice;
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.PillButton;
 import org.lumen.ui.page.Ask;
@@ -64,12 +66,8 @@ public class InstallActivity extends Activity {
     ProgressBar bar;
     Google.Offer offer;
     boolean googleOn;
-    /**
-     * The statistics switch of this screen (2026-12-15): starts with the choice made in the app on the XGIMI
-     * system (persist.lumen.choice.stats, lumen_carry.sh choice), goes with the install to the installed system's first
-     * start (Engine.STATS_CHOICE, misc) and decides the one ping of this app, at Restart after the install.
-     */
-    boolean statsOn;
+    private final InstallNews news = new InstallNews(event ->
+            org.lumen.stats.StatsClient.sendEvent(getApplicationContext(), event, org.lumen.stats.Device.release()));
     /** Restart was pressed: the ping and the restart request are on their way */
     boolean restarting;
     /** the Google download of now, null for none: it goes with its screen */
@@ -81,7 +79,6 @@ public class InstallActivity extends Activity {
         page = new InstallPage(this);
         offer = readOffer();
         googleOn = Google.shown(offer, Google.load(getFilesDir()));
-        statsOn = getSharedPreferences("lumen_dsu", MODE_PRIVATE).getBoolean("stats", org.lumen.stats.Device.statsDefault());
         first();
     }
 
@@ -174,11 +171,7 @@ public class InstallActivity extends Activity {
             try { Google.save(getFilesDir(), googleOn); } catch (Exception ignored) { /* shown anyway; asked again next time */ }
             showIntro();
         });
-        page.toggle("stats", R.string.stats_title, statsOn ? R.string.stats_sub_on : R.string.stats_sub_off, statsOn, 0, go.getId(), () -> {
-            statsOn = !statsOn;
-            getSharedPreferences("lumen_dsu", MODE_PRIVATE).edit().putBoolean("stats", statsOn).apply();
-            showIntro();
-        });
+        page.body(getString(R.string.stats_title) + ". " + getString(R.string.stats_what));
         page.buttons(go, page.button(R.string.btn_not_now, false, v -> finish()));
     }
 
@@ -279,13 +272,19 @@ public class InstallActivity extends Activity {
         else page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }
 
+    /** a projector with one half: nothing takes it back to the XGIMI system by itself */
+    private static boolean single() {
+        Profile here = Profile.of(SystemProperties.get("sys.lumen.dsu.model", ""));
+        return here != null && here.spare != null;
+    }
+
     private void whatHappens(boolean live) {
         page.body(getString(R.string.ready_body));
         String g = SystemProperties.get(Google.PLAN_PROP, "");
         LinearLayout c = Look.card(this);
         c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
                 Look.TEXT));
-        for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
+        for (int r : new int[] {R.string.what_1, single() ? R.string.what_2_single : R.string.what_2, R.string.what_3, R.string.what_dark})
             c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
                     Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
         page.add(c, page.full(0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
@@ -397,11 +396,18 @@ public class InstallActivity extends Activity {
     /** The install request: the consent to the copy (FwConsent.request), the plan id, then the request itself. */
     void startInstall() {
         SystemProperties.set(Engine.FW_CONSENT, FwConsent.request(planId, fwAllowedFor));
-        SystemProperties.set(Engine.STATS_CHOICE, statsOn ? "1" : "0");
+        SystemProperties.set(Engine.STATS_CHOICE, statisticsChoice());
+        news.tell(InstallNews.BEGUN); // now, while the network is there: the installed system may never have it
         SystemProperties.set(P + "confirm", planId);
         SystemProperties.set(P + "state", InstallLock.WRITING);
         SystemProperties.set(P + "request", "install");
         toWriteScreen();
+    }
+
+    /** What the user has said about the statistics in this Lumen OS Live, else in an older app, for the installed system. Empty: its own setup asks. */
+    private String statisticsChoice() {
+        if (StatisticsConsent.refused(this)) return "0";
+        return Boolean.TRUE.equals(StatisticsConsent.chosen(this)) ? "1" : SystemProperties.get(Choice.STATS_PROP, "");
     }
 
     void showProgress() {
@@ -432,27 +438,19 @@ public class InstallActivity extends Activity {
 
     void showDone() {
         screen(InstallLock.SCREEN_DONE, R.string.done_title);
-        page.body(getString(R.string.done_body));
+        news.tell(InstallNews.BEGUN, InstallNews.DONE);
+        page.body(getString(single() ? R.string.done_body_single : R.string.done_body));
         page.body(getString(R.string.what_dark));                       // after Restart: the wipe and the first start
         page.buttons(page.button(R.string.btn_restart, true, v -> restart()));
     }
 
-    /**
-     * Restart: the one statistics ping of Lumen OS Live (lumen-stats Ping.EVENT_LIVE_INSTALL, only with the switch of
-     * this screen on and "No contact with Lumen servers" off; the unit, never the serial), waited for at most
-     * PING_WAIT_MS, then the restart request. A ping that fails or hangs never holds the restart.
-     */
+    /** Restart: what the server has not heard yet once more, waited for at most PING_WAIT_MS, then the restart request. */
     void restart() {
         if (restarting) return;
         restarting = true;
-        final boolean on = statsOn;
         new Thread(() -> {
-            Thread ping = new Thread(() -> org.lumen.stats.StatsClient.sendEvent(getApplicationContext(),
-                    org.lumen.stats.Ping.EVENT_LIVE_INSTALL, org.lumen.stats.Device.release(), on), "lumen-live-ping");
-            ping.setDaemon(true);
-            ping.start();
             try {
-                ping.join(PING_WAIT_MS);
+                if (!news.heard()) news.tell(InstallNews.BEGUN, InstallNews.DONE).join(PING_WAIT_MS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }

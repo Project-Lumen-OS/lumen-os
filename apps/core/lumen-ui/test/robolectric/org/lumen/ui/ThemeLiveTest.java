@@ -79,6 +79,22 @@ public final class ThemeLiveTest {
         assertThat(drawn).hasSize(2);
     }
 
+    /** The frozen picture has the scrim in it, so the live one below begins at nothing. The alpha of the view stays with the window. */
+    @Test public void theScrimOfAWindowIsNeverDoubled() {
+        Activity a = Robolectric.setupActivity(Activity.class);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(a);
+        View scrim = new View(a);
+        scrim.setBackground(new android.graphics.drawable.ColorDrawable(0x80000000));
+        scrim.setAlpha(0f);
+        root.addView(scrim);
+        ThemeFade f = ThemeFade.follow(root, scrim, p -> { });
+        f.fade(0);
+        assertThat(scrim.getBackground().getAlpha()).isEqualTo(0);
+        f.unfreeze();
+        assertThat(scrim.getBackground().getAlpha()).isEqualTo(0x80);
+        assertThat(scrim.getAlpha()).isEqualTo(0f);
+    }
+
     @Test public void aScreenThatIsBuiltAnewKeepsTheFocus() {
         Activity a = Robolectric.setupActivity(Activity.class);
         LinearLayout before = rows(a), after = rows(a);

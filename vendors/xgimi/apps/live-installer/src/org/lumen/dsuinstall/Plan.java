@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwPlan;
 import org.lumen.fwcopy.FwSet;
 
@@ -25,6 +27,8 @@ public final class Plan {
     public Misc.Vab vab;
     public byte[] head;
     public LpPlan lp;
+    /** a projector with one half: everything about slot t is null then */
+    Spare spare;
     public String sourcePath;
     public long sourceBytes;
     public Avb.Footer footer;
@@ -82,6 +86,7 @@ public final class Plan {
 
     /** the id of everything the install goes by: another table, slot, image, file or choice is another plan */
     String planId() {
+        if (spare != null) return spare.id(this);
         StringBuilder b = new StringBuilder();
         b.append("v1\nmodel=").append(model).append("\nserial=").append(serial).append("\ns=").append(s).append("\nt=").append(t);
         b.append("\nbcab=").append(Bin.hex(bcab.raw));

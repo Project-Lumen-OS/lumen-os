@@ -24,7 +24,7 @@
     <string name="lumen_apps">Қолданбалар</string>
     <string name="lumen_ask_before_connecting">Қосылмас бұрын сұрау</string>
     <string name="lumen_aspect_ratio">Арақатынас</string>
-    <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмір (сервер тек оның хэшін сақтайды). IP мекенжайыңыз сақталмайды.</string>
+    <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмірден жасалған 4 таңбалы код, одан нөмірді қалпына келтіру мүмкін емес. IP мекенжайыңыз сақталмайды.</string>
     <string name="lumen_at_least_8_characters">Кемінде 8 таңба</string>
     <string name="lumen_audio_format">Дыбыс пішімі</string>
     <string name="lumen_auto">Автоматты</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Автоматты</string>
     <string name="lumen_auto_short">Авто</string>
     <string name="lumen_autofocus_now">Қазір автофокус</string>
+    <string name="lumen_autofocus_at_power_on">Қосқанда автофокус</string>
     <string name="lumen_af_in_progress">Автофокустау орындалуда</string>
     <string name="lumen_back">Артқа</string>
     <string name="lumen_backup_of_the_menus_and">Мәзір мен басты экранның сақтық көшірмесі</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Жабу</string>
     <string name="lumen_computer">компьютер</string>
     <string name="lumen_connection">Қосылым</string>
+    <string name="lumen_delete">Жою</string>
     <string name="lumen_gallery">Галерея</string>
     <string name="lumen_install">Орнату</string>
     <string name="lumen_not_now">Қазір емес</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Жоғары</string>
     <string name="lumen_high_2">Жоғары</string>
     <string name="lumen_hold_back_and_home_together">Индикатор жыпылықтағанша «Артқа» және «Басты бет» түймелерін 3 секунд басып тұрыңыз.</string>
+    <string name="lumen_hold_settings_and_menu_together">Индикатор жыпылықтағанша «Параметрлер» және «Мәзір» түймелерін бірге басып тұрыңыз.</string>
     <string name="lumen_home_screen">Басты экран</string>
     <string name="lumen_home_screen_2">Негізгі экран</string>
     <string name="lumen_home_screen_3">Басты экран</string>

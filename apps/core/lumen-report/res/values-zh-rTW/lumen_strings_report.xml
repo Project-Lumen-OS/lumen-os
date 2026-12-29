@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">永不傳送</string>
     <string name="lumen_report_exc_accounts">帳戶、電子郵件地址和電話號碼</string>
     <string name="lumen_report_exc_network">Wi-Fi 網路名稱、IP 和 MAC 位址</string>
-    <string name="lumen_report_exc_serial">序號：改用這台投影機的隨機 ID</string>
+    <string name="lumen_report_exc_serial">序號：改用這台投影機的隨機 ID。開啟統計時還會傳送 4 位代碼，無法由代碼還原序號</string>
     <string name="lumen_report_exc_apps">您自行安裝的應用程式記錄</string>
     <string name="lumen_report_exc_files">相片、檔案和密碼</string>
     <string name="lumen_report_footer">報告保留 30 天，只有 Lumen OS 開發者可以開啟。</string>

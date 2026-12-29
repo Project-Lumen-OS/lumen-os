@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
 
+import org.lumen.areas.Lp;
+
 /** What the installer writes, for the scripts of the images that read it: their tests are in release/ota/image/test. */
 public final class Written {
     private Written() {}

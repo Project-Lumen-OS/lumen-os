@@ -8,6 +8,11 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /** Every write: real -> write, sync, read back and compare; dry -> one WOULD line. The guard checks both first. */
 final class Writer {
     /** the device through which a new partition is read once more, by the new table */
@@ -94,6 +99,19 @@ final class Writer {
         });
     }
 
+    /** The first n bytes of a device as a file of the running system, for a projector with one half. */
+    void intoFile(String path, String from, long n, String wantSha) throws IOException, Engine.Failure {
+        g.allowFile(path);
+        if (!real) { l.line("WOULD: write " + Bin.mib(n) + " MiB to " + path); return; }
+        File to = d.file(path);
+        if (!to.getParentFile().isDirectory() && !to.getParentFile().mkdirs()) throw new Engine.Failure("system", "cannot create " + to.getParent(), true);
+        if (d.exists(path) && !to.delete()) throw new Engine.Failure("system", "cannot replace " + path, true);
+        try (Blk source = d.open(from, false); Blk file = new Blk.Raf(to.getPath(), true, n)) {
+            if (!stream(source, file, n).equals(wantSha)) throw new Engine.Failure("system", "the running image changed while copying", true);
+        }
+        l.line("written: " + path + " (" + Bin.mib(n) + " MiB)");
+    }
+
     private static void fits(String name, Sectors place, long n) throws Engine.Failure {
         if (n > place.bytes()) throw new Engine.Failure("plan", name + ": " + n + " bytes do not fit the planned " + place.bytes(), true);
     }
@@ -121,19 +139,23 @@ final class Writer {
     /** Copy n bytes to the device there; returns the sha256 of what was read. */
     String stream(Blk from, String to, long n) throws IOException, Engine.Failure {
         g.allow(to, 0, n);
+        try (Blk b = d.open(to, true)) {
+            return stream(from, b, n);
+        }
+    }
+
+    private String stream(Blk from, Blk to, long n) throws IOException {
         MessageDigest md = Bin.sha256();
         byte[] buf = new byte[PIECE];
-        try (Blk b = d.open(to, true)) {
-            for (long at = 0; at < n; ) {
-                int k = (int) Math.min(buf.length, n - at);
-                from.readFully(at, buf, 0, k);
-                md.update(buf, 0, k);
-                b.write(at, buf, 0, k);
-                at += k;
-                l.progress(at, n);
-            }
-            b.sync();
+        for (long at = 0; at < n; ) {
+            int k = (int) Math.min(buf.length, n - at);
+            from.readFully(at, buf, 0, k);
+            md.update(buf, 0, k);
+            to.write(at, buf, 0, k);
+            at += k;
+            l.progress(at, n);
         }
+        to.sync();
         return Bin.hex(md.digest());
     }
 

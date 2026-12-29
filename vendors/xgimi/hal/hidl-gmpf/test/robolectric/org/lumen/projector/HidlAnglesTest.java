@@ -208,6 +208,33 @@ public final class HidlAnglesTest extends GmpfSession {
         assertThat(OwedStore.calls(app).owed("angles_ak_paused")).isFalse();
     }
 
+    // ------------------------------------------------------------------ the autofocus
+    /** The T10 has a switch each for the start and for a move, and the smart autofocus of the others would write both. */
+    @Test public void theAutofocusOfTheT10HasTwoSwitches() throws Exception {
+        on(T10);
+        FeatureId[] rows = {FeatureId.FOCUS_ON_POWER, FeatureId.FOCUS_ON_MOVE};
+        String[] get = {"303", "588"}, set = {"302", "587"};
+        for (int i = 0; i < rows.length; i++) {
+            Vendor.keeps(set[i], get[i]);
+            Vendor.ANSWERS.put(get[i], 0);
+            assertThat(read().on(rows[i])).isFalse();
+            order();
+            assertThat(choose(rows[i], "on").kind).isEqualTo(ResultKind.DONE);
+            assertThat(order().get(0)).isEqualTo(set[i] + "(1)");
+            assertThat(read().on(rows[i])).isTrue();
+        }
+        Vendor.keepsNothing();
+        assertWithMessage("what the vendor does not keep is not done").that(choose(FeatureId.FOCUS_ON_POWER, "off").kind).isEqualTo(ResultKind.FAILED);
+    }
+
+    @Test public void aModelWithTheSmartAutofocusIsNotAskedForThem() throws Exception {
+        for (String m : new String[] {Z9X, RS_20}) {
+            on(m);
+            read();
+            for (String c : order()) assertWithMessage(m).that(c.startsWith("303(") || c.startsWith("588(")).isFalse();
+        }
+    }
+
     // ------------------------------------------------------------------ the fans
     /** The vendor keeps the switch itself, so a start of the app and a new vendor process bring no write. */
     @Test public void highAltitudeIsWrittenByThePressAlone() throws Exception {

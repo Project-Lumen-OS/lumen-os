@@ -1,0 +1,27 @@
+Lumen Speech (org.lumen.speech), the speech recognition of Lumen OS. Our own code is under the licence of this
+repository. The recogniser and the languages are the work of others, and nothing of them was changed.
+
+In the package, lib/<abi>/libsherpa_onnx_jni.so
+-----------------------------------------------
+sherpa-onnx 2.0.4, Copyright (c) Xiaomi Corporation and the authors of k2-fsa, Apache License 2.0 (Apache-2.0.txt)
+        https://github.com/k2-fsa/sherpa-onnx
+        As its makers have compiled it, with ONNX Runtime inside and under another file name:
+        https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-android-static-link-onnxruntime.tar.bz2
+        sha256 f2959b88ede92654116c19da10b0acc25022bbe399c289c257e080be3b15d77b
+ONNX Runtime 1.28.2, Copyright (c) Microsoft Corporation, MIT (MIT-onnxruntime.txt). What it is made of itself
+        has its licences in https://github.com/microsoft/onnxruntime/blob/v1.28.2/ThirdPartyNotices.txt
+kaldi-native-fbank, kaldi-native-io, kaldi-decoder, kaldi-hmm-gmm, kaldifst, OpenFst, simple-sentencepiece,
+        Apache License 2.0 (Apache-2.0.txt), from https://github.com/csukuangfj, https://github.com/k2-fsa and
+        https://github.com/pkufool
+Eigen 5.0.1, Mozilla Public License 2.0 (MPL-2.0-eigen.txt), its source: https://gitlab.com/libeigen/eigen
+KISS FFT, Copyright (c) 2003-2010 Mark Borgerding, BSD 3-Clause (BSD-3-Clause-kissfft.txt)
+hclust-cpp, Copyright 2011 Daniel Muellner, 2018 Christoph Dalitz, BSD 2-Clause (BSD-2-Clause-hclust.txt)
+JSON for Modern C++, Copyright (c) 2013-2025 Niels Lohmann, MIT (MIT-nlohmann-json.txt)
+utf8proc, Copyright (c) Steven G. Johnson and others, MIT (MIT-utf8proc.txt)
+
+Not in the package: the languages, which the projector downloads when the user asks for one
+------------------------------------------------------------------------------------------
+Russian: Vosk Small Russian Model Streaming, Alpha Cephei, Apache License 2.0
+        https://huggingface.co/alphacep/vosk-model-small-streaming-ru, commit e18123ee13f694036a1eea82eb43f9895387cb59
+English: streaming zipformer for LibriSpeech, icefall, Apache License 2.0
+        https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26, commit 672fbf1b30579d6585301139bb363f42a0ad4a24

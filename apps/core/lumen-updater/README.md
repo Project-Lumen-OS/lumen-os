@@ -3,7 +3,7 @@
 `org.lumen.updater` ("Lumen OS update", the TvSettings About entry through `android.settings.SYSTEM_UPDATE_SETTINGS`)
 is one app on every model. This module holds all of it: the signed channel manifests (Channels, Trust, Checker,
 CheckJob), the download and its checks (DownloadJob, PackageDownload over the shared apps/core/lumen-download, Http), the checks before an install (Preflight), the two ways an
-update is installed (InstallWay: ViaUpdateEngine, ViaRecovery), the update screen (UpdaterActivity: what a press does, UpdateScreens: what stands on it in each state, UpdatePage, UpdateSide, Ui; its QR codes come from apps/core/lumen-qr), the
+update is installed (InstallWay: ViaUpdateEngine, ViaAreas), the update screen (UpdaterActivity: what a press does, UpdateScreens: what stands on it in each state, UpdatePage, UpdateSide, Ui; its QR codes come from apps/core/lumen-qr), the
 result after the restart (BootReceiver, Outcome), the statistics adapter (Stats over lumen-stats), the strings in 18 languages.
 
 A model is data. Its recipe (`devices/<codename>/app/*.layers`) adds the module and one small layer with three files:
@@ -32,10 +32,10 @@ not work.
 | `channels` | `ChannelRule.FIXED` (image URL else a default, one fixed beta file beside one stable file) or `PAIR` (the image's own URL, update-&lt;device&gt;-nogms / -test pair beside it) |
 | `defaultManifest`, `beta`, `fallbackFile` | the FIXED rule's data |
 | `guide` | install guide folder; null = the image's `ro.lumen.ota.guide` or the install overview (`docs/install/`) |
-| `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path) or `CACHE` (/cache/lumen_ota for the recovery) |
-| `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `RECOVERY` (whole package after a restart) |
+| `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path, and the root side of an image the package) |
+| `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `AREAS` (a projector with one half: the image writes the system that does not run, [lumen-areas](../lumen-areas/README.md)) |
 | `checks` | `InstallChecks`: the ordered checks before an install |
-| `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs |
+| `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs. "Restart and reinstall" is there only where the maker's system finds the request (`LiveNext.offered`): not on a projector with one half |
 | `hideWithoutDevice` | without a wire id the update screen and its TvSettings row are hidden |
 | `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (`vabc = 'yes'` in the table `[ota]` of the model); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
 
@@ -45,21 +45,21 @@ not work.
 |---|---|---|
 | `LUMEN_GATE` | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | release/ota/image/lumen_ota.sh |
 | `WITHOUT_PROBE` | VBMETA, PENDING, THERMAL, ENGINE | the same gate (Z9X) |
-| `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | nothing yet: no image of the Play 6 says whether its recovery trusts the certificate |
+| `AREAS` | GATE_PROBE, SLOT_STATE, POWER, THERMAL | the same gate, whose slots are the two areas there |
 
 ## The models
 
 | | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 line G0111/G0100/H0061/H0062/H0063 |
 |---|---|---|---|---|
 | target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
-| manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
+| manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid) | apps/updater |
 | props | ro.lumen | ro.lumen | ro.lumen | ro.lumen |
-| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063), and every RS model (RS30, RS 20, T10: devices/<code>/model.toml [ota] wire_id): the registry installer_id |
-| versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
-| channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
-| install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |
-| checks | WITHOUT_PROBE | LUMEN_GATE | RECOVERY | LUMEN_GATE |
-| DSU hand-over | no | yes | no | yes |
+| wire id | z9x | ro.lumen.ota.device = hb | ro.lumen.ota.device = play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063), and every RS model (RS30, RS 20, T10: devices/<code>/model.toml [ota] wire_id): the registry installer_id |
+| versions | LEGACY | O1 | O1 | O1 (ro.lumen.version_code) |
+| channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | PAIR: play6/update-play6-nogms.json + update-play6-test.json. update-play6.json stays as it is: the updaters up to 1.0.10 read it and cannot install anything | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
+| install | UPDATE_ENGINE | UPDATE_ENGINE | AREAS | UPDATE_ENGINE |
+| checks | WITHOUT_PROBE | LUMEN_GATE | AREAS | LUMEN_GATE |
+| DSU hand-over | no | yes | yes | yes |
 | OTA certificate | {keys} ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
 | signing | Z9X platform key | HB platform key | Play 6 platform key | the model's platform key |
 | snapshots (STORAGE) | not checked (WITHOUT_PROBE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax and the 19 RS ids |
@@ -117,9 +117,8 @@ earlier builds (shown as Off, no check by itself, the next press goes to Notify 
   source). Stock installs its downloaded update at power off and holds its notices while a film plays. The package's
   sha256 goes into the log line `auto install (Install automatically, idle window): Lumen OS <version> sha256 <hash>`
   and into the notification, and becomes the confirmed package of that install; a newer build found by the install's
-  last check waits for the next idle window. Only update_engine installs alone (the other slot, in the background; the
-  new version starts at the user's next restart, the updater never restarts by itself); a recovery install restarts at
-  once and always waits for the user (`AutoMode.installsAlone`). The last copy of such an install (`Finish`, seconds of
+  last check waits for the next idle window. Either way of an install writes the system that does not run in the
+  background; the new version starts at the user's next restart, the updater never restarts by itself. The last copy of such an install (`Finish`, seconds of
   a full-screen notice) waits for the same window.
 
 Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (the jobs, the idle window, the last copy).

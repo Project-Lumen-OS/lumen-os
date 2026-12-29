@@ -48,8 +48,8 @@ abstract class FetchInputsTask : StoreTask() {
     @TaskAction
     fun fetch() {
         val store = store()
-        // Somebody who names nothing gets everything that is given out, but for the sources of LumenAirPlay, which its own build brings. What a task or a person names has to come.
-        val (files, own) = lock().select(names.get()).filter { names.get().isNotEmpty() || !it.forAirPlay }.partition { names.get().isNotEmpty() || store.reachable(it) }
+        // Somebody who names nothing gets everything that is given out, but for what only LumenAirPlay and LumenSpeech are made of, which their own builds bring. What a task or a person names has to come.
+        val (files, own) = lock().select(names.get()).filter { names.get().isNotEmpty() || !it.forStore }.partition { names.get().isNotEmpty() || store.reachable(it) }
         ready.get().delete() // whatever comes now, the answer of an earlier build does not outlive it
         store.fetch(files)
         ready.get().apply { parentFile.mkdirs() }.writeText("name\tpath\n" + files.joinToString("") { "${it.name}\t${store.place(it)}\n" })

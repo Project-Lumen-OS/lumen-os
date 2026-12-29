@@ -37,6 +37,7 @@
     <string name="search_clear">消去</string>
     <string name="search_no_results">見つかりませんでした。別の言葉を試すか、下のアプリで検索してください。</string>
     <string name="voice_listening">聞いています…</string>
+    <string name="voice_thinking">少々お待ちください…</string>
     <string name="voice_nothing_heard">聞き取れませんでした。マイクボタンを押したまま話してください。</string>
     <string name="voice_unavailable">音声検索は利用できません。入力してください</string>
     <string name="voice_unavailable_hint">検索語を入力してください。最近、音声検索が利用できませんでした。</string>
@@ -45,6 +46,7 @@
     <string name="kb_get_app">キーボードを入手: %1$s</string>
     <string name="kb_no_store">キーボード アプリを USB メモリからインストールしてください: アプリ &gt; USB からインストール。</string>
     <string name="voice_none">音声検索には音声認識アプリが必要です。検索語を入力してください。</string>
+    <string name="voice_get">音声で検索するには、Lumen Store から Lumen Speech をインストールしてください。文字でも検索できます。</string>
     <string name="cz_hidden_apps">非表示のアプリ</string>
     <string name="cz_continue">ホームの「視聴を続ける」</string>
     <string name="safe_mode_title">Lumen Home で問題が発生しました</string>

@@ -57,7 +57,6 @@ import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
-import org.lumen.stats.StatsJob;
 import org.lumen.voice.Assistant;
 import org.lumen.xgimi.audio.PathSwitch;
 import org.lumen.xgimi.phone.PhoneRemote;
@@ -250,7 +249,7 @@ public final class Play6Modules implements ProjectorModules {
     @Override public void bootHeard(Context c) { VendorStart.run(c); }
 
     /** What Android needs after a boot runs behind the gate. */
-    @Override public void bootCompleted(Context c) { StatsJob.schedule(c); }
+    @Override public void bootCompleted(Context c) {}
 
     @Override public void screenOff(Context c) { Play6Sleep.onScreenOff(c.getApplicationContext()); }
 

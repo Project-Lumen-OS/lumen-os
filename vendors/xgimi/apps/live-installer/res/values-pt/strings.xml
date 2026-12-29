@@ -23,6 +23,7 @@
     <string name="ready_google_off">Serviços do Google: não</string>
     <string name="what_1">Tudo no projetor é apagado uma vez. Apps, contas, configurações e arquivos são removidos.</string>
     <string name="what_2">Seu sistema XGIMI fica no lugar dele. Se algum dia o Lumen OS não iniciar, o projetor volta para ele sozinho.</string>
+    <string name="what_2_single">Seu sistema XGIMI fica no lugar dele. Se o Lumen OS não conseguir iniciar, só o pendrive de recuperação da XGIMI para este modelo traz o sistema XGIMI de volta.</string>
     <string name="what_3">Mantenha o projetor ligado na tomada até o Lumen OS iniciar. Tenha por perto o pendrive de recuperação da XGIMI para este modelo.</string>
     <string name="what_dark">Durante a instalação, o projetor reinicia várias vezes e pode ficar escuro e silencioso por alguns minutos. Não o desligue.</string>
     <string name="blocked_title">Não é possível instalar o Lumen OS agora</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Removendo o Lumen OS Live</string>
     <string name="done_title">O Lumen OS está instalado</string>
     <string name="done_body">Aperte “Reiniciar”. O projetor limpa a memória uma vez, o que leva alguns minutos. Depois o Lumen OS inicia com a configuração inicial. Se o Lumen OS não iniciar, o projetor volta sozinho para o sistema XGIMI depois de algumas tentativas. Se a imagem ficar escura por mais de 15 minutos, tire o projetor da tomada, ligue-o de novo na tomada e acione-o com um toque curto.</string>
+    <string name="done_body_single">Aperte “Reiniciar”. O projetor limpa a memória uma vez, o que leva alguns minutos. Depois o Lumen OS inicia com a configuração inicial. Se o Lumen OS não conseguir iniciar, só o pendrive de recuperação da XGIMI para este modelo traz o sistema XGIMI de volta. Se a imagem ficar escura por mais de 15 minutos, tire o projetor da tomada, ligue-o de novo na tomada e acione-o com um toque curto.</string>
     <string name="failed_title">A instalação parou</string>
     <string name="failed_safe">Seu sistema XGIMI não mudou e inicia como sempre. Você pode tentar de novo.</string>
     <string name="failed_unsafe">Algo deu errado depois da troca para o Lumen OS. Não reinicie ainda. Tire uma foto desta tela com o código de ajuda e peça ajuda. O pendrive de recuperação da XGIMI para este modelo pode trazer o sistema XGIMI de volta.</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">O que acontece</string>
     <string name="about_what_1">O Lumen OS é gravado ao lado do seu sistema XGIMI. O sistema XGIMI em si não é alterado.</string>
     <string name="about_what_3">Se o Lumen OS não conseguir iniciar, o projetor volta sozinho para o sistema XGIMI.</string>
+    <string name="about_what_3_single">Se o Lumen OS não conseguir iniciar, só o pendrive de recuperação da XGIMI para este modelo traz o sistema XGIMI de volta.</string>
     <string name="about_back_title">Como voltar</string>
     <string name="about_back_1">No Lumen OS Live, basta reiniciar o projetor. Ele volta para o sistema XGIMI.</string>
     <string name="about_lic_lumen">Lumen OS e este app: PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) e LineageOS: Apache License 2.0 e outras licenças de código aberto.</string>
     <string name="about_lic_google">Os serviços do Google vêm do projeto MindTheGapps. Eles pertencem ao Google e seguem os termos do Google.</string>
     <string name="about_project_2">Novidades e ajuda: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">O modelo, a versão do Lumen OS e um código de 4 caracteres feito a partir do número de série, que não permite descobrir o número. Uma única vez, ao reiniciar depois da instalação.</string>
-    <string name="stats_sub_off">Nada é enviado, nem depois da instalação. Você pode mudar isso aqui antes da instalação.</string>
+    <string name="stats_what">O modelo, a versão do Lumen OS e um código de 4 caracteres feito a partir do número de série, que não permite descobrir o número. O envio é feito duas vezes, no início e no fim da instalação. Assim vemos em quais projetores o Lumen OS é usado e o que consertar primeiro.</string>
 </resources>

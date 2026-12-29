@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Ext4;
+
 /**
  * One static per-slot partition of the stock as the check saw it (boot, dtbo, mboot, tvconfig, tvservice, bootdata,
  * the boot-chain and vendor copies), read only: size, sha256, the first 4 KiB, the format of its bytes and the stock

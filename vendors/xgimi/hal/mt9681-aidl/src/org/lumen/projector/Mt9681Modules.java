@@ -83,7 +83,6 @@ import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
-import org.lumen.stats.StatsJob;
 import org.lumen.voice.Assistant;
 import org.lumen.wallcolor.WallColor;
 import org.lumen.xgimi.audio.PathSwitch;
@@ -211,7 +210,6 @@ public final class Mt9681Modules implements ProjectorModules {
     }
 
     @Override public void bootCompleted(Context c) {
-        ModuleStep.run("statistics", () -> StatsJob.schedule(c));             // where no updater does it
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));

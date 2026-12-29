@@ -1,10 +1,10 @@
 # The pieces of the image for updates, for the first start and for the files of the manufacturer
 
 The recipes of the images place these files as they are (`image-plan/layer/parts/update_client.tsv` and the recipe of the
-line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for the two exceptions that the head of
+line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for the three exceptions that the head of
 `lumen_ota.sh` names.
 
-## 1. Every projector with two system halves
+## 1. Every projector that takes updates
 
 | Source (`release/ota/image/`) | Image path | Why |
 |---|---|---|
@@ -13,6 +13,7 @@ line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for
 | the model's `ota_gate.conf` | `system/etc/lumen/ota_gate.conf` | what differs between the models: the way to the boot HAL, the services that must run, the limits, the last step |
 | `lumen_escape.rc`, `lumen_escape.sh` | `system/etc/init/lumen_escape.rc`, `system/etc/lumen/lumen_escape.sh` | the watch over a start that never completes |
 | `lumen_update_verifier.rc` | `system/etc/init/update_verifier.rc` | **replaces** the base member (same service name; stock behaviour on normal boots) |
+| `lumen_areas.rc` | `system/etc/init/lumen_areas.rc` | only a projector with one half: the count of the starts at init, and the root side of an update |
 | `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | POST_NOTIFICATIONS pre-grant |
 
 The Z9X alone has the boot rescue before the gate: `lumen_rescue.rc` and `lumen_rescue.sh` (three failed starts in a row,
@@ -20,12 +21,18 @@ then fastbootd; `ro.lumen.rescue=0` turns it off).
 
 What ends a start that never completes (8 starts of system_server, or 15 minutes awake):
 
-1. An update: the gate goes back to the other half after 4 starts of system_server or 8 minutes, and at the 4th attempt.
+1. An update: the gate goes back to the other half after 4 starts of system_server or of zygote or 8 minutes, and at the 4th attempt. Zygote is counted because
+   system_server counts its starts itself, and one that dies before its code runs, as with a broken `services.jar`, never does.
 2. The first start after an install for good: back to the stock system in the other half, on erased data. Only while this half
    has never completed a start and the other one is proven to hold the stock system that the installer left there.
 3. No proven way back: `last=` of `ota_gate.conf`. `fastbootd` on the HB. `restart` on the others: at most three restarts in a
    row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
 4. Lumen OS Live: a restart, which is the stock system.
+
+**One half** (`hal=areas`, the Play 6). There is no slot and no boot HAL, and the boot loader counts nothing. Two areas stand in for the halves, and the partition table of super for
+the HAL: which one starts is what its first table names, and the second table keeps the one before ([lumen-areas](../../../apps/core/lumen-areas/README.md)). So `lumen_ota.sh early` counts the starts of a new
+version at `init`, in one sector of misc, and puts the one before back at the 4th. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
+(`devices/g0058/image/ota_gate.conf`), because init can stand still before it says `pending`, and without a way back it leaves the start alone. The state files of the gate lie in `/data/misc/lumen_ota`, because such a system has no `/metadata`.
 
 `ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the
 halves in misc, and the boot rescue (`test/kotlin/org/lumen/ota/start`).
@@ -149,6 +156,7 @@ Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the fil
 |---|---|---|
 | `sys.lumen.ota` | `none`, `pending`, `marked`, `merging`, `unhealthy`, `rollback`, `rolledback` | `pending` = this boot runs an unverified update slot: **never do a boot-dark power-off while pending** (a boot loop must look like a boot loop, so the gate can roll back). `unhealthy` (new in 1.0.1) = the update slot runs and cannot (or need not) roll back any more, but a health check failed or the boot HAL refused the mark; never a reboot |
 | `sys.lumen.ota.why` | short text (<= 90 chars) | why `unhealthy`, or why a rollback was not possible (`no rollback: ...`); empty otherwise. For the updater to show next to `unhealthy` |
+| `ro.lumen.restart_word` | `shell` on the Play 6, else not there | the word that the reason of a restart begins with there, `reboot,shell,lumen-ota`: its boot loader switches the projector off after a reason that it does not know. Apps restart through `Reboot` of [lumen-system](../../../apps/core/lumen-system/README.md) |
 | reboot reasons | `reboot,lumen-ota` (updater), `reboot,lumen-ota-rollback`, `reboot,lumen-ota-stuck` (gate: 8 min without boot_completed and no rollback possible), `reboot,fastboot` (boot rescue) | attended reboots: no boot-dark power-off |
 | `sys.lumen.ota.busy` | `1` while the updater downloads/installs, else `0` (best effort `SystemProperties.set`) | do not enter STR / real power-off while `1`; the updater also holds a partial wake lock while `update_engine` writes |
 | broadcast `org.lumen.updater.action.OTA_STATE` | extras `busy` (boolean), `state` (string: idle, downloading, installing, ready, error) | sent to holders of the signature permission `org.lumen.updater.permission.OTA_STATE` |

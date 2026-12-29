@@ -24,7 +24,7 @@
     <string name="lumen_apps">Applis</string>
     <string name="lumen_ask_before_connecting">Demander avant la connexion</string>
     <string name="lumen_aspect_ratio">Format d\'image</string>
-    <string name="lumen_at_every_start_and_once">À chaque démarrage et une fois par jour : modèle, version, build, informations de mise à jour, pays, un numéro d\'installation aléatoire et le numéro de série (le serveur n\'en garde que le hachage). Votre adresse IP n\'est pas conservée.</string>
+    <string name="lumen_at_every_start_and_once">À chaque démarrage et une fois par jour : modèle, version, build, informations de mise à jour, pays, un numéro d\'installation aléatoire et un code de 4 caractères tiré du numéro de série, qui ne permet pas de le retrouver. Votre adresse IP n\'est pas conservée.</string>
     <string name="lumen_at_least_8_characters">Au moins 8 caractères</string>
     <string name="lumen_audio_format">Format audio</string>
     <string name="lumen_auto">Automatique</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Automatique</string>
     <string name="lumen_auto_short">Auto</string>
     <string name="lumen_autofocus_now">Mise au point maintenant</string>
+    <string name="lumen_autofocus_at_power_on">Mise au point auto à l’allumage</string>
     <string name="lumen_af_in_progress">Mise au point automatique en cours</string>
     <string name="lumen_back">Retour</string>
     <string name="lumen_backup_of_the_menus_and">Sauvegarde des menus et de l\'accueil</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Fermer</string>
     <string name="lumen_computer">ordinateur</string>
     <string name="lumen_connection">Connexion</string>
+    <string name="lumen_delete">Supprimer</string>
     <string name="lumen_gallery">Galerie</string>
     <string name="lumen_install">Installer</string>
     <string name="lumen_not_now">Pas maintenant</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Élevé</string>
     <string name="lumen_high_2">Élevé</string>
     <string name="lumen_hold_back_and_home_together">Maintenez Retour et Accueil ensemble pendant 3 secondes, jusqu’à ce que le voyant clignote.</string>
+    <string name="lumen_hold_settings_and_menu_together">Maintenez Paramètres et Menu ensemble jusqu’à ce que le voyant clignote.</string>
     <string name="lumen_home_screen">Écran d\'accueil</string>
     <string name="lumen_home_screen_2">Écran d\'accueil</string>
     <string name="lumen_home_screen_3">Écran d’accueil</string>

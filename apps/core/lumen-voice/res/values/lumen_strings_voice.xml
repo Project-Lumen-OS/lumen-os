@@ -19,6 +19,11 @@
     <string name="lumen_voice_previous">Previous</string>
     <string name="lumen_voice_focus">Focusing</string>
     <string name="lumen_voice_keystone">Correcting the picture</string>
+    <string name="lumen_voice_nothing_plays">Nothing is playing</string>
+    <string name="lumen_voice_not_now">This is not possible now</string>
+    <string name="lumen_voice_not_here">This projector does not have that</string>
+    <string name="lumen_voice_eye_menu">Eye protection is turned off only in the menu</string>
+    <string name="lumen_voice_examples">Try “louder”, “pause”, “movie mode”, “skip forward one minute” or “turn off in 30 minutes”</string>
     <string name="lumen_voice_hold_hint">Hold the mic button and speak</string>
     <string name="lumen_voice_key_off">Device voice</string>
     <string name="lumen_voice_key_on">Gemini</string>

@@ -11,11 +11,13 @@ final class Models {
         switch (code == null ? "" : code.trim()) {
             case "G0058": return "dragon_healthy";
             case "G0063": return "g0063";
+            case "G0066": return "dragon_healthy";
             case "G0067": return "g0067";
             case "G0070": return "g0070";
             case "G0077": return "g0077";
             case "G0078": return "g0078";
             case "G0079": return "g0079";
+            case "G0080": return "dragon_healthy";
             case "G0082": return "horse_popular";
             case "G0086": return "g0086";
             case "G0087": return "g0087";

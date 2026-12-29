@@ -1,0 +1,8 @@
+# PIT mutants of Lumen Speech that no test can kill: the mutated code gives the same result for every input the code
+# can get. One row per mutant: class, method, line, bytecode index and description as
+# build/gradle/speech/reports/pitest/mutations.xml names them, then the proof. pitCheck holds the list to the report.
+class	method	line	index	description	reason
+Packs	bring	67	33	changed conditional boundary	only a disk whose free room is the needed one to the byte would tell the two apart, and both answers are right there
+Packs	mark	137	27	removed call to java/io/FileDescriptor::sync	it is for a power cut between the write and the disk, which a test on a computer cannot play
+Packs	sha256	154	27	changed conditional boundary	a read into a buffer that is not empty never gives 0 bytes, so n > 0 and n >= 0 are the same
+Vocabulary	varint	50	13	changed conditional boundary	shift is a multiple of 7 and so never 64: shift < 64 and shift <= 64 are the same

@@ -52,7 +52,7 @@ public final class VendorGuardTest {
     /** A model with every row of the family. Its firmware has every call but the flag of the shift page at its old number. */
     private static final String MODEL = "H0062";
     private static final String MODES = "picture.mode\tai\t10\npicture.mode\tmovie\t1\npicture.mode\tsport\t9\npicture.mode\tgame\t4\n";
-    private static final List<String> ROWS = List.of("zoom.move", "settings.high_altitude", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
+    private static final List<String> ROWS = List.of("zoom.move", "focus.on_power", "settings.high_altitude", "settings.quiet", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
             "picture.db_page.subtitle_bottom", "picture.db_page.reset", "keystone.color_uniformity", "picture.anti_rbe_mode");
     private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore", "keystone.fit_now");
     private static final List<String> TRAITS = List.of("dolby_modes", "pan_tilt", "halt_stop");

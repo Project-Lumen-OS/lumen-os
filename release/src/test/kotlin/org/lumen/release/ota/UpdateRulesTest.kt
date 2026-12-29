@@ -17,11 +17,11 @@ class UpdateRulesTest {
 
     @Test fun `every model with updates has its rules`() {
         val checkout = SmallCheckout(dir, "g0111")
-        val models = checkout.models.built.filter { it.engine == org.lumen.models.OtaEngine.UPDATE_ENGINE }
+        val models = checkout.models.built.filter { it.engine != org.lumen.models.OtaEngine.NONE }
         assertThat(models.size).isAtLeast(26)
         for (model in models) {
             val rules = UpdateRules(checkout.root, checkout.facts(model.id, "9.0.0-beta1") as ReleaseFacts.Updates)
-            assertThat(rules.group.name).doesNotContainMatch("_[ab]$")
+            if (!rules.facts.areas) assertThat(rules.group.name).doesNotContainMatch("_[ab]$")
             assertThat(rules.packageName(null)).matches("lumen-os-(${rules.facts.wire}-)?9\\.0\\.0-beta1-nogms-full-ota\\.zip")
             assertThat(rules.packageName(ReleaseVersion.read("1.0.0"))).endsWith("9.0.0-beta1-nogms-from-1.0.0-ota.zip")
             // The word is the wire id of the updater: another model refuses the package by it.

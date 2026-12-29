@@ -1,0 +1,1 @@
+- Screen mirroring (Miracast) on every projector: the sound of the phone is heard on projectors whose sound chip works with a large buffer, such as the Z9X HB. Before, the picture came and the sound never started, because the receiver dropped it while the speaker still waited for more. Checked by tests, not yet on a projector.

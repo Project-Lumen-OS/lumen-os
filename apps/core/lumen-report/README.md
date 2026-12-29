@@ -109,7 +109,9 @@ buffer of the system and image apps only, the DropBox records of those incidents
 Every line passes `Scrubber`: e-mail, IP and MAC addresses, Wi-Fi names (also the saved ones and URL-encoded),
 names of paired, connected and found devices, the projector's own name, account and user names, phone numbers, serials and device ids
 (android_id, gsf_id, gaia_id), tokens, passwords, cookies, mDNS host names. The install id of reports is random
-(not the serial, not the statistics id).
+(not the serial, not the statistics id). While the statistics are on, a report of either kind also says the unit of the projector (`ReportSender.unit`, 4 hex
+digits of a slow hash of the serial, [UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)), so the server can count the projector that it hears only by its
+reports. With the switch off, or on a projector whose model code is not known, it is left out.
 
 A name goes as a whole or not at all. It may hold blanks, commas, quotes and brackets, so a value behind the key of a name ends only where the next key
 begins (`Scrubber.nameEnd`, and `name_end` in the script, which would else cut a name in half before the app sees it). The names that the system has
@@ -254,7 +256,7 @@ image at another server, which has to speak this:
 | `X-Lumen-Install` | the random id for reports, 16 to 64 hex digits |
 | `X-Lumen-Version`, `X-Lumen-Model` | the version, and the model code in lower case, `unknown` for none |
 | `X-Lumen-Kind` | `manual`, `crash`, `anr`, `boot` or `dump`. `test` is checked and not kept |
-| `X-Lumen-Unit` | of a dump only: the unit ([UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)) |
+| `X-Lumen-Unit` | the unit ([UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)): of a dump, and of a report while the statistics are on. It is for the count of the projectors and is not kept with the report |
 | `X-Lumen-Upload`, `X-Lumen-Offset`, `X-Lumen-Total`, `X-Lumen-Sha256` | of a part: the upload (32 hex digits), where the part begins, the size and the digest of the whole zip |
 
 It refuses with `400` a header or a part that does not fit, `411` no length, `413` too big, `415` no zip, `429` too many (6 an hour and 20 a day from one address, 10 a day

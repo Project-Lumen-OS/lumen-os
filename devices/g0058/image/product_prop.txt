@@ -2,7 +2,18 @@
 # system/product/etc/build.prop, which init reads last, so they win over the base and the vendor. props.tsv adds the
 # version and what every model has, and what adb may do is written by the policy (image-plan/policy).
 ro.lumen.device=play6
-ro.lumen.models=G0058
+ro.lumen.models=G0058 G0066 G0080
+
+# ---- updates over the air: the boot gate (release/ota/image/lumen_ota.sh with ota_gate.conf), the name of this projector in a
+# manifest and the channel. The new version goes to super or into a file on the partition that the last line names, wherever
+# the running one does not lie (apps/core/lumen-areas, the same word as [ota] spare in model.toml)
+ro.lumen.ota.gate=1
+ro.lumen.ota.device=play6
+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-nogms.json
+ro.lumen.ota.spare=cache
+# The reason of a restart has to begin with this word, or the projector switches off (README.md, "A restart")
+ro.lumen.restart_word=shell
+
 # GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
 # implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
 # with a libGLES_*.so wildcard, Android 14 only tries libGLES_<ro.hardware.egl> and libGLES_<board>
@@ -29,6 +40,10 @@ ro.build.characteristics=tv
 # background dexopt (idle + AC): one thread on the vendor's background CPU (cpuset background = 3)
 dalvik.vm.background-dex2oat-threads=1
 dalvik.vm.background-dex2oat-cpu-set=3
+# SurfaceFlinger prepares 99 shaders before it shows its first picture, 8 s on this GPU. The picture of the start came
+# that much later, and the system waited 3.4 s for its display. Without it a start is ready 4 s earlier (29.9 s, then 26.2
+# and 25.8): the pictures of Lumen OS need ten of these shaders, each made when the first one asks for it (2026-12-29)
+service.sf.prime_shader_cache=0
 # vendor debug logging below INFO (gmpf_main writes about 50 lines a second): the one list of every XGIMI image,
 # vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
 # stay at their default: they are the only vendor traces of the power state.

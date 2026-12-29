@@ -11,6 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /**
  * A fake projector over plain files under one temp dir, for the host tests:
  * dev/block/by-name/* are files, super is a (sparse) file, device-mapper devices are views over super extents
@@ -311,6 +316,27 @@ final class FakeDevice implements Device {
     long workFree = 7L << 30;
 
     @Override public long workFree() { return workFree; }
+
+    /** the free bytes of a file system that the running system has mounted */
+    final Map<String, Long> free = new HashMap<>();
+
+    @Override public long free(String mountPoint) { return free.getOrDefault(mountPoint, 0L); }
+
+    /** what the disk holds of a mounted file system once it is held (OneHalf) */
+    interface Held { void toDisk() throws IOException; }
+
+    final Map<String, Held> held = new HashMap<>();
+    /** the mounts whose writers wait */
+    final java.util.Set<String> waiting = new java.util.HashSet<>();
+
+    @Override public void hold(String mountPoint, boolean on) throws IOException {
+        events.add((on ? "hold " : "let go ") + mountPoint);
+        if (!on) { waiting.remove(mountPoint); return; }
+        waiting.add(mountPoint);
+        held.get(mountPoint).toDisk();
+    }
+
+    @Override public void forget(String device) { events.add("forget " + device); }
 
     @Override public Result gsiTool(String... args) {
         gsiCalls.add(String.join(" ", args));

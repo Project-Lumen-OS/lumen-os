@@ -165,8 +165,8 @@ public final class MenuSpec {
                             FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_CURTAIN),
                     group("more", FeatureId.KEYSTONE_RESTORE, FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V)),
             section(FOCUS,
-                    group(null, FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART,
-                            FeatureId.FOCUS_GUIDE)),
+                    group(null, FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_ON_POWER,
+                            FeatureId.FOCUS_ON_MOVE, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE)),
             section(LAMP, group(null, FeatureId.LAMP, FeatureId.BOOST)),
             section(PICTURE,                    // stock image page: the iris under the light level, then the mode
                     group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
@@ -244,7 +244,8 @@ public final class MenuSpec {
      */
     private static final Map<String, Set<FeatureId>> ALSO_IN = Map.of(
             PICTURE, EnumSet.of(FeatureId.LAMP, FeatureId.PICTURE_HDR_MAPPING),
-            KEYSTONE, EnumSet.of(FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE,
+            KEYSTONE, EnumSet.of(FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_ON_POWER,
+                    FeatureId.FOCUS_ON_MOVE, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE,
                     FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR));
     /**
      * Sections whose rows a profile may move onto another section's page (auto and manual
@@ -308,7 +309,7 @@ public final class MenuSpec {
             page(FeatureId.SETTINGS_POWER_ON_OFF, group(null, FeatureId.POWER_ON_MUSIC,
                     FeatureId.POWER_ON_AC)),
             page(FeatureId.SETTINGS_ADVANCED, group(null, FeatureId.SETTINGS_POWER_ON_OFF,
-                    FeatureId.SETTINGS_HIGH_ALTITUDE)));
+                    FeatureId.SETTINGS_HIGH_ALTITUDE, FeatureId.SETTINGS_QUIET)));
 
     /** The page and the section that list a row, the first one where two do. */
     private static final Map<FeatureId, FeatureId> PAGE_OF = byRow(PAGES);

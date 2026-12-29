@@ -28,6 +28,7 @@
     <string name="ready_google_off">Сервисы Google: нет</string>
     <string name="what_1">Всё на проекторе сотрётся один раз. Приложения, аккаунты, настройки и файлы удалятся.</string>
     <string name="what_2">Система XGIMI останется на своём месте. Если Lumen OS вдруг не запустится, проектор сам вернётся к ней.</string>
+    <string name="what_2_single">Система XGIMI останется на своём месте. Если Lumen OS не сможет запуститься, вернуть систему XGIMI поможет только флешка восстановления XGIMI для этой модели.</string>
     <string name="what_3">Не выключайте проектор из розетки, пока не запустится Lumen OS. Держите рядом флешку восстановления XGIMI для этой модели.</string>
     <string name="what_dark">Во время установки проектор несколько раз перезапустится и может на несколько минут погаснуть и затихнуть. Не выключайте его.</string>
     <string name="blocked_title">Сейчас Lumen OS установить нельзя</string>
@@ -93,6 +94,7 @@
     <string name="step_dsu">Убираем Lumen OS Live</string>
     <string name="done_title">Lumen OS установлена</string>
     <string name="done_body">Нажмите «Перезагрузить». Проектор один раз очистит память, это займёт несколько минут. Потом запустится Lumen OS и её настройка. Если Lumen OS не запустится, проектор сам вернётся к системе XGIMI после нескольких попыток. Если картинки нет больше 15 минут, выдерните вилку из розетки, вставьте её снова и включите проектор коротким нажатием.</string>
+    <string name="done_body_single">Нажмите «Перезагрузить». Проектор один раз очистит память, это займёт несколько минут. Потом запустится Lumen OS и её настройка. Если Lumen OS не сможет запуститься, вернуть систему XGIMI поможет только флешка восстановления XGIMI для этой модели. Если картинки нет больше 15 минут, выдерните вилку из розетки, вставьте её снова и включите проектор коротким нажатием.</string>
     <string name="failed_title">Установка остановилась</string>
     <string name="failed_safe">Система XGIMI не изменилась и запускается как обычно. Можно попробовать ещё раз.</string>
     <string name="failed_unsafe">Что-то пошло не так после переключения на Lumen OS. Пока не перезапускайте проектор. Сфотографируйте этот экран с кодом для помощи и попросите помощи. Флешка восстановления XGIMI для этой модели может вернуть систему XGIMI.</string>
@@ -104,12 +106,12 @@
     <string name="about_what_title">Что произойдёт</string>
     <string name="about_what_1">Lumen OS запишется рядом с системой XGIMI. Сама система XGIMI не меняется.</string>
     <string name="about_what_3">Если Lumen OS не сможет запуститься, проектор сам вернётся к системе XGIMI.</string>
+    <string name="about_what_3_single">Если Lumen OS не сможет запуститься, вернуть систему XGIMI поможет только флешка восстановления XGIMI для этой модели.</string>
     <string name="about_back_title">Как вернуться назад</string>
     <string name="about_back_1">В Lumen OS Live просто перезапустите проектор. Он вернётся к системе XGIMI.</string>
     <string name="about_lic_lumen">Lumen OS и это приложение: PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) и LineageOS: Apache License 2.0 и другие открытые лицензии.</string>
     <string name="about_lic_google">Сервисы Google берутся из проекта MindTheGapps. Они принадлежат Google, для них действуют условия Google.</string>
     <string name="about_project_2">Новости и помощь: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Модель, версия Lumen OS и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Один раз, при перезапуске после установки.</string>
-    <string name="stats_sub_off">Ничего не отправляется, и после установки тоже. Это можно изменить здесь до установки.</string>
+    <string name="stats_what">Модель, версия Lumen OS и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Отправляется два раза: когда установка начинается и когда она закончена. Так мы видим, на каких проекторах работает Lumen OS и что чинить в первую очередь.</string>
 </resources>

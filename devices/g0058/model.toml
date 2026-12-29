@@ -1,6 +1,6 @@
 extends = 'vendors/xgimi'
-# one system partition and no other half: neither the installer of the trial nor its updates are for it. Its releases have a tag of their own
-without = 'catalog installer ota'
+# one system partition and no other half: the installer has a layout of its own for it
+without = 'installer'
 
 [facts]
 code = 'G0058'
@@ -9,42 +9,55 @@ id = 'play6'
 slug = 'play6'
 
 [device]
+# one XGIMI build for three model codes: the Play 6, the Play 6e (G0066, no battery) and an edition that XGIMI sells as "Play 6" with the word for
+# speed (G0080). The vendor has a folder of settings for each, and what differs in them the vendor and the app read there. The evidence
+# for all of it is in stock/
+models = '{code} G0066 G0080'
+model_names = 'G0066:XGIMI Play 6e,G0080:XGIMI Play 6 Speed'
 # the stock codename the unit reports (ro.product.device): data, never a folder name (devices/ALIASES.tsv)
 family = 'dragon_healthy'
+# ro.xgimi.product.name of the vendor of v1.7.116
+product = 'Product_dayao'
+# etc/xgimimodelname/<code>/build.prop of the vendor, and system.ini of the code
+model_products = 'G0066:Product_dayaolite,G0080:Product_dayaospeed'
 platform = 'mt5889'
 hardware = 'mt5889'
 abi = 'arm32'
 vendor_sdk = '30'
 kernel = 'k419'
-apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-# the oldest first. The newer batch has another Wi-Fi chip, which only the last one drives
-vendor_firmware = 'v1.7.116 v1.8.127'
+apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenDsuInstall'
+# The newer batch of the G0058 has another Wi-Fi chip, which only v1.8.127 drives. v1.1.10 is the line of the G0080
+vendor_firmware = 'v1.7.116 v1.8.127 v1.1.10'
 hal_transport = 'hidl'
 hal_family = 'play6-hidl'
 image_fs = 'ext4'
 slots = 'single'
-install_flow = 'none'
-ota_engine = 'recovery-block'
+# a trial is started by a jump out of the stock, and installed for good beside it, on cache ([installer] layout)
+install_flow = 'live-install'
+# its two systems lie in two areas, and the image writes the one that does not run ([ota] spare, apps/core/lumen-areas)
+ota_engine = 'two-areas'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/play6'
-channel = 'play6'
+# play6-nogms is the public channel, play6-test the staging one. The updaters up to 1.0.10 read update-play6.json, which is no channel of today: they could not install what is in one
+channel = 'play6-nogms play6-test'
 fastboot_product = 'mt5889'
 hal_tables = 'vendors/xgimi/hal-tables/gmpf-hidl'
-# v1.8.127 has the interface of v1.7.116, and a projector can still have v1.1.67
+# v1.8.127 has the interface of v1.7.116, and a projector can still have v1.1.67, whose library v1.1.10 has too
 hal_firmwares = 'play6-v1.7.116 play6-v1.1.67'
-# the stock phone remote: packages.txt of v1.7.116 (versionCode 20500319, uid 1000)
-phone_remote = '20500319 v2.5.3.19'
+# the stock phone remote: packages.txt of v1.7.116 (versionCode 20500319, uid 1000), and the manifest of the app in v1.1.10
+phone_remote = '20500319 v2.5.3.19 G0080:2050020:v2.5.2.0'
 
 [image]
 recipe = 'play6'
 base = 'arm32-legacy'
+# the system partition of the stock, 2229472 sectors: an update has to fit there too. That of the G0080 on v1.1.10 has 2308032, that of v1.8.127 is not read
+budget = '1141489664'
 uffd = 'no'
 projector = 'g0058'
-version_code = 'UNMARKED'
-test_apps = 'LumenUpdater'
 uuid = 'd392d8bb-6c67-58f7-b0b2-091ad46c5bc2'
 epoch = '{bidepoch}'
 labels = 'contexts'
+'word.OTA_GATE' = 'devices/g0058/image/ota_gate.conf'
 'word.build_id' = 'lumen-play6-{v}-{bid}'
 'word.hash_seed' = 'baea5dae-7c08-5576-9e9b-a8d3c3d94800'
 'word.reserve' = '67108864'
@@ -59,18 +72,58 @@ edid_bridge = 'no'
 tag = '{v}'
 
 [catalog]
-# the releases up to 1.0.10, which people have installed
-tag = '{slug}-{version}'
-image = 'lumen-os-{slug}-{version}-nogms-system.img'
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-nogms.json'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-test.json'
+# the releases before it were written by a computer and have no update
+updates_from = '1.0.11-beta1'
 certs = 'devices/g0058/certs/ota.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
 # model the stock versions with the official version each goes back with (docs/install/play6/en.md, Back to the XGIMI system).
-restore_files = 'v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin v1.8.127:2115834528:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin'
+restore_files = 'v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin v1.8.127:2115834528:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin v1.1.10:1881215552:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin'
+# UpdateBinName in system.ini of the code: the boot loader looks for this name on the stick and for no other one. The file of the G0066 is that of the G0058, byte for byte
+restore_names = 'G0066:XGIMI_DRAGONHEALTHY_XN03D.bin,G0080:XGIMI_DRAGONHEALTHY_XN03C01.bin'
+restore_stock = 'G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127 G0066:v1.7.116>v1.7.116 G0080:v1.1.10>v1.1.10'
 
 [installer]
-# no way onto the projector is open now
-status = 'not_yet'
+status = 'supported'
+profile = '{id}'
+layout = 'single'
+# df of a unit: 2756224 KiB free on cache, where Lumen OS goes beside the stock, and 64 MiB of it stay free
+super_room = '2755264512'
+# the partition table of the G0080 is the same, sector for sector (partitions.txt of a unit), and the G0066 has the official package of the G0058
+# the stock has a folder of settings for each model code, and Lumen OS Live asks whether that of the unit is there
+config_check = 'yes'
+'refused_G0058_v1.1.10_en' = 'This G0058 runs XGIMI firmware 1.1.10, which is made for another model. First put back its own XGIMI firmware: 1.8.127 if it has the AIC Wi-Fi chip or a serial number with XHF or ever ran 1.8, and 1.7.116 only if it has the MediaTek chip and never ran 1.8. The install guide of the Play 6 has both files. Nothing was changed.'
+'refused_G0058_v1.1.10_ru' = 'На этом G0058 стоит прошивка XGIMI 1.1.10 от другой модели. Сначала верните родную прошивку XGIMI: 1.8.127, если у него чип Wi-Fi AIC, серийный номер с XHF или на нём уже была 1.8, а 1.7.116, только если чип MediaTek и версии 1.8 не было. Оба файла есть в инструкции по установке на Play 6. Ничего не изменилось.'
+'refused_G0066_v1.1.10_en' = 'This G0066 runs XGIMI firmware 1.1.10, which is made for another model. First put back its own XGIMI firmware 1.7.116. Nothing was changed.'
+'refused_G0066_v1.1.10_ru' = 'На этом G0066 стоит прошивка XGIMI 1.1.10 от другой модели. Сначала верните родную прошивку XGIMI 1.7.116. Ничего не изменилось.'
+'refused_G0066_v1.8.127_en' = 'Lumen OS does not know XGIMI firmware 1.8.127 on the Play 6e yet. Please send a report, so that it can be added. Nothing was changed.'
+'refused_G0066_v1.8.127_ru' = 'Lumen OS пока не знает прошивку XGIMI 1.8.127 на Play 6e. Пришлите, пожалуйста, отчёт, чтобы её добавить. Ничего не изменилось.'
+'refused_G0080_v1.7.116_en' = 'This G0080 runs XGIMI firmware 1.7.116, which is made for another model. First put back its own XGIMI firmware 1.1.10. Nothing was changed.'
+'refused_G0080_v1.7.116_ru' = 'На этом G0080 стоит прошивка XGIMI 1.7.116 от другой модели. Сначала верните родную прошивку XGIMI 1.1.10. Ничего не изменилось.'
+'refused_G0080_v1.8.127_en' = 'This G0080 runs XGIMI firmware 1.8.127, which is made for another model. First put back its own XGIMI firmware 1.1.10. Nothing was changed.'
+'refused_G0080_v1.8.127_ru' = 'На этом G0080 стоит прошивка XGIMI 1.8.127 от другой модели. Сначала верните родную прошивку XGIMI 1.1.10. Ничего не изменилось.'
+
+[ota]
+manifest_tag = 'play6'
+# the partition beside super that a system can lie on as a file. The stock hardly uses it, and no image mounts it (skip_mount.cfg)
+spare = 'cache'
+
+[start]
+# Its stock cannot start a trial, because the boot image knows no /metadata. So Lumen OS Live starts the kernel of the stock once more with a ramdisk that does (assets/lumen_jump.sh of
+# lumen-installer). The module that does it: vendors/xgimi/kernel/lumen_kexec, its README has the build. Nothing is written for that, and a restart brings the stock back
+route = 'jump'
+module = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/build-inputs-1/lumen_kexec.ko'
+size = '89508'
+sha256 = 'e9a4c4c457a703c96d94132963f03b528c5cd03619ee23a5bfd5504c6d7caafe'
+args = 'dtb_at=0x23000000 wdt=60 prepare=keepmmc upll_on=1 utmi_on=1 optee_off=1 mma_keep=1'
+# sha256 of the kernels in the boot images of v1.7.116, the one that it was tried with, v1.8.127 and v1.1.10
+kernels = 'be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b 7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7 2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502'
+# the service that runs the script of the app, and the one that feeds the watchdog
+keep = 'debugserver gmpf_main'
+# the partition that stands in for /metadata during a trial
+metadata = 'cache'
 
 [cast]
 # stock logs v1.7.116 features.txt (android.hardware.wifi.direct) and v1.1.67 boot logcat (wirelessscreen running)
@@ -80,8 +133,24 @@ miracast = '1'
 mirror_4k = '0'
 
 [release]
-decision = 'OUTSIDE_WAVE'
+decision = 'OPEN'
+# A trial leaves nothing on the partitions of the stock, and a restart brings the stock back. So it is open where the kernel and the vendor were read, and
+# the installation for good stays closed until somebody has started that pair from Lumen OS Live once. What was compared for each pair is in stock/
 install = [
-    'G0058 v1.7.116 refuse',
-    'G0058 v1.8.127 refuse',
+    'G0058 v1.7.116 live',
+    'G0058 v1.8.127 dry nobody has started it from Lumen OS Live yet: the units with the other Wi-Fi chip have it',
+    'G0058 v1.1.10 refuse it is the firmware of the G0080, so this projector is cross-flashed',
+    'G0066 v1.7.116 dry no G0066 was started from Lumen OS Live yet',
+    'G0066 v1.8.127 refuse nobody has read it for a G0066, and XGIMI has no file of it for this code',
+    'G0066 v1.1.10 refuse it is the firmware of the G0080, so this projector is cross-flashed',
+    'G0080 v1.7.116 refuse it has no settings of a G0080, so this projector is cross-flashed',
+    'G0080 v1.8.127 refuse it has no settings of a G0080, so this projector is cross-flashed',
+    'G0080 v1.1.10 dry no G0080 was started from Lumen OS Live yet',
 ]
+starts = [
+    'G0058 v1.7.116 owner 29.12.2026, devices/g0058/model.toml',
+    'G0058 v1.8.127 owner 29.12.2026, devices/g0058/model.toml',
+    'G0066 v1.7.116 owner 29.12.2026, devices/g0058/model.toml',
+    'G0080 v1.1.10 owner 29.12.2026, devices/g0058/model.toml',
+]
+candidates = ['1.0.11-beta1 owner-20261229']

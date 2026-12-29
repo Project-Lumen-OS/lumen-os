@@ -23,6 +23,7 @@
     <string name="ready_google_off">Services Google : non</string>
     <string name="what_1">Tout ce qui se trouve sur le projecteur est effacé une fois. Les applications, les comptes, les réglages et les fichiers sont supprimés.</string>
     <string name="what_2">Votre système XGIMI reste à sa place. Si un jour Lumen OS ne démarre pas, le projecteur y revient tout seul.</string>
+    <string name="what_2_single">Votre système XGIMI reste à sa place. Si Lumen OS ne peut pas démarrer, seule la clé USB de restauration XGIMI de ce modèle remet le système XGIMI en place.</string>
     <string name="what_3">Laissez le projecteur branché jusqu’au démarrage de Lumen OS. Gardez à portée de main la clé USB de restauration XGIMI de ce modèle.</string>
     <string name="what_dark">Pendant l’installation, le projecteur redémarre plusieurs fois et peut rester sombre et silencieux quelques minutes. Ne l’éteignez pas.</string>
     <string name="blocked_title">Lumen OS ne peut pas être installé pour le moment</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Suppression de Lumen OS Live</string>
     <string name="done_title">Lumen OS est installé</string>
     <string name="done_body">Appuyez sur « Redémarrer ». Le projecteur vide une fois sa mémoire, ce qui prend quelques minutes. Lumen OS démarre ensuite avec sa configuration. Si Lumen OS ne démarre pas, le projecteur revient tout seul au système XGIMI après quelques essais. Si tout reste sombre plus de 15 minutes, débranchez le projecteur, rebranchez-le et allumez-le d’un appui bref.</string>
+    <string name="done_body_single">Appuyez sur « Redémarrer ». Le projecteur vide une fois sa mémoire, ce qui prend quelques minutes. Lumen OS démarre ensuite avec sa configuration. Si Lumen OS ne peut pas démarrer, seule la clé USB de restauration XGIMI de ce modèle remet le système XGIMI en place. Si tout reste sombre plus de 15 minutes, débranchez le projecteur, rebranchez-le et allumez-le d’un appui bref.</string>
     <string name="failed_title">L’installation s’est arrêtée</string>
     <string name="failed_safe">Votre système XGIMI n’a pas changé et démarre comme d’habitude. Vous pouvez réessayer.</string>
     <string name="failed_unsafe">Un problème est survenu après le passage à Lumen OS. Ne redémarrez pas encore. Prenez en photo cet écran avec le code d’aide et demandez de l’aide. La clé USB de restauration XGIMI de ce modèle peut remettre le système XGIMI en place.</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">Ce qui se passe</string>
     <string name="about_what_1">Lumen OS est écrit à côté de votre système XGIMI. Le système XGIMI lui-même n’est pas modifié.</string>
     <string name="about_what_3">Si Lumen OS ne peut pas démarrer, le projecteur revient tout seul au système XGIMI.</string>
+    <string name="about_what_3_single">Si Lumen OS ne peut pas démarrer, seule la clé USB de restauration XGIMI de ce modèle remet le système XGIMI en place.</string>
     <string name="about_back_title">Comment revenir en arrière</string>
     <string name="about_back_1">Dans Lumen OS Live, il suffit de redémarrer le projecteur. Il revient au système XGIMI.</string>
     <string name="about_lic_lumen">Lumen OS et cette app : PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) et LineageOS : Apache License 2.0 et d’autres licences open source.</string>
     <string name="about_lic_google">Les services Google viennent du projet MindTheGapps. Ils appartiennent à Google et suivent les conditions de Google.</string>
     <string name="about_project_2">Actualités et aide : t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Le modèle, la version de Lumen OS et un code de 4 caractères tiré du numéro de série, qui ne permet pas de le retrouver. Une seule fois, au redémarrage après l’installation.</string>
-    <string name="stats_sub_off">Rien n’est envoyé, même après l’installation. Vous pouvez changer cela ici avant l’installation.</string>
+    <string name="stats_what">Le modèle, la version de Lumen OS et un code de 4 caractères tiré du numéro de série, qui ne permet pas de le retrouver. Deux envois, au début et à la fin de l’installation. Nous voyons ainsi sur quels projecteurs Lumen OS est utilisé et quoi réparer en premier.</string>
 </resources>

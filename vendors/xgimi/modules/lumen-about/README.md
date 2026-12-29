@@ -100,7 +100,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   Project-Lumen-OS/lumen-installer, verified with the list certificate `assets/lumen_about/index.x509.pem`, the same
   file as in the app itself). Each model entry may carry
   `"restore": {"file": NAME, "files": [{"stock": "v6.15.58", "version": "v6.15.62", "size": N, "url": URL}]}`, made
-  by `WayBack.kt` in `release` from the keys `restore_files` and `restore_stock` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
+  by `WayBack.kt` in `release` from the keys `restore_files`, `restore_names` and `restore_stock` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
   only when its address is on XGIMI's firmware server and ends in the stick name, when that name is the one the
   unit's own config names and when its version is not older than the unit's firmware: the stick may refuse a file
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back
@@ -115,6 +115,8 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
 | G0130 HB | V6.16.24 -> V6.16.24, V6.17.12 -> V6.17.12 (`XGIMI_GOATELEGANT_XR03D.bin`) |
 | G0148 HB, G0118 | V6.17.12 -> V6.17.12 |
 | G0058 Play 6 | V1.7.116 -> V1.7.116, V1.8.127 -> V1.8.127 (`XGIMI_DRAGONHEALTHY_XN03C.bin`) |
+| G0066 Play 6e | V1.7.116 -> V1.7.116 (`XGIMI_DRAGONHEALTHY_XN03D.bin`) |
+| G0080 Play 6 Speed | V1.1.10 -> V1.1.10 (`XGIMI_DRAGONHEALTHY_XN03C01.bin`) |
 | G0111 X50 Ultra | V1.2.54 -> V1.2.54, V1.2.64 -> V1.2.64 (`XGIMI_HORSEPOPULAR_XR04E.bin`) |
 | G0100 X50 Ultra Max | V1.2.54 -> V1.2.54, V1.2.64 -> V1.2.64 (`XGIMI_HORSEPOPULAR_XR03E.bin`) |
 | G0155, H0062, H0063 | none known yet: the stick name from the unit, the guide's QR code |

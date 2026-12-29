@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">正在配對遙控器…</string>
     <string name="lumen_remote_pair_searching">正在搜尋遙控器…</string>
     <string name="lumen_remote_pair_hint">請同時按住遙控器上的返回鍵和主畫面鍵</string>
+    <string name="lumen_remote_pair_hint_menu">請同時按住遙控器上的設定鍵和選單鍵</string>
     <string name="lumen_remote_pair_window">將搜尋 2 分鐘</string>
     <string name="lumen_remote_pair_not_found">找不到遙控器</string>
     <string name="lumen_remote_pair_failed">無法配對遙控器</string>

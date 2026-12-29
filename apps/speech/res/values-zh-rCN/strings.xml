@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">投影仪自己把您说的话转成文字，语音内容不会离开设备。</string>
+    <string name="not_offered">暂不支持该语言。您可以使用以下语言：</string>
+    <string name="downloaded">已下载</string>
+    <string name="ask">用于语音控制的语言：%1$s</string>
+    <string name="ask_words">只需下载一次，大小为 %1$s。之后无需联网即可使用，您说的话只留在投影仪上。</string>
+    <string name="download">下载</string>
+    <string name="delete">要删除%1$s吗？</string>
+    <string name="no_microphone">没有麦克风权限，投影仪听不到您说话。请在 Android 设置中允许 Lumen Speech 使用麦克风。</string>
+    <string name="downloading">正在下载：%1$s</string>
+    <string name="done">已就绪。请按住麦克风键说话。</string>
+    <string name="failed">下载失败。请检查网络连接后重试。</string>
+    <string name="no_room">投影仪的可用空间太少。</string>
+</resources>

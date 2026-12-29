@@ -24,7 +24,7 @@
     <string name="lumen_apps">Apps</string>
     <string name="lumen_ask_before_connecting">Ask before connecting</string>
     <string name="lumen_aspect_ratio">Aspect ratio</string>
-    <string name="lumen_at_every_start_and_once">At every start and once a day: model, version, build, update details, country, a random install number and the serial number (the server keeps only its hash). Your IP address is not stored.</string>
+    <string name="lumen_at_every_start_and_once">At every start and once a day: model, version, build, update details, country, a random install number and a 4-character code made from the serial number that cannot be turned back into it. Your IP address is not stored.</string>
     <string name="lumen_at_least_8_characters">At least 8 characters</string>
     <string name="lumen_audio_format">Audio format</string>
     <string name="lumen_auto">Auto</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Auto</string>
     <string name="lumen_auto_short">Auto</string>
     <string name="lumen_autofocus_now">Autofocus now</string>
+    <string name="lumen_autofocus_at_power_on">Autofocus at power-on</string>
     <string name="lumen_af_in_progress">Auto focus in progress</string>
     <string name="lumen_back">Back</string>
     <string name="lumen_backup_of_the_menus_and">Backup of the menus and Home</string>
@@ -56,6 +57,7 @@
     <!-- the Gallery screensaver: Lumen Home's name for it and the quick menu's Show row -->
     <string name="lumen_computer">computer</string>
     <string name="lumen_connection">Connection</string>
+    <string name="lumen_delete">Delete</string>
     <string name="lumen_gallery">Gallery</string>
     <!-- the screensaver's Show choice (lumen-system ScreensaverShow): the core's screensaver section and the menu's Show
          row; Photos is also Lumen Home's name for its Photos screensaver and the Photos type of Files -->
@@ -128,6 +130,7 @@
     <string name="lumen_high">High</string>
     <string name="lumen_high_2">High</string>
     <string name="lumen_hold_back_and_home_together">Hold Back and Home together for 3 seconds until the light blinks.</string>
+    <string name="lumen_hold_settings_and_menu_together">Hold Settings and Menu together until the light blinks.</string>
     <string name="lumen_home_screen">Home screen</string>
     <string name="lumen_home_screen_2">Home screen</string>
     <string name="lumen_home_screen_3">Home screen</string>

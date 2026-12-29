@@ -91,7 +91,8 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(shown(FeatureId.PICTURE_MODE, MODE, 7)).isEqualTo("other");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 0)).isEqualTo("");
         on(RS20);
-        assertThat(shown(FeatureId.PICTURE_MODE, MODE, 1)).isEqualTo("other");
+        assertThat(shown(FeatureId.PICTURE_MODE, MODE, 1)).isEqualTo("movie");
+        assertThat(shown(FeatureId.PICTURE_MODE, MODE, 2)).isEqualTo("other");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 0)).isEqualTo("color_temp_2");
     }
 
@@ -321,6 +322,27 @@ public final class HidlPictureTest extends GmpfSession {
         Vendor.ANSWERS.put("623", 0);
         assertThat(set(FeatureId.PICTURE_MODE, "dv_dark")).isEqualTo(ResultKind.FAILED);
         assertThat(now().get(FeatureId.PICTURE_MODE)).isEqualTo("dv_bright");
+    }
+
+    /** TV, Movie, Gorgeous and Filmmaker have the numbers of the tree of the RS 20, where 1 is no Standard. IMAX Enhanced, which it has too, is not offered. */
+    @Test public void theModesForFilmsAreSentWithTheNumbersOfTheRs20() throws Exception {
+        FeatureId row = FeatureId.PICTURE_MODE;
+        film(SDR, SPORT);
+        Vendor.keeps("667", MODE);
+        String[] words = {"tv", "movie", "gorgeous", "filmmaker"};
+        int[] numbers = {7, 1, 0, FILMMAKER};
+        for (int i = 0; i < words.length; i++) {
+            order();
+            assertThat(set(row, words[i])).isEqualTo(ResultKind.DONE);
+            assertThat(sent("667")).containsExactly("667(0, " + numbers[i] + ")");
+            assertThat(now().get(row)).isEqualTo(words[i]);
+            assertThat(card()).isEqualTo(words[i]);
+        }
+        order();
+        for (String none : new String[] {"standard", "imax"}) assertWithMessage(none).that(set(row, none)).isEqualTo(ResultKind.FAILED);
+        assertThat(sent("667")).isEmpty();
+        Vendor.ANSWERS.put(MODE, IMAX);
+        assertThat(now().get(row)).isEqualTo("other");
     }
 
     /** Four of the RS 20 have the same firmware without Dolby Vision: the two calls never go out there. */

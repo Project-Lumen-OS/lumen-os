@@ -41,6 +41,9 @@ class NotesTest {
         assertThat(ru).contains("Что нового с беты 4\n* Русский a.\n* Русский b.\n\n")
         assertThat(en).contains("What is new since beta 4\n* English a.\n* English b.\n\n")
         assertThat(ru).contains("с прошивкой XGIMI V1.2.54, V1.2.64, V1.2.66 или V1.3.38. Насовсем ставится на прошивку XGIMI V1.2.66 или V1.3.38. Установка стирает")
+        val stable = NextRelease("g0111", version("1.0.10"), LocalDate.parse("2026-12-19"), version("1.0.11-beta1"), Way.OTA, 1, null)
+        assertThat(notes.page(stable)).contains("Что нового с 1.0.10\n* Русский a.")
+        assertThat(notes.page(stable)).contains("What is new since 1.0.10\n* English a.")
         assertThat(en).endsWith("How to install, update and go back to the system of XGIMI: https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/mt9681-aidl/en.md\n")
         assertThat(notes.updater(row)).containsExactly(Language.EN, "Lumen OS 1.0.10 beta 5. Short a. The full update is downloaded, your data stays.",
             Language.RU, "Lumen OS 1.0.10 бета 5. Коротко а. Обновление скачивается целиком, ваши данные сохраняются.")

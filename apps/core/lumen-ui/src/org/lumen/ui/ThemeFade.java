@@ -46,8 +46,8 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
     private static final String TAG = "LumenTheme";
 
     private final View mRoot;
-    /** An overlay window (translucent): its own background (the scrim) fades in under the picture, never doubled. */
-    private final boolean mTranslucent;
+    /** An overlay window (translucent): the view whose background is the scrim. It fades in under the picture, never doubled. Else null. */
+    private final View mScrim;
     private final Restyle mRestyle;
     private final ThemeWatcher mWatcher;
     private final ThemeFollow mFollow;
@@ -55,9 +55,9 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
     private ValueAnimator mAnim;
     private boolean mStarted;
 
-    private ThemeFade(View root, Restyle r, boolean translucent) {
+    private ThemeFade(View root, Restyle r, View scrim) {
         mRoot = root;
-        mTranslucent = translucent;
+        mScrim = scrim;
         mRestyle = r;
         mWatcher = new ThemeWatcher(root.getContext(), this);
         mFollow = new ThemeFollow(this, mWatcher.current());
@@ -65,12 +65,17 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
 
     /** An activity's window (the decor view). start() in onStart, stop() in onStop. */
     public static ThemeFade activity(Activity a, Restyle r) {
-        return new ThemeFade(a.getWindow().getDecorView(), r, false);
+        return new ThemeFade(a.getWindow().getDecorView(), r, null);
     }
 
     /** An overlay window's root: follows the theme while the window is attached. */
     public static ThemeFade follow(View root, Restyle r) {
-        final ThemeFade f = new ThemeFade(root, r, true);
+        return follow(root, root, r);
+    }
+
+    /** The same for a window whose scrim is the background of a view of its own. */
+    public static ThemeFade follow(View root, View scrim, Restyle r) {
+        final ThemeFade f = new ThemeFade(root, r, scrim);
         root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
@@ -231,7 +236,7 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
     public void fade(final int token) {
         if (mAnim != null) mAnim.cancel();
         final BitmapDrawable d = mFrozen;
-        final Drawable bg = mTranslucent && mRoot.getBackground() != null ? mRoot.getBackground().mutate() : null;
+        final Drawable bg = mScrim != null && mScrim.getBackground() != null ? mScrim.getBackground().mutate() : null;
         if (bg != null) bg.setAlpha(0);
         ValueAnimator a = ValueAnimator.ofInt(255, 0);
         a.setDuration(Theme.Motion.THEME);
@@ -259,7 +264,7 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
             mAnim = null;
             a.cancel();
         }
-        if (mTranslucent && mRoot.getBackground() != null) mRoot.getBackground().setAlpha(255);
+        if (mScrim != null && mScrim.getBackground() != null) mScrim.getBackground().setAlpha(255);
         dropFrozen();
     }
 

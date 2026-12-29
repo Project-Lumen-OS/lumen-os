@@ -24,7 +24,7 @@
     <string name="lumen_apps">应用</string>
     <string name="lumen_ask_before_connecting">连接前询问</string>
     <string name="lumen_aspect_ratio">画面比例</string>
-    <string name="lumen_at_every_start_and_once">每次开机时及每天一次：型号、版本、构建、更新信息、国家、随机安装编号和序列号（服务器只保存其哈希值）。不会保存您的 IP 地址。</string>
+    <string name="lumen_at_every_start_and_once">每次开机时及每天一次：型号、版本、构建、更新信息、国家、随机安装编号，以及由序列号生成的 4 位代码（无法由代码还原序列号）。不会保存您的 IP 地址。</string>
     <string name="lumen_at_least_8_characters">至少 8 个字符</string>
     <string name="lumen_audio_format">音频格式</string>
     <string name="lumen_auto">自动</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">自动</string>
     <string name="lumen_auto_short">自动</string>
     <string name="lumen_autofocus_now">立即自动对焦</string>
+    <string name="lumen_autofocus_at_power_on">开机自动对焦</string>
     <string name="lumen_af_in_progress">自动对焦中</string>
     <string name="lumen_back">返回</string>
     <string name="lumen_backup_of_the_menus_and">菜单和主屏幕备份</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">关闭</string>
     <string name="lumen_computer">电脑</string>
     <string name="lumen_connection">连接</string>
+    <string name="lumen_delete">删除</string>
     <string name="lumen_gallery">画廊</string>
     <string name="lumen_install">安装</string>
     <string name="lumen_not_now">暂不</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">高</string>
     <string name="lumen_high_2">高</string>
     <string name="lumen_hold_back_and_home_together">同时按住返回键和主页键 3 秒，直到指示灯闪烁。</string>
+    <string name="lumen_hold_settings_and_menu_together">同时按住设置键和菜单键，直到指示灯闪烁。</string>
     <string name="lumen_home_screen">主屏幕</string>
     <string name="lumen_home_screen_2">主屏幕</string>
     <string name="lumen_home_screen_3">主屏幕</string>

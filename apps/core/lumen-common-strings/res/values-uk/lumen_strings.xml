@@ -24,7 +24,7 @@
     <string name="lumen_apps">Застосунки</string>
     <string name="lumen_ask_before_connecting">Питати перед підключенням</string>
     <string name="lumen_aspect_ratio">Співвідношення сторін</string>
-    <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та серійний номер (сервер зберігає лише його хеш). Ваша IP-адреса не зберігається.</string>
+    <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та код із 4 знаків, зроблений із серійного номера: назад у номер він не перетворюється. Ваша IP-адреса не зберігається.</string>
     <string name="lumen_at_least_8_characters">Щонайменше 8 символів</string>
     <string name="lumen_audio_format">Формат звуку</string>
     <string name="lumen_auto">Автоматично</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Автоматично</string>
     <string name="lumen_auto_short">Авто</string>
     <string name="lumen_autofocus_now">Автофокус зараз</string>
+    <string name="lumen_autofocus_at_power_on">Автофокус під час увімкнення</string>
     <string name="lumen_af_in_progress">Виконується автофокусування</string>
     <string name="lumen_back">Назад</string>
     <string name="lumen_backup_of_the_menus_and">Резервна копія меню та головного екрана</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Закрити</string>
     <string name="lumen_computer">комп\'ютер</string>
     <string name="lumen_connection">Підключення</string>
+    <string name="lumen_delete">Видалити</string>
     <string name="lumen_gallery">Галерея</string>
     <string name="lumen_install">Установити</string>
     <string name="lumen_not_now">Не зараз</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Висока</string>
     <string name="lumen_high_2">Високий</string>
     <string name="lumen_hold_back_and_home_together">Утримуйте кнопки «Назад» і «Додому» 3 секунди, доки не заблимає індикатор.</string>
+    <string name="lumen_hold_settings_and_menu_together">Утримуйте разом кнопки «Налаштування» і «Меню», доки не заблимає індикатор.</string>
     <string name="lumen_home_screen">Головний екран</string>
     <string name="lumen_home_screen_2">Головний екран</string>
     <string name="lumen_home_screen_3">Головний екран</string>

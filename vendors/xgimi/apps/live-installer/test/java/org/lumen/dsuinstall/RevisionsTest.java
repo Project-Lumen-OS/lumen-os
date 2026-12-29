@@ -83,7 +83,7 @@ final class RevisionsTest {
 
     @Test
     void aProjectorWithoutADecisionHasNoProfile() {
-        List<String> none = Arrays.asList("G0058", "G0104", "G0109", "G0110", "G0147", "G0153", "KD11CN", "G0101", "G9999", "g0111", "");
+        List<String> none = Arrays.asList("G0104", "G0109", "G0110", "G0147", "G0153", "KD11CN", "G0101", "G9999", "g0111", "");
         for (String model : none) assertWithMessage(model).that(Profile.of(model)).isNull();
         assertThat(Profile.of(null)).isNull();
     }

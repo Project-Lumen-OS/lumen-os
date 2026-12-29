@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">이전</string>
     <string name="lumen_voice_focus">초점 맞추는 중</string>
     <string name="lumen_voice_keystone">화면 보정 중</string>
+    <string name="lumen_voice_nothing_plays">재생 중인 항목이 없습니다</string>
+    <string name="lumen_voice_not_now">지금은 할 수 없습니다</string>
+    <string name="lumen_voice_not_here">이 프로젝터에는 없는 기능입니다</string>
+    <string name="lumen_voice_eye_menu">눈 보호는 메뉴에서만 끌 수 있습니다</string>
+    <string name="lumen_voice_examples">음성 명령은 러시아어와 영어로 사용할 수 있습니다. 예: “louder”, “pause”, “movie mode”</string>
     <string name="lumen_voice_hold_hint">마이크 버튼을 누른 채 말하세요</string>
     <string name="lumen_voice_key_off">기기 음성</string>
     <string name="lumen_voice_key_on">Gemini</string>

@@ -62,7 +62,7 @@ public final class InstallerTextsTest {
         for (String language : languages()) {
             Map<String, String> t = texts(language);
             String report = AppTexts.shown(language, SHARED, new File(System.getProperty("report.res"))).get("lumen_report_title");
-            names(language, t, "done_body", t.get("btn_restart"));
+            for (String key : new String[] {"done_body", "done_body_single"}) names(language, t, key, t.get("btn_restart"));
             names(language, t, "chk_eye", t.get("lumen_eye_protection"));
             for (String key : new String[] {"chk_super", "chk_super_room"}) names(language, t, key, t.get("lumen_all_settings"), t.get("lumen_general"), report);
         }

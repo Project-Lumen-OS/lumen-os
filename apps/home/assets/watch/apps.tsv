@@ -9,7 +9,7 @@
 #   tmdb       TMDB watch provider ids of the service (- = none known), see /watch/providers/movie
 #   open       tmdb   = VIEW https://www.themoviedb.org/<movie|tv>/<id> in the app (Lampa: MainActivity.parseUriData)
 #              search = ACTION_SEARCH with SearchManager.QUERY (used only when the app really declares it)
-#              url:T  = VIEW of the url T in the app, {q} = the query
+#              url:T  = VIEW of the url T in the app, {q} = the query. https, or a scheme that only this app has
 #              launch = no reliable intent: the app opens, the query stays in Lumen search
 # Order matters: inside a kind the first installed app wins. Priority on the hero: a provider that has the title,
 # then catalog apps (Lampa first), then Lumen search.
@@ -20,6 +20,7 @@ dkc.video.hdbox,dkc.video.beta_vbox	HD VideoBox	в HD VideoBox	catalog	-	search
 net.filmix.filmix	Filmix	в Filmix	catalog	-	search
 com.falcofemoralis.hdrezkaapp	HDrezka	в HDrezka	catalog	-	search
 com.yoku.marumovie	Cinema HD	в Cinema HD	catalog	-	search
+com.stremio.one	Stremio	в Stremio	catalog	-	url:stremio:///search?search={q}
 ru.kinopoisk.tv	Кинопоиск	в Кинопоиске	provider	117	search
 ru.more.play	Okko	в Okko	provider	115	search
 ru.ivi.client	Иви	в Иви	provider	113	search

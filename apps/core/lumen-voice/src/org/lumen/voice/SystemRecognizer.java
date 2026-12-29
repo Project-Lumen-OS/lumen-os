@@ -35,19 +35,25 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
     private final Context app;
     /** RecognizerIntent.LANGUAGE_MODEL_*: commands are free speech, a search is a web search. */
     private final String model;
+    /** Words that are likely, for a recogniser that is better with them. */
+    private final ArrayList<String> hints;
     private SpeechTurn turn;
     private SpeechRecognizer rec;
     /** The recogniser {@link #rec} is bound to. */
     private ComponentName bound;
 
-    private SystemRecognizer(Context c, String model) {
+    private SystemRecognizer(Context c, String model, List<String> hints) {
+        this.hints = new ArrayList<>(hints);
         app = c.getApplicationContext();
         this.model = model;
     }
 
     /** A turn over the recogniser of this projector. */
-    public static SpeechTurn turn(Context c, String model, SpeechTurn.Listener listener) {
-        SystemRecognizer r = new SystemRecognizer(c, model);
+    public static SpeechTurn turn(Context c, String model, SpeechTurn.Listener listener) { return turn(c, model, List.of(), listener); }
+
+    /** The same with words that are likely to be said. Only the recogniser of Lumen gets them: another one hears as it always did. */
+    static SpeechTurn turn(Context c, String model, List<String> hints, SpeechTurn.Listener listener) {
+        SystemRecognizer r = new SystemRecognizer(c, model, hints);
         r.turn = new SpeechTurn(r, new MainClock(), listener);
         return r.turn;
     }
@@ -86,11 +92,25 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
                 there.add(new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name).flattenToString());
             }
             String use = SpeechTurn.recognizer(named == null ? null : named.flattenToString(), there);
-            return use == null ? null : ComponentName.unflattenFromString(use);
+            if (use == null) return null;
+            ComponentName service = ComponentName.unflattenFromString(use);
+            if (!service.equals(named)) name(c, named, service);
+            return service;
         } catch (RuntimeException e) {
             Log.w(TAG, "recogniser: " + e);
             return null;
         }
+    }
+
+    /**
+     * The keyboard and other apps ask Android for the recogniser that this setting names, and on an image without Google it is empty. So the one of Lumen
+     * is named there, and it leaves the place to another one that somebody installs. What names anything else is not ours to change.
+     */
+    private static void name(Context c, ComponentName named, ComponentName use) {
+        boolean ours = named == null ? use.flattenToString().startsWith(SpeechTurn.OWN) : named.flattenToString().startsWith(SpeechTurn.OWN);
+        if (!ours || c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return;
+        Settings.Secure.putString(c.getContentResolver(), "voice_recognition_service", use.flattenToString());
+        Log.i(TAG, "recogniser of the system: " + use.flattenToShortString());
     }
 
     private static boolean exists(PackageManager pm, ComponentName service) {
@@ -126,13 +146,15 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
     }
 
     private Intent intent(String language, boolean offline) {
-        return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, model)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        if (!hints.isEmpty() && own()) i.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, hints);
+        return i;
     }
 
     @Override public void stop() {
@@ -150,6 +172,10 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
             Log.w(TAG, "cancel: " + e);
         }
     }
+
+    private boolean own() { return bound != null && bound.flattenToString().startsWith(SpeechTurn.OWN); }
+
+    @Override public long answerMs() { return own() ? SpeechTurn.OWN_ANSWER_MS : SpeechTurn.ANSWER_MS; }
 
     @Override public void close() {
         SpeechRecognizer r = rec;

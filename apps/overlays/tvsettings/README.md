@@ -15,4 +15,4 @@ ships the RRO when its `apps=` list names the APK:
 | models | APK | package | recipe and data |
 |---|---|---|---|
 | G0082 (Z9X); X50 Ultra, Ultra Max, the three TITANs, the RS 20 line | `LumenTvSettingsOverlay` | `org.lumen.overlay.tvsettings.hdr` | `vendors/<vendor>/app/LumenTvSettingsOverlay.layers`, `vendors/<vendor>/overlays/tvsettings`: `config_deviceSupportedHdrFormats` = HDR10, HLG, HDR10+ (no Dolby Vision). The images ship this tree's build on the model's key, with the values they had from their Z9X 1.0.9 image base |
-| G0058 (Play 6) | `LumenTvSettingsOverlay` | `org.lumen.overlay.tvsettings.play6` | `devices/g0058/app/LumenTvSettingsOverlay.layers`, `devices/g0058/overlays/tvsettings`: the switch fix only |
+| G0058 (Play 6) | `LumenTvSettingsOverlay` | `org.lumen.overlay.tvsettings.play6` | `devices/g0058/app/LumenTvSettingsOverlay.layers`, `devices/g0058/overlays/tvsettings`: the switch fix, and no row "Match content frame rate", because the screen has one mode |

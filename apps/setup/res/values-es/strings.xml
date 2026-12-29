@@ -57,7 +57,6 @@
     <string name="pic_fit">Ajustar a la pantalla</string>
     <string name="pic_kst_manual">Corrección trapezoidal manual</string>
     <string name="pic_focus_manual">Enfoque manual</string>
-    <string name="pic_poweron_af">Enfoque automático al encender</string>
     <string name="pic_move_ak">Corrección trapezoidal al moverlo</string>
     <string name="pic_starting">El proyector se está iniciando…</string>
     <string name="pic_busy">Ajustando…</string>
@@ -84,6 +83,7 @@
     <string name="done_google">Cuenta de Google</string>
     <string name="done_not_signed_in">Sin iniciar sesión</string>
     <string name="done_tz_detected">%1$s (detectada)</string>
+    <string name="done_stats_what">El modelo, la versión de Lumen OS, el país, dos códigos que no revelan el número de serie y, tras un fallo, un registro sin datos personales. Así vemos en qué proyectores se usa Lumen OS y qué hay que arreglar primero.</string>
     <string name="done_start">Empezar</string>
     <string name="done_offline_hint">Sin internet: inicia sesión en Google y elige la zona horaria más tarde en Ajustes.</string>
     <string name="done_offline_hint_nogms">Sin internet: elige la zona horaria más tarde en Ajustes.</string>
@@ -104,6 +104,7 @@
     <string name="name_hint">Nombre (hasta 32 caracteres)</string>
     <string name="remote_not_found">No se encontró el mando</string>
     <string name="remote_not_found_hint">Pon pilas nuevas, acerca el mando al proyector y vuelve a mantener pulsados Atrás e Inicio durante 3 segundos.</string>
+    <string name="remote_not_found_hint_menu">Pon pilas nuevas, acerca el mando al proyector y vuelve a mantener pulsados Ajustes y Menú a la vez.</string>
     <string name="action_search_again">Buscar de nuevo</string>
     <string name="net_nearby">Redes Wi-Fi cercanas</string>
     <string name="net_secured">Red protegida</string>

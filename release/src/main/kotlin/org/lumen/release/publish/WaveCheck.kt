@@ -19,7 +19,7 @@ class WaveCheck(private val wave: Wave, models: List<Model>) {
         val model = known[row.model]
         if (model == null) listOf("${row.model}: there is no such model") else listOfNotNull(
             if (follows(row.last, row.next) { "${row.model} $it" in never }) null else "${row.model}: ${row.next} does not follow ${row.last ?: "nothing"}. After a beta comes the next one or the stable, after a stable the first beta of a higher version",
-            if (row.way == Way.OTA && model.engine != OtaEngine.UPDATE_ENGINE) "${row.model}: it takes no updates over the air, so its way is not ota" else null,
+            if (row.way == Way.OTA && model.engine == OtaEngine.NONE) "${row.model}: it takes no updates over the air, so its way is not ota" else null,
             out?.let { tags -> ReleaseTags(known.values.toList()).line(model, tags).firstOrNull()?.version }.let { newest -> if (out != null && newest != row.last) "${row.model}: the newest release is ${newest ?: "none"}, and the table says ${row.last ?: "none"}" else null })
     }
 

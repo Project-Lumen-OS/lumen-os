@@ -26,6 +26,9 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SuperHead;
 
 /** What the check refuses, with nothing written. */
 @ExtendWith(FreshFolder.class)
@@ -185,18 +188,18 @@ final class RefusalTest {
         refuses("stock", "the stock slot has no system_a in its table", table(m -> m.find("system_a").extents.clear()));
         refuses("vbmeta", "system_a of stock: first extent is no linear extent", table(m -> m.find("system_a").extents.get(0).targetSource = 1));
         String needs = "Lumen OS needs system 3 MiB + lumen_blobs 4 MiB";
-        refuses("super", needs, table(m -> m.parts.add(Scenario.part("full", "default", Scenario.STOCK_END, 48 * 2048))));
+        refuses("super", needs, table(m -> m.parts.add(SuperHead.part("full", "default", Scenario.STOCK_END, 48 * 2048))));
         refuses("super", needs + ", the space of system_a-cow counted as free", s -> {
             s.put("/metadata/ota/state", new byte[0]);
             table(m -> {
                 Lp.Group g = new Lp.Group();
                 g.name = "cow";
                 m.groups.add(g);
-                m.parts.add(Scenario.part("system_a-cow", "cow", Scenario.STOCK_END, 2048));
-                m.parts.add(Scenario.part("full", "default", Scenario.STOCK_END + 2048, 47 * 2048));
+                m.parts.add(SuperHead.part("system_a-cow", "cow", Scenario.STOCK_END, 2048));
+                m.parts.add(SuperHead.part("full", "default", Scenario.STOCK_END + 2048, 47 * 2048));
             }).on(s);
         });
-        refuses("super", " + Google services ", s -> { GoogleKit.kit(s, true); s.d.props.put(Google.PROP, "on"); table(m -> m.parts.add(Scenario.part("full", "default", Scenario.STOCK_END, 48 * 2048))).on(s); });
+        refuses("super", " + Google services ", s -> { GoogleKit.kit(s, true); s.d.props.put(Google.PROP, "on"); table(m -> m.parts.add(SuperHead.part("full", "default", Scenario.STOCK_END, 48 * 2048))).on(s); });
     }
 
     /** the running system is what gets copied: it has to be found, in whole blocks */

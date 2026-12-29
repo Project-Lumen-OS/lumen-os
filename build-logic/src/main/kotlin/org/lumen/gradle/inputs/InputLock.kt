@@ -31,12 +31,19 @@ data class InputFile(
     /** Sources of others that only LumenAirPlay is made of. Its own build brings them ([OthersSources]). */
     val forAirPlay: Boolean get() = name.startsWith(AIRPLAY)
 
+    /** What only LumenSpeech is made of. Its own build brings it in the same way. */
+    val forSpeech: Boolean get() = name.startsWith(SPEECH)
+
+    /** Only an app of the Store needs it, so nobody gets it who does not build that app. */
+    val forStore: Boolean get() = forAirPlay || forSpeech
+
     /** What helps somebody who lacks it. */
     val way: String get() = address?.let { "from $it" } ?: if (forRelease) "only a release needs it: docs/RELEASE.md" else InputStore.OWN
 
     companion object {
         const val RELEASE = "ota-tools"
         const val AIRPLAY = "airplay-"
+        const val SPEECH = "speech-"
     }
 }
 

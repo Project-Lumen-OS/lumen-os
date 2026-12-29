@@ -39,6 +39,9 @@ private fun Ground.closedModels() {
     }
 }
 
+/** The file of a model onto which no way is open. */
+private fun String.noWay() = planted("install_flow = 'live-install'", "install_flow = 'none'")
+
 internal fun known(vararg tags: String, model: String = "h0063") = tags.map { KnownRelease(it, model, Regex("[0-9]+\\.[0-9]+\\.[0-9]+.*").find(it)!!.value, true) }
 
 /** What [model] gets next. [asked] is the version of the form, [made] the one that the image has inside, null for a neutral one. */
@@ -56,8 +59,8 @@ internal class PlanTest : Ground() {
         same(all.images.size to all.left, registry.planned().size to held)
         fun row(model: String) = all.images.single { it.model == model }
         // Buildable is not publishable. A check says both and publishes nothing.
-        same(row("g0058").beta, "no: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none")
-        for (model in listOf("g0153", "kd11cn")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
+        for (model in listOf("g0153", "kd11cn", "g0147")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
+        same(row("g0058").beta, "yes")
         same(row("g0111").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
         check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
         // A beta of all is every model but those outside of the betas, those that are never published and those without a way of delivery.
@@ -70,19 +73,24 @@ internal class PlanTest : Ground() {
         for (model in listOf("g0104", "g0109", "g0110")) same(ways(model, "v1.3.1"), setOf(Way.LIVE))
         same(ways("g0171", "v1.2.11"), setOf(Way.OTA, Way.LIVE))
         for ((model, stock) in listOf("g0171" to "v1.1.78", "g0171" to "v1.1.66", "g0153" to "v6.9.26", "kd11cn" to "1.1.52.6")) same(ways(model, stock), setOf(Way.LIVE))
-        same(ways("g0058", "v1.8.127"), emptySet()) // no way onto it is open
+        // One image for three codes, and v1.1.10 is the stock of a sister alone.
+        same(listOf("v1.7.116", "v1.8.127", "v1.1.10").map { ways("g0058", it) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), setOf(Way.LIVE)))
         // The one image of a model goes every way that is open on any of its stocks.
-        same(listOf("g0111", "g0171", "g0104", "g0058").map { waysOf(starts, registry.model(it)) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), emptySet()))
+        same(listOf("g0111", "g0171", "g0104", "g0058").map { waysOf(starts, registry.model(it)) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), setOf(Way.OTA, Way.LIVE)))
 
         closedModels()
         for ((brand, model) in listOf("jmgo" to "kd11cn", "dangbei" to "g0153")) {
             check(plan(form("brand-$brand", kind = "beta"), given).images.any { it.model == model && it.ways == setOf(Way.LIVE) })
             refused("delivery ota is not open for this model, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
         }
-        refused("g0058: no way of delivery") { plan(form("g0058", kind = "beta"), given) }
         // Its own data open the way for Lumen Live, with one slot as with two. A way alone does not bring a model into the betas, the decision of the owner does.
-        val twin = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.planted("install_flow = 'none'", "install_flow = 'live'").released("install").released("starts", "G0058 v1.8.127 owner 26.12.2026, neutral note") })
-        refused("g0058: outside of the betas") { planImages(Rules(twin, emptyMap(), emptySet(), LiveStarts.of(twin.registry)), ImageForm.read(form("g0058", kind = "beta"), twin.registry), given, run) }
+        val outside = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.planted("decision = 'OPEN'", "decision = 'OUTSIDE_WAVE'").released("candidates") })
+        fun ofOutside(kind: String) = planImages(Rules(outside, emptyMap(), emptySet(), LiveStarts.of(outside.registry)), ImageForm.read(form("g0058", kind), outside.registry), given, run)
+        same(ofOutside("check").images.single().beta, "no: outside of the betas")
+        refused("g0058: outside of the betas") { ofOutside("beta") }
+        val shut = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.noWay().released("starts") })
+        refused("g0058: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none") {
+            planImages(Rules(shut, emptyMap(), emptySet(), LiveStarts.of(shut.registry)), ImageForm.read(form("g0058", "beta", "live"), shut.registry), given, run) }
         refused("delivery ota is not open for this model, only live") { plan(form("g0104", "beta", "ota"), given) }
         // How a model goes out is written in the table of the next releases. The form may say the same, and nothing else.
         val wave = Rules(planner, emptyMap(), emptySet(), starts, mapOf("g0111" to Way.OTA))
@@ -147,7 +155,7 @@ internal class PlanTest : Ground() {
         check(open.isNotEmpty()) { "Live may start no stock at all" }
         for ((profile, pair) in open) {
             val ways = waysOf(starts, profile, pair.stock)
-            check(Way.LIVE in ways && (Way.OTA !in ways || said[pair.model to pair.stock] == Verdict.LIVE)) { "$pair has the ways $ways" }
+            check(Way.LIVE in ways && (Way.OTA !in ways || profile.members.any { said[it to pair.stock] == Verdict.LIVE })) { "$pair has the ways $ways" }
         }
         // DRY leaves the trial alone. Without a start no verdict opens anything, because an installation begins in a trial.
         val none = LiveStarts.of(teaching.registry)
@@ -184,11 +192,10 @@ internal class PlanTest : Ground() {
         }
         // Whoever reads the refusal finds the line. The decision about the model is above every one of them.
         for ((model, line, reason) in listOf(Triple("g0147", "G0147 v3.2.1 neutral start", "\"neutral start\" $neither"), Triple("g0058", "G0058 v1.8.127 owner 16.12.2026, neutral note", "no way onto this projector is open, install_flow in its model.toml is none"))) {
-            val error = runCatching { started(model, line) }.exceptionOrNull()
+            val error = runCatching { LiveStarts.of(Here.planner(Here.checkout, "devices/$model/model.toml" to { file -> (if (model == "g0058") file.noWay() else file).released("starts", line) }).registry) }.exceptionOrNull()
             check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("starts in devices/$model/model.toml: ") && reason in this }) { "expected \"$reason\", seen $error" }
         }
         refused("delivery ota is not open for this model, only live") { beta(opened, "ota") }
-        refused("g0058: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none") { plan(form("g0058", "beta", "live"), given) }
         refused("g0063: no way of delivery, and ${missing("g0063")}") { planImages(Rules(planner, emptyMap(), emptySet(), none), read(form("g0063", "beta")), given, run) }
 
         // A new model has no line yet, and hears the same.
@@ -270,11 +277,9 @@ internal class PlanTest : Ground() {
         refused("1.0.11-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.0.12") { next("g0082", early + known("z9x-1.0.11-beta49", model = "g0082")) }
         refused("g0082 had the code 10013 for 1.0.11-beta1, and an image that is made now has 1001101. $RAISE 1.0.12") { next("g0082", early.take(1), "1.0.11") }
 
-        // On the Play 6 a beta has the code of its release, so nothing can follow it inside of its x.y.z, neither a beta nor the Stable.
-        val play = known("play6-1.0.10-beta1", model = "g0058")
-        refused("1.0.10-beta2 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play) }
-        refused("1.0.10 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play, "1.0.10", kind = Kind.STABLE) }
-        same(next("g0058", play, "1.0.11") to next("g0058", play, "1.0.11", kind = Kind.STABLE), "1.0.11-beta1" to "1.0.11")
+        // The Play 6, whose releases up to 1.0.10 had numbers without a place for the mark: every number of today is higher.
+        val play = known("play6-1.0.10", model = "g0058")
+        same(next("g0058", play, "1.0.11") to next("g0058", play + known("play6-1.0.11-beta1", model = "g0058")), "1.0.11-beta1" to "1.0.11-beta2")
 
         // What a trial tries: what the model.toml allows if that is not out yet, else the next beta, and behind a Stable or the 49th the first one of a higher number.
         fun tried(model: String, out: List<KnownRelease>, allowed: String? = null) = "${triedVersion(out, registry.profiles.getValue(model), allowed)}"

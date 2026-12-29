@@ -14,7 +14,7 @@ enum class Language {
         override fun installs(stocks: String) = "It can be installed for good on {maker} firmware $stocks. The install erases everything on the projector."
         override val liveAlone = "Lumen OS Live starts beside the system of {maker} and changes nothing in it: restart the projector and {maker} is back. This beta cannot be installed for good."
         override fun app(address: String) = "You need not download the files here, the app Lumen OS Live gets them by itself: $address"
-        override fun newSince(beta: Int) = "What is new since beta $beta"
+        override fun newSince(last: ReleaseVersion) = "What is new since ${if (last.number > 0) "beta ${last.number}" else "$last"}"
         override val first = "The first beta for this projector. What is inside"
         override val inside = listOf("The menu of the projector with the settings that the system of {maker} has on this model.",
             "Lumen Home, Files, the keyboard, and screen mirroring from phones and Windows.",
@@ -37,7 +37,7 @@ enum class Language {
         override fun installs(stocks: String) = "Насовсем ставится на прошивку {maker} $stocks. Установка стирает всё на проекторе."
         override val liveAlone = "Lumen OS Live запускается рядом с системой {maker} и ничего в ней не меняет: перезапустите проектор, и {maker} на месте. Установки насовсем в этой бете нет."
         override fun app(address: String) = "Файлы отсюда скачивать не надо, приложение Lumen OS Live берёт их само: $address"
-        override fun newSince(beta: Int) = "Что нового с беты $beta"
+        override fun newSince(last: ReleaseVersion) = "Что нового с ${if (last.number > 0) "беты ${last.number}" else "$last"}"
         override val first = "Первая бета для этого проектора. Что внутри"
         override val inside = listOf("Меню проектора с настройками, которые есть в системе {maker} этой модели.",
             "Главный экран Lumen, «Файлы», клавиатура и повтор экрана с телефонов и Windows.",
@@ -61,7 +61,7 @@ enum class Language {
     abstract fun installs(stocks: String): String
     abstract val liveAlone: String
     abstract fun app(address: String): String
-    abstract fun newSince(beta: Int): String
+    abstract fun newSince(last: ReleaseVersion): String
     abstract val first: String
     abstract val inside: List<String>
     abstract val tested: String

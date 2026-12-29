@@ -67,6 +67,13 @@ public final class LiveNextTest {
     }
 
     @Test
+    void aSystemWithoutMetadataNeverFindsTheRequest() {
+        assertWithMessage("two halves").that(LiveNext.offered("1.0.10", "")).isTrue();
+        assertWithMessage("one half").that(LiveNext.offered("1.0.10", "cache")).isFalse();
+        assertWithMessage("not ours").that(LiveNext.offered("v1.0.10", "")).isFalse();
+    }
+
+    @Test
     void theRequest() {
         // the plain case: the version, the request, the answer
         Unit u = new Unit();

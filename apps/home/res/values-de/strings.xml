@@ -37,6 +37,7 @@
     <string name="search_clear">Löschen</string>
     <string name="search_no_results">Nichts gefunden. Versuche ein anderes Wort oder suche unten in einer App.</string>
     <string name="voice_listening">Ich höre zu…</string>
+    <string name="voice_thinking">Einen Moment…</string>
     <string name="voice_nothing_heard">Nicht verstanden. Halte die Mikrofontaste gedrückt und sprich.</string>
     <string name="voice_unavailable">Sprachsuche nicht verfügbar – bitte tippen</string>
     <string name="voice_unavailable_hint">Gib deine Suche ein. Die Sprachsuche war zuletzt nicht verfügbar.</string>
@@ -45,6 +46,7 @@
     <string name="kb_get_app">Tastatur für %1$s holen</string>
     <string name="kb_no_store">Installiere eine Tastatur-App von einem USB-Stick: Apps &gt; Von USB installieren.</string>
     <string name="voice_none">Die Sprachsuche braucht eine Spracherkennungs-App. Bitte tippe deine Suche.</string>
+    <string name="voice_get">Zum Sprechen installieren Sie Lumen Speech aus dem Lumen Store. Oder tippen Sie die Suche ein.</string>
     <string name="cz_hidden_apps">Ausgeblendete Apps</string>
     <string name="cz_continue">Weiterschauen auf der Startseite</string>
     <string name="safe_mode_title">Lumen Home hatte ein Problem</string>

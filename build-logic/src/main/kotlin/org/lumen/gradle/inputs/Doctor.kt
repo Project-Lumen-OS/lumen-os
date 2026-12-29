@@ -122,7 +122,7 @@ object Doctor {
 
     /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */
     fun inputs(lock: InputLock, store: InputStore): List<Finding> {
-        val (offered, own) = lock.files.filterNot { it.forRelease || it.forAirPlay }.partition { it.address != null }
+        val (offered, own) = lock.files.filterNot { it.forRelease || it.forStore }.partition { it.address != null }
         val lacks = own.filter { store.state(it, quick = true) != InputState.THERE }
         return listOf(offered(offered, store)) + if (own.isEmpty()) emptyList() else listOf(
             if (lacks.isEmpty()) Finding(Health.OK, "${own.size} files of the recorded bases in ${store.dir}")

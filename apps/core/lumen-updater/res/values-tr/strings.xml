@@ -104,10 +104,9 @@
     <string name="n_available_body">İndirip yüklemek için açın.</string>
     <string name="n_ready_title">Güncellemeyi bitirmek için yeniden başlatın</string>
     <string name="n_auto_title">Lumen OS %1$s otomatik olarak yükleniyor</string>
-    <string name="blk_recovery">Bu projektör henüz internet üzerinden güncelleme yükleyemiyor: tek seferlik kurulum eksik. lumen-os.net adresindeki projektörünüze ait kılavuza bakın.</string>
     <string name="blk_power">Güç adaptörünü takın: güncelleme birkaç dakika sürer.</string>
-    <string name="consent_title_recovery">Güncelleme yüklensin mi?</string>
-    <string name="consent_body_recovery">Projektör yaklaşık 5 dakika boyunca güncelleme ekranında yeniden başlar, ardından Lumen OS yeniden açılır. Güç adaptörünü takılı tutun ve projektörü kapatmayın. Yalnızca Lumen OS sistemi değiştirilir: uygulamalarınız, ayarlarınız ve XGIMI yazılımı olduğu gibi kalır.</string>
-    <string name="ready_title_recovery">Güncelleme için yeniden başlatılıyor</string>
-    <string name="ready_body_recovery">Projektör şimdi yeniden başlayıp Lumen OS %1$s yükleyecek, yaklaşık 5 dakika. Güç adaptörünü takılı tutun.</string>
+    <string name="consent_title_areas">XGIMI sistemi değiştirilsin mi?</string>
+    <string name="consent_body_areas">Güncelleme, Lumen OS çalışırken yazılır. XGIMI sistemi hâlâ bu projektördeyse yeni sürüm onun yerini alır. Bundan sonra projektör Lumen OS’un iki sürümünü saklar, bu sürümü ve yenisini. Yeni sürüm başlamazsa projektör genellikle kendiliğinden bu sürüme döner. XGIMI sistemi yalnızca XGIMI USB belleğiyle geri gelir ve projektör hiç başlamazsa aynı bellek yardımcı olur. Uygulamalarınız ve ayarlarınız kalır. Güç adaptörünü bağlı tutun.</string>
+    <string name="err_install_half">Güncelleme tamamlanmadı ve projektör onu geri alamadı.</string>
+    <string name="err_install_half_body">Yeniden başlatınca bu sürüm de yeni sürüm de açılabilir. Projektör başlamazsa diye, yeniden başlatmadan önce XGIMI USB belleğini hazır tutun.</string>
 </resources>

@@ -14,8 +14,8 @@ class WayBackTest {
     private val url = at("6.15.62", "20260325-154151")
     private val url19 = at("6.15.19", "20251014-012201")
 
-    private fun of(files: String, stocks: String?, codes: String = "G0001", versions: String = "v6.15.58 v6.15.62 v6.15.19 v6.15.9"): Map<String, WayBack> {
-        val text = "[facts]\ncode = 'G0001'\n[device]\nmodels = '$codes'\nvendor_firmware = '$versions'\n[catalog]\nrestore_files = '$files'\n" + if (stocks == null) "" else "restore_stock = '$stocks'\n"
+    private fun of(files: String, stocks: String?, codes: String = "G0001", versions: String = "v6.15.58 v6.15.62 v6.15.19 v6.15.9", names: String? = null): Map<String, WayBack> {
+        val text = "[facts]\ncode = 'G0001'\n[device]\nmodels = '$codes'\nvendor_firmware = '$versions'\n[catalog]\nrestore_files = '$files'\n" + (if (stocks == null) "" else "restore_stock = '$stocks'\n") + if (names == null) "" else "restore_names = '$names'\n"
         return WayBack.of(Models(listOf("g0001"), { if (it == "devices/g0001/model.toml") text else null })["g0001"])
     }
 
@@ -29,6 +29,20 @@ class WayBackTest {
         val ways = of("v6.15.19:5:$url19 v6.15.62:6:$url", null, "G0001 G0002")
         assertThat(ways.keys).containsExactly("G0001", "G0002")
         for (way in ways.values) assertThat(way.files).containsExactly(OfficialFile("v6.15.62", "v6.15.62", 6, url), OfficialFile("v6.15.19", "v6.15.19", 5, url19)).inOrder()
+    }
+
+    /** The boot loader of a sister looks for another name, and its files are named by nobody else. */
+    @Test fun `a code whose stick has another name goes back with the files of that name alone`() {
+        val other = "XGIMI_HORSEPOPULAR_XR03E.bin"
+        val sister = at("6.15.62", "20260325-154151", other)
+        val (files, codes, stocks) = Triple("v6.15.62:5:$url v6.15.62:5:$sister v6.15.19:4:$url19", "G0001 G0002", "G0001:v6.15.62>v6.15.62,v6.15.19>v6.15.19 G0002:v6.15.62>v6.15.62")
+        val ways = of(files, stocks, codes, names = "G0002:$other")
+        assertThat(ways["G0001"]).isEqualTo(WayBack(stick, listOf(OfficialFile("v6.15.62", "v6.15.62", 5, url), OfficialFile("v6.15.19", "v6.15.19", 4, url19))))
+        assertThat(ways["G0002"]).isEqualTo(WayBack(other, listOf(OfficialFile("v6.15.62", "v6.15.62", 5, sister))))
+        assertThat(refusal { of(files, stocks, codes) }).contains("do not all end in one name for the stick")
+        assertThat(refusal { of(files, stocks, codes, names = "G0002:XGIMI_ANOTHER.bin") }).contains("has XGIMI_ANOTHER.bin, and no file in restore_files has that name")
+        assertThat(refusal { of(files, stocks, codes, names = "G0003:$other") }).contains("G0003 is no code of this model")
+        assertThat(refusal { of(files, "$stocks,v6.15.19>v6.15.19", codes, names = "G0002:$other") }).contains("there is no file of this version")
     }
 
     @Test fun `a file that the stick may refuse, or of another place, is not written down`() {

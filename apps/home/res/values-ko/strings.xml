@@ -37,6 +37,7 @@
     <string name="search_clear">지우기</string>
     <string name="search_no_results">검색 결과가 없습니다. 다른 단어를 입력하거나 아래 앱에서 검색해 보세요.</string>
     <string name="voice_listening">듣는 중…</string>
+    <string name="voice_thinking">잠시만요…</string>
     <string name="voice_nothing_heard">잘 듣지 못했습니다. 마이크 버튼을 누른 채로 말씀하세요.</string>
     <string name="voice_unavailable">음성 검색을 사용할 수 없습니다. 입력해 주세요</string>
     <string name="voice_unavailable_hint">검색어를 입력하세요. 최근 음성 검색을 사용할 수 없었습니다.</string>
@@ -45,6 +46,7 @@
     <string name="kb_get_app">키보드 받기: %1$s</string>
     <string name="kb_no_store">USB 메모리에서 키보드 앱을 설치하세요: 앱 &gt; USB에서 설치.</string>
     <string name="voice_none">음성 검색에는 음성 인식 앱이 필요합니다. 검색어를 입력하세요.</string>
+    <string name="voice_get">음성으로 검색하려면 Lumen Store에서 Lumen Speech를 설치하세요. 검색어를 입력해도 됩니다.</string>
     <string name="cz_hidden_apps">숨긴 앱</string>
     <string name="cz_continue">홈에서 이어서 보기</string>
     <string name="safe_mode_title">Lumen Home에 문제가 발생했습니다</string>

@@ -4,7 +4,6 @@ package org.lumen.imageplan
 import java.nio.file.Files
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.imageanswers.RecordVersion
-import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
 import org.lumen.models.ReleaseVersion
@@ -35,11 +34,14 @@ class RegistryTest {
 
     // The decisions of the owner by name. Whoever changes one of them in the file of its model changes it here too.
     @Test fun decisions() {
-        for (id in listOf("g0153", "kd11cn", "kd21cn")) check(registry.model(id).boundary == Boundary.LIVE_ONLY) { id }
-        check(registry.model("g0058").beta == Beta.OUTSIDE_WAVE && registry.betas().run { containsAll(setOf("g0082", "g0171", "g0153", "kd11cn", "kd21cn")) && "g0058" !in this })
+        for (id in listOf("g0147", "g0153", "kd11cn", "kd21cn")) check(registry.model(id).boundary == Boundary.LIVE_ONLY) { id }
+        // Since 29 December 2026 every model is in the betas, the Play 6 and the Z6X Pro Flagship too.
+        check(registry.model("g0058").decision == Decision.OPEN && registry.betas().containsAll(registry.planned().map { it.id }))
         for ((id, stock, verdict) in listOf(Triple("g0082", "v6.15.58", Verdict.LIVE), Triple("g0082", "v6.15.19", Verdict.DRY), Triple("g0130", "v6.16.24", Verdict.LIVE), Triple("g0171", "v1.2.11", Verdict.LIVE),
-            Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY))) check(registry.model(id).verdict(stock) == verdict) { "$id $stock" }
-        for (id in listOf("g0058", "g0104", "g0109", "g0110", "g0147", "g0153", "kd11cn", "kd21cn")) registry.model(id).let { one -> check(one.versions.none { one.verdict(it) != Verdict.REFUSE }) { id } }
+            Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY),
+            // Three codes with one image: a stock has the widest word that any of them has there.
+            Triple("g0058", "v1.7.116", Verdict.LIVE), Triple("g0058", "v1.8.127", Verdict.DRY), Triple("g0058", "v1.1.10", Verdict.DRY))) check(registry.model(id).verdict(stock) == verdict) { "$id $stock" }
+        for (id in listOf("g0104", "g0109", "g0110", "g0147", "g0153", "kd11cn", "kd21cn")) registry.model(id).let { one -> check(one.versions.none { one.verdict(it) != Verdict.REFUSE }) { id } }
         // The versions of a stock are those of its own model, and a similar one is none of them.
         for ((id, foreign) in listOf("g0082" to "v1.2.11", "g0171" to "v6.15.58", "g0168" to "v1.2.11", "g0082" to "v6.15.59", "g0082" to "6.15.58", "g0082" to "")) check(registry.model(id).verdict(foreign) == Verdict.REFUSE) { "$id $foreign" }
         check("g0092" in registry.described && registry.described.none(registry.profiles::containsKey))
@@ -65,8 +67,7 @@ class RegistryTest {
         for (app in listOf("LumenHome", "LumenStore")) refused("$first: [device] apps has no $app", first to { it.planted("$app ", "") })
         val fourth = "devices/ext4000/model.toml"
         refused("$fourth: [image] test_apps has LumenNone", model("ext4000") { it.planted("test_apps = 'LumenUpdater'", "test_apps = 'LumenNone'") })
-        // Whether the rule is the one of the texts of the recipe is asked by the contract of the layer.
-        refused("$fourth: [image] version_code is ", model("ext4000") { it.planted("'UNMARKED'", "'NONE'") })
+        refused("$fourth: [image] version_code is ", model("ext4000") { it.planted("'ORDERED'", "'NONE'") })
         refused("$fourth: neither this file nor a family of it has [image] recipe", model("ext4000") { it.planted("recipe = 'play6'\n", "") })
         // One code for two models, also if the other one has no image.
         for (code in listOf("G0171", "GONE000")) refused("devices/twin000/model.toml: its code ${code.lowercase()} is that of ${code.lowercase()} too", model("twin000") { it.planted("[device]\n", "[device]\nmodels = '{code} $code'\n")
@@ -108,16 +109,14 @@ class RegistryTest {
     @Test fun versionCodes() {
         // The only model whose first releases had other numbers. Whatever comes later begins with the rule of its recipe.
         check(registry.profiles.filterValues { it.versionCode == VersionCode.ORDERED_LATE }.keys == setOf("g0082"))
-        check(registry.profiles.values.all { (it.versionCode == VersionCode.UNMARKED) == (it.recipe == "play6") })
         fun version(name: String) = checkNotNull(ReleaseVersion.read(name)) { name }
         check(VersionCode.ORDERED.inside(version("999.99.99")) == 999999999)
-        for ((name, code) in mapOf("0.0.0" to 0, "1.0.10" to 10010, "1.0.10-beta5" to 10010, "1.0.10-beta50" to 10010)) check(VersionCode.UNMARKED.inside(version(name)) == code) { name }
         val early = mapOf("1.0.7" to 10008, "1.0.9" to 10011, "1.0.10" to 10012, "1.0.10-beta1" to 10012, "1.0.11-beta1" to 10013, "1.0.11-beta2" to null, "1.0.11" to null, "2.0.0" to null)
-        for ((name, code) in early) check(VersionCode.entries.map { it.before(version(name)) } == listOf(null, code, null)) { name }
+        for ((name, code) in early) check(VersionCode.entries.map { it.before(version(name)) } == listOf(null, code)) { name }
         // An image that is made now under such a name would have another number than the release that has it.
         fun said(model: String, name: String) = RecordVersion.uncounted(name, model, registry.model(model).versionCode)
         check(said("g0082", "1.0.10") == "g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099" && said("g0082", "1.0.11-beta1") != null)
-        check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta50").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
+        check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta49").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
         // A trial takes no number of a release away, so no model can allow one.
         check("no version of a release" in said("g0082", "1.1.0-beta21-trial1").orEmpty())
         fun untried(model: String, name: String) = RecordVersion.untried(checkNotNull(TrialVersion.read(name)) { name }, model, registry.model(model).versionCode)
@@ -138,8 +137,8 @@ class RegistryTest {
         // One recipe for two makers: the projector of the other one has none of the apps for the parts of XGIMI.
         val own = setOf("LumenEyeGuard", "LumenPowerOverlay", "LumenDsuInstall", "LumenUpdater")
         check(paths("g0100").keys.containsAll(own) && paths("kd11cn").keys.none(own::contains) && registry.model("g0100").recipe == registry.model("kd11cn").recipe)
-        // The updater of the Play 6 is built for tests and has no place in its image: that one takes no update over the network.
-        check(registry.model("g0058").apps.test == listOf("LumenUpdater") && "LumenUpdater" !in paths("g0058").keys)
+        // One half, and still an updater in the image: the image writes its next version itself.
+        check(registry.model("g0058").apps.test.isEmpty() && "LumenUpdater" in paths("g0058").keys)
     }
 
     @Test fun places() {

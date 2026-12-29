@@ -151,6 +151,8 @@ class InputListsTest {
         val lock = InputLock.read(File(repository, InputLock.FILE))
         assertEquals(AirPlaySource.entries.map { it.input }, lock.files.filter { it.forAirPlay }.map { it.name })
         assertTrue("airplay" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
+        assertEquals(listOf(SpeechLibrary.INPUT), lock.files.filter { it.forSpeech }.map { it.name })
+        assertTrue("speech" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
         Doctor.airPlay(lock, InputStore(File(dir, "store"))).run { assertTrue(health == Health.OK && "come with the first build" in what, "$this") }
     }
 

@@ -7,9 +7,12 @@ package org.lumen.updater;
  */
 public enum InstallKind {
     /** update_engine writes the other slot: the OTA zip plus its payload metadata file, the slot switch at restart */
-    UPDATE_ENGINE(true, true, false, false),
-    /** the recovery installs a whole package after a restart: no payload facts, nothing to press at READY */
-    RECOVERY(false, false, true, true);
+    UPDATE_ENGINE(true, true, false),
+    /**
+     * the root side of the image writes the system out of a whole package into the area that does not run, on a projector with one half: no payload facts, but
+     * the size and the digest of the system in the package
+     */
+    AREAS(false, false, true);
 
     /** A manifest package must carry the update_engine payload facts (range, metadata, properties). */
     final boolean payloadFacts;
@@ -17,15 +20,11 @@ public enum InstallKind {
     final boolean metadataCompletesDownload;
     /** A file that is complete already goes straight to the checks, without a request. */
     final boolean skipsCompleteFile;
-    /** The update installs in the recovery after the restart: READY offers nothing to press, other consent texts. */
-    final boolean installsAfterRestart;
 
-    InstallKind(boolean payloadFacts, boolean metadataCompletesDownload, boolean skipsCompleteFile,
-                boolean installsAfterRestart) {
+    InstallKind(boolean payloadFacts, boolean metadataCompletesDownload, boolean skipsCompleteFile) {
         this.payloadFacts = payloadFacts;
         this.metadataCompletesDownload = metadataCompletesDownload;
         this.skipsCompleteFile = skipsCompleteFile;
-        this.installsAfterRestart = installsAfterRestart;
     }
 
     /**

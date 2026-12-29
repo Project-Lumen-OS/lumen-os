@@ -103,10 +103,9 @@
     <string name="n_available_body">開啟即可下載並安裝。</string>
     <string name="n_ready_title">重新啟動以完成更新</string>
     <string name="n_auto_title">正在自動安裝 Lumen OS %1$s</string>
-    <string name="blk_recovery">這台投影機還不能透過網路安裝更新:尚未完成一次性設定。請參閱 lumen-os.net 上適用於你的投影機的指南。</string>
     <string name="blk_power">請連接電源轉接器:更新需要幾分鐘。</string>
-    <string name="consent_title_recovery">要安裝更新嗎?</string>
-    <string name="consent_body_recovery">投影機會重新啟動進入更新畫面約 5 分鐘,然後重新啟動 Lumen OS。請保持電源轉接器連接,不要關閉投影機。只替換 Lumen OS 系統:您的應用程式、設定和 XGIMI 韌體保持不變。</string>
-    <string name="ready_title_recovery">正在重新啟動以更新</string>
-    <string name="ready_body_recovery">投影機即將重新啟動並安裝 Lumen OS %1$s,約 5 分鐘。請保持電源轉接器連接。</string>
+    <string name="consent_title_areas">要取代 XGIMI 系統嗎？</string>
+    <string name="consent_body_areas">更新會在 Lumen OS 執行時寫入。如果此投影機上仍有 XGIMI 系統，新版本會占用它的位置。之後投影機會保留兩個版本的 Lumen OS，也就是目前版本和新版本。如果新版本無法啟動，投影機通常會自動回到目前版本。只有使用 XGIMI 的隨身碟才能還原 XGIMI 系統，投影機完全無法啟動時也可以用同一支隨身碟還原。您的應用程式和設定會保留。請保持電源轉接器連接。</string>
+    <string name="err_install_half">更新未完成，投影機也無法復原更新。</string>
+    <string name="err_install_half_body">重新啟動後，可能啟動目前版本，也可能啟動新版本。請在重新啟動前準備好 XGIMI 的隨身碟，以防投影機無法啟動。</string>
 </resources>

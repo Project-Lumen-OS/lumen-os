@@ -23,6 +23,7 @@
     <string name="ready_google_off">Usługi Google: nie</string>
     <string name="what_1">Wszystko na projektorze zostanie jednorazowo usunięte. Znikną aplikacje, konta, ustawienia i pliki.</string>
     <string name="what_2">System XGIMI pozostaje na swoim miejscu. Jeśli Lumen OS kiedyś się nie uruchomi, projektor sam do niego wróci.</string>
+    <string name="what_2_single">System XGIMI pozostaje na swoim miejscu. Jeśli Lumen OS nie będzie mógł się uruchomić, system XGIMI przywróci tylko pendrive odzyskiwania XGIMI dla tego modelu.</string>
     <string name="what_3">Nie odłączaj projektora od prądu, dopóki Lumen OS się nie uruchomi. Miej pod ręką pendrive odzyskiwania XGIMI dla tego modelu.</string>
     <string name="what_dark">Podczas instalacji projektor kilka razy uruchomi się ponownie i może na kilka minut zgasnąć i ucichnąć. Nie wyłączaj go.</string>
     <string name="blocked_title">Teraz nie można zainstalować Lumen OS</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Usuwanie Lumen OS Live</string>
     <string name="done_title">Lumen OS jest zainstalowany</string>
     <string name="done_body">Naciśnij „Restartuj”. Projektor jednorazowo wyczyści pamięć, co zajmie kilka minut. Potem uruchomi się Lumen OS z konfiguracją. Jeśli Lumen OS się nie uruchomi, projektor po kilku próbach sam wróci do systemu XGIMI. Jeśli obrazu nie ma dłużej niż 15 minut, wyjmij wtyczkę z gniazdka, włóż ją ponownie i włącz projektor krótkim naciśnięciem.</string>
+    <string name="done_body_single">Naciśnij „Restartuj”. Projektor jednorazowo wyczyści pamięć, co zajmie kilka minut. Potem uruchomi się Lumen OS z konfiguracją. Jeśli Lumen OS nie będzie mógł się uruchomić, system XGIMI przywróci tylko pendrive odzyskiwania XGIMI dla tego modelu. Jeśli obrazu nie ma dłużej niż 15 minut, wyjmij wtyczkę z gniazdka, włóż ją ponownie i włącz projektor krótkim naciśnięciem.</string>
     <string name="failed_title">Instalacja została przerwana</string>
     <string name="failed_safe">System XGIMI nie został zmieniony i uruchamia się jak zwykle. Możesz spróbować ponownie.</string>
     <string name="failed_unsafe">Coś poszło nie tak po przełączeniu na Lumen OS. Nie uruchamiaj jeszcze projektora ponownie. Zrób zdjęcie tego ekranu z kodem pomocy i poproś o pomoc. Pendrive odzyskiwania XGIMI dla tego modelu może przywrócić system XGIMI.</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">Co się stanie</string>
     <string name="about_what_1">Lumen OS zostanie zapisany obok systemu XGIMI. Sam system XGIMI się nie zmienia.</string>
     <string name="about_what_3">Jeśli Lumen OS nie będzie mógł się uruchomić, projektor sam wróci do systemu XGIMI.</string>
+    <string name="about_what_3_single">Jeśli Lumen OS nie będzie mógł się uruchomić, system XGIMI przywróci tylko pendrive odzyskiwania XGIMI dla tego modelu.</string>
     <string name="about_back_title">Jak wrócić</string>
     <string name="about_back_1">W Lumen OS Live wystarczy ponownie uruchomić projektor. Wróci do systemu XGIMI.</string>
     <string name="about_lic_lumen">Lumen OS i ta aplikacja: PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) i LineageOS: Apache License 2.0 i inne licencje open source.</string>
     <string name="about_lic_google">Usługi Google pochodzą z projektu MindTheGapps. Należą do Google i obowiązują dla nich warunki Google.</string>
     <string name="about_project_2">Nowości i pomoc: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Model, wersja Lumen OS i kod z 4 znaków utworzony z numeru seryjnego, z którego nie da się odtworzyć numeru. Jeden raz, przy ponownym uruchomieniu po instalacji.</string>
-    <string name="stats_sub_off">Nic nie jest wysyłane, także po instalacji. Możesz to zmienić tutaj przed instalacją.</string>
+    <string name="stats_what">Model, wersja Lumen OS i kod z 4 znaków utworzony z numeru seryjnego, z którego nie da się odtworzyć numeru. Wysyłane dwa razy, na początku i na końcu instalacji. Dzięki temu widzimy, na których projektorach działa Lumen OS i co naprawić najpierw.</string>
 </resources>

@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">Wstecz</string>
     <string name="lumen_voice_focus">Ustawiam ostrość</string>
     <string name="lumen_voice_keystone">Prostuję obraz</string>
+    <string name="lumen_voice_nothing_plays">Nic nie jest odtwarzane</string>
+    <string name="lumen_voice_not_now">Teraz nie jest to możliwe</string>
+    <string name="lumen_voice_not_here">Ten projektor tego nie ma</string>
+    <string name="lumen_voice_eye_menu">Ochronę wzroku można wyłączyć tylko w menu</string>
+    <string name="lumen_voice_examples">Polecenia działają po rosyjsku i angielsku, na przykład „louder”, „pause” lub „movie mode”</string>
     <string name="lumen_voice_hold_hint">Przytrzymaj przycisk mikrofonu i mów</string>
     <string name="lumen_voice_key_off">Głos urządzenia</string>
     <string name="lumen_voice_key_on">Gemini</string>

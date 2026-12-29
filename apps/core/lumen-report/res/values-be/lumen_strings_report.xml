@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Ніколі не адпраўляецца</string>
     <string name="lumen_report_exc_accounts">Уліковыя запісы, адрасы эл. пошты і нумары тэлефонаў</string>
     <string name="lumen_report_exc_network">Назвы сетак Wi-Fi, IP- і MAC-адрасы</string>
-    <string name="lumen_report_exc_serial">Серыйны нумар: замест яго выпадковы ID гэтага праектара</string>
+    <string name="lumen_report_exc_serial">Серыйны нумар: замест яго выпадковы ID гэтага праектара. З уключанай статыстыкай яшчэ і код з 4 знакаў, у нумар ён не ператвараецца</string>
     <string name="lumen_report_exc_apps">Журналы праграм, якія вы ўсталявалі самі</string>
     <string name="lumen_report_exc_files">Фота, файлы і паролі</string>
     <string name="lumen_report_footer">Справаздача захоўваецца 30 дзён. Адкрыць яе можа толькі распрацоўшчык Lumen OS.</string>

@@ -46,7 +46,7 @@ class ReleaseStepsTest {
         refused("-Preally=another-tag, and this is x50-1.0.10-beta5", "releaseStable", *stable, "really" to "another-tag", env = mapOf("GH_TOKEN" to "t"))
         refused("GH_TOKEN is not set", "releaseStable", *stable, "really" to "x50-1.0.10-beta5")
         refused("-Preally=x50, and this is x50-1.0.10-beta5", "releaseWithdraw", "model" to "g0111", "imageVersion" to "1.0.10-beta5", "before" to dir, "really" to "x50", env = mapOf("GH_TOKEN" to "t"))
-        assertThat(ReleaseSteps().apply(Checkout.root.toFile(), listOf("releaseWithdraw", "model=g0058", "imageVersion=1.0.10-beta1", "before=-")).single()).contains("there is nothing to release")
+        assertThat(ReleaseSteps().apply(Checkout.root.toFile(), listOf("releaseWithdraw", "model=g0092", "imageVersion=1.0.10-beta1", "before=-")).single()).contains("there is nothing to release")
     }
 
     @Test fun `a stage that publishes needs the token of this computer`() {

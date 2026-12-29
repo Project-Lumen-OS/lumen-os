@@ -8,6 +8,7 @@
     <string name="lumen_remote_pair_searching">Looking for the remote…</string>
     <!-- Key combination as used by org.lumen.btpair (pairing proven on the device). -->
     <string name="lumen_remote_pair_hint">Hold Back and Home on the remote</string>
+    <string name="lumen_remote_pair_hint_menu">Hold Settings and Menu on the remote</string>
     <!-- Description of the card shown when the user starts pairing (RemoteAutoPair.MANUAL_MS = 2 min). -->
     <string name="lumen_remote_pair_window">Searching for 2 minutes</string>
     <string name="lumen_remote_pair_not_found">Remote not found</string>

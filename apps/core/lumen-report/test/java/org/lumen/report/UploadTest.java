@@ -236,14 +236,21 @@ final class UploadTest {
             String code = new ReportUploader(() -> false).upload("https://localhost:" + srv.getAddress().getPort() + "/lumen/v1/report", file(dir, "r.zip", 4),
                     "0123456789abcdef01234567", "1.0.10-beta9", "g0111", ReportKind.CRASH, (s, n) -> true, 60_000);
             check("LR-HEAD01".equals(code), "the code of the server: " + code);
+            // while the statistics are on the projector is known by its unit. A serial that comes there by mistake stays here
+            for (String unit : new String[] {"c0de", "CZW1234567MK"}) {
+                new ReportUploader(() -> false, unit).send(List.of("https://localhost:" + srv.getAddress().getPort() + "/lumen/v1/report"), file(dir, "r.zip", 4),
+                        "0123456789abcdef01234567", "1.0.10-beta9", "g0111", ReportKind.CRASH, (s, n) -> true);
+            }
         } finally {
             HttpsURLConnection.setDefaultSSLSocketFactory(old);
             srv.stop(0);
             deleteTree(dir);
         }
-        assertWithMessage("the headers of a report").that(seen).containsExactly(Map.of("Content-type", "application/zip", "Accept", "application/json",
+        Map<String, String> plain = Map.of("Content-type", "application/zip", "Accept", "application/json",
                 "User-agent", "Lumen-OS-Report/2", "X-lumen-report", "1", "X-lumen-install", "0123456789abcdef01234567", "X-lumen-version", "1.0.10-beta9",
-                "X-lumen-model", "g0111", "X-lumen-kind", "crash"));
+                "X-lumen-model", "g0111", "X-lumen-kind", "crash"), withUnit = new TreeMap<>(plain);
+        withUnit.put("X-lumen-unit", "c0de");
+        assertWithMessage("the headers of a report").that(seen).containsExactly(plain, withUnit, plain).inOrder();
     }
 
     @Test void theAnswerAndTheHeaders() {

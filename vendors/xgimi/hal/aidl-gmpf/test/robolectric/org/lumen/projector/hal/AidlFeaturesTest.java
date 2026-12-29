@@ -36,6 +36,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.hal.GmpfHash;
 import org.lumen.projector.hal.AidlFeatures.F;
 import org.lumen.projector.hal.AidlFeatures.State;
 import org.robolectric.RobolectricTestRunner;
@@ -93,8 +94,15 @@ public final class AidlFeaturesTest {
         assertThat(AidlFeatures.modelOff("G0148")).asList().containsExactly(BOOST, CUSTOM_PICTURE_MODE, COLOR_TEMP);
         assertThat(AidlFeatures.modelOff("G0118")).isEqualTo(AidlFeatures.modelOff("G0148"));
         for (String m : MODELS) assertWithMessage(m).that(AidlFeatures.modelOff(m)).isNotSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
-        assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK);
+        assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS);
         assertThat(AidlFeatures.modelOff("G0119")).isSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
+    }
+
+    /** An app that does not know the answer of a firmware sends it nothing, and its eye protection keeps the picture off. */
+    @Test public void theInterfaceOfTheZ6xProIsOneThatTheAppTakes() throws Exception {
+        String hash = Files.readAllLines(TREE.resolve("devices/g0147/stock/v3.2.1.tsv")).stream().map(l -> l.split("\t")).filter(c -> c.length > 2 && c[1].equals("interface_hash"))
+                .findFirst().orElseThrow()[2];
+        assertThat(GmpfHash.HB_RULE.accepted(hash, "v3.2.1")).isTrue();
     }
 
     @Test public void theZ9xHbHasWhatItsListSays() {
@@ -129,6 +137,8 @@ public final class AidlFeaturesTest {
             unit(m, m.equals("G0130") ? null : g0130);
             for (F f : AidlFeatures.MODEL_SENSITIVE) assertWithMessage("%s on '%s'", f, m).that(AidlFeatures.on(f)).isFalse();
             for (F f : new F[] {AUTO_KEYSTONE, PICTURE, MANUAL_FOCUS}) assertWithMessage("%s on '%s'", f, m).that(AidlFeatures.on(f)).isTrue();
+            // What the hardware is not is said by the row of a model alone.
+            for (F f : AidlFeatures.MODEL_HARDWARE) assertWithMessage("%s on '%s'", f, m).that(AidlFeatures.on(f)).isTrue();
         }
     }
 
@@ -167,6 +177,9 @@ public final class AidlFeaturesTest {
         fresh();
         AidlFeatures.apply(g0130.replace("<feature key=\"support_brightness_boost\"", "<feature key=\"support_wired_headphone\" value=\"false\"/><feature key=\"support_brightness_boost\""));
         assertThat(states()).isEqualTo(without(stock, WIRED_HEADPHONE));
+        fresh();
+        AidlFeatures.apply(g0130.replace("<feature key=\"support_brightness_boost\"", "<feature key=\"support_hfr\" value=\"false\"/><feature key=\"support_brightness_boost\""));
+        assertThat(states()).isEqualTo(without(stock, F.GAME_HFR));
     }
 
     @Test public void aListWithoutTheKeysChangesNothing() {

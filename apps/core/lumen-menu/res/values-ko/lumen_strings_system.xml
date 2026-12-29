@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">버튼 소리</string>
     <string name="lumen_m_colour_vision">색각 보정</string>
     <string name="lumen_m_high_altitude">고고도 모드</string>
+    <string name="lumen_m_quiet">저소음 모드</string>
+    <string name="lumen_m_quiet_note">팬 소음이 줄어듭니다. 화면이 조금 어두워질 수 있습니다</string>
     <string name="lumen_m_colour_vision_gray">회색조</string>
     <string name="lumen_m_colour_vision_red_green">적/녹</string>
     <string name="lumen_m_colour_vision_green_red">녹/적</string>

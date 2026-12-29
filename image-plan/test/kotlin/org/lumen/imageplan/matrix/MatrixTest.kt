@@ -319,7 +319,7 @@ class MatrixTest {
         /** The problems that the sound tables do not have. */
         fun more(issue: Any, table: String, what: String, model: String, rows: List<List<String>>) = (rows.filter { it[0] != "FAILED" } - sound.toSet()).let { new -> check(new.any { it[0] == "$issue" && it[1] == model && it[2] == table && what in it[4] }) { "no $issue $table $what in $new" }; named++; new }
         fun unused(table: String, what: String) = check(sound.any { it[0] == "UNUSED" && it[2] == table && what in it[4] }) { "$what: $sound" }.also { named++ }
-        unused("layer/recipes", "an editor module-file,"); unused("layer/recipes", "an operation no-name,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
+        unused("layer/recipes", "an editor module-file,"); unused("layer/recipes", "an operation no-name,"); unused("LayerTerm.kt", "a word VPROPF,")
         unused("layer/recipes", "an operation folder,"); unused("LayerTerm.kt", "a word BC_SHA,"); unused("layer/recipes", "an operation of check prop-is,"); unused("layer/FORMAT.md", "does not name `append`")
         check(sound.none { "an editor power-keys," in it[4] || "an operation append," in it[4] || "a word MPROPF," in it[4] }) { "$sound" }
         check(ask(desk().also { Files.writeString(it.layer.resolve("FORMAT.md"), "`append`\n") }).none { "`append`" in it[4] })

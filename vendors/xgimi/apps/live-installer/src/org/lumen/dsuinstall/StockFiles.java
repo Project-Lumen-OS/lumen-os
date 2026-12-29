@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import org.lumen.areas.Ext4;
+import org.lumen.areas.Lp;
+
 /** The files of the stock slot, read only: its partitions and APEXes mounted or read where they are, its links followed inside of it. */
 final class StockFiles implements Blobs.StockView {
     /** Stock partitions the stock root mounts below / (system-as-root). */

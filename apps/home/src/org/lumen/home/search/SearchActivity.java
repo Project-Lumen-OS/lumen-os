@@ -37,6 +37,7 @@ import org.lumen.home.ui.TileView;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Space;
+import org.lumen.voice.SpeechTurn;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -153,7 +154,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         setZone(Z_FIELD);
         if (voice) {
             if (!mVoiceOk) {
-                showStatus(getString(R.string.voice_none));
+                showStatus(getString(SpeechTurn.ownHears(Locale.getDefault().getLanguage()) ? R.string.voice_get : R.string.voice_none));
                 showIme();
                 return;
             }
@@ -490,6 +491,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             showIme();
             return;
         }
+        mMic.setListening(false);
+        showStatus(getString(R.string.voice_thinking));
         mVoice.stop();
     }
 
@@ -543,7 +546,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     public void onEnd() {
         mMic.setListening(false);
         mField.setTextColor(Theme.P.text1);
-        if (mField.length() == 0) showStatus(getString(R.string.voice_nothing_heard));
+        showStatus(mField.length() == 0 ? getString(R.string.voice_nothing_heard) : "");
     }
 
     // ------------------------------------------------------------------ keys

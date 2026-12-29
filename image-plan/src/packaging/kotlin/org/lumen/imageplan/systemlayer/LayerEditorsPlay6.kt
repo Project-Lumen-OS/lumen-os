@@ -9,7 +9,7 @@ import org.lumen.imageplan.digest
 internal object LayerEditorsPlay6 {
     /** The only model whose power service presses no key, see [LayerEditResume]. For any other the shared layout is right as it is. */
     private const val FAMILY = "play6"
-    val blockHands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.RELEASE_NUMBER, LayerTerm.STATS_APPS), own = LayerHands.pairs(LayerText.BLOCK, ' '))
+    val blockHands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.VERSION_CODE, LayerTerm.STATS_APPS), own = LayerHands.pairs(LayerText.BLOCK, ' '))
     private val boot = Regex("boot(-[a-z0-9-]+)?\\.(art|oat)")
     private val code = Regex("boot(-[a-z0-9-]+)?\\.vdex")
 

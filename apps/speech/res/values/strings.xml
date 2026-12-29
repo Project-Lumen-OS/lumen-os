@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Speech (apps/speech): its cards. English base. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">The projector itself turns what you say into text. Your words never leave it.</string>
+    <string name="not_offered">This language is not here yet. You can speak these ones:</string>
+    <string name="downloaded">Downloaded</string>
+    <string name="ask">%1$s for voice control</string>
+    <string name="ask_words">%1$s are downloaded once. After that it works without the internet, and your words stay on the projector.</string>
+    <string name="download">Download</string>
+    <string name="delete">Delete %1$s?</string>
+    <string name="delete_yes">@string/lumen_delete</string>
+    <string name="no_microphone">Without the microphone the projector cannot hear you. Allow it for Lumen Speech in the settings of Android.</string>
+    <string name="downloading">Downloading: %1$s</string>
+    <string name="done">Ready. Hold the mic button and speak.</string>
+    <string name="failed">The download did not work. Check the internet connection and try again.</string>
+    <string name="no_room">There is too little free space on the projector.</string>
+</resources>

@@ -35,6 +35,7 @@ class Released(val model: Model, out: List<Pair<ReleaseVersion, HubRelease>>, va
 
     init {
         val whole = mutableListOf<Whole>()
+        val first = model[Model.CATALOG, UPDATES_FROM]?.let { ReleaseVersion.read(it) ?: model.refuse(Model.CATALOG, UPDATES_FROM, "is a version, not $it") }
         val broken = mutableListOf<Pair<ReleaseVersion, String>>()
         for ((version, release) in this.out) {
             val (own, before) = (listOf(model.need(Model.CATALOG, "image")) + words(model[Model.CATALOG, "images_before"].orEmpty())).map { it.replace("{version}", "$version") }.let { it.first() to it.drop(1) }
@@ -42,7 +43,7 @@ class Released(val model: Model, out: List<Pair<ReleaseVersion, HubRelease>>, va
             // A release from before its model had updates has the image under an older name.
             val image = (listOf(own) + before).firstOrNull(::there)
             if (image == null || !there(SUMS) || !there("$SUMS.sig")) broken += version to "${release.tag} has no $own with its signed sums, so it is no build"
-            else whole += Whole(version, release, image, image != own)
+            else whole += Whole(version, release, image, image != own || first != null && version < first)
         }
         this.whole = whole
         this.broken = broken
@@ -85,6 +86,7 @@ class Released(val model: Model, out: List<Pair<ReleaseVersion, HubRelease>>, va
     companion object {
         const val BETA = "beta_manifest"
         const val STABLE = "stable_manifest"
+        const val UPDATES_FROM = "updates_from"
 
         /** What is out of each of the [models] that has a name for releases, by its id. [tags] are all tags of the repository, also those without a release. */
         fun of(models: Models, releases: List<HubRelease>, tags: Collection<String> = emptyList()): Map<String, Released> {

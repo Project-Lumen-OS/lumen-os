@@ -42,6 +42,7 @@
     <string name="net_saved">Saved</string>
     <string name="remote_title">Pair your remote</string>
     <string name="remote_subtitle">@string/lumen_hold_back_and_home_together</string>
+    <string name="remote_subtitle_menu">@string/lumen_hold_settings_and_menu_together</string>
     <string name="remote_searching">Searching for the remote…</string>
     <string name="remote_found">Found remote %1$s</string>
     <string name="remote_connected">Remote connected</string>
@@ -64,7 +65,7 @@
     <string name="pic_fit">Fit to screen</string>
     <string name="pic_kst_manual">Manual keystone</string>
     <string name="pic_focus_manual">Manual focus</string>
-    <string name="pic_poweron_af">Auto focus at power-on</string>
+    <string name="pic_poweron_af">@string/lumen_autofocus_at_power_on</string>
     <string name="pic_move_ak">Auto keystone when moved</string>
     <string name="pic_starting">Projector is starting…</string>
     <string name="pic_busy">Adjusting…</string>
@@ -96,7 +97,9 @@
     <string name="done_tz_detected">%1$s (detected)</string>
     <string name="done_name">@string/lumen_projector_name</string>
     <string name="done_home">@string/lumen_home_screen_3</string>
-    <!-- the anonymous statistics switch (shared with the updater, which owns it); the note is the disclosure -->
+    <!-- the question about the anonymous statistics (StatisticsConsent): what is sent, and why it helps -->
+    <string name="done_stats">@string/lumen_send_anonymous_statistics</string>
+    <string name="done_stats_what">The model, the Lumen OS version, the country, two codes that do not reveal the serial number, and after a crash a log without personal data. This shows us which projectors use Lumen OS and what to repair first.</string>
     <string name="done_start">Start</string>
     <string name="done_offline_hint">No internet: sign in to Google and set the time zone later in Settings.</string>
     <string name="done_offline_hint_nogms">No internet: set the time zone later in Settings.</string>
@@ -124,6 +127,7 @@
     <string name="setup_step_of">@string/lumen_step_of</string>
     <string name="remote_not_found">Remote not found</string>
     <string name="remote_not_found_hint">Put in new batteries, bring the remote closer to the projector and hold Back and Home again for 3 seconds.</string>
+    <string name="remote_not_found_hint_menu">Put in new batteries, bring the remote closer to the projector and hold Settings and Menu together again.</string>
     <string name="action_search_again">Search again</string>
     <string name="net_nearby">Wi-Fi networks nearby</string>
     <string name="net_secured">Secured network</string>

@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">Anterior</string>
     <string name="lumen_voice_focus">Enfocando</string>
     <string name="lumen_voice_keystone">Corrigiendo la imagen</string>
+    <string name="lumen_voice_nothing_plays">No se está reproduciendo nada</string>
+    <string name="lumen_voice_not_now">Ahora no es posible</string>
+    <string name="lumen_voice_not_here">Este proyector no tiene esa función</string>
+    <string name="lumen_voice_eye_menu">La protección ocular solo se desactiva en el menú</string>
+    <string name="lumen_voice_examples">Los comandos funcionan en ruso y en inglés, por ejemplo «louder», «pause» o «movie mode»</string>
     <string name="lumen_voice_hold_hint">Mantén pulsado el botón del micrófono y habla</string>
     <string name="lumen_voice_key_off">Voz del dispositivo</string>
     <string name="lumen_voice_key_on">Gemini</string>

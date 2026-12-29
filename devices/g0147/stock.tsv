@@ -1,0 +1,26 @@
+# The stock facts of the XGIMI Z6X Pro Flagship (G0147) about its hardware, read from the official FULL package of v3.2.1 (README.md) and from getprop of a unit in a report.
+# What this one firmware says is in stock/v3.2.1.tsv. ./gradlew :image-plan:modelRules holds the model against these lines. Columns (tab separated): kind, key, value, evidence.
+fact	code	G0147	xgimiconfig/G0147/system.ini and vendor/etc/xgimimodelname/G0147/build.prop. The label of the projector says XP05A, as that of a G0107, which has another chip (platform huanglong) and another firmware
+fact	platform	mt5873	getprop ro.board.platform of a unit
+fact	hardware	mt9660	vendor/etc/fstab.mt9660 (sha256 0e7b074c, its avb_keys are the three GSI keys of Android that Lumen OS Live needs)
+fact	abi	arm32	system/bin is ARM 32 bit, system has no lib64 and vendor/lib64 two files
+fact	vendor_sdk	33	vendor/build.prop ro.vndk.version, selinux/plat_sepolicy_vers.txt 33.0
+fact	kernel	k189	the banner in boot.img is that of the k189 row of vendors/xgimi/image/kprofiles.tsv
+fact	uffd	yes	the kernel configuration in boot.img: CONFIG_USERFAULTFD=y
+fact	image_fs	erofs	the partitions system, vendor, product and system_ext of the package
+fact	slots	ab-virtual	an A/B package (ota-type=AB) over dynamic partitions in super, as on the G0130
+fact	hal_transport	aidl	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so
+fact	hal_family	aidl-gmpf	the same library as the G0130 v6.16.24 (sha256 2d391908)
+fact	product	Product_mengqinpro	xgimiconfig/G0147/system.ini ProductName, vendor/etc/xgimimodelname/G0147/build.prop ro.product.name
+fact	show_name	Z6X Pro 三色激光 旗舰版	xgimiconfig/G0147/system.ini DeviceShowName
+fact	update_bin	XGIMI_GOATELEGANT_XP05A3.bin	xgimiconfig/G0147/system.ini UpdateBinName: the file name that its recovery takes from a USB stick. No address of such a file is known
+fact	memory	1.5G	xgimiconfig/G0147/system.ini DeviceMemorySize and ro.xgimi.mem.policy=1P5G. MemTotal of a unit: 1406936 kB
+fact	eye_detector	source mode 4: the area distance sensor (Tof.ini TofType 12) alone, no camera. The vendor turns the light down itself, as on the G0130, whose file this is but for the path of its sensor table	xgimiconfig/G0147/xlab/HumanDetect.ini, sha256 f13e885d
+hw	panel	1920x1080 60 Hz	xgimiconfig/G0147/panel/xgimi_1080p_lvds.ini m_wPanelWidth, m_wPanelHeight, 144 MHz over 2134 x 1125; osdWidth 1920, osdHeight 1080. The G0130 has panel files of 3840x2160 at 60 Hz and 1920x1080 at 240 Hz
+hw	keystone	the display processor	xgimiconfig/G0147/kstAdjust/kstAdjust.ini KstAdjustDeviceType 0 (EN_SW_KEYSTONE), Kst2dPanelType 1 (FHD). G0130: 10 and 5 (4K). With 0 the stock compares the corners with the pixels of the interface (newsettings GmTrapzoidUtils.checkKeystoneCorrection over GmDisplayManager.isSoftKeyStone), so the whole picture is 0,0 to 1919,1079
+hw	zoom_motor	none	xgimiconfig/G0147/system.ini ZOOMMotorType 2 (EN_MOTOR_NULL), zoom/zoom.ini ZoomControlEn 0 and zoomEnable 0
+hw	focus_motor	a step motor	xgimiconfig/G0147/system.ini AFMotorType 0, as on the G0130
+hw	head	a stand that is moved by hand	feature.xml support_pantilt_type 1, as on the G0130
+hw	hdmi_map	1:0,2:1	tv/tvconfig.sql tbl_Hdmi_Hardware_Mapping, the rows of the G0130. A third row (index 2, port 2) is there on both. How many sockets the G0147 has, nobody has counted on a unit
+hw	camera_type	7	xgimiconfig/G0147/camera/camera.ini CameraType (EN_CAMERA_EXTERNAL) with Camera_num 0: none inside, only one that XGIMI connects
+hw	battery	none	xgimiconfig/G0147/system.ini BatteryIsExist 0

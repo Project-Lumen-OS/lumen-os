@@ -6,6 +6,7 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.projector.game.GameItem;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameSteps;
 
 import java.util.Collections;
@@ -115,7 +116,7 @@ final class AidlStock implements GmpfStock {
     private static final String[][] GAME_ITEMS = {
             {"lat", "GAME_MODE"},
             {"vrr", "GAME_VRR"},
-            {"hfr", "GAME_MODE"},
+            {"hfr", "GAME_HFR"},
             {"pic", "GAME_PICTURE"},
             {"dark", "GAME_DARK_BOOST"},
             {"ar", "GAME_MODE"},
@@ -125,8 +126,8 @@ final class AidlStock implements GmpfStock {
 
     /** The two that this stock sends. */
     private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED, "basic_hfr", 1, "top_speed_hfr", 2);
-    /** The same speeds without the high frame rate, left by old builds of Lumen. */
-    private static final int BASIC = 0, TOP_SPEED = 3;
+    /** The two that the stock sends on a projector without the high frame rate. */
+    private static final GmpfTables.Table SPEEDS_60 = new GmpfTables.Table(FeatureId.GAME_SPEED, "basic", 0, "top_speed", 3);
 
     private final Set<FeatureId> features;
     private final Predicate<String> on;
@@ -136,6 +137,7 @@ final class AidlStock implements GmpfStock {
         this.on = on;
         EnumSet<FeatureId> here = EnumSet.noneOf(FeatureId.class);
         for (Object[] g : GATES) if (g[1] == null || on.test((String) g[1])) here.add((FeatureId) g[0]);
+        if (!here.contains(FeatureId.ZOOM) && on.test("DIGITAL_ZOOM")) here.add(FeatureId.ZOOM_DIGITAL);      // a lens without a motor
         features = Collections.unmodifiableSet(here);
     }
 
@@ -158,11 +160,12 @@ final class AidlStock implements GmpfStock {
         return s;
     }
 
-    @Override public GmpfTables.Table speeds() { return SPEEDS; }
+    @Override public GmpfTables.Table speeds() { return on.test("GAME_HFR") ? SPEEDS : SPEEDS_60; }
 
+    /** The other half of the vendor's levels, which old builds of Lumen have left, is shown as the same speed. */
     @Override public Integer speedShown(Integer option) {
-        if (option == null) return null;
-        return option == BASIC ? SPEEDS.wire("basic_hfr") : option == TOP_SPEED ? SPEEDS.wire("top_speed_hfr") : option;
+        if (option == null || !GameState.isSpeed(option)) return option;
+        return speeds().wire((GameState.topSpeed(option) ? "top_speed" : "basic") + (speeds() == SPEEDS ? "_hfr" : ""));
     }
 
     /** One page image_mode_setting. */

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">يحوّل جهاز العرض كلامك إلى نص بنفسه، ولا يغادره كلامك أبدًا.</string>
+    <string name="not_offered">هذه اللغة غير متوفرة بعد. يمكنك التحدث بهذه اللغات:</string>
+    <string name="downloaded">تم التنزيل</string>
+    <string name="ask">%1$s للتحكم الصوتي</string>
+    <string name="ask_words">يتم تنزيل %1$s مرة واحدة فقط. بعد ذلك يعمل كل شيء دون إنترنت ويبقى كلامك على جهاز العرض.</string>
+    <string name="download">تنزيل</string>
+    <string name="delete">هل تريد حذف %1$s؟</string>
+    <string name="no_microphone">من دون الميكروفون لا يستطيع جهاز العرض سماعك. اسمح به لتطبيق Lumen Speech في إعدادات Android.</string>
+    <string name="downloading">جارٍ التنزيل: %1$s</string>
+    <string name="done">كل شيء جاهز. اضغط مطولًا على زر الميكروفون وتحدّث.</string>
+    <string name="failed">تعذّر التنزيل. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</string>
+    <string name="no_room">المساحة الفارغة على جهاز العرض قليلة جدًا.</string>
+</resources>

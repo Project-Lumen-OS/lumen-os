@@ -6,6 +6,7 @@ import org.lumen.gradle.apps.AppPackage
 import org.lumen.gradle.apps.AppResources
 import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
+import org.lumen.gradle.apps.GivenLibrary
 import org.lumen.gradle.apps.GmsProps
 import org.lumen.gradle.apps.NativeLibraries
 import org.lumen.gradle.apps.NdkTask
@@ -126,7 +127,7 @@ tasks.register<GmsProps>("gmsProps") {
     destination.set(layout.buildDirectory.dir("images/made/gmsprops"))
 }
 val AIR_PLAY = "LumenAirPlay"
-// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource).
+// An app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource).
 val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     description = "Compile the receiver of LumenAirPlay for both processors with the NDK r29, out of the sources of others in inputs.lock."
     app.set(AIR_PLAY)
@@ -135,6 +136,15 @@ val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     takes("r29", "androidNdk")
     jobs.set(gradle.startParameter.maxWorkerCount)
     destination.set(out.map { it.dir("native/AirPlay") })
+}
+val SPEECH = "LumenSpeech"
+// The other one. Its makers give its library out compiled, and the root project has unpacked it out of inputs.lock (SpeechLibrary).
+val givenSpeech = tasks.register<GivenLibrary>("givenSpeech") {
+    description = "Take the recogniser of LumenSpeech for both processors, as the project sherpa-onnx has compiled it, out of inputs.lock."
+    app.set(SPEECH)
+    library.set("sherpa_onnx_jni")
+    given.from(rootProject.tasks.named { it == "speechLibrary" })
+    destination.set(out.map { it.dir("native/Speech") })
 }
 val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith { row ->
     tasks.register<AppPackage>("package${row.key}") {
@@ -146,6 +156,7 @@ val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith {
         resources.set(resourceTasks.getValue(row.code).flatMap { it.compiled })
         sdk.set(androidPlatform.flatMap { it.sdk })
         if (row.app == AIR_PLAY) libraries.set(nativeAirPlay.flatMap { it.destination })
+        if (row.app == SPEECH) libraries.set(givenSpeech.flatMap { it.destination })
         if (row.app == AppIndex.HOME) named("tmdbKeyFile")?.let(tmdbKey::set)
         apk.set((if (row.inImages) packages else storePackages).map { it.file("${row.key}.apk") })
         facts.set(out.map { it.file("facts/${row.key}.tsv") })
@@ -177,7 +188,7 @@ fun index(name: String, what: String, place: Provider<Directory>, rows: List<Pac
 }
 val (ofImages, ofStore) = table.rows.partition { it.inImages }
 index("apps", "Make every package of the images, unsigned, in build/apps/packages with the list apps.tsv. An image takes this directory.", packages, ofImages)
-index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. That is LumenAirPlay.", storePackages, ofStore)
+index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. They are LumenAirPlay and LumenSpeech.", storePackages, ofStore)
 tasks.register<ShowPackages>("app") {
     group = "lumen"
     dependsOn(dexRules)

@@ -23,6 +23,7 @@
     <string name="ready_google_off">Google 服務：否</string>
     <string name="what_1">投影機上的所有內容會被清除一次。應用程式、帳戶、設定和檔案都會刪除。</string>
     <string name="what_2">XGIMI 系統會留在原處。如果 Lumen OS 有一天無法啟動，投影機會自動回到 XGIMI 系統。</string>
+    <string name="what_2_single">XGIMI 系統會留在原處。如果 Lumen OS 無法啟動，只有此型號的 XGIMI 復原 USB 隨身碟才能恢復 XGIMI 系統。</string>
     <string name="what_3">在 Lumen OS 啟動之前，請勿拔除投影機電源。請將此型號的 XGIMI 復原 USB 隨身碟放在手邊。</string>
     <string name="what_dark">安裝期間投影機會重新啟動數次，可能有幾分鐘沒有畫面和聲音。請勿關機。</string>
     <string name="blocked_title">現在無法安裝 Lumen OS</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">正在移除 Lumen OS Live</string>
     <string name="done_title">Lumen OS 已安裝</string>
     <string name="done_body">請按「重新啟動」。投影機會清除一次儲存空間，需要幾分鐘。然後 Lumen OS 會啟動並進入初始設定。如果 Lumen OS 無法啟動，投影機嘗試幾次後會自動回到 XGIMI 系統。如果超過 15 分鐘仍沒有畫面，請拔除電源插頭，重新插上，然後短按電源鍵開機。</string>
+    <string name="done_body_single">請按「重新啟動」。投影機會清除一次儲存空間，需要幾分鐘。然後 Lumen OS 會啟動並進入初始設定。如果 Lumen OS 無法啟動，只有此型號的 XGIMI 復原 USB 隨身碟才能恢復 XGIMI 系統。如果超過 15 分鐘仍沒有畫面，請拔除電源插頭，重新插上，然後短按電源鍵開機。</string>
     <string name="failed_title">安裝已停止</string>
     <string name="failed_safe">XGIMI 系統沒有變更，可以照常啟動。你可以再試一次。</string>
     <string name="failed_unsafe">切換到 Lumen OS 後發生了問題。請先不要重新啟動。拍下顯示說明代碼的此畫面，然後尋求協助。此型號的 XGIMI 復原 USB 隨身碟可以恢復 XGIMI 系統。</string>
@@ -93,12 +95,12 @@
     <string name="about_what_title">安裝時會發生什麼</string>
     <string name="about_what_1">Lumen OS 會寫入 XGIMI 系統旁邊的位置。XGIMI 系統本身不會變更。</string>
     <string name="about_what_3">如果 Lumen OS 無法啟動，投影機會自動回到 XGIMI 系統。</string>
+    <string name="about_what_3_single">如果 Lumen OS 無法啟動，只有此型號的 XGIMI 復原 USB 隨身碟才能恢復 XGIMI 系統。</string>
     <string name="about_back_title">如何恢復原狀</string>
     <string name="about_back_1">在 Lumen OS Live 中，只需重新啟動投影機，即可回到 XGIMI 系統。</string>
     <string name="about_lic_lumen">Lumen OS 和此應用程式：PolyForm Noncommercial License 1.0.0。</string>
     <string name="about_lic_aosp">Android (AOSP) 和 LineageOS：Apache License 2.0 及其他開放原始碼授權。</string>
     <string name="about_lic_google">Google 服務來自 MindTheGapps 專案，歸 Google 所有，適用 Google 自己的條款。</string>
     <string name="about_project_2">最新消息與協助：t.me/projector_lumenos</string>
-    <string name="stats_sub_on">型號、Lumen OS 版本，以及由序號產生的 4 位代碼，無法由代碼還原序號。僅在安裝後重新啟動時傳送一次。</string>
-    <string name="stats_sub_off">不會傳送任何內容，安裝後也不會。安裝前可以在這裡變更。</string>
+    <string name="stats_what">型號、Lumen OS 版本，以及由序號產生的 4 位代碼，無法由代碼還原序號。在安裝開始和完成時各傳送一次。這樣我們能知道哪些投影機在使用 Lumen OS，以及應先修復什麼。</string>
 </resources>

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
+import org.lumen.areas.Blk;
 import org.lumen.fwcopy.Blocks;
 import org.lumen.fwcopy.BootAreas;
 import org.lumen.fwcopy.FwCopy;

@@ -29,6 +29,11 @@ public final class ReportProbe {
         return ReportSender.sendDue(c);
     }
 
+    /** What a report says about which projector it is from, "" for nothing. */
+    public static String unit(Context c) {
+        return ReportSender.unit(c);
+    }
+
     public static int queued(Context c) {
         return ReportSender.queued(c);
     }

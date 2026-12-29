@@ -121,6 +121,7 @@ Home
 HTTP
 HTTPS
 HUD	# heads-up display, the row Picture HUD of Lumen Core
+Lumen Speech
 Hz
 ID
 IMAX
@@ -238,6 +239,7 @@ Screen Mirroring
 SD
 SDK
 SDR
+Settings	# the gear key of a JMGO remote
 Setup
 SIDEBAND
 Signal

@@ -13,7 +13,7 @@ final class RemoteRulesTest {
     // ------------------------------------------------------------------ RepairCandidate
     /** The pairing advertisement of the stock: a link that comes and breaks is no sign of a waking remote. */
     @Test void aMarkedOneIsPairedThoughItsLinksCome() {
-        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true, false);
         c.linked();
         c.seen(12_500);
         assertThat(c.waking(13_000, false)).isNotNull();
@@ -25,7 +25,7 @@ final class RemoteRulesTest {
     }
 
     @Test void aRemoteThatKeepsAdvertisingWasReset() {
-        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true, false);
         assertThat(c.confirmMs).isEqualTo(3_000);
         for (long t = 10_100; t <= 12_900; t += 100) c.seen(t);
         assertThat(c.waking(13_000, false)).isNull();
@@ -33,7 +33,7 @@ final class RemoteRulesTest {
     }
 
     @Test void aRemoteThatStopsWasOnlyWaking() {
-        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true, false);
         c.seen(11_400);
         assertThat(c.waking(13_000, false)).contains("stopped advertising");
         c.seen(11_500);
@@ -41,9 +41,22 @@ final class RemoteRulesTest {
         assertThat(c.waking(13_001, false)).contains("within 3 s");
     }
 
+    /** Its name is the only sign that its keys are held, so it has to say it for longer. */
+    @Test void aNameAloneTakesLonger() {
+        RepairCandidate c = new RepairCandidate(A, 10_000, true, true);
+        assertThat(c.confirmMs).isEqualTo(6_000);
+        c.marked();
+        c.seen(14_400);
+        assertThat(c.waking(16_000, false)).contains("within 6 s");
+        c.seen(14_500);
+        assertThat(c.waking(16_000, false)).isNull();
+        assertThat(c.waking(16_000 + c.settleMs(), false)).contains("stopped advertising");    // the link came up at the last moment
+        assertThat(new RepairCandidate(A, 10_000, false, true).confirmMs).isEqualTo(11_000);
+    }
+
     /** With a slow scan the adverts come seconds apart. */
     @Test void aSlowScanTakesLonger() {
-        RepairCandidate c = new RepairCandidate(A, 10_000, false);
+        RepairCandidate c = new RepairCandidate(A, 10_000, false, false);
         assertThat(c.confirmMs).isEqualTo(11_000);
         c.seen(14_000);
         assertThat(c.waking(21_000, false)).isNotNull();
@@ -53,7 +66,7 @@ final class RemoteRulesTest {
 
     /** The user holds Back and Home while the old link comes and goes: that is no waking remote. */
     @Test void aLinkCountsUnlessTheUserAsked() {
-        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true, false);
         c.seen(12_900);
         c.linked();
         assertThat(c.waking(13_000, false)).contains("ACL connected");

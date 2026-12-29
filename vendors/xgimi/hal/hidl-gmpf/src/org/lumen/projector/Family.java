@@ -159,6 +159,9 @@ public final class Family extends FamilyBase {
     }
 
     // ---- GmpfZoom: the Z9X lens (stock V6.15.62 ZoomStateView)
+    /** The lens has a motor. */
+    public static boolean zoomLens() { return true; }
+
     /**
      * After the last step of the lens the dial goes on with the digital zoom, 118 over the digital range of 117 (a test Z9X:
      * 0..36), as the stock zoom_and_move.

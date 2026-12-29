@@ -43,10 +43,9 @@ public final class AutoModeTest {
         assertWithMessage("download downloads").that(AutoMode.downloads(AutoMode.DOWNLOAD)).isTrue();
         assertWithMessage("install downloads").that(AutoMode.downloads(AutoMode.INSTALL)).isTrue();
         for (int m = AutoMode.OFF; m <= AutoMode.DOWNLOAD; m++) {
-            assertWithMessage("mode " + m + " never installs alone").that(AutoMode.installsAlone(m, false)).isFalse();
+            assertWithMessage("mode " + m + " never installs alone").that(AutoMode.installsAlone(m)).isFalse();
         }
-        assertWithMessage("install mode, update_engine").that(AutoMode.installsAlone(AutoMode.INSTALL, false)).isTrue();
-        assertWithMessage("install mode, recovery (restarts at once)").that(AutoMode.installsAlone(AutoMode.INSTALL, true)).isFalse();
+        assertWithMessage("install mode").that(AutoMode.installsAlone(AutoMode.INSTALL)).isTrue();
     }
 
     @Test

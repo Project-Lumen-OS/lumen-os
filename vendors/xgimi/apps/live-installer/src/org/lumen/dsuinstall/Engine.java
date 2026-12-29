@@ -31,6 +31,8 @@ import org.lumen.fwcopy.FwPlan;
  * </ol>
  * Then the user restarts (reboot,recovery): the stock recovery of the shared boot image wipes /data, the projector
  * starts Lumen OS from slot t and its setup.
+ *
+ * <p>A projector with one half has no slot t: {@link Spare} says what is written there, {@link SpareCheck} asks and {@link SpareInstall} runs.
  */
 public final class Engine {
     public interface Listener {
@@ -106,6 +108,8 @@ public final class Engine {
 
     public static final String[] STEPS = {"check", "verify", "unbootable", "backup", "slots", "vbmeta", "system", "blobs",
             "google", "table", "wipe", "activate", "dsu"};
+    /** those of a projector with one half ({@link SpareInstall}) */
+    static final String[] SPARE_STEPS = {"check", "verify", "backup", "system", "table", "wipe", "activate", "dsu"};
 
     /**
      * Run the plan the user confirmed. copyConsent: the plan id the user allowed the copy of the XGIMI files for, carried
@@ -127,7 +131,7 @@ public final class Engine {
             if (!real) l.line(copy + ": " + (copyAllowed ? "allowed by the user" : "not allowed yet, a real install stops here"));
             else if (!copyAllowed) throw new Failure("check", copy + " was not allowed for this plan; nothing was written", true);
         }
-        new Install(d, l, p, copyAllowed, real).run();
+        (p.spare == null ? new Install(d, l, p, copyAllowed, real) : new SpareInstall(d, l, p, real)).run();
         return p;
     }
 

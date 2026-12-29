@@ -61,6 +61,7 @@
     <string name="search_clear">Clear</string>
     <string name="search_no_results">Nothing found. Try another word or search in an app below.</string>
     <string name="voice_listening">Listening…</string>
+    <string name="voice_thinking">One moment…</string>
     <string name="voice_nothing_heard">Didn’t catch that. Hold the mic button and speak.</string>
     <string name="voice_unavailable">Voice search isn’t available. Type instead.</string>
     <string name="voice_unavailable_hint">Type your search. Voice search was unavailable recently.</string>
@@ -71,6 +72,7 @@
     <string name="kb_get_app">Get a keyboard for %1$s</string>
     <string name="kb_no_store">Install a keyboard app from a USB stick: Apps &gt; Install from USB.</string>
     <string name="voice_none">Voice search needs a speech recognition app. Type your search instead.</string>
+    <string name="voice_get">To speak, install Lumen Speech from Lumen Store. Or type your search.</string>
 
     <!-- customize -->
     <string name="cz_hidden_apps">Hidden apps</string>

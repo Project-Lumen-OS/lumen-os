@@ -167,7 +167,7 @@ final class StockPagesTest {
     /** The rows of the focus right behind the manual keystone, each where the model has it. The stock has them in a group of their own. */
     private static void focusUp(List<Group> groups, MenuProfile menu) {
         List<Object> focus = new ArrayList<>(those(menu, "focus.af_now", "focus.manual"));
-        List<String> sub = those(menu, "focus.smart", "focus.guide");
+        List<String> sub = those(menu, "focus.on_power", "focus.on_move", "focus.smart", "focus.guide");
         if (!sub.isEmpty()) focus.add(new Page("focus.settings", List.of(new Group(null, new ArrayList<>(sub)))));
         for (Group g : groups) {
             if (!g.rows.contains("keystone.manual")) continue;
@@ -206,6 +206,7 @@ final class StockPagesTest {
         Map<?, ?> page = page(x, MenuSpec.KEYSTONE);
         for (String tree : trees(x, page, KEYSTONE_TREES)) {
             List<Group> stock = keystone(tree);
+            for (Group g : stock) g.rows.replaceAll(r -> r instanceof String id ? shown(x, id) : r);
             focusUp(stock, x.menu);
             assertWithMessage(x + " against " + tree).that(withoutMissingFocus(groups(page.get("groups")), x.menu)).containsExactlyElementsIn(stock).inOrder();
         }
@@ -328,10 +329,15 @@ final class StockPagesTest {
         for (String tree : trees(x, page(x, MenuSpec.PICTURE), PICTURE_TREES)) notDenied(x, denied, PICTURE, (List<?>) ((Map<?, ?>) PICTURE_TREES.get(tree)).get("image"));
     }
 
+    /** The node zoom_and_move is the lens with the digital steps behind it, and the digital steps alone where the lens has no motor. */
+    private static String shown(Model x, String id) {
+        return id.equals("zoom") && !x.menu.has(FeatureId.ZOOM) && x.menu.has(FeatureId.ZOOM_DIGITAL) ? "zoom.digital" : id;
+    }
+
     private static void notDenied(Model x, Set<String> denied, Map<String, Meaning> of, List<?> nodes) {
         for (Object node : nodes) {
             Meaning m = of.get(name(node));
-            if (m != null && m.kind.equals("row") && !HIDDEN_OR_ELSEWHERE.contains(name(node))) assertWithMessage(x + ": the stock has " + name(node)).that(denied).containsNoneIn(m.rows());
+            if (m != null && m.kind.equals("row") && !HIDDEN_OR_ELSEWHERE.contains(name(node))) assertWithMessage(x + ": the stock has " + name(node)).that(denied).containsNoneIn(m.rows().stream().map(id -> shown(x, id)).toList());
             notDenied(x, denied, of, children(node));
         }
     }

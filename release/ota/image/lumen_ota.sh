@@ -1,9 +1,10 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS boot gate of every projector with two system halves (image path /system/etc/lumen/lumen_ota.sh, 0755
+# Lumen OS boot gate of every projector that keeps two systems (image path /system/etc/lumen/lumen_ota.sh, 0755
 # root:root; run only by /system/etc/init/lumen_ota.rc, the replaced /system/etc/init/update_verifier.rc
-# (lumen_update_verifier.rc) and lumen_escape.sh, as root, u:r:su:s0). It takes an update back that does not start, and
-# it is the way out of a start that never completes. What differs between the models is data: ota_gate.conf below.
+# (lumen_update_verifier.rc), lumen_areas.rc and lumen_escape.sh, as root, u:r:su:s0). It takes an update back that does
+# not start, and it is the way out of a start that never completes. What differs between the models is data:
+# ota_gate.conf below.
 #
 # Beside it lie the parts that only some of these words need: lumen_ota_hal.sh (ota_gate.conf and the boot HAL),
 # lumen_ota_escape.sh and lumen_ota_finish.sh. 'count' and 'verifier', for which init waits, read none of them.
@@ -15,8 +16,8 @@
 #                          sys.lumen.ota.hal; on an update slot (once per boot) it confirms a marked slot or rolls
 #                          back after more than max_attempts attempts. An unknown answer never causes a reboot
 #   lumen_ota.sh verifier  'exec_start update_verifier' at zygote-start: skipped while pending or rollback
-#   lumen_ota.sh watch     background while pending: system_server started start_count_max times, or no
-#                          boot_completed within deadline s -> roll back
+#   lumen_ota.sh watch     background while pending, on a projector with one half from init on: zygote or system_server
+#                          started start_count_max times, or no boot_completed within deadline s -> roll back
 #   lumen_ota.sh health    background at boot_completed + health_delay s: report a marked slot; mark a healthy
 #                          unmarked slot (read back); roll back an unhealthy unmarked one
 #   lumen_ota.sh mark      background on request (updater "Keep this version"): the health gate at once
@@ -33,11 +34,19 @@
 #                          updater's "Restart and reinstall with VERSION" leaves its request for the stock system in
 #                          /metadata/lumen_live_next (see "A DSU try" below)
 #
+#   lumen_ota.sh early     exec at init, only on a projector with one half (lumen_areas.rc): its boot loader counts nothing
+#                          and knows of no other system. Counts the starts of a new version in misc, before /data and
+#                          before anything of Android runs, and after AREA_TRIES of them puts the table of the version
+#                          before back (lumen_ota_hal.sh, "One half")
+#
 # 'count' blocks init at post-fs-data while the vendor's PWM watchdog reboots the projector when early boot is late. So
 # it never calls the boot HAL (its paths and property names are fixed here: a broken conf cannot stop it) and every HAL
 # read is done by 'decide' in the background. Two routes to the boot HAL: hal=bootctl is the HIDL boot@1.2 one of the HB,
 # reached through the pinned 32-bit AOSP bootctl. hal=aidl is IBootControl through 'service call', with bootctl as the
 # fallback.
+#
+# A projector with one half (hal=areas) has no slots and no boot HAL. Its two systems lie in two areas, _a in super and
+# _b on another partition, 'early' says in sys.lumen.half which of them runs, and everything here reads it as the slot.
 #
 # What counts as "an update slot": libsnapshot's boot indicator /metadata/ota/snapshot-boot exists and names the
 # OTHER slot (the slot that started the update). On every other boot this script changes nothing:
@@ -46,7 +55,7 @@
 #
 # Image data: /system/etc/lumen/ota_gate.conf (the word OTA_GATE of the family names the file), read strictly by every
 # mode except count and verifier: key=value lines, '#' comments, each key once, nothing else:
-#   hal=bootctl|aidl  health=<1 to 8 init service names that must run>  lamp=<one of them: the lamp/fans service>
+#   hal=bootctl|aidl|areas  health=<1 to 8 init service names that must run>  lamp=<one of them: the lamp/fans service>
 #   ns=ro.lumen  max_attempts=1..9  deadline=60..840  health_delay=0..600  start_count_max=2..20
 #   last=fastbootd|restart  the last step of a start that never completes and has no proven way back to stock:
 #     fastbootd  reboot into fastbootd, on every slot. Only for a model whose fastbootd a computer can reach
@@ -55,7 +64,9 @@
 # (lamp is optional; ns must be ro.lumen, the namespace count and verifier use without the conf.)
 #
 # Properties read: ro.boot.slot_suffix, ro.lumen.ota.gate (kill switch), ro.lumen.build_id,
-# ro.lumen.ota.test_fail (rollback drill), sys.boot_completed, sys.system_server.start_count, init.svc.<health>.
+# ro.lumen.ota.test_fail (rollback drill), ro.lumen.restart_word (the word with which the reason of a restart has to begin
+# on this boot loader, empty on most), sys.boot_completed, sys.system_server.start_count, init.svc_debug_pid.zygote,
+# init.svc.<health>.
 # Properties published (read by org.lumen.updater and org.lumen.projector):
 #   sys.lumen.slot                    current slot suffix (_a/_b)
 #   sys.lumen.ota                     none | pending | marked | merging | unhealthy | rollback | rolledback
@@ -67,14 +78,16 @@
 #   sys.lumen.ota.active              active slot suffix as the boot HAL reads it (empty = unknown)
 #   sys.lumen.vbmeta_other.flags      AVB header flags of vbmeta_<other> (decimal), or 'none' / 'bad'
 #   sys.lumen.vbmeta_cur.flags        the same for the running slot
-# State files (root only) in /metadata/lumen_ota: attempts ("<n> <slot>"), rolledback ("<date> <slot> <reason>",
+# State files (root only) in /metadata/lumen_ota, on a projector with one half, whose system has no /metadata, in
+# /data/misc/lumen_ota: attempts ("<n> <slot>"), rolledback ("<date> <slot> <reason>",
 # slot = the update slot we left), no_rollback ("<slot> <reason>": this update slot can no longer be rolled back;
 # lumen_escape.sh then stops waiting for the gate), restarts ("<n> <slot>": restarts of last=restart in a row,
 # lumen_escape.sh removes it when a start completes), log.txt (moves to log.old at 64 KiB). Each state file is
 # written whole: a temp file in the same folder, then one rename (put), so a power cut leaves the old or the new one.
 # Kill switch: ro.lumen.ota.gate=0 -> behave exactly like stock (update_verifier runs on every boot).
 # NEVER writes any partition: only slot metadata through the boot HAL and its own files under
-# /metadata/lumen_ota (plus the package parse cache below, in /data/system). Two exceptions. The way back to stock of
+# /metadata/lumen_ota (plus the package parse cache below, in /data/system). Three exceptions. With hal=areas the slot
+# metadata are the table of super that starts and one sector of misc (lumen_ota_hal.sh, "One half"). The way back to stock of
 # 'escape' writes the recovery wipe request into misc bytes 0..2047 (the BCB, the block Android's factory reset writes)
 # and reads it back; its kill switch: ro.lumen.tostock=0. 'finish' writes the OTHER
 # half's copy of the partitions ro.lumen.ota.last_copy names, with the running half's own bytes.
@@ -83,11 +96,16 @@ R=${LUMEN_OTA_ROOT:-}  # empty on the projector, a folder of the test in :ota-im
 D=$R/metadata/lumen_ota
 CONF=$R/system/etc/lumen/ota_gate.conf
 LOG_MAX=65536
+ODSIGN_MAX=330  # seconds that the watch of one half gives odsign before its own limit begins
 TAG=lumen_ota
 
 say() { log -t "$TAG" "$*"; echo "$(date +%m%d-%H%M%S) $*" 2>/dev/null >> "$D/log.txt"; }
 
 cur=$(getprop ro.boot.slot_suffix)
+if [ -z "$cur" ]; then
+  cur=$(getprop sys.lumen.half)   # one half: set by 'early', empty on every other projector
+  [ -z "$cur" ] || D=$R/data/misc/lumen_ota
+fi
 case "$cur" in
   _a) curn=0; other=_b; othern=1 ;;
   _b) curn=1; other=_a; othern=0 ;;
@@ -96,6 +114,7 @@ esac
 
 ota_slot() {  # 0 = this boot runs an update target slot (marked or not)
   [ -n "$curn" ] || return 1
+  [ -z "$(getprop sys.lumen.half)" ] || { [ "$(getprop sys.lumen.half.state)" = try ]; return; }
   src=; read -r src _ 2>/dev/null < "$R/metadata/ota/snapshot-boot"
   [ -n "$src" ] && [ "$src" != "$cur" ]
 }
@@ -103,6 +122,8 @@ ota_slot() {  # 0 = this boot runs an update target slot (marked or not)
 gate_off() { [ "$(getprop ro.lumen.ota.gate)" = "0" ]; }
 
 firstword() { fw=; read -r fw _ 2>/dev/null < "$1"; echo "$fw"; }
+
+restart() { rw=$(getprop ro.lumen.restart_word); setprop sys.powerctl "reboot,${rw:+$rw,}$1"; }  # reason
 
 setwhy() { setprop sys.lumen.ota.why "$(printf '%.90s' "$1")"; }
 
@@ -184,7 +205,7 @@ rollback() {  # reason -> 0: the other slot is active and the reboot is requeste
   put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
   mirror
   setprop sys.lumen.ota rollback
-  setprop sys.powerctl "reboot,lumen-ota-rollback"
+  restart lumen-ota-rollback
   return 0
 }
 
@@ -269,6 +290,11 @@ fi
 [ "$1" = next ] && next_bad not_live
 
 case "$1" in
+early)
+  gate_off && exit 0
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
+  areas_early
+  ;;
 finish)
   . "$R/system/etc/lumen/lumen_ota_finish.sh"
   finish
@@ -330,6 +356,10 @@ count)
     tgt=; how=
     if [ -f "$D/rolledback" ]; then read -r rd tgt how 2>/dev/null < "$D/rolledback"; how="$how ($rd)"
     elif [ -f "$D/attempts" ]; then read -r rn tgt 2>/dev/null < "$D/attempts"; how="bootloader fallback after $rn attempt(s)"
+    fi
+    if [ "$(getprop sys.lumen.half.state)" = back ]; then
+      # 'early' of the version that did not start has put this one back, maybe before that one had ever seen $D
+      [ -n "$tgt" ] || { tgt=$other; how="it did not complete its start"; }
     fi
     if [ -n "$tgt" ] && [ -n "$cur" ] && [ "$tgt" != "$cur" ]; then
       # the update slot is not the one running: we (or the bootloader's retry counter) went back
@@ -410,30 +440,42 @@ decide)
 watch)
   . "$R/system/etc/lumen/lumen_ota_hal.sh"
   if ! load_conf; then say "watch: $CONF: $CONF_WHY (nothing watched)"; exit 0; fi
-  t=0; sct=
+  unjudged() {  # 0 = a new version that nothing has judged yet. On one half the watch begins at init, before 'count' says pending
+    case "$(getprop sys.lumen.ota)" in pending) ;; '') [ "$(getprop sys.lumen.half.state)" = try ] ;; *) return 1 ;; esac
+  }
+  back() { rollback "$1" || return 1; [ "$HK" != areas ] || area_hard 60; exit 0; }
+  t=0; od=0; sct=; zp=; zn=0
   while [ $t -lt $DEADLINE ]; do
     [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-    case "$(getprop sys.lumen.ota)" in pending) ;; *) exit 0 ;; esac
+    unjudged || exit 0
+    # a crash loop: init restarts zygote and system_server while boot never completes. This comes before
+    # lumen_escape's 8 starts, which waits for the gate while it can still act. system_server counts its starts by
+    # itself, so one that dies before its code runs (a broken services.jar) is never in that number. Zygote ends with
+    # every system_server, and init gives each new one another pid
+    z=$(getprop init.svc_debug_pid.zygote)
+    [ -z "$z" ] || [ "$z" = "$zp" ] || { zp=$z; zn=$((zn + 1)); }
     if [ -z "$sct" ]; then
-      # a crash loop: init restarts zygote and system_server while boot never completes. This comes before
-      # lumen_escape's 8 starts, which waits for the gate while it can still act
       sc=$(getprop sys.system_server.start_count)
       case "$sc" in
         ''|*[!0-9]*) ;;
-        *) if [ ${#sc} -gt 4 ] || [ "$sc" -ge "$START_MAX" ]; then
-             sct=1
-             rollback "system_server restarted ($sc starts)" && exit 0
-           fi ;;
+        *) if [ ${#sc} -gt 4 ] || [ "$sc" -ge "$START_MAX" ]; then sct="system_server restarted ($sc starts)"; fi ;;
       esac
+      [ -n "$sct" ] || [ "$zn" -lt "$START_MAX" ] || sct="zygote restarted ($zn starts)"
+      [ -z "$sct" ] || back "$sct"
     fi
-    sleep 10; t=$((t + 10))
+    sleep 10
+    # one half: the watch begins at init, and init waits for odsign, which compiles for minutes after a change of the boot classes. That is no hang, so
+    # the limit begins behind it, or after $ODSIGN_MAX seconds
+    if [ "$HK" = areas ] && [ $od -lt $ODSIGN_MAX ] && [ "$(getprop odsign.verification.done)" != 1 ]; then od=$((od + 10)); else t=$((t + 10)); fi
   done
   [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-  [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
-  rollback "no boot_completed within ${DEADLINE}s" && exit 0
+  unjudged || exit 0
+  back "no boot_completed within ${DEADLINE}s"
+  # one half: no bootloader counts tries there, so a restart would only cut off a start that may still complete
+  [ "$HK" != areas ] || { say "$cur goes on without a way back (lumen_escape decides)"; exit 0; }
   # stuck and no way back: restart, so the bootloader's tries (and lumen_escape) see a failed start
-  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (reboot,lumen-ota-stuck)"
-  setprop sys.powerctl "reboot,lumen-ota-stuck"
+  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (lumen-ota-stuck)"
+  restart lumen-ota-stuck
   ;;
 health|mark)
   [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
@@ -492,7 +534,7 @@ info)
   fi
   ;;
 *)
-  echo "usage: lumen_ota.sh verifier|count|decide|watch|health|mark|info|finish|next|escape" >&2
+  echo "usage: lumen_ota.sh verifier|early|count|decide|watch|health|mark|info|finish|next|escape" >&2
   exit 2
   ;;
 esac

@@ -63,7 +63,7 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     val release: Release by lazy { Release.of(this) }
 
     /** The name of one of its [codes] alone. The stock can be another edition with a name of its own. */
-    fun editionName(code: String): String = byCode("model_names")[code] ?: name
+    fun editionName(code: String): String = byCode(DEVICE, "model_names")[code] ?: name
     /** The name that users see for one of its [codes]: `XGIMI Z9X HB` for the main one, `XGIMI Z9X HB (G0148)` and `XGIMI Z9X Flagship (G0118)` for the others. */
     fun nameOf(code: String): String = editionName(code).let { if (code == codes.first() && it == name) it else "$it ($code)" }
     /** The names that people see for some of its codes, each with the codes that have it. */
@@ -85,11 +85,11 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         stocks.filter { it.lowercase() in files }.takeIf { it.isNotEmpty() }?.joinToString(",") { "$it>$it" }?.let { own -> codes.joinToString(" ") { "$it:$own" } }.orEmpty()
     }
     /** What the stock of [code] calls itself, null if nobody has written it down. */
-    fun product(code: String): String? = byCode("model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
-    /** What [key] of [DEVICE] says about some codes of the model, `CODE:text,CODE:text`. */
-    private fun byCode(key: String): Map<String, String> = get(DEVICE, key).orEmpty().split(',').filter { it.isNotBlank() }.associate { item ->
-        val (code, said) = item.split(':', limit = 2).map { it.trim() }.takeIf { it.size == 2 && it.none(String::isEmpty) } ?: refuse(DEVICE, key, "\"$item\" is no code and name")
-        if (code !in codes) refuse(DEVICE, key, "$code is no code of this model")
+    fun product(code: String): String? = byCode(DEVICE, "model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
+    /** What [key] of [table] says about some codes of the model, `CODE:text,CODE:text`. */
+    fun byCode(table: String, key: String): Map<String, String> = get(table, key).orEmpty().split(',').filter { it.isNotBlank() }.associate { item ->
+        val (code, said) = item.split(':', limit = 2).map { it.trim() }.takeIf { it.size == 2 && it.none(String::isEmpty) } ?: refuse(table, key, "\"$item\" is no code and name")
+        if (code !in codes) refuse(table, key, "$code is no code of this model")
         code to said
     }
 
@@ -147,6 +147,8 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         const val CATALOG = "catalog"
         const val INSTALLER = "installer"
         const val OTA = "ota"
+        /** How Lumen OS Live starts a trial where the stock cannot do it, see CatalogueMaker of the project release. */
+        const val START = "start"
         const val CAST = "cast"
         const val WALL_COLOR = "wallcolor"
         /** Who the model is. No family has this table. */
@@ -154,7 +156,7 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         /** What every model says there. */
         val facts = listOf("code", "name", "id", "slug")
         /** The tables whose words come from the nearest folder. */
-        val inherited = listOf(DEVICE, CAPABILITIES, IMAGE, BUILD, CATALOG, INSTALLER, OTA, CAST, WALL_COLOR)
+        val inherited = listOf(DEVICE, CAPABILITIES, IMAGE, BUILD, CATALOG, INSTALLER, OTA, START, CAST, WALL_COLOR)
         private const val VERSION = "-{version}"
         private const val KEYS = "keys_dir"
         private const val KEYS_DIRECTORY = "{keys}"
@@ -177,7 +179,7 @@ enum class Transport(override val word: String) : Word { HIDL("hidl"), AIDL("aid
 enum class InstallFlow(override val word: String) : Word {
     /** Lumen OS Live alone: a test image that is started from /data and never installed for good. */
     LIVE("live"),
-    /** Lumen OS Live, and out of a trial it is installed for good into the other half. */
+    /** Lumen OS Live, and out of a trial it is installed for good into the other half, or beside the stock of a projector that has one half. */
     LIVE_INSTALL("live-install"),
     /** No way is open yet. The image is only built and checked. */
     NONE("none"),
@@ -185,7 +187,7 @@ enum class InstallFlow(override val word: String) : Word {
 
 enum class OtaEngine(override val word: String) : Word {
     UPDATE_ENGINE("update_engine"),
-    /** Block updates by the recovery of the stock. */
-    RECOVERY_BLOCK("recovery-block"),
+    /** A projector with one half: the image itself writes its next version into the one of two areas that does not run (apps/core/lumen-areas). */
+    TWO_AREAS("two-areas"),
     NONE("none"),
 }

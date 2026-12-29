@@ -43,7 +43,11 @@ enum class Step {
     companion object {
         fun of(word: String): Step = entries.singleOrNull { it.word == word } ?: throw Refused("there is no step $word: ${entries.joinToString(" ") { it.word }}")
 
-        fun of(facts: ReleaseFacts): List<Step> = entries - (if (facts is ReleaseFacts.Live) setOf(UNSIGNED, DIGESTS, FINISH, CHANNEL) else emptySet()) - if (facts.version.mark == null) emptySet() else setOf(STABLE)
+        fun of(facts: ReleaseFacts): List<Step> = entries - when {
+            facts is ReleaseFacts.Live -> setOf(UNSIGNED, DIGESTS, FINISH, CHANNEL)
+            (facts as ReleaseFacts.Updates).areas -> setOf(UNSIGNED, DIGESTS)
+            else -> emptySet()
+        } - if (facts.version.mark == null) emptySet() else setOf(STABLE)
     }
 }
 

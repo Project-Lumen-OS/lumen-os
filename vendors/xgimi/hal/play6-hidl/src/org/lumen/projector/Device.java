@@ -4,36 +4,42 @@ package org.lumen.projector;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.about.XgimiFacts;
+import org.lumen.menu.StockFeature;
 import org.lumen.system.UnitModel;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
  * Device identity and capabilities of the Play 6 build of org.lumen.projector.
  *
- * {@link #isPlay6()} guards every Lumen module of this app that talks to the vendor HAL: all three
- * properties must say Play 6 (the vendor's model property G0058 from the bootloader, ro.board.platform
- * mt5889 from the vendor, ro.lumen.device play6 from our own image). If this APK ever ran on another
+ * {@link #isPlay6()} guards every Lumen module of this app that talks to the vendor HAL: the vendor
+ * (ro.board.platform mt5889) and our own image (ro.lumen.device play6) must say Play 6, and the model code of
+ * the bootloader must be one of those that the image is for (ro.lumen.models). If this APK ever ran on another
  * projector (the package belongs to this image alone), Play6Modules starts nothing and the Hal facade stays closed. The
  * stock boot handshake (org.lumen.play6.BootHandshake) is not covered by this guard and may not
  * change. Any thread; the properties are read once.
  */
 public final class Device {
     private static final String TAG = "LumenHal";
-    static final String MODEL = "G0058";
     static final String PLATFORM = "mt5889";
     static final String LUMEN_DEVICE = "play6";
 
-    private static volatile Boolean sPlay6;
+    private static volatile Boolean sPlay6, sBattery;
 
     private Device() {}
 
-    /** True on the Play 6 with a Lumen Play 6 image (all three properties). */
+    /** True on a Play 6 of any code with a Lumen image for it. */
     public static boolean isPlay6() {
         Boolean v = sPlay6;
         if (v == null) {
             String model = UnitModel.code();
             String platform = prop("ro.board.platform");
             String lumen = prop("ro.lumen.device");
-            v = MODEL.equals(model) && PLATFORM.equals(platform) && LUMEN_DEVICE.equals(lumen);
+            v = !model.isEmpty() && Arrays.asList(prop("ro.lumen.models").split(" ")).contains(model) && PLATFORM.equals(platform) && LUMEN_DEVICE.equals(lumen);
             if (!v) Log.w(TAG, "not a Play 6 (modelname=" + model + " platform=" + platform + " lumen=" + lumen + ")");
             sPlay6 = v;
         }
@@ -41,11 +47,28 @@ public final class Device {
     }
 
     /**
-     * The G0058 has an internal battery (G58 feature_2.xml support_battery=true); Diagnostics
-     * cross-checks it against support_battery of IGmpf 404 getAllFeatureList.
+     * Whether this projector has an internal battery, as its stock decides it: support_battery in the feature list of
+     * its model code. The Play 6 has the line, the Play 6e has none. A list that cannot be read counts as one with a
+     * battery. Diagnostics cross-checks it against support_battery of IGmpf 404 getAllFeatureList. Read once.
      */
     public static boolean hasBattery() {
-        return isPlay6();
+        if (!isPlay6()) return false;
+        Boolean v = sBattery;
+        if (v == null) sBattery = v = battery(features());
+        return v;
+    }
+
+    static boolean battery(String features) {
+        return features == null || "true".equals(StockFeature.value(features, "support_battery", "false").trim());
+    }
+
+    private static String features() {
+        try {
+            return new String(Files.readAllBytes(Path.of(XgimiFacts.CONFIG_ROOT, UnitModel.code(), "feature/feature_2.xml")), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Log.w(TAG, "no feature list: " + e);
+            return null;
+        }
     }
 
     /** A Play 6 test build (ro.lumen.version play6-t...): Diagnostics, the probe and the test hooks exist only here. */

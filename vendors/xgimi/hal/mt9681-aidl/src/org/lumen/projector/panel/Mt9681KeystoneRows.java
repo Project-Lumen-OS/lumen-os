@@ -28,6 +28,8 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
         vendorSwitch(FeatureId.KEYSTONE_CURTAIN, HalToggle.SCREEN_ALIGN);
         vendorSwitch(FeatureId.KEYSTONE_OBSTACLE, HalToggle.OBSTACLE);
         vendorSwitch(FeatureId.FOCUS_SMART, HalToggle.SMART_AF);
+        ownSwitch(FeatureId.FOCUS_ON_POWER, HalToggle.POWER_ON_AF);
+        ownSwitch(FeatureId.FOCUS_ON_MOVE, HalToggle.MOVE_AF);
         action(FeatureId.KEYSTONE_AK_NOW, () -> GeometrySequences.autoKeystoneIfFree(env.geometry) == GeometrySequences.AK_STARTED
                 ? Result.done(null) : Result.refused(R_AK, null));
         action(FeatureId.KEYSTONE_FIT_NOW, this::fitNow);
@@ -35,6 +37,11 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
             GeometrySequences.keystoneReset(env.geometry);                   // its answer is only whether the chip half switched the mode back
             return check(true);
         });
+    }
+
+    /** One that only some models have, and only they are asked for it. */
+    private void ownSwitch(FeatureId f, HalToggle t) {
+        toggle(f).reads(() -> env.geometry.get(t)).sets(want -> GeometrySequences.toggle(env.geometry, t, want));
     }
 
     private void vendorSwitch(FeatureId f, HalToggle t) {

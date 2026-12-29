@@ -98,6 +98,8 @@ final class MenuView extends Panel {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Context ctx;
     private FrameLayout root;
+    /** Darkens the video towards the panel, behind everything else of the window. Null in the slim bar. */
+    private View scrim;
     /** Follows the shared theme live while the window shows (lumen-ui ThemeFade cross fade). */
     private ThemeFade fade;
     private PopupCard popup;
@@ -211,8 +213,7 @@ final class MenuView extends Panel {
         if (strip != null) root.removeView(strip);
         strip = s;
         boolean on = s != null;
-        for (int i = 0; i < root.getChildCount(); i++) root.getChildAt(i).setAlpha(on ? 0f : 1f);
-        if (root.getBackground() != null) root.getBackground().setAlpha(on ? 0 : 255);
+        for (int i = 0; i < root.getChildCount(); i++) root.getChildAt(i).setAlpha(on ? 0f : 1f);   // the scrim is one of them
         if (!on) return;
         int w = px(AdjustStrip.W);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, px(AdjustStrip.H), Gravity.BOTTOM | Gravity.LEFT);
@@ -349,21 +350,13 @@ final class MenuView extends Panel {
         root = new FrameLayout(c);
         root.setClipChildren(false);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        fade = ThemeFade.follow(root, host::onTheme);
+        if (!bar) scrim = scrim(c);
+        fade = ThemeFade.follow(root, bar ? root : scrim, host::onTheme);
         root.getViewTreeObserver().registerFrameCommitCallback(() -> Log.i(TAG, "drawn " + (SystemClock.uptimeMillis() - begun) + " ms after it was begun"));
         if (!bar) {
-            // scrim: the video darkens towards the panel (half at its edge to nothing at 60 % of the screen)
-            final float scrimW = Ui.pxf(c, MenuLayout.SCRIM_W);
-            ShapeDrawable sd = new ShapeDrawable(new RectShape());
-            sd.setShaderFactory(new ShapeDrawable.ShaderFactory() {
-                @Override public Shader resize(int w, int h) {
-                    float from = right ? w : 0, to = right ? w - scrimW : scrimW;   // darker towards the menu's side
-                    return new LinearGradient(from, 0, to, 0, MenuLayout.scrimColors(), MenuLayout.scrimStops(),
-                            Shader.TileMode.CLAMP);       // eased to nothing: no line where it ends (MenuLayout.scrimAlpha)
-                }
-            });
-            sd.getPaint().setDither(true);                    // no bands in the dark picture of a projector
-            root.setBackground(sd);
+            FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(px(MenuLayout.SCRIM_W), ViewGroup.LayoutParams.MATCH_PARENT);
+            side(sp, 0);
+            root.addView(scrim, sp);
         }
         detach(card);
         card.setBar(bar);
@@ -401,6 +394,26 @@ final class MenuView extends Panel {
         return scale < 1f ? new CompactFrame(c, root, scale, right) : root;
     }
 
+    /**
+     * The scrim: half dark at the menu's edge, nothing at 60 % of the screen. The window is drawn anew for every step of a focus, and this gradient
+     * with its dither was most of that work: 64 ms a frame on a Play 6, 13 without it. So it is drawn once, into a layer, and the frames copy that.
+     */
+    private View scrim(Context c) {
+        ShapeDrawable sd = new ShapeDrawable(new RectShape());
+        sd.setShaderFactory(new ShapeDrawable.ShaderFactory() {
+            @Override public Shader resize(int w, int h) {
+                float from = right ? w : 0, to = right ? 0 : w;       // darker towards the menu's side
+                return new LinearGradient(from, 0, to, 0, MenuLayout.scrimColors(), MenuLayout.scrimStops(),
+                        Shader.TileMode.CLAMP);                       // eased to nothing: no line where it ends (MenuLayout.scrimAlpha)
+            }
+        });
+        sd.getPaint().setDither(true);                                // no bands in the dark picture of a projector
+        View v = new View(c);
+        v.setBackground(sd);
+        v.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        return v;
+    }
+
     @Override
     protected void onShown(View v) {
         if (!isAllMode()) {
@@ -411,12 +424,9 @@ final class MenuView extends Panel {
             // while the full-screen shade fades in under it (else the opening stutters)
             card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).withLayer().start();
         }
-        if (root.getBackground() != null) {
-            root.getBackground().setAlpha(0);
-            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(0, 255);
-            a.setDuration(Theme.Motion.MS300);
-            a.addUpdateListener(x -> { if (root.getBackground() != null) root.getBackground().setAlpha((int) x.getAnimatedValue()); });
-            a.start();
+        if (scrim != null) {
+            scrim.setAlpha(0f);
+            scrim.animate().alpha(1f).setDuration(Theme.Motion.MS300).start();
         }
         main.removeCallbacks(tick);
         main.postDelayed(tick, 10_000);

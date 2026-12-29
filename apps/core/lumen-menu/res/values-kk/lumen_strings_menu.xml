@@ -39,6 +39,7 @@
     <string name="lumen_m_panel_boost_leave_press_again">Boost режимінен шығу үшін ← түймесін тағы басыңыз</string>
     <string name="lumen_m_lamp_off_press_again">Кескін өшеді. Қайта қосу үшін қуат түймесін басыңыз. Өшіру үшін ← түймесін тағы басыңыз.</string>
     <string name="lumen_m_panel_move_ak">Жылжытқаннан кейін трапецияны түзету</string>
+    <string name="lumen_m_af_on_move">Жылжытқаннан кейін автофокус</string>
     <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
     <string name="lumen_m_pm_tv">ТВ</string>
     <string name="lumen_m_ct_cool">Суық</string>

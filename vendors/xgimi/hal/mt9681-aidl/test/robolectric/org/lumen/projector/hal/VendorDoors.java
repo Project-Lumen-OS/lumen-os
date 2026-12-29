@@ -9,6 +9,7 @@ import org.lumen.projector.parts.boost.BoostGmpf;
 import org.lumen.projector.parts.darkscene.DarkSceneGmpf;
 import org.lumen.projector.parts.lensmemory.LensMemoryGmpf;
 import org.lumen.projector.parts.pantilt.PanTiltGmpf;
+import org.lumen.projector.parts.quiet.QuietGmpf;
 import org.lumen.projector.parts.rotation.RotationGmpf;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.xgimi.serial.SerialFlag;
@@ -34,6 +35,7 @@ final class VendorDoors {
         final CaptureGmpf capture = new CaptureGmpf();
         final BoostGmpf boost = new BoostGmpf();
         final AltitudeGmpf altitude = new AltitudeGmpf();
+        final QuietGmpf quiet = new QuietGmpf();
         final DarkSceneGmpf dark = new DarkSceneGmpf();
         final ZoomGmpf zoom = new ZoomGmpf();
         final LensMemoryGmpf memory = new LensMemoryGmpf();
@@ -214,8 +216,7 @@ final class VendorDoors {
         flag("setMotionACalEnable", "#", null, (a, v) -> a.vendor.geometry.motionCalSet(on(v)));
         flag("temporarySwitchTrigger", "2,#", null, (a, v) -> a.vendor.geometry.moveAkTriggerSet(on(v)));
         door("temporarySwitchTrigger", "0,0", null, (a, v) -> a.vendor.geometry.moveAkTriggerReset());
-        flag("setAngTriggerAF", "#", null, (a, v) -> a.vendor.geometry.moveAfSet(on(v)));
-        String[][] toggles = {{"SMART_AF", "setPowerOnAFUseDistance", "getPowerOnAFUseDistance"}, {"MOVE_AK", "setAccTriggerAK", "getAccTriggerAK"},
+        String[][] toggles = {{"SMART_AF", "setPowerOnAFUseDistance", "getPowerOnAFUseDistance"}, {"MOVE_AF", "setAngTriggerAF", "getAngTriggerAF"}, {"MOVE_AK", "setAccTriggerAK", "getAccTriggerAK"},
                 {"POWER_ON_AK", "savePowerOnAKFlag", "getPowerOnAKFlag"}, {"OBSTACLE", "setProjScreenAdp", "getProjScreenAdp"},
                 {"SCREEN_ALIGN", "setProjCurtainAdp", "getProjCurtainAdp"}, {"POWER_ON_AC", "setPowerOnMode", "getPowerOnMode"}};
         for (String[] t : toggles) {
@@ -223,6 +224,8 @@ final class VendorDoors {
             flag(t[1], "#", null, (a, v) -> { a.vendor.geometry.set(which, on(v)); return 0; });
             door(t[2], "", null, (a, v) -> a.vendor.geometry.get(which));
         }
+        flag("powerOnAFEnable", "#", "focus.on_power", (a, v) -> { a.vendor.geometry.set(HalToggle.POWER_ON_AF, on(v)); return 0; });
+        door("isPowerOnAFEnabled", "", "focus.on_power", (a, v) -> a.vendor.geometry.get(HalToggle.POWER_ON_AF));
         door("startAutoColor", "", null, (a, v) -> a.vendor.wall.autoColorStart());
         door("setAutoColorCalibration", "", null, (a, v) -> a.vendor.wall.autoColorMatched());
         door("setAutoColorDefault", "", null, (a, v) -> a.vendor.wall.autoColorOriginal());
@@ -478,6 +481,8 @@ final class VendorDoors {
     private static void parts() {
         door("getHighAltitudeMode", "", "settings.high_altitude", (a, v) -> a.altitude.highAltitude());
         flag("setHighAltitudeMode", "#", "settings.high_altitude", (a, v) -> a.altitude.highAltitudeSet(on(v)));
+        door("getSilentMode", "", "settings.quiet", (a, v) -> a.quiet.quiet());
+        flag("setSilentMode", "#", "settings.quiet", (a, v) -> a.quiet.quietSet(on(v)));
         door("resetDynamicBlackSubtitleRegion", "", "picture.db_page.reset", (a, v) -> a.dark.subtitleMaskReset());
         String[] masks = {"picture.db_page.subtitle_top", "picture.db_page.subtitle_bottom"};
         for (int i = 0; i < masks.length; i++) {

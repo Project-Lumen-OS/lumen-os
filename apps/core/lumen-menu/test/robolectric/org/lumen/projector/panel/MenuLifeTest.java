@@ -220,6 +220,51 @@ public final class MenuLifeTest {
     }
 
     /**
+     * The menu closed by itself over an open strip. The strip gave the focus back to a row that was in no window any more, that row had it for ever,
+     * and took every OK of every window after it: no tile and no row opened anything until the projector was restarted.
+     */
+    @Test
+    public void aStripThatWasLeftOpenTakesNoKeyOfTheNextWindow() {
+        MenuController m = menu();
+        for (boolean byItself : new boolean[] {true, false}) {
+            m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+            idle(1_000);
+            SliderRow row = focusedSlider(m);
+            press(m, KeyEvent.KEYCODE_DPAD_CENTER);
+            assertThat(strips(m)).isEqualTo(1);
+            if (byItself) idle(10 * 60_000);
+            else m.dismiss();
+            idle(2_000);
+            assertThat(m.isShowing()).isFalse();
+            assertThat(row.isFocused()).isFalse();
+            m.show((String) null);
+            idle(1_000);
+            assertThat(tile(m, MenuSpec.PICTURE).requestFocus()).isTrue();
+            press(m, KeyEvent.KEYCODE_DPAD_CENTER);
+            assertThat(((MenuView) m.host().current()).depth()).isEqualTo(2);
+            m.dismiss();
+            idle(2_000);
+        }
+    }
+
+    /** Whoever left the focus on a row of a page that is gone: a key goes to what is on the screen. */
+    @Test
+    public void aRowOutOfEveryWindowTakesNoKey() {
+        MenuController m = menu();
+        m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        idle(1_000);
+        SliderRow row = focusedSlider(m);
+        m.dismiss();
+        idle(2_000);
+        assertThat(row.requestFocus()).isTrue();
+        m.show((String) null);
+        idle(1_000);
+        assertThat(tile(m, MenuSpec.PICTURE).requestFocus()).isTrue();
+        press(m, KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(((MenuView) m.host().current()).depth()).isEqualTo(2);
+    }
+
+    /**
      * A step on a slider goes out 200 ms later, or when its row leaves the list. The projector refuses this one, and the menu draws its page anew
      * for that, in the middle of the change that has just taken the row away. Three projectors crashed in the next drawing.
      */

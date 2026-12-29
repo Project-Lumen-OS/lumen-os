@@ -24,7 +24,7 @@
     <string name="lumen_apps">Apps</string>
     <string name="lumen_ask_before_connecting">Vor dem Verbinden fragen</string>
     <string name="lumen_aspect_ratio">Seitenverhältnis</string>
-    <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und die Seriennummer (der Server speichert nur ihren Hash). Deine IP-Adresse wird nicht gespeichert.</string>
+    <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und ein Code aus 4 Zeichen, der aus der Seriennummer gebildet wird und sich nicht zurückrechnen lässt. Deine IP-Adresse wird nicht gespeichert.</string>
     <string name="lumen_at_least_8_characters">Mindestens 8 Zeichen</string>
     <string name="lumen_audio_format">Audioformat</string>
     <string name="lumen_auto">Automatisch</string>
@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Automatisch</string>
     <string name="lumen_auto_short">Auto</string>
     <string name="lumen_autofocus_now">Autofokus starten</string>
+    <string name="lumen_autofocus_at_power_on">Autofokus beim Einschalten</string>
     <string name="lumen_af_in_progress">Auto-Fokus läuft</string>
     <string name="lumen_back">Zurück</string>
     <string name="lumen_backup_of_the_menus_and">Sicherung der Menüs und des Startbildschirms</string>
@@ -55,6 +56,7 @@
     <string name="lumen_close">Schließen</string>
     <string name="lumen_computer">Computer</string>
     <string name="lumen_connection">Verbindung</string>
+    <string name="lumen_delete">Löschen</string>
     <string name="lumen_gallery">Galerie</string>
     <string name="lumen_install">Installieren</string>
     <string name="lumen_not_now">Nicht jetzt</string>
@@ -125,6 +127,7 @@
     <string name="lumen_high">Hoch</string>
     <string name="lumen_high_2">Hoch</string>
     <string name="lumen_hold_back_and_home_together">Halte Zurück und Home 3 Sekunden gleichzeitig gedrückt, bis die Leuchte blinkt.</string>
+    <string name="lumen_hold_settings_and_menu_together">Halte Einstellungen und Menü gleichzeitig gedrückt, bis die Leuchte blinkt.</string>
     <string name="lumen_home_screen">Startbildschirm</string>
     <string name="lumen_home_screen_2">Startbildschirm</string>
     <string name="lumen_home_screen_3">Startbildschirm</string>

@@ -153,7 +153,7 @@ class UpdatePackage(private val rules: UpdateRules, private val folder: Path, pr
 }
 
 /** A finished package with its payload, which update_engine reads at its place in the file. [from] is the build that it starts from, null for a whole one. */
-class FinishedPackage(val file: Path, val from: Build?) {
+class FinishedPackage(override val file: Path, val from: Build?) : WholePackage {
     private val lines: List<String>
     private val properties: List<String>
     private val slice: Slice
@@ -176,8 +176,7 @@ class FinishedPackage(val file: Path, val from: Build?) {
         payload = Payload(slice)
     }
 
-    /** Refuses a package that is not the one of [image] by these [rules]. */
-    fun hold(rules: UpdateRules, image: Content) {
+    override fun hold(rules: UpdateRules, image: Content) {
         val name = "${file.fileName}"
         need(name == rules.packageName(from?.version)) { "$name is called ${rules.packageName(from?.version)} in ${rules.facts.tag}" }
         rules.hold(payload)
@@ -188,8 +187,7 @@ class FinishedPackage(val file: Path, val from: Build?) {
         for (key in listOf("FILE_HASH", "FILE_SIZE", "METADATA_HASH", "METADATA_SIZE")) need(properties.any { it.startsWith("$key=") }) { "$name does not say its $key" }
     }
 
-    /** The row of the package in the file of a channel. Its files lie in the release [tag]. */
-    fun row(tag: String): JsonObject {
+    override fun row(tag: String): JsonObject {
         val beside = metadataFile(file)
         val start = if (from == null) mapOf("type" to "full") else mapOf("type" to "delta", "from_build_id" to from.id, "from_version" to "${from.version}", "from_version_code" to from.code, "from_sha256" to from.sha256)
         return jsonObject(start + mapOf("url" to publicAddress(tag, "${file.fileName}"), "size" to Files.size(file), "sha256" to sha256(file).hex(), "payload_offset" to slice.start, "payload_size" to slice.size,

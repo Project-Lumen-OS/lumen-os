@@ -26,11 +26,13 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
 section focus
   action focus.af_now
   screen focus.manual
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 section lamp
   slider lamp 1..10
 section picture  (stock order: devices/_menu/base.menu.json with the page of HDR in the place of its one row, as image_mode_prof_setting of settings_tree_product_xwgnjy has it (G0070 V1.6.3: picture_enhanced_hdr_mapping, picture_hdr_curtain_size, picture_hdr_curtain_gain))
-  choice picture.mode [ai, sport, hdr_vivid, color_accuracy, performance, dv_bright, dv_dark]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
+  choice picture.mode [ai, tv, movie, gorgeous, sport, hdr_vivid, color_accuracy, filmmaker, performance, dv_bright, dv_dark]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10, filmmaker for sdr hdr hdr10 filmmaker, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
   toggle picture.auto_switch
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
@@ -210,6 +212,8 @@ page picture.pro
   -- image_more
   action picture.pro.reset
 page focus.settings
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   -- auto_correction

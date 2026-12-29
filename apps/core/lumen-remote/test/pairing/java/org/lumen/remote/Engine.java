@@ -15,6 +15,8 @@ public final class Engine implements Subject {
         @Override public int promptGate(Context app) { return FREE; }
 
         @Override public boolean inStandby() { return false; }
+
+        @Override public String[] remoteNames() { return World.remoteNames; }
     };
 
     @Override public void start() { RemotePairing.install(World.context(), HOST); }

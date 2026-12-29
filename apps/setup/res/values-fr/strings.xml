@@ -57,7 +57,6 @@
     <string name="pic_fit">Ajuster à l’écran</string>
     <string name="pic_kst_manual">Correction trapèze manuelle</string>
     <string name="pic_focus_manual">Mise au point manuelle</string>
-    <string name="pic_poweron_af">Mise au point auto à l’allumage</string>
     <string name="pic_move_ak">Correction trapèze auto en cas de déplacement</string>
     <string name="pic_starting">Démarrage du projecteur…</string>
     <string name="pic_busy">Réglage…</string>
@@ -84,6 +83,7 @@
     <string name="done_google">Compte Google</string>
     <string name="done_not_signed_in">Non connecté</string>
     <string name="done_tz_detected">%1$s (détecté)</string>
+    <string name="done_stats_what">Le modèle, la version de Lumen OS, le pays, deux codes qui ne révèlent pas le numéro de série et, après un plantage, un journal sans données personnelles. Nous voyons ainsi sur quels projecteurs Lumen OS est utilisé et quoi réparer en premier.</string>
     <string name="done_start">Commencer</string>
     <string name="done_offline_hint">Pas d’Internet : connectez-vous à Google et réglez le fuseau horaire plus tard dans les paramètres.</string>
     <string name="done_offline_hint_nogms">Pas d’Internet : réglez le fuseau horaire plus tard dans les paramètres.</string>
@@ -104,6 +104,7 @@
     <string name="name_hint">Nom (32 caractères max.)</string>
     <string name="remote_not_found">Télécommande introuvable</string>
     <string name="remote_not_found_hint">Mettez des piles neuves, rapprochez la télécommande du projecteur et maintenez à nouveau Retour et Accueil pendant 3 secondes.</string>
+    <string name="remote_not_found_hint_menu">Mettez des piles neuves, rapprochez la télécommande du projecteur et maintenez à nouveau Paramètres et Menu ensemble.</string>
     <string name="action_search_again">Rechercher à nouveau</string>
     <string name="net_nearby">Réseaux Wi-Fi à proximité</string>
     <string name="net_secured">Réseau sécurisé</string>
