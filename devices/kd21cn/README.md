@@ -1,10 +1,10 @@
 # JMGO N5S Ultra (KD21CN)
 
-Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has reported yet how Lumen OS starts on one**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
+Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Lumen OS started on one for the first time on 29.12.2026**, and [what was seen there](#the-first-start-29122026) is little: [the first tests](#the-first-tests-in-this-order) are still to be done. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
 
 ## What was read, and where
 
-Nothing was changed on the unit, no call was sent to its hardware, and its light stayed off.
+This is about the stock, before the first start of Lumen. Nothing was changed on the unit, no call was sent to its hardware, and its light stayed off.
 
 | source | what it gave |
 | --- | --- |
@@ -48,6 +48,18 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 
 So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
+## The first start, 29.12.2026
+
+Lumen OS Live 1.0.10-beta1 on stock 1.1.31.16, read over adb while it ran. It came up to Lumen Home, with a picture, and its remote was paired and steered it. The causes below were seen on this unit. **None of the repairs has run on a projector yet.**
+
+| seen | cause | repair |
+| --- | --- | --- |
+| The first setup stayed at "Search again" and "Skip" while the remote worked | Proven: the bridge that the setup asks for the remote is missing in the projector app of this image | In the app since 29.12.2026, and a test holds the finished app of every model to it |
+| The bar of the volume moved, the sound stayed as loud | Proven: Lumen never sent `spk_volume` to the audio HAL. Sent by hand (`AudioSystem.setParameters`, `spk_volume=10`), the HAL took it: "mi_device_set: set volume: device speaker, volume index 10" | `StockVolume` with the table `audio/chip_volume.tsv` of the line |
+| HDMI 1 and HDMI 2 were in the list twice, all as connected | The TV input HAL names device 5, 6, 16 and 17 as HDMI, port 1 and 2 twice, and calls all four connected, sockets with nothing in them too | The HDMI app gives a port one input, the lowest device, the only one that Android tells whether something is plugged in |
+
+Not read there: the fans, the temperatures, the light, and a sleep. So nothing in the next list but the start itself, its picture and the remote is answered by it.
+
 ## What nobody knows yet
 
 By weight, the heaviest first:
@@ -57,8 +69,8 @@ By weight, the heaviest first:
    whether the fans come back after a sleep.
 2. **No eye protection.** The lasers stay as bright as they are when somebody stands in front of the lens.
 3. **The light after a sleep.** Lumen switches it off and on with the calls of the stock. If the second one fails, the picture stays dark until a restart.
-4. **The remote.** Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
-5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model.
+4. **The remote.** It worked at the first start. Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
+5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model, and its first start had a picture.
 6. **The rows of the light and the picture.** Their calls are proven by reading, and nobody has reported yet what they do on this model.
 
 An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.

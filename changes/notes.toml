@@ -2039,8 +2039,8 @@ id = "jmgo-remote"
 day = "2026-12-29"
 for = "jmgo n5s-ultra"
 from = "jmgo-remote-1229.md"
-en = "The JMGO remote should pair again after you have used it with the system of JMGO. Hold Settings and Menu on it, not Back and Home. The first setup should now see that the remote is connected. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Пульт JMGO должен снова привязываться после того, как вы пользовались им в системе JMGO. Удерживайте на нём «Настройки» и «Меню», а не «Назад» и «Домой». Первая настройка теперь должна видеть, что пульт подключён. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+en = "The JMGO remote should pair again after you have used it with the system of JMGO. Hold Settings and Menu on it, not Back and Home. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Пульт JMGO должен снова привязываться после того, как вы пользовались им в системе JMGO. Удерживайте на нём «Настройки» и «Меню», а не «Назад» и «Домой». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 short = ["To pair the JMGO remote again, hold Settings and Menu. Not tried yet.", "Чтобы снова привязать пульт JMGO, удерживайте «Настройки» и «Меню». Ещё не проверено."]
 
 [[note]]
@@ -2100,8 +2100,8 @@ id = "jmgo-setup"
 day = "2026-12-30"
 for = "jmgo n5s-ultra"
 from = "jmgo-setup-1230.md"
-en = "The first setup should now see that your remote works, and go to Lumen Home at the end. Before, it said \"Remote not found\" and \"Not paired\" while the remote worked, and at the end that it could not switch the home screen. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Первая настройка теперь должна видеть, что пульт работает, и в конце сама переходить в Lumen Home. Раньше она писала «Пульт не найден» и «Не подключён», хотя пульт работал, а в конце сообщала, что не смогла переключить главный экран. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+en = "The first setup should now see that your remote works, and go to Lumen Home at the end. Before, it said \"Remote not found\" and \"Not paired\" while the remote worked, and at the end that it could not switch the home screen. The cause was found on an N5S Ultra. Nobody has tried the repair on a projector yet, so please write how it went."
+ru = "Первая настройка теперь должна видеть, что пульт работает, и в конце сама переходить в Lumen Home. Раньше она писала «Пульт не найден» и «Не подключён», хотя пульт работал, а в конце сообщала, что не смогла переключить главный экран. Причина найдена на N5S Ultra. Само исправление на проекторе ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
 id = "hdmi-port-once"
@@ -2124,8 +2124,8 @@ id = "jmgo-volume"
 day = "2026-12-30"
 for = "jmgo n5s-ultra"
 from = "jmgo-volume-1230.md"
-en = "The volume keys should now change how loud the projector really is. Before, the bar on the screen moved, but the sound stayed equally loud. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Кнопки громкости теперь должны менять громкость самого проектора. Раньше ползунок на экране двигался, а звук оставался таким же громким. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+en = "The volume keys should now change how loud the projector really is. Before, the bar on the screen moved, but the sound stayed equally loud. The cause was found on an N5S Ultra. Nobody has tried the repair on a projector yet, so please write how it went."
+ru = "Кнопки громкости теперь должны менять громкость самого проектора. Раньше ползунок на экране двигался, а звук оставался таким же громким. Причина найдена на N5S Ultra. Само исправление на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
 short = ["The volume keys change the sound. Not tried yet.", "Кнопки громкости меняют звук. Не проверено."]
 
 [[note]]
