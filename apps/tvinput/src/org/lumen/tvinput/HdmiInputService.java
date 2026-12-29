@@ -19,8 +19,10 @@ import java.util.Map;
 
 /**
  * Hardware TvInputService for the HDMI ports reported by the vendor AIDL HAL
- * android.hardware.tv.input (the implementation of the vendor: deviceId == portId, 1 and 2, type HDMI,
- * audio = IN_DEVICE/CONNECTION_HDMI, cable status CONNECTED/DISCONNECTED on hotplug).
+ * android.hardware.tv.input (type HDMI, audio = IN_DEVICE/CONNECTION_HDMI). What number a port has there is the vendor's
+ * matter: with XGIMI it is the one of the port, 1 and 2. That of MediaTek, which JMGO has, counts every source of the chip
+ * (HDMI 1 and 2 are 5 and 6) and lists all of them once more for a second window (16 and 17). So a port has one input here,
+ * {@link #secondOfPort}, and whoever wants its number asks the input for its port and never reads it off the id.
  *
  * <p>TvInputManagerService binds this service at boot (isHardware && neverConnected), calls
  * onHardwareAdded() for every TvInputHardwareInfo, and unbinds it ~10 s after its last session.
@@ -61,6 +63,10 @@ public class HdmiInputService extends TvInputService {
             if (hw == null || hw.getType() != TvInputHardwareInfo.TV_INPUT_TYPE_HDMI) {
                 return null;
             }
+            if (secondOfPort(hw)) {
+                Log.i(TAG, "onHardwareAdded " + hw + ": no input, its port has one");
+                return null;
+            }
             TvInputInfo info = new TvInputInfo.Builder(this, HdmiInputs.serviceComponent(this))
                     .setTvInputHardwareInfo(hw)
                     .setLabel(HdmiInputs.defaultLabel(this, hw.getHdmiPortId()))
@@ -76,6 +82,26 @@ public class HdmiInputService extends TvInputService {
             Log.e(TAG, "onHardwareAdded failed for " + hw, t);
             return null;
         }
+    }
+
+    /**
+     * The port of {@code hw} has a device with a lower number. The framework tells whether something is plugged in to the lowest one alone
+     * (TvInputHardwareManager findHardwareInfoForHdmiPortLocked), any other one is "connected" for ever. The stock service of MediaTek gives
+     * those of the second window no input either, and none to a port that has one.
+     */
+    private boolean secondOfPort(TvInputHardwareInfo hw) {
+        try {
+            TvInputManager tim = HdmiInputs.tim(this);
+            List<TvInputHardwareInfo> all = tim == null ? null : tim.getHardwareList();
+            if (all == null) return false;
+            for (TvInputHardwareInfo o : all) {
+                if (o.getType() == TvInputHardwareInfo.TV_INPUT_TYPE_HDMI && o.getHdmiPortId() == hw.getHdmiPortId()
+                        && o.getDeviceId() < hw.getDeviceId()) return true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "getHardwareList failed: " + t);       // a port twice is better than none
+        }
+        return false;
     }
 
     @Override

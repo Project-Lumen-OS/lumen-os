@@ -2101,3 +2101,11 @@ for = "jmgo n5s-ultra"
 from = "jmgo-setup-1230.md"
 en = "The first setup should now see that your remote works, and go to Lumen Home at the end. Before, it said \"Remote not found\" and \"Not paired\" while the remote worked, and at the end that it could not switch the home screen. Nobody has tried it on a projector yet, so please write how it went."
 ru = "Первая настройка теперь должна видеть, что пульт работает, и в конце сама переходить в Lumen Home. Раньше она писала «Пульт не найден» и «Не подключён», хотя пульт работал, а в конце сообщала, что не смогла переключить главный экран. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+
+[[note]]
+id = "hdmi-port-once"
+day = "2026-12-30"
+for = "jmgo n5s-ultra"
+from = "hdmi-port-once-1230.md"
+en = "Each HDMI input should now be in the list once, and it says \"Connected\" only when something is plugged in. Before, both inputs stood there twice and always as connected. Nobody has tried it on a projector yet. The picture of an HDMI input still does not work in Lumen OS on this projector."
+ru = "Каждый вход HDMI теперь должен стоять в списке один раз, а «Подключено» появляется, только если к нему что-то подключено. Раньше оба входа были в списке дважды и всегда как подключённые. На проекторе это ещё никто не проверял. Изображение с HDMI в Lumen OS на этом проекторе пока не работает."
