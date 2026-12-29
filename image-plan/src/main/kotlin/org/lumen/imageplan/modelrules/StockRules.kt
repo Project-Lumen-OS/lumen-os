@@ -85,7 +85,7 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val rows = menus.of(model) ?: return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
-        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + start(model, facts) + choices(facts, menu) + tree(facts, menu, rows, settings(model)?.nodes.orEmpty()) + features(model, facts, menu)).map { "${model.id}: $it" }
+        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + start(model, facts) + choices(facts, menu) + tree(facts, menu, rows, settings(model)?.nodes.orEmpty()) + features(model, facts, menu) + corners(model, facts, rows)).map { "${model.id}: $it" }
     }
 
     /** To be asked behind all models. */
@@ -214,6 +214,18 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
             (facts.first("hw", "hdmi_map")?.let { same("the ports of the signal panel", ports.find(signal["hdmi_format"].orEmpty())?.groupValues?.get(1), it) }.orEmpty()) + wall(model, facts, ::said)
     }
 
+    /**
+     * Where the vendor leaves the keystone to SurfaceFlinger, the base of Android has to bend the picture (lineage/patches/sf). On a base without the patch the vendor takes every corner and nothing moves, so the
+     * rows go. As soon as a base with it is recorded they come back.
+     */
+    private fun corners(model: Model, facts: StockFacts, rows: ProjectorMenu.Rows): List<String> {
+        if (facts.first("hw", "keystone") != "SurfaceFlinger") return emptyList()
+        val base = model.image("base")
+        val bends = files.rows("image-plan/bases/$base/sources.tsv").any { it[0].startsWith("patch/sf/") }
+        return if (bends) bent.filter { rows.off[it]?.state == ProjectorMenu.Off.ADAPTER }.map { "the row $it is off, and its base $base bends the picture (patch sf): give the row back, also in hal/model_features.tsv" }
+        else bent.filter { it in rows.on }.map { "the row $it is there, and its base $base does not bend the picture: it is built without the patch sf" }
+    }
+
     private fun wall(model: Model, facts: StockFacts, said: (String) -> String): List<String> = same("[wallcolor] type", model["wallcolor", "type"], said("support_wall_color_adjust_type")) +
         same("[wallcolor] ambient_light", model["wallcolor", "ambient_light"], said("support_ambient_light").replace("-", "false")) +
         (facts.first("hw", "camera_type")?.let { type -> if (model["wallcolor", "camera"].orEmpty().startsWith("CameraType $type,")) emptyList() else listOf("[wallcolor] camera is not of the CameraType $type of its stock") }.orEmpty())
@@ -228,6 +240,8 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         const val ANTI = "ANTI_RBE"
         const val CONTRAST = "picture.keep_contrast"
         const val SPEED = "support_vrr_only_at_top_speed"
+        /** The rows whose whole work is another place of the four corners. */
+        val bent = listOf("ak_now", "fit_now", "manual", "rotation", "realtime", "on_power", "on_move", "curtain", "obstacle", "restore").map { "keystone.$it" } + "zoom.digital"
         val held = listOf("picture.ai_contrast", "picture.dynamic_black", "picture.db_page", "picture.local_contrast", "picture.dynamic_contrast")
         val ports = Regex("ports=([0-9:,]+)")
     }
