@@ -2093,3 +2093,11 @@ from = "hdmi-no-signal-1230.md"
 en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after about ten seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
 ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, примерно через десять секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
 short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]
+
+[[note]]
+id = "store-blink"
+day = "2026-12-30"
+for = "all"
+from = "store-blink-1230.md"
+en = "Lumen Store: the chosen tile no longer shrinks and grows by itself while the Store reads its list or downloads an app."
+ru = "Lumen Store: выбранная плитка больше не уменьшается и не увеличивается сама собой, пока магазин читает список или загружает приложение."

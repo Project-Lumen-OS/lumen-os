@@ -50,6 +50,7 @@ public final class FrontPageTest {
 
     @Before public void open() {
         NamedResources.use(R.class);
+        NamedResources.texts(Map.of("store_state_downloading", "%1$d of 100"));
         Activity a = Robolectric.buildActivity(Activity.class).setup().get();
         page = new ShowcaseView(a, LumenTheme.DARK, "en", NOTHING, c -> opened.add(c.module().id + " " + c.state));
         a.setContentView(page);
@@ -136,9 +137,9 @@ public final class FrontPageTest {
         steady("the list is read again", read("p1", "p2", "p3"), p2, StoreStyle.CARD_FOCUS);
         for (int percent : new int[] {0, 1, 50}) {
             steady("another one is fetched", read(Set.of(), downloading("p1", percent), "p1", "p2", "p3"), p2, StoreStyle.CARD_FOCUS);
-            assertThat(words(card("p1"))).containsExactly("Module p1", "store_state_downloading " + percent).inOrder();
+            assertThat(words(card("p1"))).containsExactly("Module p1", percent + " of 100").inOrder();
             steady("it is fetched", read(Set.of(), downloading("p2", percent), "p1", "p2", "p3"), p2, StoreStyle.CARD_FOCUS);
-            assertThat(words(card("p2"))).containsExactly("Module p2", "store_state_downloading " + percent).inOrder();
+            assertThat(words(card("p2"))).containsExactly("Module p2", percent + " of 100").inOrder();
             assertThat(words(card("p1"))).containsExactly("Module p1", "store_card_available").inOrder();
         }
         card("p2").performClick();
