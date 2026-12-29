@@ -11,6 +11,10 @@ picture.mode:hdr_vivid	image_mode_hdr_vivid	Z9X tree image_mode_3_state
 picture.mode:color_accuracy	image_mode_prof_color_accuracy	Z9X tree image_mode_3_state
 picture.mode:office	image_mode_office_platform_9270	Z9X tree image_mode_3_state
 picture.mode:performance	image_mode_performance	Z9X tree image_mode_3_state
+picture.mode:tv	image_mode_teleplay	RS 20 and T10 trees image_mode_3_state, value 7
+picture.mode:movie	image_mode_movice_v3	RS 20 and T10 trees image_mode_3_state, value 1
+picture.mode:gorgeous	image_mode_gorgeous	RS 20 and T10 trees image_mode_3_state, value 0
+picture.mode:filmmaker	picture_filmmaker_mode	RS 20 and T10 trees image_mode_3_state, value 27
 picture.mode:dv_bright	image_mode_picture_dolby_bright	RS 20 and T10 trees image_mode_3_state, for Dolby Vision alone
 picture.mode:dv_dark	image_mode_picture_dolby_soft	RS 20 and T10 trees image_mode_3_state, for Dolby Vision alone
 picture.color_temp	image_mode_3_color_temp_dapeng image_mode_3_color_temp	Z9X tree image_mode_basic_setting (its own colour temperature list), RS 20 and T10 trees image_mode_3_color_temp (16, 17 and 0)

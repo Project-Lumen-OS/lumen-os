@@ -1818,6 +1818,15 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "rs20-film-modes"
+day = "2026-12-29"
+for = "rs20 t10"
+from = "rs20-film-modes-1229.md"
+en = "New picture modes, as in the system of XGIMI: Movie, TV, Vivid and Filmmaker Mode."
+ru = "Новые режимы изображения, как в системе XGIMI: «Кино», «ТВ», «Яркий» и Filmmaker Mode."
+short = ["Picture modes Movie, TV, Vivid and Filmmaker Mode.", "Режимы «Кино», «ТВ», «Яркий» и Filmmaker Mode."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"

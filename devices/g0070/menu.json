@@ -5,9 +5,13 @@
     "picture.mode": {
       "options": [
         "ai",
+        "tv",
+        "movie",
+        "gorgeous",
         "sport",
         "hdr_vivid",
         "color_accuracy",
+        "filmmaker",
         "performance",
         "dv_bright",
         "dv_dark"
@@ -20,6 +24,12 @@
           "sdr",
           "hdr",
           "hdr10"
+        ],
+        "filmmaker": [
+          "sdr",
+          "hdr",
+          "hdr10",
+          "filmmaker"
         ],
         "dv_bright": [
           "dolby"
