@@ -53,6 +53,8 @@ permissions:
   actions: read
 jobs:
   images:
+    # GitHub would take a tag of the name main before the branch, so a rule of the public repository forbids that tag, see README.md of the private one. lumen.sh and made.sh of image-plan ask GitHub which
+    # of the two it was, and take nothing of a run that has called something else than the branch.
     uses: Project-Lumen-OS/lumen-os/.github/workflows/image.yml@main
     with:
       form: ${{ toJSON(inputs) }}

@@ -31,8 +31,8 @@ internal class PublicRun(number: Long, run: JsonElement, private val jobs: JsonE
     /** `Re-run failed jobs` makes the next one. Whoever starts it again has pressed too, and has to be the same person. */
     val attempt: Int
     val commit: String
-    /** What stands above the run: the fields of the form, or the word of images that were made before. */
-    val title: String
+    /** What the owner has filled in, out of the title of the run. */
+    val form: Pressed
 
     init {
         val table = this.run
@@ -45,7 +45,7 @@ internal class PublicRun(number: Long, run: JsonElement, private val jobs: JsonE
         commit = table.said("head_sha").takeIf(Button.commit::matches) ?: no("GitHub names no commit of it")
         val way = main as? JsonObject ?: JsonObject()
         need(way.said("status") in setOf("ahead", "identical") && way.under("merge_base_commit").said("sha") == commit) { "its commit is not on main" }
-        title = table.said("display_title")
+        form = table.said("display_title").let { title -> Pressed.read(title) ?: no("its title is no form of the button: ${title.take(120)}") }
     }
 
     /** Who has pressed the button, if its job with one of these [names] is at work now, in the attempt that the run is at. */

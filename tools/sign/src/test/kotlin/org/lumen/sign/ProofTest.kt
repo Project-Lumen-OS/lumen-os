@@ -11,6 +11,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Asked
+import org.lumen.imageplan.approval.Pressed
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.jsonObject
 import org.lumen.sign.Lab.refused
@@ -41,7 +42,7 @@ internal class Pages(private val table: Asked, private val title: String, privat
             path.startsWith("$run/artifacts?name=${table.name}&") -> artifact()
             path == run -> changed()
             path.startsWith("$run/jobs?") -> jobs()
-            path.startsWith("compare/") -> way(path.removePrefix("compare/").substringBefore("..."))
+            path.startsWith("compare/") && path.endsWith("...refs/heads/main?per_page=1") -> way(path.removePrefix("compare/").substringBefore("..."))
             path.startsWith("actions/workflows/check.yml/runs?head_sha=${table.commit}&") -> check()
             path.startsWith("actions/workflows/thorough.yml/runs?status=success&") -> thorough()
             else -> error("nobody asks $path")
@@ -55,6 +56,8 @@ internal class Pages(private val table: Asked, private val title: String, privat
         val COMMIT = "c".repeat(40)
         val WORD = "9001.${"d".repeat(40)}"
         const val FORM = "release beta g0111, family-titan, delivery as_allowed, version auto, from main"
+        /** The same press with the word of images that are there already. */
+        val AGAIN = FORM.replace("from main", "from $WORD")
     }
 }
 
@@ -79,7 +82,7 @@ internal class ProofTest {
         val sums = question(QuestionKind.SUMS, "h0061")
         val take = table("take", sums)
         approve(Pages(take, Pages.FORM, "build ${Pages.COMMIT}"), take, sums)
-        approve(Pages(take, "release ${Pages.WORD}", "build ${Pages.WORD}"), take, sums)
+        approve(Pages(take, Pages.AGAIN, "build ${Pages.WORD}"), take, sums)
         val lists = Question(QuestionKind.CATALOGUE, "live", "1798300000", "a".repeat(64), mapOf("catalog.json" to FileFact(digest("x"), 1)))
         val live = table("live-catalogue", lists)
         approve(Pages(live, Pages.FORM, "publish ${Pages.WORD}"), live, lists)
@@ -91,7 +94,8 @@ internal class ProofTest {
         // It goes nowhere, so it does not wait for thorough. Whatever goes out is asked for it, and one table stays at seven questions of the sixty that everybody has in an hour.
         assertThat(tried.asked.filter { "thorough" in it }).isEmpty()
         val pages = Pages(first, Pages.FORM, "build ${Pages.COMMIT}").also { approve(it, first, files) }
-        assertThat(pages.asked.count { "thorough" in it } to pages.asked.size).isEqualTo(1 to 7)
+        // The watch asks each of them once, see Signer.kt.
+        assertThat(pages.asked.count { "thorough" in it } to pages.asked.toSet().size).isEqualTo(1 to 7)
         // The owner has started his own run again.
         approve(Pages(first, Pages.FORM, "build ${Pages.COMMIT}").also { it.other["actions/runs/77"] = it.changed("run_attempt" to 2); it.other["actions/runs/77/jobs"] = it.jobs(attempt = 2) }, first, files)
     }
@@ -136,6 +140,10 @@ internal class ProofTest {
         for (other in listOf("conclusion" to "failure", "status" to "in_progress", "event" to "pull_request", "head_branch" to "other", "path" to ".github/workflows/check.yml", "display_title" to "thorough ${Pages.MAIN}", "display_title" to Pages.COMMIT,
             "head_repository" to jsonObject("full_name" to "somebody/lumen-os"))) refusedWith("thorough has not ended well for ${Pages.COMMIT}", "actions/workflows/thorough.yml") { it.thorough(other) }
         refusedWith("thorough has not ended well for ${Pages.COMMIT}", "actions/workflows/thorough.yml") { null }
+        // A run on a tag of the name main has its workflow from whoever has pushed the tag, and GitHub calls it main too.
+        val beside = "b".repeat(40)
+        refusedWith("thorough has not ended well for ${Pages.COMMIT}", "actions/workflows/thorough.yml") { pages -> pages.other["compare/$beside"] = jsonObject("status" to "diverged", "merge_base_commit" to jsonObject("sha" to Pages.MAIN)); pages.thorough("head_sha" to beside) }
+        for (none in listOf(null, "main")) refusedWith("thorough has not ended well for ${Pages.COMMIT}", "actions/workflows/thorough.yml") { it.thorough("head_sha" to none) }
         refusedWith("${Pages.COMMIT} is not on main", "compare/${Pages.COMMIT}") { jsonObject("status" to "diverged") }
         refusedWith("its commit is not on main", "compare/${Pages.MAIN}") { null }
     }
@@ -153,16 +161,23 @@ internal class ProofTest {
         refusedWith("g0063 is no model of the form", "images", question(QuestionKind.FILES, "g0063"))
         for (version in listOf("1.0.10", "1.0.10-beta5-trial1", "1.0.10-rc1", "nothing")) refusedWith("$version is no version of a beta", "images", question(QuestionKind.FILES, version = version))
         refusedWith("is no version of a stable", "images", question(QuestionKind.FILES), "release stable g0111, delivery ota, version 1.0.10, from main")
-        // A trial goes nowhere, so nobody presses the button a second time with the word of its images.
-        refusedWith("1.0.10-beta5-trial1 is no version of a release", "take", question(QuestionKind.SUMS, version = "1.0.10-beta5-trial1"), "release ${Pages.WORD}", job = "build ${Pages.WORD}")
+        // Whoever goes on with images that are there already says for which models and which kind, and gets no signature for another one.
+        fun again(words: String, question: Question) = refusedWith(words, "take", question, Pages.AGAIN, job = "build ${Pages.WORD}")
+        again("g0063 is no model of the form", question(QuestionKind.SUMS, "g0063"))
+        again("1.0.10 is no version of a beta", question(QuestionKind.SUMS, version = "1.0.10"))
+        again("1.0.10-beta5-trial1 is no version of a beta", question(QuestionKind.SUMS, version = "1.0.10-beta5-trial1"))
+        // A title with the word alone does not say it. And a trial goes nowhere, so no stage of a release asks for it.
+        val sums = table("take", question(QuestionKind.SUMS, version = "1.0.10-beta5-trial1"))
+        for ((title, reason) in listOf("release ${Pages.WORD}" to "is no form of the button", "release trial g0111, delivery as_allowed, version auto, from main" to "is a trial, which goes nowhere and has no stage take"))
+            for (job in listOf(Pages.COMMIT, Pages.WORD)) refused(reason) { proof(Pages(sums, title, "build $job")).of(sums) }
         refusedWith("the order is of another commit", "images", question(QuestionKind.FILES, commit = Pages.MAIN))
     }
 
     @Test fun `the words of the form mean the models of the registry`() {
-        assertThat(Groups.packed.of("g0111, family-titan")).containsExactly("g0111", "h0061", "h0062", "h0063")
-        assertThat(Groups.packed.of("all")).containsAtLeast("g0111", "g0082", "kd11cn")
-        assertThat(Groups.packed.of("brand-jmgo")).containsExactly("kd11cn", "kd21cn")
-        for (word in listOf("g9999", "family-none", "choose")) refused("does not know $word") { Groups.packed.of("g0111 $word") }
+        assertThat(Groups.packed.of(Pressed.words("g0111, family-titan"))).containsExactly("g0111", "h0061", "h0062", "h0063")
+        assertThat(Groups.packed.of(setOf("all"))).containsAtLeast("g0111", "g0082", "kd11cn")
+        assertThat(Groups.packed.of(setOf("brand-jmgo"))).containsExactly("kd11cn", "kd21cn")
+        for (word in listOf("g9999", "family-none", "choose")) refused("does not know $word") { Groups.packed.of(setOf("g0111", word)) }
     }
 
     /** One list for both sides: whoever may press the button for the computer that publishes may do it here. */

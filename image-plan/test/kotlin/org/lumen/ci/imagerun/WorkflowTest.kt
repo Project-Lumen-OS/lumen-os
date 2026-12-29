@@ -4,6 +4,7 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.approval.Pressed
 
 /** The workflows and forms as they are written. */
 internal class WorkflowTest : Ground() {
@@ -94,8 +95,16 @@ internal class WorkflowTest : Ground() {
             same(steps.map { "${it["uses"] ?: "bash"}".substringBefore('@') }, listOf("actions/checkout", "actions/download-artifact", "bash"))
             check(listOf("gradlew", ".sh", "./").none { it in "${steps.last()["run"]}" }) { "a program could run with the right to write" }
         }
-        // The wait for main is the last thing that the first job does, so whoever has filled the form in wrong hears it at once.
-        release.jobs.first().steps.map { it["name"] }.let { names -> same((names.indexOf("Check the form") in 0 until names.indexOf("Wait until main has asked everything")) to names.last(), true to "Wait until main has asked everything") }
+        // The wait for main is the last thing that the first job does, so whoever has filled the form in wrong hears it at once. A version that is out already is wrong too.
+        release.jobs.first().steps.map { it["name"] }.let { names ->
+            same(names.takeLast(4), listOf("Ask GitHub what is out", "Check the form", "Show what was asked or the refusal", "Wait until main has asked everything"))
+        }
+        // Every title says for which kind and models the owner has pressed, also when the images are there already. Without that the computer with the keys would sign for any model.
+        fun title(vararg form: Pair<String, String>) = Pressed.read(Expression.fill("${release.top["run-name"]}", Scope(mapOf("inputs" to jsonOf(release.pressed(mapOf(*form)))))))
+        for (more in listOf(emptyArray<Pair<String, String>>(), arrayOf("images" to "9001.${"ab".repeat(20)}"))) {
+            same(title("target" to "family-titan", "delivery" to "live", *more), Pressed("beta", setOf("family-titan"), "live", "auto"))
+            same(title("models" to "g0111, g0063", "kind" to "stable", "version" to "1.0.10", *more), Pressed("stable", setOf("g0111", "g0063"), AS_ALLOWED, "1.0.10"))
+        }
         // A stage asks who has pressed the button before its one task, and an old commit brings no old rules with it.
         stage.jobs.single().steps.let { steps ->
             val names = steps.map { it["name"] }

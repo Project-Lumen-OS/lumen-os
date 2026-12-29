@@ -61,10 +61,12 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
         ImageJob(ground.module, root.resolve("work"), options.toMap(), env, { said += it }, tables, models = { planner ?: ground.allowing(target) }, host = { free }).run(command)
     }
 
-    /** One stage of a new press of the owner, or of that with the number [approval]. [works] says whether its job is at work, and [by] whether it was the owner. */
-    fun stage(stage: String, approval: Int = this.approval + 1, works: Boolean = true, by: Approver = LocalRunner.OWNER, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv")), command: String = "imageStage") {
+    /** One stage of a new press of the owner, or of that with the number [approval]. [works] says whether its job is at work, [by] whether it was the owner, and [title] what for. The runs of [ended] are over. */
+    fun stage(stage: String, approval: Int = this.approval + 1, works: Boolean = true, by: Approver = LocalRunner.OWNER, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv")), command: String = "imageStage",
+              title: String = LocalRunner.titleOf(planned.plan), ended: List<Int> = emptyList()) {
         this.approval = approval
-        val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), works, by = by), REVISION, word)
+        val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), works, by = by, title = title), REVISION, word)
+        Files.write(answers.resolve("ended"), ended.map { "$it" })
         job(command, more = mapOf("LUMEN_STAGE" to stage, "LUMEN_HANDOVER" to "$handover", "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
     }
 
@@ -93,12 +95,13 @@ internal class ApprovalTest : Ground() {
     @Test fun presses() {
         val accepted = Files.writeString(work.resolve("approved.tsv"), "neutral\n")
         val word = Approval.word("9001", accepted)
-        check(word.matches(Button.word) && "release $word".length < 70) { "GitHub may cut the title: $word" }
+        check(word.matches(Button.word) && "live-catalogue $word".length < 80) { "GitHub may cut the title of a stage: $word" }
         val people = listOf(LocalRunner.OWNER, Approver("Second", 2))
-        fun plan(approval: Long?) = ImagePlan(run, Kind.BETA, "auto", true, 1, "0".repeat(64), emptyList(), emptyMap(), approval)
+        fun plan(approval: Long?) = ImagePlan(run, Kind.BETA, "auto", true, 1, "0".repeat(64), emptyList(), emptyMap(), approval, setOf("g0111", "family-titan"))
         var number = 0
-        fun by(env: Map<String, String> = emptyMap(), stage: String = "take", works: Boolean = true, now: Instant = Instant.now(), job: String? = null, by: Long? = null, again: Int = 1, who: Approver = LocalRunner.OWNER, damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
-            val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, stage, 7, works, job = job, again = again, by = who), REVISION, word, change).also(damage)
+        fun by(env: Map<String, String> = emptyMap(), stage: String = "take", works: Boolean = true, now: Instant = Instant.now(), job: String? = null, by: Long? = null, again: Int = 1, who: Approver = LocalRunner.OWNER, title: String = "release beta g0111 family-titan, delivery as_allowed, version auto, from main",
+               damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
+            val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, stage, 7, works, job = job, again = again, by = who, title = title), REVISION, word, change).also(damage)
             return Approval(mapOf("LUMEN_APPROVAL" to "7", "LUMEN_APPROVAL_PLACE" to "$answers") + env, people) { now }.by(stage, plan(by), accepted)
         }
         fun set(name: String, value: Any) = { run: com.google.gson.JsonObject -> run.add(name, com.google.gson.Gson().toJsonTree(value)) }
@@ -119,6 +122,11 @@ internal class ApprovalTest : Ground() {
         // The run that has made the images is known by them. Any other one has to name them, and for a publication every one has to.
         same(by(job = "build $REVISION", by = 7), LocalRunner.OWNER.login)
         for ((made, stage) in listOf(8L to "take", null to "take", 7L to "release")) refused("so it was pressed for something else") { by(stage = stage, job = if (stage == "take") "build $REVISION" else "publish $REVISION", by = made) }
+        // Whoever has the token of lumen.sh can start the form over there himself, with the number of a good press. Its images go no further if the form was another one.
+        by(title = "release beta family-titan,  g0111, delivery as_allowed, version auto, from $word") // the same words
+        for (other in listOf("beta g0111, delivery as_allowed, version auto", "beta all, delivery as_allowed, version auto", "stable g0111 family-titan, delivery as_allowed, version auto", "beta g0111 family-titan, delivery live, version auto", "beta g0111 family-titan, delivery as_allowed, version 1.0.11"))
+            refused("these images were made for \"beta g0111 family-titan, delivery as_allowed, version auto\", and run 7 of the button was pressed for \"$other\"") { by(title = "release $other, from main") }
+        for (other in listOf("release $word", "release everything", "check g0111, from main")) refused("its title is no form of the button: $other") { by(title = other) }
         refused("GitHub has answered about another run") { by(mapOf("LUMEN_APPROVAL" to "8")) }
         refused("LUMEN_APPROVAL is the number of a run") { by(mapOf("LUMEN_APPROVAL" to "../7")) }
         refused("nobody has asked GitHub") { by(mapOf("LUMEN_APPROVAL_PLACE" to "")) }
@@ -200,19 +208,39 @@ internal class ApprovalTest : Ground() {
         // Somebody holds the model back since the images were made.
         host.next("open")
         refused("g0111 may not go out by the rules of today: held back with the word open in $WAVE") { host.stage("take", approval = pressed) }
-        // The first job of the button says it before it waits for anything. A trial goes nowhere, and of many models the others go out.
+        // The first job of the button says it before it waits for anything. A trial goes nowhere.
         fun ask(form: String) = host.job("imageAsk", form = form, more = mapOf("LUMEN_COMMIT" to REVISION))
-        refused("held back with the word open in $WAVE: g0111") { ask(beta) }
+        refused("refused as beta: g0111: held back with the word open in $WAVE") { ask(beta) }
         ask(form("g0111", "trial"))
-        ask(form("brand-xgimi", "beta"))
         host.next("press")
         ask(beta)
+        same(host.said.last(), "IMAGE ASK beta 1 images")
+        // Of many models the others go out, and it says what is left out and why.
+        ask(form("choose", "beta", models = "family-x50-ultra family-titan"))
+        check(Files.readString(host.root.resolve("work/summary.md")).let { "* g0111\n" in it && Regex("\\* left out: h0061, .*its model\\.toml gives the image the version").containsMatchIn(it) }) { Files.readString(host.root.resolve("work/summary.md")) }
+        // Images that are made already are not made, so only the words are read.
+        ask(beta.dropLast(1) + ""","images":"9001.${"0".repeat(40)}"}""")
+        same(Files.readString(host.root.resolve("work/outputs.txt")), "")
+        refused("unknown model or family") { ask(form("g9999", "beta").dropLast(1) + ""","images":"9001.${"0".repeat(40)}"}""") }
+        // A version that is out already is refused there too, and not behind the wait on our computers.
+        OneHost(this, "gates-out", real = true).run {
+            allow()
+            known(release("x50-1.0.10-beta1", "g0111"))
+            refused("refused as beta: g0111: the model.toml of g0111 allows 1.0.10-beta1, and its next beta is 1.0.10-beta2") { job("imageAsk", form = beta, more = mapOf("LUMEN_COMMIT" to REVISION)) }
+            // So is a release that finds no room on the first computer, before anything is made. What an earlier one has left there counts as free.
+            val small = OneHost(this@ApprovalTest, "gates-room", real = true).also { it.allow(); it.free = NEUTRAL_HOST.copy(diskMib = 19_000) }
+            refused("no room for a release of 1 images: the first computer needs 19232 MiB of disk for it and has 19000, ") { small.job("imagePlan", form = beta) }
+            small.job("imagePlan", form = form("g0111", "trial"))
+            Files.writeString(small.handover.resolve("releases-mib"), "300\n")
+            small.job("imagePlan", form = beta, more = mapOf("LUMEN_HANDOVER" to "${small.handover}"))
+        }
         // The button was pressed for Lumen OS Live alone, and the table of the next releases has an update for this model.
         OneHost(this, "gates-way", real = true).run {
             start(form("g0111", "beta", "live"))
             allow()
             accept().let { (one, digest) -> ImageStore(images, 1).put(one, digest, Kind.BETA, "g0111") }
             refused("g0111 goes out as ota by $WAVE, and this run was started for live") { stage("take") }
+            refused("these images were made for \"beta g0111, delivery live, version auto\"") { stage("take", title = "release beta g0111, delivery as_allowed, version auto, from main") }
         }
         host.stage("take", approval = pressed) // whatever was refused before
         same(host.said.takeLast(2), listOf("IMAGE STAGE 1 images are the accepted ones", "IMAGE STAGE take pressed by ${LocalRunner.OWNER.login}"))
@@ -228,7 +256,11 @@ internal class ApprovalTest : Ground() {
         host.stage("take", approval = pressed)
         same(Files.exists(host.state.resolve("approvals")), false) // nothing is kept about it here
         val laid = host.releases.resolve(Approval.word("77", host.hand.resolve("accepted/accepted.tsv")))
-        same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/${ImageFiles.IMAGE}" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
+        same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/${ImageFiles.IMAGE}" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n", "press" to "$pressed\n"))
+        // The work of a press that has ended without a publication gives its room to this one, before its images come.
+        val before = host.releases.resolve("76.${"0".repeat(40)}").also { old -> Files.writeString(Files.createDirectories(old.resolve("work/g0111")).resolve("kit"), "x"); Files.writeString(old.resolve("press"), "5\n"); Files.writeString(old.resolve("models.tsv"), "g0111\t1.0.10-beta1\n") }
+        for ((ended, there) in listOf(emptyList<Int>() to true, listOf(5) to false)) { host.stage("take", approval = pressed, ended = ended); same(Files.exists(before.resolve("work/g0111")), there) }
+        LocalRunner.wipe(before)
         // Nothing goes out from a computer that nobody has connected, whoever has pressed.
         for (stage in Button.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
         check("### Lumen images: live-catalogue refused\nBLOCKED: publication is not connected" in Files.readString(host.root.resolve("work/public.md")))

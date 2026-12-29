@@ -76,22 +76,25 @@ begin() {
 }
 # Waits for the end of `run`, sets `end`, and leaves its report in public.md.
 follow() {
-  local missed=0 queued=0 attempt state answer place
+  local missed=0 queued=0 attempt state called answer place
   while :; do
     nap 30
-    answer=$(ask --fail "$api/runs/$run" 2> /dev/null | jq --raw-output '"\(.run_attempt) \(.status) \(.conclusion)"') || answer=
+    answer=$(ask --fail "$api/runs/$run" 2> /dev/null | jq --raw-output --arg call "$GITHUB_REPOSITORY/.github/workflows/image.yml@" '"\(.run_attempt) \(.status) \(.conclusion) \([.referenced_workflows[]? | select(.path | startswith($call)) | .ref] | join(","))"') || answer=
     if [[ -z $answer ]]; then
       missed=$((missed + 1)); [[ $missed -lt 20 ]] || stop "GitHub does not answer about run $run any more. It goes on there. $again"
       continue
     fi
     missed=0
-    read -r attempt state end <<< "$answer"
+    read -r attempt state end called <<< "$answer"
     [[ $state != completed || $attempt -lt $least ]] || break
     if [[ $state == queued ]]; then
       queued=$((queued + 1))
       [[ $queued -ne 30 ]] || say "* $step has waited for a computer for a quarter of an hour. All of them are busy, or the first one is off: only that one has the common part, the store of the images and the publication. It goes on by itself when there is one"
     fi
   done
+  # The form over there calls image.yml of `main` here, and a tag of that name would come before the branch. Then somebody else has written what has run, so nothing that it says is hung out, and nothing
+  # gets a signature. A stage names a commit, and is held to it by before.sh.
+  [[ $step != images || $called == refs/heads/main ]] || stop "run $run has not called image.yml of the branch main but of ${called:-nothing}: $page/runs/$run. Look at the tags of this repository, none may have the name main"
   rm -f "$kept/public.md" "$kept/public.zip"
   place=$(ask --fail "$api/runs/$run/artifacts?name=public" | jq --raw-output '.artifacts[0].id // empty') || place=
   if [[ $place =~ ^[0-9]+$ ]] && ask --fail --location --output "$kept/public.zip" "$api/artifacts/$place/zip"; then unzip -p "$kept/public.zip" public.md | head -c 65536 > "$kept/public.md"

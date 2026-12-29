@@ -14,7 +14,8 @@ import org.lumen.imageplan.readJson
 
 /**
  * Whether the owner has pressed the button of the public repository for one stage of a release, see [Button]. Here nobody is believed: approval.sh has asked GitHub about the run LUMEN_APPROVAL, and
- * [PublicRun] judges the answers. The name of its job says which images they are, by their digest or by the commit from which that run has made them itself.
+ * [PublicRun] judges the answers. The name of its job says which images they are, by their digest or by the commit from which that run has made them itself, and its title says what he has pressed for.
+ * The images were asked for in the private repository, by whoever has the token for it, so the form that stands in their plan has to be the same one.
  *
  * Nobody writes down that a stage was started. A run that has ended opens nothing any more, one computer does one stage at a time, and a stage that is started again finds what is done already.
  */
@@ -25,8 +26,11 @@ internal class Approval(private val env: Map<String, String>, private val people
 
     /** Who has pressed the button for [stage] of the images of [plan] that [accepted] names. */
     fun by(stage: String, plan: ImagePlan, accepted: Path): String = try {
+        val public = PublicRun(number, answer("run.json"), answer("jobs.json"), answer("main.json"), now(), people)
         // The run that has made the images is known by them, so the commit is enough for it. Any other one has to name them.
-        PublicRun(number, answer("run.json"), answer("jobs.json"), answer("main.json"), now(), people).pressed(Button.jobs(stage, plan.run.revision.takeIf { plan.approval == number }, word(plan.run.id, accepted)))
+        val who = public.pressed(Button.jobs(stage, plan.run.revision.takeIf { plan.approval == number }, word(plan.run.id, accepted)))
+        need(public.form == plan.form, "these images were made for \"${plan.form}\", and run $number of the button was pressed for \"${public.form}\"")
+        who
     } catch (refused: NotApproved) { refuse("run $number of the button opens nothing: ${refused.message}") }
 
     companion object {

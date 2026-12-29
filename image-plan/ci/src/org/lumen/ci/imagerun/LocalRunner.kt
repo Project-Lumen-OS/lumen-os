@@ -27,9 +27,11 @@ internal data class LocalRelease(val form: Map<String, String>, val by: Approver
 
 /**
  * One stage on a computer of the project, as lumen.sh starts it. [approval] is the number of the public run, which [by] has pressed, in its attempt [again], and [works] says whether its job is at work
- * there. That one has the name [job], or the one that the word of the images gives it. [attempt] is the one of the stage itself, which has only one.
+ * there. That one has the name [job], or the one that the word of the images gives it, and the run the [title], or the one of a press for these very images. [attempt] is the one of the stage itself, which
+ * has only one.
  */
-internal data class LocalStage(val images: Long, val stage: String, val approval: Long, val works: Boolean = true, val word: String? = null, val attempt: Int = 1, val job: String? = null, val again: Int = 1, val by: Approver = LocalRunner.OWNER)
+internal data class LocalStage(val images: Long, val stage: String, val approval: Long, val works: Boolean = true, val word: String? = null, val attempt: Int = 1, val job: String? = null, val again: Int = 1, val by: Approver = LocalRunner.OWNER,
+    val title: String? = null)
 
 /**
  * Runs image.yml, release.yml and stage.yml without GitHub, by their buttons and by the forms that call them: the same jobs in the same order, the same lines of bash, the same conditions and the
@@ -87,7 +89,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         val number = count("stage")
         val caller = ImageCaller(Files.readString(source.resolve(STAGE_FORM)))
         val form = Workflow.pressed(caller.fields, mapOf("images" to (asked.word ?: word(asked.images)), "stage" to asked.stage, "approval" to "${asked.approval}"))
-        val ran = Begun(Workflow(Files.readString(source.resolve(STAGE))), caller.given(form), mapOf("run_id" to "${STAGES + number}"), number, asked.attempt, artifacts("stage-$number"), revision, stage = asked).upTo(null)
+        val own = if (asked.title != null) asked else artifacts("${asked.images}").resolve("plan/plan.tsv").let { asked.copy(title = titleOf(ImagePlan.read(it, look(it).sha256))) }
+        val ran = Begun(Workflow(Files.readString(source.resolve(STAGE))), caller.given(form), mapOf("run_id" to "${STAGES + number}"), number, asked.attempt, artifacts("stage-$number"), revision, stage = own).upTo(null)
         if (ran.results.values.all { it == "success" }) stages += "${asked.stage} ${form["images"]}"
         return ran
     }
@@ -114,6 +117,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private val outputs = mutableMapOf<String, Map<String, String>>()
         private val hosts = mutableMapOf<String, String>()
         private val github = jsonOf(github + mapOf("sha" to revision, "ref" to "refs/heads/main", "token" to "none"))
+        /** What stands above the run of a button. */
+        private val above by lazy { Expression.fill("${workflow.top["run-name"]}", Scope(mapOf("inputs" to jsonOf(given)))) }
 
         init { if (!button) need(given.keys == workflow.inputs.keys, "the form gives something else than the workflow asks for") }
 
@@ -289,7 +294,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 if (step in done || step == Button.IMAGES && word.isNotEmpty()) continue
                 var failed = 0
                 while (true) {
-                    val ran = if (step != Button.IMAGES) start(LocalStage(0, step, PRESSED + number, word = word, job = title, again = attempt), revision) else made?.again() ?: run {
+                    val ran = if (step != Button.IMAGES) start(LocalStage(0, step, PRESSED + number, word = word, job = title, again = attempt, title = above), revision) else made?.again() ?: run {
                         val fields = ImageForm.fields(form).mapValues { "${it.value}" } + (ImageForm.APPROVAL to "${PRESSED + number}")
                         images(LocalStart(fields, generateSequence(number + 1) { it + 1 }.first { Files.notExists(place.resolve("artifacts-$it")) }), revision).also { made = it }.upTo(null)
                     }
@@ -377,12 +382,15 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private val ASK_GITHUB = setOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project",
             "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything", "Wait until main has asked everything")
 
+        /** The title of a press for the images of [plan]. */
+        fun titleOf(plan: ImagePlan) = "release ${plan.form}, from main"
+
         /** What GitHub would answer about the public run that has started a stage. A case may [change] the run. */
         fun answers(place: Path, asked: LocalStage, revision: String, word: String = asked.word!!, change: (JsonObject) -> Unit = {}): Path {
             val public = mapOf("full_name" to ImageCaller.PUBLIC)
             val by = mapOf("login" to asked.by.login, "id" to asked.by.id)
             val run = jsonOf(mapOf("id" to asked.approval, "path" to RELEASE, "event" to "workflow_dispatch", "head_branch" to "main", "head_sha" to revision, "run_attempt" to asked.again, "status" to "in_progress",
-                "display_title" to "release $word", "repository" to public, "head_repository" to public, "actor" to by, "triggering_actor" to by)).also { it.add("conclusion", com.google.gson.JsonNull.INSTANCE) }.also(change)
+                "display_title" to asked.title!!, "repository" to public, "head_repository" to public, "actor" to by, "triggering_actor" to by)).also { it.add("conclusion", com.google.gson.JsonNull.INSTANCE) }.also(change)
             Files.writeString(place.resolve("run.json"), "$run")
             val job = mapOf("name" to (asked.job ?: Button.jobs(asked.stage, null, word).single()), "status" to if (asked.works) "in_progress" else "waiting", "run_attempt" to asked.again, "started_at" to "${Instant.now().minusSeconds(60)}")
             Files.writeString(place.resolve("jobs.json"), "${jsonOf(mapOf("jobs" to listOf(mapOf("name" to "ask", "status" to "completed", "started_at" to "${Instant.now().minusSeconds(90)}"), job)))}")

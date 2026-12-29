@@ -116,7 +116,7 @@ internal class GraphTest : Ground() {
         val image = Files.list(root.resolve("store")).use { all -> all.filter { "$it".endsWith(".img") }.toList() }.single()
         Files.writeString(image, "neutral bytes for g0112\n")
         val again = hosts(root, given)
-        val bytes = again.start(LocalRelease(mapOf("images" to again.word(1))), REVISION)
+        val bytes = again.start(LocalRelease(beta.form + ("images" to again.word(1))), REVISION)
         bytes.states("ask" to "success", "build" to "failure", "report" to "success")
         bytes.said("another SHA-256 than the accepted one")
     }

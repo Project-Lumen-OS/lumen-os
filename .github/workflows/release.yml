@@ -1,15 +1,16 @@
 name: release
 # The one button of a release, from the choice of the models to the check of what users get. It is for a beta and a stable, and for a trial, which is built and signed and goes nowhere.
 # The owner presses it once, and that is his approval of everything in it: nobody is asked a second time, and what fails a check goes nowhere. Pressed or started again by anybody else it opens nothing.
-#   ask       reads the form, names the commit, and waits until check and thorough have asked that commit everything
+#   ask       reads the form, refuses what the plan would refuse, such as a version that is out already, names the commit, and waits until check and thorough have asked that commit everything
 #   build     the computers of the project make the images, then the update packages, notes and sums, and try the publication. Nothing goes out
 #   publish   exactly those images go out: the files, the update channels, the lists of Lumen OS Live
 #   offers    asks as a user does what each model is offered now
 #   report    one table of all of it, the drafts of the announcements, and the change of this repository that belongs behind a wave
 #   next      puts that change on a branch, with the link that makes a pull request of it
 # A signature is asked for on the way, and nobody has to do anything for it: the job hangs out the name of its questions, and the computer with the keys, which nobody can call, looks for it here.
-# When a job has failed, `Re-run failed jobs` goes on where it stopped. A new run goes on too, with the word of the images in the field `images`.
-run-name: release ${{ inputs.images || format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.revision) }}
+# When a job has failed, `Re-run failed jobs` goes on where it stopped. A new run goes on too, with the word of the images in the field `images` and the other fields as they were.
+# The title says for which models and which kind the owner has pressed, in every run. The stages and the computer with the keys read it there and go no further, see Pressed in Button.kt.
+run-name: release ${{ format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.images || inputs.revision) }}
 "on":
   workflow_dispatch:
     inputs:
@@ -47,7 +48,7 @@ run-name: release ${{ inputs.images || format('{0} {1}, delivery {2}, version {3
         type: string
         default: main
       images:
-        description: Only to go on with images that are made already. The word that their report ends with. Leave the other fields as they are
+        description: Only to go on with images that are made already. The word that their report ends with. Fill the other fields in as they were for them
         required: false
         type: string
         default: ""
@@ -66,14 +67,10 @@ jobs:
         shell: bash
         env:
           IMAGES: ${{ inputs.images }}
-          TARGET: ${{ inputs.target }}${{ inputs.models }}
         run: |
           test "$GITHUB_REPOSITORY" = Project-Lumen-OS/lumen-os || { echo "::error::only Project-Lumen-OS/lumen-os releases images"; exit 1; }
           test "$GITHUB_REF" = refs/heads/main || { echo "::error::a release starts only from main, the field revision takes another commit of it"; exit 1; }
-          if [[ -n $IMAGES ]]; then
-            [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
-            [[ $TARGET == choose ]] || { echo "::error::images names what is made already: leave target and models as they are"; exit 1; }
-          fi
+          [[ -z $IMAGES || $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -92,12 +89,17 @@ jobs:
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "::error::$REVISION is not on main"; exit 1; }
           echo "revision=$commit" >> "$GITHUB_OUTPUT"
       - name: Get a runner of GitHub ready
-        if: ${{ !inputs.images }}
         shell: bash
         run: ./image-plan/ci/hosted.sh
+      # So a version that is out already is refused here and now, and not on the computers of the project behind the wait for main.
+      - name: Ask GitHub what is out
+        if: ${{ !inputs.images }}
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: ./image-plan/ci/known.sh
       - name: Check the form
         id: ask
-        if: ${{ !inputs.images }}
         shell: bash
         env:
           LUMEN_IMAGE_FORM: ${{ toJSON(github.event.inputs) }}

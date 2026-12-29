@@ -6,7 +6,11 @@ import com.google.gson.JsonPrimitive
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
+import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.readJsonObject
+
+/** The word of the form for every way of delivery that is open. */
+internal const val AS_ALLOWED = "as_allowed"
 
 /**
  * Live is a way to deliver a Beta or a Stable, never a kind of its own. Only these two go out ([goesOut]). A check is made for a look. A trial has signed files and a version that takes no number of
@@ -17,14 +21,17 @@ enum class Kind(val goesOut: Boolean) { CHECK(false), TRIAL(false), BETA(true), 
 enum class Way { OTA, LIVE; val word = name.lowercase() }
 
 internal sealed interface Choice {
-    data object All : Choice
-    data class Brand(val name: String) : Choice
-    data class Family(val line: String) : Choice
-    data class Model(val id: String) : Choice
+    /** It in the words of the form. */
+    val words: Set<String>
+
+    data object All : Choice { override val words = setOf("all") }
+    data class Brand(val name: String) : Choice { override val words get() = setOf("brand-$name") }
+    data class Family(val line: String) : Choice { override val words get() = setOf("family-$line") }
+    data class Model(val id: String) : Choice { override val words get() = setOf(id) }
     /** Several of the others, from the field `models`. A model that two of them have is built once. */
-    data class Several(val all: List<Choice>) : Choice
+    data class Several(val all: List<Choice>) : Choice { override val words get() = all.flatMap { it.words }.toSet() }
     /** What an earlier run has planned and not finished. */
-    data class Former(val models: List<String>) : Choice
+    data class Former(val models: List<String>) : Choice { override val words get() = models.toSet() }
 
     companion object {
         const val NOTHING = "choose"
@@ -42,15 +49,20 @@ internal sealed interface Choice {
  * The form of one start: what, as what and how it is delivered. A model has one image for all of its stocks, so nobody chooses one. A choice that cannot be carried out is refused
  * with its reason. It is never replaced by a similar one. [version] is the one of a Stable. A beta names it only when its x.y.z is raised,
  * as after its last number, and then the queue counts on in that one. [repeat] is an earlier run of which only the images are made that it did not finish. [trial] is the number of a trial.
- * [approval] is the run of a button of the public repository that has started this one, null where a person did it.
+ * [approval] is the run of a button of the public repository that has started this one, null where a person did it. [images] is the word of images that are made already: then nothing is built, and the
+ * other fields say what they were made for.
  */
-internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: Way?, val version: StableVersion?, val repeat: Long? = null, val trial: Int = 1, val approval: Long? = null) {
+internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: Way?, val version: StableVersion?, val repeat: Long? = null, val trial: Int = 1, val approval: Long? = null, val images: String? = null) {
     init {
         if (!kind.goesOut) need(delivery == null, "a ${kind.name.lowercase()} build is not delivered, keep delivery as_allowed")
         if (kind == Kind.STABLE) need(version != null, "a stable needs its version, such as 1.0.10")
         if (!kind.goesOut) need(version == null, "only a stable takes a version, or a beta whose number is raised")
         if (kind != Kind.TRIAL) need(trial == 1, "only a trial has the number of a trial")
     }
+
+    /** The two fields as the form has them. */
+    val words get() = choice.words
+    val way get() = ways.entries.single { it.value == delivery }.key
 
     /** A model that a person named may not be left out. */
     fun named(model: String) = choice is Choice.Former || choice == Choice.Model(model) || choice is Choice.Several && Choice.Model(model) in choice.all
@@ -72,13 +84,13 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
     companion object {
         /** A form of the private repository that is older than these sources still sends it, see docs/CI.md. */
         private const val STOCK = "stock"
-        /** What the button of a release has beside the fields of a form: the word of images that are there already. With one there is no form to read. */
-        private const val IMAGES = "images"
+        /** What the button of a release has beside the fields of a form: the word of images that are there already. */
+        private const val IMAGES = Button.IMAGES
         /** lumen.sh writes the number of its run into this field of the private form. Nobody types it. */
         const val APPROVAL = "approval"
         /** Every field with the value of one that is left out. The form of a fork has only some of them. */
-        val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "kind" to "check", "delivery" to "as_allowed", "version" to "auto", "revision" to "main", "repeat" to "")
-        val ways = linkedMapOf("as_allowed" to null, "live" to Way.LIVE, "ota" to Way.OTA)
+        val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "kind" to "check", "delivery" to AS_ALLOWED, "version" to "auto", "revision" to "main", "repeat" to "")
+        val ways = linkedMapOf(AS_ALLOWED to null, "live" to Way.LIVE, "ota" to Way.OTA)
         /** What Git may be asked for: a branch, a tag or a commit. The job plan asks whether it is on main. */
         private val REVISION = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
         private val TRIAL = Regex("trial([1-9][0-9]?)")
@@ -94,7 +106,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
             // A field that is there twice is refused by the reader, whatever its values are.
             val sent = try { fields(raw) } catch (_: IllegalArgumentException) { refuse("the form is not one flat object with each field once") }
             need(sent[STOCK].let { it == null || it == "all" }, "a model has one image for all of its stocks: leave the field stock on all")
-            need(sent[IMAGES].let { it == null || it == "" }, "images names some that are made already, so nothing is left to make")
+            val images = (sent[IMAGES] ?: "").let { if (it == "") null else "$it".takeIf(Button.word::matches) ?: refuse("images is the number of a run, a dot and 40 signs of its digest, as its report has it") }
             val given = sent - STOCK - IMAGES - APPROVAL
             val approval = (sent[APPROVAL] ?: "").let { if (it == "") null else "$it".takeIf(Regex("[1-9][0-9]{0,17}")::matches)?.toLong() ?: refuse("approval is the number of a run, and only a button of the public repository writes it") }
             need(defaults.keys.containsAll(given.keys), "the form has other fields than ${defaults.keys.joinToString(" ")}")
@@ -116,7 +128,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
                 need(text("target") == Choice.NOTHING && text("models").isBlank(), "repeat takes its images from the earlier run: leave target and models as they are")
                 Choice.Former(unfinished(repeat)).also { need(it.models.isNotEmpty(), "the earlier run has made every image of its plan") }
             }
-            return ImageForm(choice, kind, delivery, version, repeat, trial ?: 1, approval)
+            return ImageForm(choice, kind, delivery, version, repeat, trial ?: 1, approval, images)
         }
 
         /**

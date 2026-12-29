@@ -4,6 +4,7 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.approval.Pressed
 
 /** What the form takes and what it refuses. */
 internal class FormTest : Ground() {
@@ -44,9 +45,15 @@ internal class FormTest : Ground() {
         // The number of the run that has started it, and nothing else in its place.
         same(read(form("g0111").dropLast(1) + ""","approval":"9700001"}""").approval, 9_700_001L)
         refused("approval is the number of a run") { read(form("g0111").dropLast(1) + ""","approval":"g0111"}""") }
-        // Images that are there already have no form.
+        // Images that are there already are not made again. The form says what they were made for.
         same(read(form("g0111").dropLast(1) + ""","images":""}"""), read(form("g0111")))
-        refused("nothing is left to make") { read(form("g0111").dropLast(1) + ""","images":"9001.${"0".repeat(40)}"}""") }
+        val there = read(form("g0111").dropLast(1) + ""","images":"9001.${"0".repeat(40)}"}""")
+        same(there, read(form("g0111")).copy(images = "9001.${"0".repeat(40)}"))
+        refused("nothing is left to make") { planImages(rules, there, inputs("form-there"), run) }
+        refused("images is the number of a run") { read(form("g0111").dropLast(1) + ""","images":"9001"}""") }
+        // The words of a form are the same in the title of the run, in the plan and for the computer with the keys, whichever field they were filled into.
+        for ((asked, words) in listOf(form("family-titan", kind = "beta", delivery = "live") to "beta family-titan, delivery live, version auto", form("choose", kind = "stable", version = "1.0.10", models = "g0111,  brand-jmgo all") to "stable g0111 brand-jmgo all, delivery as_allowed, version 1.0.10"))
+            same(read(ImageForm.handOn(asked, REVISION)).run { Pressed(kind.name.lowercase(), this.words, way, "${version ?: "auto"}") } to Pressed.read("release $words, from main")?.toString(), Pressed.read("release $words, from main") to words)
         // Several of them at a time, each one built once.
         same(read(form("choose", models = "g0111, g0063 family-titan")).choice, Choice.Several(listOf(Choice.Model("g0111"), Choice.Model("g0063"), Choice.Family("titan"))))
         val several = read(form("choose", models = "h0063 family-titan")).declared(registry).map { it.id }

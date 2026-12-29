@@ -14,5 +14,7 @@ call=(:release:releaseStage "-Ptree=$LUMEN_TABLES" "-Pstage=$LUMEN_STAGE" "-Prel
 if [[ -n ${LUMEN_IMAGE_INPUTS:-} ]]; then call=(:image-plan:imageStandIn -PimageStage=yes); fi
 ./image-plan/ci/step.sh "${call[@]}" || code=$?
 if [[ -f $work/stage.md ]]; then for page in summary public; do cat "$work/stage.md" >> "$work/$page.md"; done; fi
+# What lies there takes room from the next release, and only this account sees it. The plan of that one asks for its room before anything is made, see ReleaseRoom.kt.
+held=$(du -sm "$LUMEN_RELEASES" | cut -f 1) && echo "$held" > "$LUMEN_HANDOVER/releases-mib" && chmod 644 "$LUMEN_HANDOVER/releases-mib" || true
 if [[ -f $work/stage.waits ]]; then echo "waits=yes" >> "$GITHUB_OUTPUT"; echo "::error::this stage waits for a signature. It goes on by itself when the computer with the keys has answered"; fi
 exit "$code"

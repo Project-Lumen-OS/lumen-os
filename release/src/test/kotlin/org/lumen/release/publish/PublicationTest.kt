@@ -119,7 +119,7 @@ class PublicationTest {
     @Test fun `a file that comes meanwhile stays`() {
         played.meanwhile = { if (it == "upload ${facts.tag}/BUILD_INFO.txt") played.of(facts.tag).files[facts.image] = "of another run".encodeToByteArray() }
         // Half of the files are ours by now, so it is a fault, and nobody goes on without a word.
-        assertThat(assertThrows<Refused> { publication().release() }.let { it is Overtaken to it.message }).isEqualTo(false to "${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced. Another run has published this version first")
+        assertThat(assertThrows<Refused> { publication().release() }.let { (it is Overtaken) to it.message }).isEqualTo(false to "${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced. Another run has published this version first")
         assertThat(played.text(facts.tag, facts.image)).isEqualTo("of another run")
     }
 

@@ -21,9 +21,13 @@ private fun Ground.fakeCurl(root: Path): Path {
           */actions/runs/1) answer pressed ;;
           */actions/runs/9001) answer made ;;
           */actions/runs/7) answer run ;;
+          */actions/runs/70[0-9]) if [[ -e ${'$'}FAKE/older-${'$'}{address##*/} ]]; then answer "older-${'$'}{address##*/}"; else exit 22; fi ;;
           */actions/runs/7/jobs*) answer jobs ;;
           */workflows/*.yml/runs\?event=workflow_dispatch*) if [[ -e ${'$'}FAKE/found ]]; then cat "${'$'}FAKE/found"; else echo '{"workflow_runs":[]}'; fi ;;
-          */compare/*...main*) answer main ;;
+          */compare/*...refs/heads/main*) if [[ -e ${'$'}FAKE/main ]]; then answer main; else
+            # Every commit is on main but for those that the file beside names.
+            commit=${'$'}{address##*/compare/}; commit=${'$'}{commit%%...*}; status=ahead; if grep -qx "${'$'}commit" "${'$'}FAKE/beside" 2> /dev/null; then status=diverged; fi
+            printf '{"status":"%s","merge_base_commit":{"sha":"%s"}}' "${'$'}status" "${'$'}commit"; fi ;;
           */workflows/stage.yml/runs*) answer stages ;;
           */workflows/check.yml/runs*|*/workflows/thorough.yml/runs*) name=${'$'}{address##*/workflows/}; name=${'$'}{name%%.yml*}
             # The answer of a later look, if there is one, and else the last one again.
@@ -33,7 +37,7 @@ private fun Ground.fakeCurl(root: Path): Path {
           */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; exit 22; fi; touch "${'$'}FAKE/next"; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}' ;;
           */runs/42/rerun-failed-jobs) touch "${'$'}FAKE/next" ;;
           */runs/42) if [[ -e ${'$'}FAKE/next ]]; then rm "${'$'}FAKE/next"; echo x >> "${'$'}FAKE/tries"; echo '{"run_attempt":1,"status":"in_progress","conclusion":null}'
-            else n=${'$'}(wc -l < "${'$'}FAKE/tries"); printf '{"run_attempt":%s,"status":"completed","conclusion":"%s"}' "${'$'}n" "${'$'}(sed -n "${'$'}{n}p" "${'$'}FAKE/ends")"; fi ;;
+            else n=${'$'}(wc -l < "${'$'}FAKE/tries"); printf '{"run_attempt":%s,"status":"completed","conclusion":"%s","referenced_workflows":%s}' "${'$'}n" "${'$'}(sed -n "${'$'}{n}p" "${'$'}FAKE/ends")" "${'$'}(cat "${'$'}FAKE/called")"; fi ;;
           */runs/42/artifacts*) echo '{"artifacts":[{"id":5}]}' ;;
           */artifacts/5/zip) cp "${'$'}FAKE/zip-${'$'}(wc -l < "${'$'}FAKE/tries" | tr -d ' ')" "${'$'}out" ;;
           *) exit 22 ;;
@@ -82,8 +86,15 @@ internal class ScriptTest : Ground() {
         val answers = mapOf("run" to json(mapOf("id" to 7, "head_sha" to REVISION)), "jobs" to "{}", "main" to "{}")
         ask(answers, mapOf("LUMEN_APPROVAL" to "7"), "approval.sh").let { (exit, text, here) ->
             check(exit == 0 && Files.readAllLines(here.resolve("env")) == listOf("LUMEN_APPROVAL_PLACE=${here.resolve("approval")}", "LUMEN_TABLES_COMMIT=$REVISION")) { text }
-            same(filesOf(here.resolve("approval")).keys, setOf("run.json", "jobs.json", "main.json"))
+            same(filesOf(here.resolve("approval")).keys, setOf("run.json", "jobs.json", "main.json", "ended"))
             check(Files.readAllLines(here.resolve("asked")).all { it.startsWith("https://api.github.com/repos/${ImageCaller.PUBLIC}/") })
+        }
+        // Which of the presses that have left something here are over. One that GitHub does not know any more, or that somebody has made up, is not said to be.
+        val releases = Files.createDirectory(root.resolve("releases"))
+        for ((name, press) in listOf("a" to "700", "b" to "701", "c" to "702", "d" to "700", "e" to "../7", "f" to "7")) Files.writeString(Files.createDirectory(releases.resolve(name)).resolve(ReleaseRoom.PRESS), "$press\n")
+        ask(answers + mapOf("older-700" to """{"conclusion":"failure"}""", "older-701" to """{"conclusion":null}"""), mapOf("LUMEN_APPROVAL" to "7", "LUMEN_RELEASES" to "$releases"), "approval.sh").let { (exit, text, here) ->
+            check(exit == 0) { text }
+            same(Files.readAllLines(here.resolve("approval/ended")), listOf("700"))
         }
         check(ask(answers + ("run" to """{"id":7,"head_sha":"x...y"}"""), mapOf("LUMEN_APPROVAL" to "7"), "approval.sh").first != 0)
         check(ask(answers, mapOf("LUMEN_APPROVAL" to "7/../8"), "approval.sh").first != 0)
@@ -106,15 +117,19 @@ internal class ScriptTest : Ground() {
         val checked = mapOf("id" to 11, "head_sha" to REVISION, "event" to "push", "head_branch" to "main", "path" to ".github/workflows/check.yml", "status" to "completed", "conclusion" to "success", "head_repository" to mapOf("full_name" to ImageCaller.PUBLIC))
         fun listed(vararg runs: Map<String, Any?>) = com.google.gson.GsonBuilder().serializeNulls().create().toJson(mapOf("workflow_runs" to runs.toList()))
         val main = mapOf("REPOSITORY" to ImageCaller.PUBLIC, "COMMIT" to REVISION, "LUMEN_POLL" to "0")
+        val beside = "b".repeat(40)
         fun asked(vararg runs: Map<String, Any>) = ask(mapOf("check" to listed(*runs)), main, "checked.sh")
+        // GitHub calls a run on a tag of the name main so too. Its commit is not on the branch.
+        ask(mapOf("check" to listed(checked), "beside" to "$REVISION\n"), main, "checked.sh").let { (exit, text, _) -> check(exit == 1 && "check has not ended well" in text) { text } }
         asked(checked + ("conclusion" to "failure"), checked).let { (exit, text, here) -> check(exit == 0 && "in run 11" in text && "head_sha=$REVISION" in Files.readString(here.resolve("asked"))) { text } }
         for (other in listOf(null, checked + ("conclusion" to "failure"), checked + ("status" to "in_progress"), checked + ("event" to "pull_request"), checked + ("head_branch" to "other"), checked + ("head_sha" to REVISION.reversed()),
             checked + ("path" to ".github/workflows/other.yml"), checked + ("head_repository" to mapOf("full_name" to "a/b"))))
             (if (other == null) asked() else asked(other)).let { (exit, text, _) -> check(exit == 1 && "check has not ended well" in text) { "$other: $exit $text" } }
         // For a release it wants the run that takes no kept answer too. It is found by its title, because its button takes an older commit as well.
-        val whole = checked - "head_sha" + mapOf("id" to 12, "event" to "schedule", "path" to ".github/workflows/thorough.yml", "display_title" to "thorough $REVISION")
-        fun thorough(vararg runs: Map<String, Any>) = ask(mapOf("check" to listed(checked), "thorough" to listed(*runs)), main, "checked.sh", "thorough")
-        for (one in listOf(whole, whole + ("event" to "workflow_dispatch"), whole + ("event" to "push"))) thorough(one).let { (exit, text, _) -> check(exit == 0 && "in run 11" in text && "in run 12" in text) { text } }
+        val whole = checked + mapOf("id" to 12, "head_sha" to REVISION.reversed(), "event" to "schedule", "path" to ".github/workflows/thorough.yml", "display_title" to "thorough $REVISION")
+        fun thorough(vararg runs: Map<String, Any>) = ask(mapOf("check" to listed(checked), "thorough" to listed(*runs), "beside" to "$beside\n"), main, "checked.sh", "thorough")
+        thorough(whole + ("head_sha" to beside)).let { (exit, text, _) -> check(exit == 1 && "thorough has not ended well" in text) { text } }
+        for (one in listOf(whole, whole + ("event" to "workflow_dispatch"), whole + ("event" to "push"))) thorough(whole + mapOf("id" to 13, "head_sha" to beside), one).let { (exit, text, _) -> check(exit == 0 && "in run 11" in text && "in run 12" in text) { text } }
         for (other in listOf(whole + ("conclusion" to "failure"), whole + ("display_title" to "thorough ${REVISION.reversed()}"), whole + ("display_title" to "$REVISION"), whole + ("event" to "pull_request"), whole + ("head_branch" to "other"),
             whole + ("path" to ".github/workflows/check.yml"), whole + ("head_repository" to mapOf("full_name" to "a/b"))))
             thorough(other).let { (exit, text, _) -> check(exit == 1 && "thorough has not ended well" in text) { "$other: $exit $text" } }
@@ -126,7 +141,7 @@ internal class ScriptTest : Ground() {
         ask(mapOf("check" to listed(checked + busy)), main, "checked.sh").let { (exit, text, here) -> check(exit == 1 && "check has not ended well" in text && Files.readAllLines(here.resolve("asked")).size == 1) { text } }
         // It stops as soon as one is red, and does not wait for ever for one that nobody has started.
         wait(mapOf("check-1" to listed(checked + busy), "check-2" to listed(checked + red))).let { (exit, text, looks) -> check(exit == 1 && "check has not ended well" in text && looks == 2) { "$looks $text" } }
-        wait(mapOf("check" to listed(checked), "thorough" to listed()), "thorough").let { (exit, text, looks) -> check(exit == 1 && "thorough has not ended well" in text && looks == 6) { "$looks $text" } }
+        wait(mapOf("check" to listed(checked), "thorough" to listed()), "thorough").let { (exit, text, looks) -> check(exit == 1 && "thorough has not ended well" in text && looks == 7) { "$looks $text" } } // with the question about the commit of the good run
         ask(mapOf("check" to listed(checked + busy)), main + ("LUMEN_LOOKS" to "3"), "checked.sh", "wait").let { (exit, text, here) -> check(exit == 1 && Files.readAllLines(here.resolve("asked")).size == 3) { text } }
         // A stage of a release takes nothing that another job has written, whatever the computer offers. Every other job does.
         val gradle = Files.createDirectories(root.resolve("gradle/bin")).resolve("gradle").also { Files.writeString(it, "#!/usr/bin/bash\nenv; echo \"CALL $*\"\n"); it.toFile().setExecutable(true) }
@@ -165,7 +180,8 @@ internal class ScriptTest : Ground() {
         var number = 0
         val (asked, word) = "asked-${"ab".repeat(32)}" to "42.${"cd".repeat(20)}"
         /** One job on a runner of GitHub, whose script is called as often as it has something to say. [tries] has the end and the report of each run over there. */
-        class Job(private val tries: List<Pair<String, String>>, private val environment: String = "lumen-build", private val token: String = neutral, actor: String = "${LocalRunner.OWNER.id}", again: String = actor, private val images: String = "", found: String? = null, refuse: Boolean = false) {
+        class Job(private val tries: List<Pair<String, String>>, private val environment: String = "lumen-build", private val token: String = neutral, actor: String = "${LocalRunner.OWNER.id}", again: String = actor, private val images: String = "", found: String? = null, refuse: Boolean = false,
+                  called: String = """[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/heads/main"}]""") {
             private val here = Files.createDirectory(root.resolve("run-${number++}"))
             fun file(name: String): Path = here.resolve(name)
             fun read(name: String) = file(name).let { if (Files.exists(it)) Files.readString(it) else "" }
@@ -173,6 +189,7 @@ internal class ScriptTest : Ground() {
             init {
                 Files.writeString(file("pressed"), """{"id":1,"actor":{"login":"kmuradoff","id":$actor},"triggering_actor":{"login":"kmuradoff","id":$again}}""")
                 Files.writeString(file("ends"), tries.joinToString("") { "${it.first}\n" })
+                Files.writeString(file("called"), called)
                 tries.forEachIndexed { i, (_, page) -> java.util.zip.ZipOutputStream(Files.newOutputStream(file("zip-${i + 1}"))).use { it.putNextEntry(java.util.zip.ZipEntry("public.md")); it.write("$page\n".toByteArray()); it.closeEntry() } }
                 found?.let { Files.writeString(file("found"), it) }
                 if (refuse) Files.createFile(file("refuse"))
@@ -212,6 +229,11 @@ internal class ScriptTest : Ground() {
             same(found.read("lumen/made"), "word=$word\nmodels=\n")
         }
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 11")).let { other -> check(other.go("images") == 0 && other.count("dispatches") == 1) { other.text } }
+        // A run over there that has called something else than the branch main of this repository has been written by nobody knows whom. What it asks is hung out nowhere, so nothing gets a signature.
+        for (called in listOf("""[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/tags/main"}]""", """[{"path":"somebody/lumen-os/$JOBS@main","ref":"refs/heads/main"}]""", "[]", "null"))
+            Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
+                check(foreign.go("images", "take") == 1 && "has not called image.yml of the branch main" in foreign.text && foreign.read("output").isEmpty() && asked !in foreign.read("page") && foreign.count("dispatches") == 1) { foreign.text }
+            }
         // Images that somebody names are not made.
         Job(listOf("success" to "* g0111 1.0.10-beta4: done"), images = word).let { named -> check(named.go("images", "take") == 0 && named.count("image.yml") == 0 && named.count("stage.yml/dispatches") == 1) { named.text } }
         // A stage that fails is tried three times. A refusal gets the same answer each time, so it is asked once.
@@ -231,6 +253,39 @@ internal class ScriptTest : Ground() {
         same(Regex("(?m)^owner=([0-9]+)$").findAll(Files.readString(module.resolve("ci/lumen.sh"))).map { it.groupValues[1].toLong() }.toList(), APPROVERS.map { it.id })
         // It knows how long GitHub lets a job run, and leaves what it has started at work.
         Job(listOf("success" to "")).let { late -> Files.createDirectories(late.file("lumen")); Files.writeString(late.file("lumen/began"), "${Instant.now().epochSecond - 21_000}\n"); check(late.go("images") == 1 && "at the end of its time" in late.text && late.count("cancel") == 0) { late.text } }
+    }
+
+    /** The script that takes the signed files for the images of a job: what is refused for one version does not keep the reasons of the others for the next start. */
+    @Test fun signed() {
+        val root = place("signed")
+        val ci = Files.createDirectories(root.resolve("image-plan/ci"))
+        Files.copy(module.resolve("ci/signed.sh"), ci.resolve("signed.sh"))
+        // In the place of Gradle: it refuses the models in the file refuses, and lets those in the file waits wait.
+        Files.writeString(ci.resolve("step.sh"), """
+            #!/usr/bin/bash
+            echo "${'$'}*" >> called
+            [[ ${'$'}1 == :release:signedFiles ]] || exit 0
+            models=${'$'}{2#-Pmodels=}; waiting=${'$'}{7#-Pwaiting=}
+            ! grep -qx "${'$'}models" refuses || exit 1
+            ! grep -qx "${'$'}models" waits || { mkdir -p "${'$'}waiting"; echo question > "${'$'}waiting/${'$'}{models%%,*}"; exit 1; }
+        """.trimIndent().trim() + "\n")
+        ci.resolve("step.sh").toFile().setExecutable(true)
+        val work = root.resolve("image-plan/build/image-run")
+        for ((n, models) in listOf("g0111,g0063", "g0155", "g0171").withIndex()) for ((name, text) in listOf("models" to models, "version" to "1.0.10-beta$n", "order.args" to ":order", "wanted.args" to ":images\n-Pmodels=$models\n", "image.args" to "of before"))
+            Files.writeString(Files.createDirectories(work.resolve("calls/${n + 1}")).resolve(name), text)
+        fun go(refuses: String, waits: String): Pair<Int, String> {
+            Files.writeString(root.resolve("refuses"), refuses); Files.writeString(root.resolve("waits"), waits); Files.deleteIfExists(root.resolve("called"))
+            val process = ProcessBuilder("/usr/bin/bash", "${ci.resolve("signed.sh")}").redirectErrorStream(true)
+            process.environment().run { clear(); putAll(mapOf("PATH" to "/usr/bin:/bin", "RUNNER_TEMP" to "$root", "LUMEN_HANDOVER" to "$root")) }
+            return process.start().let { run -> val text = run.inputStream.bufferedReader().readText(); run.waitFor() to text }
+        }
+        fun call(n: Int) = work.resolve("calls/$n/image.args").let { if (Files.exists(it)) Files.readAllLines(it) else null }
+        go("g0111,g0063\ng0155\n", "").let { (exit, text) -> check(exit == 1 && listOf("g0111,g0063", "g0155").all { "the signed files of $it are refused" in text }) { text } }
+        same(Files.readAllLines(root.resolve("called")).count { "signedFiles" in it }, 3)
+        same((1..3).map(::call), listOf(null, null, listOf(":images", "-Pmodels=g0171", "-PsignedFiles=${root.resolve("signed-files-3")}")))
+        go("", "g0111,g0063\n").let { (exit, text) -> check(exit == 0) { text } }
+        same(call(1), listOf(":images", "-Pmodels=g0063", "-PsignedFiles=${root.resolve("signed-files-1")}"))
+        same(Files.readString(work.resolve("waits/g0111")), "question\n")
     }
 
     /** The lines of the one job that may write into this repository, with a GitHub that is a folder here: the change behind a wave gets a branch of its own, and nothing else goes there. */

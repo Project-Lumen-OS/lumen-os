@@ -38,7 +38,8 @@ internal class ReleaseGraphTest : Ground() {
     /** The one button of a release, from the choice of the models to the report. The owner presses it once, and nobody does anything else. */
     @Test fun graphRelease() {
         val root = place("graph-release")
-        val host = hosts(root, LocalRunner.neutralInputs(place("graph-release-inputs"), small))
+        val given = LocalRunner.neutralInputs(place("graph-release-inputs"), small)
+        val host = hosts(root, given)
         val beta = mapOf("models" to "g0082 g0155", "kind" to "beta")
         // Somebody else presses it. Nothing starts on the computers of the project, and his run does not become a good one when the owner starts it again.
         val foreign = host.release(LocalRelease(beta, Approver("somebody", 9)), REVISION)
@@ -62,7 +63,12 @@ internal class ReleaseGraphTest : Ground() {
         val accepted = Files.list(root).use { all -> all.filter { "${it.fileName}".matches(Regex("artifacts-[0-9]+")) }.toList() }.single().resolve("accepted")
         same(filesOf(first.resolve("images")).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).flatMap { listOf("${it[0]}/${ImageFiles.IMAGE}" to it[1], "${it[0]}/summary.tsv" to it[3]) }.toMap().toSortedMap())
         // That run breaks off, and the next day the owner presses the button for exactly these images.
-        host.start(LocalRelease(mapOf("images" to word)), REVISION).run {
+        // What he fills in beside their word has to be what they were made for, or a release would have other models than its title says.
+        host.start(LocalRelease(beta + mapOf("models" to "g0082", "images" to word)), REVISION).run {
+            states("ask" to "success", "build" to "failure", "report" to "success")
+            said("these images were made for \"beta g0082 g0155, delivery as_allowed, version auto\", and run ")
+        }
+        host.start(LocalRelease(beta + ("images" to word)), REVISION).run {
             states(*WAY)
             said("JOB build behind lumen-build: build $word")
             said("JOB publish behind lumen-release: publish $word")
@@ -80,10 +86,19 @@ internal class ReleaseGraphTest : Ground() {
             states("ask" to "success", "build" to "success", "report" to "success")
             said("IMAGE PLAN kind=trial images=1")
         }
-        // One that only our computers can refuse comes back with its reason, and is not tried again.
+        // What cannot be done is refused before anything is started.
         host.start(LocalRelease(mapOf("target" to "g0058")), REVISION).run {
-            states("ask" to "success", "build" to "failure", "report" to "success")
-            same(log.takeLastWhile { "JOB ask" !in it }.count { "JOB plan" in it && "failure" in it }, 1)
+            states("ask" to "failure", "report" to "success")
+            check(log.takeLastWhile { "JOB ask" !in it }.none { "JOB plan" in it })
+        }
+        // One that only our computers can refuse, because the version has come out since, comes back with its reason, and is not tried again.
+        host.release(LocalRelease(mapOf("target" to "g0111")), REVISION).run {
+            upTo("ask").states("ask" to "success")
+            given.resolve("releases.tsv").let { Files.writeString(it, Files.readString(it) + listOf("x50-1.0.10-beta1", "x50-1.0.10").joinToString("") { tag -> release(tag, "g0111") + "\n" }) }
+            upTo(null).run {
+                states("ask" to "success", "build" to "failure", "report" to "success")
+                same(log.takeLastWhile { "JOB ask" !in it }.count { "JOB plan" in it && "failure" in it }, 1)
+            }
         }
     }
 

@@ -121,29 +121,33 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         throw refused
     }
 
-    /** A form for the computers of the project, looked at before anything is started there. What these computers have is asked by their own plan. */
+    /**
+     * A form for the computers of the project, looked at before anything is started there and before the wait for main: what the plan would refuse there, such as a version that is out already, is said here.
+     * What these computers have is asked by their own plan.
+     */
     private fun ask(): List<String> {
         val registry = rules.planner.registry
         // Which images an earlier run has left open is known only there. Any model stands for them, so that the other fields are asked.
         val raw = env["LUMEN_IMAGE_FORM"] ?: refuse("no form in LUMEN_IMAGE_FORM")
         val form = ImageForm.read(raw, registry) { registry.profiles.keys.take(1) }
         need(form.approval == null, "approval is no field of a button")
-        val rows = if (form.repeat != null) emptyList() else form.declared(registry)
-        // The plan says this too, but that one comes after the wait for main.
-        val held = if (!form.kind.goesOut || inputs.rehearsal) emptyList() else rows.map { it.id }.filter { rules.wave[it]?.held == true }
-        need(held.none(form::named) && (held.isEmpty() || held.size < rows.size), "held back with the word open in $WAVE: ${held.joinToString(" ")}")
         Files.createDirectories(work)
+        val kind = form.kind.name.lowercase()
+        // How far such images are out is known to the stages, and whether they were made for this form too.
+        if (form.images != null) return listOf("$kind: goes on with the images ${form.images} of ${form.words.joinToString(" ")}").also { Files.writeString(work.resolve("outputs.txt"), "") }
         val commit = env["LUMEN_COMMIT"]?.takeIf { it.matches(Regex("[0-9a-f]{40}")) } ?: refuse("LUMEN_COMMIT is not the full commit that is asked for")
+        val (open, closed) = if (form.repeat != null) emptyList<Answer>() to emptyList() else chosen(rules, form, inputs.of(form.kind, form.trial))
         Files.writeString(work.resolve("outputs.txt"), "form=${ImageForm.handOn(raw, commit)}\n")
-        val asked = if (form.repeat != null) "what run ${form.repeat} did not finish" else "${rows.size} images"
-        say("IMAGE ASK ${form.kind.name.lowercase()} $asked")
-        return listOf("${form.kind.name.lowercase()}: $asked", "from commit $commit") + if (form.repeat != null) emptyList() else listOf(rows.joinToString(" ") { it.id })
+        val asked = if (form.repeat != null) "what run ${form.repeat} did not finish" else "${open.size} images"
+        say("IMAGE ASK $kind $asked")
+        return listOf("$kind: $asked", "from commit $commit") + listOf(open.joinToString(" ") { it.model.id }).filter { it.isNotEmpty() } + closed.map { "left out: ${it.model.id}, ${it.reasons(form.kind)}" }
     }
 
     private fun makePlan() {
         val raw = env["LUMEN_IMAGE_FORM"] ?: refuse("no form in LUMEN_IMAGE_FORM")
         val form = ImageForm.read(raw, rules.planner.registry, ::unfinished)
         val plan = planImages(rules, form, inputs, run)
+        if (plan.kind.goesOut && !plan.rehearsal) ReleaseRoom.demand(plan.images.size, host().diskMib + (ImageStore.of(env)?.checksMib() ?: 0) + ReleaseRoom.held(env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() }?.let(Path::of)))
         val file = plan.table.write(work.resolve("plan/plan.tsv"))
         Files.writeString(work.resolve("outputs.txt"), plan.outputs(look(file).sha256).entries.joinToString("") { "${it.key}=${it.value}\n" })
         page(report(plan, null), report(plan, null, open = true))
@@ -258,7 +262,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val seen = look(left.resolve(ImageFiles.IMAGE))
         if (directory == null) requirePackages(readCommon(planned, image.abi, commonOf(image)), packages, whole = false)
         val store = ImageStore.of(env)
-        val kept = store?.put(left.resolve(ImageFiles.IMAGE), seen, planned.plan.kind, name)
+        val kept = store?.put(left.resolve(ImageFiles.IMAGE), seen, planned.plan.kind, name, if (planned.plan.kind.goesOut) ReleaseRoom.of(planned.plan.images.size) else 0)
         need(kept != false || planned.plan.kind == Kind.CHECK, "the store has no room for the image of a release")
         val facts = MadeOn(runner.id, run.attempt, Instant.now().epochSecond - began, if (kept == true) "store" else NOT_KEPT)
         val table = takeResult(planned, image, inputs.rehearsal, commonOf(image), left, facts, results.resolve("image-$name"))
@@ -303,7 +307,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val place = releases.resolve(env.getValue("IMAGES"))
         val waits = Files.deleteIfExists(releases.resolve("waits-$stage"))
         val images = Files.list(place.resolve("images")).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
-        say("STAGE $stage ${if (waits) "waits" else "done"}: ${Files.readString(place.resolve(MODELS)).trim().replace(Regex("[\\t\\n]"), " ")}, images ${images.joinToString(" ")}")
+        say("STAGE $stage ${if (waits) "waits" else "done"}: ${Files.readString(place.resolve(ReleaseRoom.MODELS)).trim().replace(Regex("[\\t\\n]"), " ")}, images ${images.joinToString(" ")}")
         Files.writeString(work.resolve("stage.md"), if (waits) "* waits for the signature\n" else "* done\n")
         if (waits) { Files.writeString(work.resolve("stage.waits"), digest("neutral").let { "sums-neutral-${it.take(16)}\t$it\n" }); refuse("this stage waits for a signature") }
         Files.deleteIfExists(work.resolve("stage.waits"))
@@ -345,10 +349,17 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             .resolve(Approval.word(planned.plan.run.id, accepted))
         // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
         for (image in planned.plan.images) rules.wave[image.model]?.let { (way) -> need(way in image.ways, "${image.model} goes out as ${way.word} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.word }}") }
-        if (stage == Button.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
+        if (stage == Button.TAKE) {
+            for (gone in ReleaseRoom.tidy(place, images.keys, ended())) say("IMAGE STAGE the work of $gone is gone")
+            lay(images, place)
+        } else need(Files.isRegularFile(place.resolve(ReleaseRoom.MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
+        Files.writeString(place.resolve(ReleaseRoom.PRESS), "${env.getValue("LUMEN_APPROVAL")}\n")
         say("IMAGE STAGE $stage pressed by $who")
         return listOf("pressed by $who", "${images.size} images") + RulesBehind.said(env, module.parent)
     }
+
+    /** The presses with work on this computer whose runs have ended, as approval.sh has asked GitHub. */
+    private fun ended(): Set<Long> = Path.of(env.getValue("LUMEN_APPROVAL_PLACE")).resolve("ended").takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().mapNotNull(String::toLongOrNull).toSet()
 
     /** A stage that only lacks signatures says for which questions, see release.sh. The button starts it again when the computer with the keys has answered. */
     private fun stageAsk() {
@@ -369,7 +380,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             need(look(answer).sha256 == one.answer, "the summary of $name is not the accepted one")
             Files.copy(answer, to.resolve(ImageFiles.SUMMARY), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
-        Files.writeString(place.resolve(MODELS), planned.plan.images.joinToString("") { "${it.model}\t${it.made.getValue("version")}\n" })
+        Files.writeString(place.resolve(ReleaseRoom.MODELS), planned.plan.images.joinToString("") { "${it.model}\t${it.made.getValue("version")}\n" })
         say("IMAGE STAGE ${images.size} images are the accepted ones")
     }
 
@@ -386,8 +397,6 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     }
 
     private companion object {
-        /** Which models these images are of and their versions, for releaseStage. */
-        const val MODELS = "models.tsv"
         /** The most images at a time on one computer, if its memory is enough for them. */
         const val TOGETHER = 3
     }
