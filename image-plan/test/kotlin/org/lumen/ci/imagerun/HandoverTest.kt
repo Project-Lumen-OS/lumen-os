@@ -275,4 +275,18 @@ internal class HandoverTest : Ground() {
             jobs.shutdownNow()
         }
     }
+
+    /** Another job is still laying its question down, under a name with a dot in front that is gone the next moment. The answer to the finished one does not wait for it, and nothing is written into it. */
+    @Test fun aQuestionThatIsNotLaidDownYet() {
+        val place = place("signer-draft")
+        val draft = Files.createDirectories(place.resolve(".ask-1"))
+        Files.writeString(draft.resolve("job.tsv"), "job\n")
+        val ask = Files.createDirectories(place.resolve("asked/ask/g0111"))
+        Files.writeString(ask.resolve("order.tsv"), "order\n")
+        Files.writeString(ask.resolve("p1.apk"), "package\n")
+        Files.writeString(place.resolve("asked/job.tsv"), "job\n")
+        LocalRunner.neutralSigner(place)
+        check(Files.exists(place.resolve("asked/answer.tsv")))
+        same(Files.list(draft).use { all -> all.map { "${it.fileName}" }.toList() }, listOf("job.tsv"))
+    }
 }
