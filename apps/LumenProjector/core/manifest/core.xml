@@ -77,6 +77,13 @@
                 <action android:name="org.lumen.projector.action.NOTIFY" />
             </intent-filter>
         </receiver>
+        <!-- The anonymous statistics (lumen-stats StatsJob) where no updater sends them: after the boot, at the end of the setup and once a
+             day -->
+        <service
+            android:name="org.lumen.stats.StatsJob"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- "Is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
              standby_state; the signature permission STANDBY_STATE is checked in call()). -->
         <provider

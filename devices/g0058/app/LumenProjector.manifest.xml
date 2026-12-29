@@ -74,11 +74,5 @@
                 <action android:name="org.lumen.projector.action.TEST_POWER_EVENT" />
             </intent-filter>
         </receiver>
-        <!-- The anonymous statistics (lumen-stats StatsJob): after the boot and once a day -->
-        <service
-            android:name="org.lumen.stats.StatsJob"
-            android:directBootAware="false"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

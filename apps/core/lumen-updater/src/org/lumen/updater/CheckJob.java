@@ -11,6 +11,7 @@ import android.os.PersistableBundle;
 import android.os.Process;
 import android.util.Log;
 
+import org.lumen.stats.StatsJob;
 
 /**
  * A check every 6 hours (any network), plus one 10 minutes after boot. Never installs itself: Download
@@ -63,13 +64,17 @@ public final class CheckJob extends JobService {
                 .setExtras(x).build());
     }
 
-    /** 30 s to 15 min after boot, once there is a network (Stats.maybeSend keeps its own once-a-day rule). */
+    /**
+     * 30 s after the boot or the end of the first setup, or as soon as there is a network (Stats.maybeSend keeps its own once-a-day rule). No
+     * deadline: at one Android runs the job without a network too, and then this start would not be told.
+     */
     static void scheduleStats(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js == null) return;
         js.schedule(new JobInfo.Builder(JOB_STATS, new ComponentName(c, CheckJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setMinimumLatency(30 * 1000L).setOverrideDeadline(15 * 60 * 1000L).build());
+                .setMinimumLatency(30 * 1000L)
+                .setBackoffCriteria(StatsJob.AGAIN_MS, JobInfo.BACKOFF_POLICY_LINEAR).build());
     }
 
     @Override
@@ -87,6 +92,7 @@ public final class CheckJob extends JobService {
             return true;
         }
         if (params.getJobId() == JOB_STATS) {
+            if (StatsJob.whenTheSetupIsOver(this, params)) return true;
             Stats.maybeSend(this);   // own thread
             return false;
         }
@@ -103,7 +109,10 @@ public final class CheckJob extends JobService {
             return false;
         }
         Store st = Store.get(this);
-        if (!AutoMode.checks(st.autoMode())) return false;
+        if (!AutoMode.checks(st.autoMode())) {
+            Stats.maybeSend(this);   // who wants no updates has not refused the statistics, and a check would have sent them
+            return false;
+        }
         new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             try {

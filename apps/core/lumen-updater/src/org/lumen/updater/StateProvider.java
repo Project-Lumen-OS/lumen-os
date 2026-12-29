@@ -14,7 +14,8 @@ import org.lumen.system.CallProvider;
  * error), busy (boolean), ready (boolean), available (boolean), version (offered version or ""),
  * current (running Lumen OS version), progress (0..1 of the current phase).
  * Compatibility calls for older projector settings: call("stats") -> {on, available}, and
- * call("stats_set", "1" | "0") -> the same after writing the shared setting.
+ * call("stats_set", "1" | "0") -> the same after writing the shared setting. call("setup_over") from Lumen Setup: nothing
+ * is sent before the first setup is over, so its end is a start for the statistics.
  */
 public final class StateProvider extends CallProvider {
     @Override
@@ -27,6 +28,12 @@ public final class StateProvider extends CallProvider {
             b.putBoolean("on", StatisticsConsent.on(getContext()));
             // false: no statistics server in this build; Setup and the projector settings then show no switch
             b.putBoolean("available", Stats.configured());
+            return b;
+        }
+        if ("setup_over".equals(method)) {
+            CheckJob.scheduleStats(getContext());
+            Bundle b = new Bundle();
+            b.putBoolean("ok", true);
             return b;
         }
         if (!"state".equals(method)) return null;

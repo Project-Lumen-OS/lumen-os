@@ -186,11 +186,16 @@ public final class AppTest {
         assertThat(ReflectionHelpers.<Object>getField(app, "locales")).isEqualTo(c.getLocales());
     }
 
-    /** The receiver of the app itself: the family of this test's app is the MT9681 one, and Android's unit is none of its projectors. */
-    @Test public void aBootOnAnotherProjectorIsNone() {
+    /** The projector app of the Z9X never did it: with its updater switched off nobody counted the projector. */
+    @Test public void everyProjectorAppSendsTheStatisticsWhereNoUpdaterDoes() {
         assertThat(RollbackWatch.quiet()).isFalse();
-        new BootReceiver().onReceive(android, new Intent(Intent.ACTION_BOOT_COMPLETED));
+        new BootReceiver().onReceive(android, new Intent(Intent.ACTION_LOCKED_BOOT_COMPLETED));
         new BootReceiver().onReceive(android, new Intent(Intent.ACTION_USER_PRESENT));
+        idle();
         assertThat(android.getSystemService(JobScheduler.class).getAllPendingJobs()).isEmpty();
+        new BootReceiver().onReceive(android, new Intent(Intent.ACTION_BOOT_COMPLETED));
+        idle();
+        assertThat(android.getSystemService(JobScheduler.class).getAllPendingJobs().stream().map(j -> j.getService().getClassName()).distinct().toList())
+                .containsExactly("org.lumen.stats.StatsJob");
     }
 }

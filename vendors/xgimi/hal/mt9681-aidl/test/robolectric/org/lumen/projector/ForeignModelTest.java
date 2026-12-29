@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.app.job.JobScheduler;
 import android.content.Context;
 import android.content.Intent;
 import android.os.SystemClock;
@@ -83,6 +84,8 @@ public final class ForeignModelTest {
             assertWithMessage(what).that(FakeVendor.asked()).isEmpty();
             assertWithMessage(what + ", the guard").that(FakeVendor.guardQuestions()).isEqualTo(0);
             assertWithMessage(what + ", a page").that(Screen.started(system)).isEmpty();
+            assertWithMessage(what + ", the statistics").that(system.getSystemService(JobScheduler.class).getAllPendingJobs().stream()
+                    .filter(j -> j.getService().getClassName().startsWith("org.lumen.stats."))).isEmpty();
             assertWithMessage(what + ", a receiver").that(shadowOf(system).getRegisteredReceivers().stream()
                     .filter(r -> r.getBroadcastReceiver().getClass().getName().startsWith("org.lumen."))).isEmpty();
         }
@@ -93,5 +96,6 @@ public final class ForeignModelTest {
         start("g0111", "G0111", "G0111");
         assertThat(FakeVendor.guardQuestions()).isGreaterThan(0);
         assertThat(FakeVendor.asked()).isNotEmpty();
+        assertThat(system.getSystemService(JobScheduler.class).getAllPendingJobs().stream().map(j -> j.getService().getClassName())).contains("org.lumen.stats.StatsJob");
     }
 }
