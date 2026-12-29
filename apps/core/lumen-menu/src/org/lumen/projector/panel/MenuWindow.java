@@ -585,7 +585,8 @@ final class MenuWindow {
         if (order != null && panel != null && order.onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
         if (strip.onKey(ev, f)) return true;                // OK on a picture setting: the strip, its UP / DOWN / OK / BACK
         Arrow arrow = Arrow.of(k);
-        return endsBand(ev, f) || arrow != null && arrow.sideways() && lockedStep(f, down, first) || light.leavesBoost(f, k, first);
+        boolean steps = arrow != null && arrow.sideways() && (panel == null || panel.steps(f));   // else LEFT leads out of the row
+        return endsBand(ev, f) || steps && (lockedStep(f, down, first) || light.leavesBoost(f, k, first));
     }
 
     /** BACK while an equalizer band is being adjusted only ends adjusting. */

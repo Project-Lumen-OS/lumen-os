@@ -31,6 +31,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.quick.ItemKind;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
@@ -65,11 +66,12 @@ public final class MenuRowsTest {
     @Before
     public void setUp() throws Exception {
         NamedResources.use(R.class);
+        NewProcess.start();                                    // the host of another test would read the settings of that one
         app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100},"
                 + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.dynamic_contrast\": {}, \"picture.pro\": {}, \"picture.hdr_auto\": {},"
                 + " \"picture.gamma\": {\"options\": [\"bt1886\", \"manual\"]}, \"picture.wb\": {}, \"picture.wb2\": {},"
-                + " \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100},"
+                + " \"settings.menu_arrows\": {\"options\": [\"at_once\", \"after_ok\"]}, \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100},"
                 + " \"projection.rear\": {}, \"game.mode\": {\"options\": [\"off\", \"on\", \"auto\"]}, \"input\": {}",
                 "\"picture\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"picture.mode\", \"picture.pq\", \"picture.memc\", \"picture.dynamic_contrast\","
                 + " {\"page\": \"picture.pro\", \"groups\": [{\"rows\": [\"picture.wb\", \"picture.gamma\", \"picture.hdr_auto\"]}]}]}]}");
@@ -400,5 +402,158 @@ public final class MenuRowsTest {
         device.ready = false;
         store.refresh();
         assertThat(tile("picture.memc").value()).isNull();
+    }
+
+    // ------------------------------------------------------------------ LEFT and RIGHT change a value only after OK
+    private static final int OK = KeyEvent.KEYCODE_DPAD_CENTER, LEFT = KeyEvent.KEYCODE_DPAD_LEFT, RIGHT = KeyEvent.KEYCODE_DPAD_RIGHT;
+
+    private Row focused(String key) {
+        Row r = row(key);
+        assertThat(r.requestFocus()).isTrue();
+        return r;
+    }
+
+    private void arrows(String when) { assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, when)).isTrue(); }
+
+    /** A picture setting has the strip, and there the arrows change it. */
+    @Test
+    public void afterOkTheArrowsChangeAPictureSettingInTheStrip() {
+        arrows("after_ok");
+        menu();
+        menu.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        idle(1_000);
+        ChoiceRow memc = (ChoiceRow) focused("picture.memc");
+        press(RIGHT);
+        idle(1_000);
+        assertThat(memc.getSelected()).isEqualTo(1);
+        press(OK);
+        assertThat(all(panel().rootView(), AdjustStrip.class)).hasSize(1);
+        press(RIGHT);
+        idle(1_000);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(RIGHT);
+        idle(1_000);
+        assertThat(device.sent).containsExactly("picture.memc=high", "picture.pq.contrast=26").inOrder();
+        press(OK);
+        assertThat(all(panel().rootView(), AdjustStrip.class)).isEmpty();
+        assertThat(row("picture.pq.contrast").isFocused()).isTrue();
+        int depth = panel().depth();
+        press(LEFT);
+        idle(1_000);
+        assertThat(panel().depth()).isEqualTo(depth - 1);
+        assertThat(device.sent).hasSize(2);
+    }
+
+    /** Any other choice is taken where it stands. New values that come meanwhile leave it with the user. */
+    @Test
+    public void afterOkARowWithoutTheStripIsTakenInItsPlace() {
+        arrows("after_ok");
+        menu();
+        menu.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
+        idle(1_000);
+        ChoiceRow game = (ChoiceRow) focused("game.mode");
+        int depth = panel().depth();
+        press(LEFT);
+        idle(1_000);
+        assertThat(panel().depth()).isEqualTo(depth - 1);
+        menu.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
+        idle(1_000);
+        press(OK);
+        assertThat(all(panel().rootView(), AdjustStrip.class)).isEmpty();
+        press(LEFT);
+        idle(1_000);
+        store.refresh();
+        press(LEFT);
+        idle(1_000);
+        assertThat(device.sent).containsExactly("game.mode=on", "game.mode=off").inOrder();
+        press(OK);
+        assertThat(game.isActivated()).isFalse();
+        press(RIGHT);
+        idle(1_000);
+        assertThat(device.sent).hasSize(2);
+        press(OK);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);                     // on to another row: this one is let go
+        assertThat(game.isActivated()).isFalse();
+    }
+
+    /** The row of a Store module is no feature of ours. A window that closes over a row that is taken leaves nothing behind. */
+    @Test
+    public void afterOkASliderOfAModuleIsTakenUntilTheWindowGoes() {
+        arrows("after_ok");
+        menu();
+        Guest guest = new Guest(app);
+        MenuController.addExtension(MenuSpec.PICTURE, Collections.singletonList("picture.memc"), guest, menu);
+        try {
+            for (int i = 0; i < 2; i++) {
+                menu.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+                idle(1_000);
+                focused(SLIDER);
+                press(RIGHT);
+                assertThat(guest.slider.getValue()).isEqualTo(3 + i);
+                press(OK);
+                press(RIGHT);
+                assertThat(guest.slider.getValue()).isEqualTo(4 + i);
+                menu.dismiss();
+                idle(2_000);
+                assertThat(guest.slider.isActivated()).isFalse();
+            }
+        } finally {
+            guest.removed = true;
+        }
+    }
+
+    /** A row that is closed now does not hold LEFT either, and says why only to somebody who wants to change it. */
+    @Test
+    public void afterOkAClosedRowLetsLeftOut() {
+        arrows("after_ok");
+        menu();
+        menu.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
+        idle(1_000);
+        ChoiceRow game = (ChoiceRow) focused("game.mode");
+        device.refusal = Note.of("lumen_m_toast_failed");
+        press(OK);
+        press(RIGHT);
+        idle(1_000);
+        assertThat(game.getSelected()).isEqualTo(2);
+        press(OK);
+        int depth = panel().depth();
+        press(LEFT);
+        idle(1_000);
+        assertThat(panel().depth()).isEqualTo(depth - 1);
+        assertThat(device.sent).isEmpty();
+    }
+
+    /** A tile of the card steps on with OK as before. */
+    @Test
+    public void afterOkTheCardIsAsBefore() {
+        arrows("after_ok");
+        menu("picture.memc");
+        press(tile("picture.memc"));
+        idle(1_000);
+        assertThat(device.sent).containsExactly("picture.memc=high");
+    }
+
+    /** The choice itself: the menu opens again on its row, and the arrows are the other ones at once. */
+    @Test
+    public void theChoiceOfTheArrowsHoldsAtOnce() {
+        menu();
+        menu.window.openAll(MenuSpec.GENERAL, menu.rows.row(FeatureId.SETTINGS_MENU_ARROWS));
+        idle(1_000);
+        press(RIGHT);
+        idle(3_000);
+        assertThat(MenuLookPrefs.afterOk(app)).isTrue();
+        ChoiceRow arrows = (ChoiceRow) row("settings.menu_arrows");
+        assertThat(arrows.isFocused()).isTrue();
+        press(RIGHT);
+        press(LEFT);                                            // to the sections
+        idle(1_000);
+        assertThat(arrows.isFocused()).isFalse();
+        press(RIGHT);
+        idle(1_000);
+        assertThat(arrows.requestFocus()).isTrue();
+        press(OK);
+        press(LEFT);
+        idle(3_000);
+        assertThat(MenuLookPrefs.afterOk(app)).isFalse();
     }
 }

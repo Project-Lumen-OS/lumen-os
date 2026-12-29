@@ -1,0 +1,6 @@
+- The settings menu (every projector): General has a new choice, Arrows change a value: At once or After OK. At once is how it was, and it stays so until you change it.
+- With After OK the left button leads from any slider or choice in All settings back to the sections, or from a page inside a section to the page before it, and closes the panel beside a tile, without changing anything. The right button does nothing there. In a menu on the right side of the screen the right button is the way back.
+- With After OK, OK on a setting of the picture opens the strip at the bottom of the picture, where left and right change it. The picture mode opens its list as before. OK takes any other slider or choice where it stands, the light level too: then left and right change it, and OK or Back lets it go. Until then its arrows are faint.
+- The bands of the equalizer keep left and right for going from band to band, and the brightness in the quick menu changes at once as before.
+- Play 6: the choices on the page of the ambient speaker look like every other choice of the menu now, so they too show whether left and right change them.
+- Checked by tests, not yet on a projector.
