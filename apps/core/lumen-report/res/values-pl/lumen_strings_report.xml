@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Nigdy nie jest wysyłane</string>
     <string name="lumen_report_exc_accounts">Konta, adresy e-mail i numery telefonów</string>
     <string name="lumen_report_exc_network">Nazwy sieci Wi-Fi, adresy IP i MAC</string>
-    <string name="lumen_report_exc_serial">Numer seryjny: zamiast niego losowy identyfikator tego projektora</string>
+    <string name="lumen_report_exc_serial">Numer seryjny. Przy włączonych statystykach zamiast niego wysyłany jest kod z 4 znaków, z którego nie da się go odtworzyć</string>
     <string name="lumen_report_exc_apps">Logi aplikacji zainstalowanych przez Ciebie</string>
     <string name="lumen_report_exc_files">Zdjęcia, pliki i hasła</string>
     <string name="lumen_report_footer">Raport jest przechowywany przez 30 dni. Otworzyć go może tylko twórca Lumen OS.</string>

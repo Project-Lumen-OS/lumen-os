@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Никогда не отправляется</string>
     <string name="lumen_report_exc_accounts">Аккаунты, адреса эл. почты и номера телефонов</string>
     <string name="lumen_report_exc_network">Названия сетей Wi-Fi, IP- и MAC-адреса</string>
-    <string name="lumen_report_exc_serial">Серийный номер: вместо него случайный ID этого проектора</string>
+    <string name="lumen_report_exc_serial">Серийный номер. При включённой статистике вместо него уходит код из 4 знаков, в номер он не превращается</string>
     <string name="lumen_report_exc_apps">Журналы приложений, которые вы установили сами</string>
     <string name="lumen_report_exc_files">Фото, файлы и пароли</string>
     <string name="lumen_report_footer">Отчёт хранится 30 дней. Открыть его может только разработчик Lumen OS.</string>

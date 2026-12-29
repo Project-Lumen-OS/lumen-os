@@ -24,8 +24,9 @@ Test vectors (PrivacyTest here, and the tests of the server):
 Anyone can check them: `python3 -c 'import hashlib; print(hashlib.scrypt(b"AB12S3456YCD", salt=b"LUMEN-UNIT-V1",
 n=32768, r=8, p=1, maxmem=64<<20, dklen=32)[:2].hex())'` prints `3751`.
 
-The unit is sent only with what the statistics switch and the problem reports switch allow (docs/privacy/endpoints.tsv);
-"No contact with Lumen servers" stops all of it. The serial itself never leaves the projector.
+The unit is sent only with what the statistics switch and the problem reports switch allow (docs/privacy/endpoints.tsv). A problem report has it
+while the statistics are on, also one that the user sends himself: a projector whose pings do not arrive is counted by its reports. The server
+does not keep it with the report. "No contact with Lumen servers" stops all of it. The serial itself never leaves the projector.
 
 The server does not store the unit either: every row keeps
 `HMAC-SHA256(server secret, "unit:" + XGIMI model + ":" + unit)`, cut to 32 hex digits. A copy of the database without

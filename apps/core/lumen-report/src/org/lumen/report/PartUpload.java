@@ -68,7 +68,7 @@ public final class PartUpload {
     }
 
     private final String installId, version, model, kind;
-    /** the X-Lumen-Unit header of a dump ("" for none): package-visible for the host test */
+    /** the X-Lumen-Unit header ("" for none): package-visible for the host test */
     final String unit;
     private final boolean localHttp;
     /** the switch "No contact with Lumen servers", asked in post(), before every request (the state query, each part,
@@ -82,7 +82,7 @@ public final class PartUpload {
 
     /**
      * installId: the random report id of the sender (16 to 64 lowercase hex); version and model as the server takes
-     * them (cut to its formats); kind: a report kind (dump); unit: only for a dump, the projector's unit (lumen-privacy
+     * them (cut to its formats); kind: a report kind (dump); unit: the projector's unit (lumen-privacy
      * UnitId: 4 hex digits of scrypt of the serial, never the serial), "" for none. localHttp: tests may use
      * http://127.0.0.1.
      */
@@ -338,7 +338,7 @@ public final class PartUpload {
         ReportUploader.allowed(noContact);
         int len = part == null ? 0 : part.length;
         ReportUploader.Post p = new ReportUploader.Post(url, "application/octet-stream", installId, version, model, kind);
-        if (!unit.isEmpty()) p.header("X-Lumen-Unit", unit);
+        p.unit(unit);
         p.header("X-Lumen-Upload", uploadId);
         p.header("X-Lumen-Offset", String.valueOf(off));
         p.header("X-Lumen-Total", String.valueOf(total));

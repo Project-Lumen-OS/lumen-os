@@ -24,7 +24,7 @@
     <string name="lumen_apps">アプリ</string>
     <string name="lumen_ask_before_connecting">接続前に確認する</string>
     <string name="lumen_aspect_ratio">アスペクト比</string>
-    <string name="lumen_at_every_start_and_once">起動するたびと1日1回：モデル、バージョン、ビルド、アップデート情報、国、ランダムなインストール番号、シリアル番号（サーバーはハッシュのみ保存）。IP アドレスは保存されません。</string>
+    <string name="lumen_at_every_start_and_once">起動するたびと1日1回：モデル、バージョン、ビルド、アップデート情報、国、ランダムなインストール番号、シリアル番号から作られた 4 文字のコード（番号には戻せません）。IP アドレスは保存されません。</string>
     <string name="lumen_at_least_8_characters">8 文字以上</string>
     <string name="lumen_audio_format">音声フォーマット</string>
     <string name="lumen_auto">自動</string>

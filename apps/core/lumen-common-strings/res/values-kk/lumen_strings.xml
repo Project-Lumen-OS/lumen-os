@@ -24,7 +24,7 @@
     <string name="lumen_apps">Қолданбалар</string>
     <string name="lumen_ask_before_connecting">Қосылмас бұрын сұрау</string>
     <string name="lumen_aspect_ratio">Арақатынас</string>
-    <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмір (сервер тек оның хэшін сақтайды). IP мекенжайыңыз сақталмайды.</string>
+    <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмірден жасалған 4 таңбалы код, одан нөмірді қалпына келтіру мүмкін емес. IP мекенжайыңыз сақталмайды.</string>
     <string name="lumen_at_least_8_characters">Кемінде 8 таңба</string>
     <string name="lumen_audio_format">Дыбыс пішімі</string>
     <string name="lumen_auto">Автоматты</string>

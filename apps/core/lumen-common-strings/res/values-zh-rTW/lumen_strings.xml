@@ -24,7 +24,7 @@
     <string name="lumen_apps">應用程式</string>
     <string name="lumen_ask_before_connecting">連線前詢問</string>
     <string name="lumen_aspect_ratio">畫面比例</string>
-    <string name="lumen_at_every_start_and_once">每次開機時及每天一次：型號、版本、組建、更新資訊、國家、隨機安裝編號和序號（伺服器只保存其雜湊值）。不會儲存你的 IP 位址。</string>
+    <string name="lumen_at_every_start_and_once">每次開機時及每天一次：型號、版本、組建、更新資訊、國家、隨機安裝編號，以及由序號產生的 4 位代碼（無法由代碼還原序號）。不會儲存你的 IP 位址。</string>
     <string name="lumen_at_least_8_characters">至少 8 個字元</string>
     <string name="lumen_audio_format">音訊格式</string>
     <string name="lumen_auto">自動</string>

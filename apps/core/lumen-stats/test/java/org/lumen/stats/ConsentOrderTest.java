@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.privacy.OlderImage;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.report.ReportProbe;
 
 /**
  * Start orders against the shared statistics switch. The old opt-outs live in the sandboxes of the apps
@@ -126,6 +127,52 @@ final class ConsentOrderTest {
         Context host = new Context();
         host.packageName = HOST;
         eq("explicit off survives the end of the migration", false, StatisticsConsent.on(host));
+    }
+
+    /** A report counts its projector only while the statistics are on. The user may still send one without that. */
+    @Test void aReportSaysItsProjectorOnlyWithTheStatistics() {
+        image(CORE, CORE);
+        SystemProperties.VALUES.put("ro.serialno", "TESTSN000001");
+        SystemProperties.VALUES.put("ro.boot.xgimi.modelname", "G0111");
+        eq("on: the unit, as UNIT_ID.md has it for this serial", "7175", ReportProbe.unit(app(CORE)));
+        StatisticsConsent.set(app(CORE), false);
+        eq("off", "", ReportProbe.unit(app(CORE)));
+        StatisticsConsent.set(app(CORE), true);
+        SystemProperties.VALUES.remove("ro.boot.xgimi.modelname");
+        eq("a projector whose model nobody knows", "", ReportProbe.unit(app(CORE)));
+    }
+
+    /** The question of the first setup: what it shows is no answer yet, and a refusal is never shown as a yes. */
+    @Test void theQuestionShowsWhatHolds() {
+        image(UPDATER + "," + CORE, UPDATER, CORE);
+        eq("the updater has not looked yet", false, StatisticsConsent.on(app(CORE)));
+        eq("nobody has refused: on", true, StatisticsConsent.offered(app(CORE)));
+        eq("to show it is no choice", null, StatisticsConsent.chosen(app(CORE)));
+        StatisticsConsent.on(app(UPDATER));
+        eq("both have looked", true, StatisticsConsent.offered(app(CORE)) && StatisticsConsent.on(app(CORE)));
+        StatisticsConsent.set(app(CORE), false);
+        eq("the user's no", false, StatisticsConsent.offered(app(CORE)));
+        StatisticsConsent.set(app(CORE), true);
+        eq("the user's yes", true, StatisticsConsent.offered(app(CORE)));
+
+        for (boolean checked : new boolean[] {false, true}) {
+            image(UPDATER + "," + CORE, UPDATER, CORE);
+            Context updater = app(UPDATER);
+            updater.preferences.put("ota/stats", false);
+            eq("an old no of the updater", false, StatisticsConsent.on(updater));
+            if (checked) StatisticsConsent.on(app(CORE));
+            eq("is shown as a no, both have looked: " + checked, false, StatisticsConsent.offered(app(CORE)));
+
+            image(UPDATER + "," + CORE, UPDATER, CORE);
+            SystemProperties.VALUES.put("persist.lumen.choice.stats", "0");
+            if (checked) StatisticsConsent.on(app(UPDATER));
+            eq("a no from Lumen OS Live, both have looked: " + checked, false, StatisticsConsent.offered(app(CORE)));
+        }
+        image(null, CORE);
+        OlderImage.updater(OlderImage.Updater.NONE);
+        image("!", CORE);
+        eq("an image that sends nothing", false, StatisticsConsent.offered(app(CORE)));
+        OlderImage.updater(null);
     }
 
     /** An empty key is no choice either; an app the image does not list imports its own stores but stores no default. */

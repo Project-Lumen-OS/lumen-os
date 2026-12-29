@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Never sent</string>
     <string name="lumen_report_exc_accounts">Accounts, e-mail addresses and phone numbers</string>
     <string name="lumen_report_exc_network">Wi-Fi names, IP and MAC addresses</string>
-    <string name="lumen_report_exc_serial">Serial number: a random ID of this projector is used instead</string>
+    <string name="lumen_report_exc_serial">Serial number. With statistics on, a 4-character code goes instead that cannot be turned back into it</string>
     <string name="lumen_report_exc_apps">Logs of apps you installed yourself</string>
     <string name="lumen_report_exc_files">Photos, files and passwords</string>
     <string name="lumen_report_footer">The report is kept for 30 days. Only the Lumen OS developer can open it.</string>

@@ -184,7 +184,7 @@ final class ReportJob {
         if (NoContact.on(app)) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
         if (!online(app)) throw new ReportUploader.UploadException(ReportFailure.NO_NETWORK, "offline");
         final long[] lastPost = {0};
-        ReportUploader one = new ReportUploader(() -> NoContact.on(app));
+        ReportUploader one = new ReportUploader(() -> NoContact.on(app), ReportSender.unit(app));
         r.uploader = one;
         if (r.canceled) throw new CanceledException();                 // cancel() may have missed the uploader
         // a big one goes in parts and is resumable (a failed try goes to the queue and goes on there)

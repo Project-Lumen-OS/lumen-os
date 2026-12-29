@@ -24,7 +24,7 @@
     <string name="lumen_apps">Apps</string>
     <string name="lumen_ask_before_connecting">Perguntar antes de conectar</string>
     <string name="lumen_aspect_ratio">Proporção</string>
-    <string name="lumen_at_every_start_and_once">A cada inicialização e uma vez por dia: modelo, versão, build, dados da atualização, país, um número de instalação aleatório e o número de série (o servidor guarda só o hash dele). Seu endereço IP não é armazenado.</string>
+    <string name="lumen_at_every_start_and_once">A cada inicialização e uma vez por dia: modelo, versão, build, dados da atualização, país, um número de instalação aleatório e um código de 4 caracteres feito a partir do número de série, que não permite descobrir o número. Seu endereço IP não é armazenado.</string>
     <string name="lumen_at_least_8_characters">Pelo menos 8 caracteres</string>
     <string name="lumen_audio_format">Formato de áudio</string>
     <string name="lumen_auto">Automático</string>

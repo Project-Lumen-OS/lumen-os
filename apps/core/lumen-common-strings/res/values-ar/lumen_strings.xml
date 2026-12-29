@@ -24,7 +24,7 @@
     <string name="lumen_apps">التطبيقات</string>
     <string name="lumen_ask_before_connecting">السؤال قبل الاتصال</string>
     <string name="lumen_aspect_ratio">نسبة العرض إلى الارتفاع</string>
-    <string name="lumen_at_every_start_and_once">عند كل تشغيل ومرة واحدة يوميًا: الطراز والإصدار والبنية ومعلومات التحديث والبلد ورقم تثبيت عشوائي والرقم التسلسلي (يحتفظ الخادم بقيمته المُجزّأة فقط). لا يتم حفظ عنوان IP الخاص بك.</string>
+    <string name="lumen_at_every_start_and_once">عند كل تشغيل ومرة واحدة يوميًا: الطراز والإصدار والبنية ومعلومات التحديث والبلد ورقم تثبيت عشوائي ورمز من 4 أحرف مشتق من الرقم التسلسلي، ولا يمكن استنتاج الرقم منه. لا يتم حفظ عنوان IP الخاص بك.</string>
     <string name="lumen_at_least_8_characters">8 أحرف على الأقل</string>
     <string name="lumen_audio_format">تنسيق الصوت</string>
     <string name="lumen_auto">تلقائي</string>

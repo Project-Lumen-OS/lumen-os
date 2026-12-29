@@ -24,7 +24,7 @@
     <string name="lumen_apps">应用</string>
     <string name="lumen_ask_before_connecting">连接前询问</string>
     <string name="lumen_aspect_ratio">画面比例</string>
-    <string name="lumen_at_every_start_and_once">每次开机时及每天一次：型号、版本、构建、更新信息、国家、随机安装编号和序列号（服务器只保存其哈希值）。不会保存您的 IP 地址。</string>
+    <string name="lumen_at_every_start_and_once">每次开机时及每天一次：型号、版本、构建、更新信息、国家、随机安装编号，以及由序列号生成的 4 位代码（无法由代码还原序列号）。不会保存您的 IP 地址。</string>
     <string name="lumen_at_least_8_characters">至少 8 个字符</string>
     <string name="lumen_audio_format">音频格式</string>
     <string name="lumen_auto">自动</string>

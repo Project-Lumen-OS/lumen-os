@@ -24,7 +24,7 @@
     <string name="lumen_apps">Aplikacje</string>
     <string name="lumen_ask_before_connecting">Pytaj przed połączeniem</string>
     <string name="lumen_aspect_ratio">Proporcje obrazu</string>
-    <string name="lumen_at_every_start_and_once">Przy każdym uruchomieniu i raz dziennie: model, wersja, kompilacja, dane o aktualizacji, kraj, losowy numer instalacji i numer seryjny (serwer przechowuje tylko jego skrót). Twój adres IP nie jest zapisywany.</string>
+    <string name="lumen_at_every_start_and_once">Przy każdym uruchomieniu i raz dziennie: model, wersja, kompilacja, dane o aktualizacji, kraj, losowy numer instalacji i kod z 4 znaków utworzony z numeru seryjnego, z którego nie da się odtworzyć numeru. Twój adres IP nie jest zapisywany.</string>
     <string name="lumen_at_least_8_characters">Co najmniej 8 znaków</string>
     <string name="lumen_audio_format">Format dźwięku</string>
     <string name="lumen_auto">Automatycznie</string>
