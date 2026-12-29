@@ -74,7 +74,7 @@ final class MenuChanges {
         }
         if (!a.done()) return;
         if (f == FeatureId.PICTURE_CUSTOM_DELETE) menu.window.pop();  // stock: BACK
-        if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) {   // open again at once in the new look
+        if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY || f == FeatureId.SETTINGS_MENU_ARROWS) {   // open again at once in the new look
             menu.closeThen(() -> menu.window.openAll(MenuSpec.GENERAL, menu.rows.row(f)));
         }
     }

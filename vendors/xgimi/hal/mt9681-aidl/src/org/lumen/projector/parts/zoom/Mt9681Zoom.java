@@ -251,11 +251,14 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
         return Place.SAME.again(LensFollow.EVERY_MS);
     }
 
-    /** One counted step. Once the presses stop the vendor gets its compensation ({@link #rested}). */
+    /** One counted step. Once the presses stop the vendor gets its compensation ({@link #rested}). When none was sent, a look says why. */
     @Override public Place fine(Way way) throws Exception {
         follow.begin(1);
         try {
-            if (!hold.nudge(way)) log.accept("fine " + way + ": at the end or from an unknown place, nothing sent");
+            if (!hold.nudge(way)) {
+                log.accept("fine " + way + ": at the end or from an unknown place, nothing sent");
+                return Place.SAME.again(0);
+            }
         } finally {
             timer.run();
         }

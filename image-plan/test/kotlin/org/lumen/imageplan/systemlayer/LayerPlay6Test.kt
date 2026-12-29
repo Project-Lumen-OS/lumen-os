@@ -127,7 +127,7 @@ class LayerPlay6Test {
         val keystone = Patch.KEYSTONE.texts
         LayerEditMarks.require(Patch.KEYSTONE, lab.file(byteArrayOf(0x7f, 0, -1) + keystone.joinToString("\u0000").toByteArray() + 0))
         for (one in keystone) lab.refuse("bin/surfaceflinger: built without the patch") { LayerEditMarks.require(Patch.KEYSTONE, lab.file((keystone - one).joinToString("\u0000").toByteArray())) }
-        check(LayerEditorsPlay6.patched(Patch.KEYSTONE, call("bin/surfaceflinger", null, file = lab.file(keystone.joinToString("|").toByteArray()))).isEmpty())
+        check(LayerEditorsArm.patched(Patch.KEYSTONE, call("bin/surfaceflinger", null, file = lab.file(keystone.joinToString("|").toByteArray()))).isEmpty())
     }
 
     @Test fun boot() {

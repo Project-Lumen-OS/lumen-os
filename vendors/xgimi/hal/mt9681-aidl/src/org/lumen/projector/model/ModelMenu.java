@@ -38,6 +38,8 @@ import java.util.Set;
  *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
  *     parts before a power off and a restart, which somebody has read in the services.jar of this model
+ * <li>fan_steps: the XGIMI firmwares of this model whose settings app has Auto and ten fixed steps for the fans, and whose vendor goes back to Auto by itself when a sensor gets too warm.
+ *     Somebody has read both in the files of that very firmware: a step is safe only because of the second. On any other firmware no call of the fans goes out
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
@@ -83,6 +85,7 @@ public final class ModelMenu {
     /** The options of picture.3d. */
     public final List<String> threeD;
     private final Set<String> traits;
+    private final List<String> fanSteps;
     public final boolean dolbyModes;
     /** The light rows, null for a model without them. */
     public final StockLight light;
@@ -93,6 +96,7 @@ public final class ModelMenu {
         this.proven = Collections.emptySet();
         this.gamuts = this.threeD = Collections.emptyList();
         this.traits = Collections.emptySet();
+        this.fanSteps = Collections.emptyList();
         this.dolbyModes = false;
         this.light = null;
     }
@@ -110,6 +114,8 @@ public final class ModelMenu {
         this.threeD = facts.words("picture.3d", known);
         this.traits = new LinkedHashSet<>(facts.words("traits", TRAITS));
         this.dolbyModes = traits.contains("dolby_modes");
+        this.fanSteps = facts.words("fan_steps");
+        for (String fw : fanSteps) if (!fw.matches("v[0-9]+(\\.[0-9]+)+")) throw facts.wrong("fan_steps " + fw);
         this.light = StockLight.of(facts);
         facts.done();
     }
@@ -243,13 +249,13 @@ public final class ModelMenu {
 
     /**
      * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and with the zoom
-     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift. The screen displacement (zoom.move)
-     * stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
+     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift, the shift also in the small steps
+     * of its page (LensHold.nudge). The screen displacement (zoom.move) stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
      */
     public Set<String> lensMotors() {
         Set<String> out = new LinkedHashSet<>();
         out.add(LensSteps.FOCUS);
-        if (this != NOTHING && !absent.contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT);
+        if (this != NOTHING && !absent.contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT, LensSteps.SHIFT_FINE);
         return out;
     }
 
@@ -312,6 +318,12 @@ public final class ModelMenu {
     public static boolean haltStop(String bootModel) {
         ModelMenu m = known(bootModel);
         return m != null && m.traits.contains("halt_stop");
+    }
+
+    /** May the user choose a step for the fans of {@code bootModel} on {@code firmware} (modules.FanFamily)? The name decides and not the hash: v1.2.64 and v1.2.66 have the same one. */
+    public static boolean fanSteps(String bootModel, String firmware) {
+        ModelMenu m = known(bootModel);
+        return m != null && firmware != null && m.fanSteps.contains(firmware.trim());
     }
 
     /**

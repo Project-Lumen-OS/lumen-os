@@ -29,8 +29,11 @@ final class GmpfLensMemory implements LensMemoryHal {
 
     @Override public boolean lensDelete(int id) throws Exception { return Hal.readNow((g, g2) -> g2.lensPositionDelete(id)); }
 
-    @Override public boolean lensApply(int id) throws Exception {
+    @Override public void stopOurs() {
         if (!Hal.stopMotorAndWait(STOP_MS)) throw new IllegalStateException("the focus motor has not stopped");
+    }
+
+    @Override public boolean lensApply(int id) throws Exception {
         try {
             return Hal.readNow((g, g2) -> g2.lensPositionGo(id));
         } finally {

@@ -49,11 +49,13 @@ public abstract class RelinkTrace extends MenuSession {
                 answer(Get.SOURCE, source);
                 answer(Get.EDID, version);
             }
+
+            @Override public void signal(int status) { answer(Get.SIGNAL, status); }
         }, RELINK);
         family.tables(Model.of(model));
         Vendor.effect = call -> {
             if (call.startsWith(edid + "(")) relink.edid(GmpfFamily.argument(call, 0));
-            else if (call.startsWith(input + "(")) relink.switched(GmpfFamily.argument(call, 0));
+            else if (call.startsWith(input + "(")) Vendor.ANSWERS.put(input, relink.switched(GmpfFamily.argument(call, 0)) ? 1 : 0);
         };
     }
 
@@ -71,6 +73,14 @@ public abstract class RelinkTrace extends MenuSession {
     @Test public final void aRestartThatAndroidTellsGetsItBefore() { relink.aRestartThatAndroidTellsGetsItBefore(); }
 
     @Test public final void whatTheVendorDidNotTakeIsTriedAgainOnScreen() { relink.whatTheVendorDidNotTakeIsTriedAgainOnScreen(); }
+
+    @Test public final void theHdmiAppHearsThatNothingComes() { relink.theHdmiAppHearsThatNothingComes(); }
+
+    @Test public final void inDoubtThereIsAPicture() { relink.inDoubtThereIsAPicture(); }
+
+    @Test public final void theStatusOfAnotherSourceSaysNothing() { relink.theStatusOfAnotherSourceSaysNothing(); }
+
+    @Test public final void aChangeOfTheModeIsNoLostSignal() { relink.aChangeOfTheModeIsNoLostSignal(); }
 
     @Test public final void whatAnOlderBuildOwesGoesToTheInputThatMissesIt() { relink.whatAnOlderBuildOwesGoesToTheInputThatMissesIt(); }
 }

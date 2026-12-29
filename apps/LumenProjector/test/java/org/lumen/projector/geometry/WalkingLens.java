@@ -41,6 +41,8 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
     public String list = "{\"count\":0,\"memories\":[]}", status;
     /** While the vendor's own recall runs. */
     public Happens during;
+    /** While our own motor comes to its stop before that. */
+    public Happens stops;
 
     /** The time of the waits. */
     public long now;
@@ -70,6 +72,9 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
             case "lightLevel": return light;
             case "lightTakes": return (int) args[0] >= LIGHT_MIN && (int) args[0] <= LIGHT_MAX;
             case "corners": return corners.clone();
+            case "stopOurs":
+                if (stops != null) stops.run();
+                return null;
             default:
         }
         String call = m.getName() + (args == null ? "[]" : args[0] instanceof int[] ? Arrays.toString((int[]) args[0]) : Arrays.toString(args));

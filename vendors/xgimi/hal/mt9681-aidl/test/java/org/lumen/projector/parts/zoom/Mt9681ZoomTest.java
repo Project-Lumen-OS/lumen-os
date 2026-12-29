@@ -2,6 +2,7 @@
 package org.lumen.projector.parts.zoom;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
@@ -385,7 +386,9 @@ public final class Mt9681ZoomTest {
         assertThat(log).isEmpty();
         assertThat(zoom.look().says).isEqualTo(Says.REFUSED);
         vendor.horizontal = "0,1";
-        zoom.fine(Way.RIGHT);
+        ShiftIo.Place not = zoom.fine(Way.RIGHT);
+        assertThat(not.rests).isEqualTo(ShiftIo.Place.NEVER);
+        assertWithMessage("the screen looks at once why").that(not.again).isEqualTo(0L);
         assertThat(log).containsExactly("fine RIGHT: at the end or from an unknown place, nothing sent");
     }
 

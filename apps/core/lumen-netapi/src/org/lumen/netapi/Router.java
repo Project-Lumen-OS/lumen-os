@@ -58,6 +58,10 @@ public final class Router implements HttpServer.Handler {
         MOVES.put("lens/shift/down", new Move(Projector.SHIFT, "down"));
         MOVES.put("lens/shift/left", new Move(Projector.SHIFT, "left"));
         MOVES.put("lens/shift/right", new Move(Projector.SHIFT, "right"));
+        MOVES.put("lens/shift/fine/up", new Move(Projector.SHIFT_FINE, "up"));
+        MOVES.put("lens/shift/fine/down", new Move(Projector.SHIFT_FINE, "down"));
+        MOVES.put("lens/shift/fine/left", new Move(Projector.SHIFT_FINE, "left"));
+        MOVES.put("lens/shift/fine/right", new Move(Projector.SHIFT_FINE, "right"));
     }
 
     /** The files of {@link DocPages#PAGES} (the app's assets on Android); null for a file it does not have. */
@@ -155,6 +159,7 @@ public final class Router implements HttpServer.Handler {
         ACTIONS.forEach((path, f) -> command(path, () -> settings.has(f), (r, id) -> settings.action(f)));
         SCREENS.forEach((path, f) -> add("POST", V + path, true, () -> settings.has(f), (r, id) -> settings.screen(f, body(r))));
         add("GET", V + "lens/memory", true, projector::hasLensMemory, (r, id) -> ok(lens.memory()));
+        add("GET", V + "keystone/corners", true, projector::hasCorners, (r, id) -> ok(lens.corners()));
         command("lens/memory/{id}/recall", projector::hasLensMemory, (r, id) -> lens.recall(id));      // its {id} stays: the ids are the vendor's
         // one call each, for home theater controllers: POST, no body, the value in the path
         command("power/{id}", always, ControlPaths::powerWords, (r, id) -> control.powerTo(id));
@@ -162,6 +167,7 @@ public final class Router implements HttpServer.Handler {
         command("input/{id}", always, projector::inputs, (r, id) -> control.inputTo(id));
         command("volume/{id}", always, control::volumeWords, (r, id) -> control.volumeTo(id));
         SETTINGS.forEach((path, f) -> command(path + "/{id}", always, () -> settings.words(f), (r, id) -> settings.settingTo(f, id)));
+        command("keystone/corner/{id}", projector::hasCorners, () -> LensPaths.CORNER_WORDS, (r, id) -> lens.corner(r, id));
         MOVES.forEach((path, m) -> command(path, () -> projector.lensMotors().contains(m.motor()), (r, id) -> lens.step(r, m.motor(), m.dir())));
         add("GET", V + "settings/{id}", true, always, (r, id) -> settings.setting(id));
         add("PUT", V + "settings/{id}", true, always, (r, id) -> settings.setting(id, body(r)));

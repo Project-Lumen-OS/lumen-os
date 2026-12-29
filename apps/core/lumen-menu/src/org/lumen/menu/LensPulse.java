@@ -23,7 +23,8 @@ public final class LensPulse {
 
     /** The family's start and stop of one motor. */
     public interface Motor {
-        void start() throws Exception;
+        /** False: it may not run now, nothing was sent. The run ends there, without a stop. */
+        boolean start() throws Exception;
 
         void stop() throws Exception;
     }
@@ -54,7 +55,7 @@ public final class LensPulse {
             Exception failed = null;
             boolean cut = false;
             try {
-                m.start();
+                if (!m.start()) return done;
                 s.sleep(holdMs);
             } catch (InterruptedException e) {
                 cut = true;

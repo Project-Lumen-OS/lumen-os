@@ -66,7 +66,8 @@ public final class AidlStockTest {
         assertThat(gone("OPTICAL_ZOOM")).containsExactly(FeatureId.ZOOM);
         assertThat(gone("DIGITAL_ZOOM")).isEmpty();
         assertThat(gone("EYE_PROTECTION")).containsExactly(FeatureId.EYE);
-        assertThat(gone("AUTO_KEYSTONE")).containsExactly(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_ON_POWER);
+        assertThat(gone("AUTO_KEYSTONE")).containsExactly(FeatureId.KEYSTONE_AK_NOW);
+        assertThat(gone("MOVE_AK")).containsExactly(FeatureId.KEYSTONE_ON_MOVE, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER);
         assertThat(gone("CURTAIN_FIT")).containsExactly(FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_CURTAIN);
         assertThat(gone("HDMI")).containsExactly(FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.SOUND_EARC);
         assertThat(gone("GAME_MODE")).containsExactly(FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM);

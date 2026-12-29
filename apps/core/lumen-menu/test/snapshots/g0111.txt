@@ -113,6 +113,7 @@ section general
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
+  choice settings.menu_arrows [at_once, after_ok]
   choice settings.anim_speed [normal, fast, off]
   -- screensaver
   toggle settings.screensaver

@@ -2,12 +2,10 @@
 package org.lumen.updater;
 
 import android.content.Context;
-import android.os.Environment;
-import android.os.storage.StorageManager;
-import android.os.storage.StorageVolume;
 import android.util.Log;
 
 import org.lumen.download.HttpError;
+import org.lumen.system.RemovableVolumes;
 
 import java.io.File;
 import java.io.IOException;
@@ -98,14 +96,10 @@ public final class Checker {
         return new CheckResult(CheckOutcome.ERROR, null, "usb_none", "");
     }
 
-    static List<File> usbDirs(Context c) {
+    /** Where an update may lie on a stick. */
+    private static List<File> usbDirs(Context c) {
         List<File> out = new ArrayList<>();
-        StorageManager sm = c.getSystemService(StorageManager.class);
-        if (sm == null) return out;
-        for (StorageVolume v : sm.getStorageVolumes()) {
-            if (!v.isRemovable() || !Environment.MEDIA_MOUNTED.equals(v.getState())) continue;
-            File root = v.getDirectory();
-            if (root == null) continue;
+        for (File root : RemovableVolumes.roots(c)) {
             out.add(root);
             out.add(new File(root, "lumen-os"));
         }

@@ -79,6 +79,7 @@
     <string name="files_open_forget">이 파일을 %1$s(으)로 열지 않기</string>
     <string name="files_open_forgotten">%1$s은(는) 이제 이 파일의 기본 앱이 아닙니다</string>
     <string name="files_play_failed">이 파일은 프로젝터에서 재생할 수 없습니다.</string>
+    <string name="files_play_silent">플레이어가 응답하지 않습니다. 계속 이러면 프로젝터를 다시 시작하세요.</string>
     <string name="files_drive_removed">드라이브가 제거되었습니다</string>
     <string name="files_d_type">유형</string>
     <string name="files_d_counting">계산 중…</string>

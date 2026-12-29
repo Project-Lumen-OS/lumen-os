@@ -214,7 +214,7 @@ public final class MenuSpec {
                     group("power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO),
                     group(DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
-                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED),
+                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_MENU_ARROWS, FeatureId.SETTINGS_ANIM_SPEED),
                     group(SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_LIGHT, FeatureId.SETTINGS_SCREENSAVER_STANDBY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SETTINGS_SCREENSAVER_PHOTOS,

@@ -21,6 +21,12 @@ internal object LayerEditorsArm {
         listOf(packed to LayerMade.Gone, plain to LayerMade.File(LayerContent { LayerEditApex.unpack(file, it) }, attributes))
     }.toMap()
 
+    /** The recorded base was built with the patch, so no row places the file. */
+    fun patched(patch: LayerEditMarks.Patch, call: LayerCall): Map<String, LayerMade> {
+        LayerEditMarks.require(patch, call.file(patch.path))
+        return emptyMap()
+    }
+
     /** The text of the row is one note as key=value. */
     fun compiled(call: LayerCall): Map<String, LayerMade> {
         val (key, value) = call.value!!.split('=', limit = 2)

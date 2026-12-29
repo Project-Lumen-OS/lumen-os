@@ -140,7 +140,7 @@ public final class ModuleRowsTest {
 
     @Test
     public void aSettingIsReadBackAfterTheWrite() {
-        String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.power_key", "sleep"},
+        String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.menu_arrows", "after_ok"}, {"settings.power_key", "sleep"},
                 {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_reminder", "on"}, {"settings.no_contact", "on"},
                 {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}, {"settings.colour_vision", "red_green"}, {"settings.stats", "on"},
                 {"power.on_music", "off"}, {"sound.volume", "3"}};

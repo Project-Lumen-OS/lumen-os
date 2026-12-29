@@ -15,8 +15,14 @@ import org.lumen.hdmiports.HdmiPorts;
 import org.robolectric.Robolectric;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The app of the HDMI inputs in a test, as far as others ask it: the ports that it shows. */
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** The app of the HDMI inputs in a test, as far as others ask it: the ports that it shows. It writes down what it is told of their signal. */
 public final class HdmiApp extends ContentProvider {
+    /** "1 none", "2 signal". */
+    public static final List<String> TOLD = Collections.synchronizedList(new ArrayList<>());
     private static volatile int[] ports = {};
 
     public static void install(Application app) {
@@ -38,6 +44,7 @@ public final class HdmiApp extends ContentProvider {
     /** Nothing is on screen, and the app under test knows no input window. */
     public static void forget() {
         ports = new int[0];
+        TOLD.clear();
         Object window = InputWindow.get();
         ReflectionHelpers.setField(window, "host", null);
         ReflectionHelpers.setField(window, "session", InputWindow.NONE);
@@ -47,6 +54,11 @@ public final class HdmiApp extends ContentProvider {
 
     @Override public Bundle call(String method, String arg, Bundle extras) {
         Bundle b = new Bundle();
+        if ("set_signal".equals(method)) {
+            TOLD.add(extras.getInt("port") + (extras.getBoolean("none") ? " none" : " signal"));
+            b.putBoolean("ok", true);
+            return b;
+        }
         b.putIntArray("ports", ports);
         b.putBoolean("announces_sessions", true);
         return b;

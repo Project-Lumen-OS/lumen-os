@@ -129,10 +129,12 @@ class RouterWebTest {
             "GET /v1/picture/mode", "PUT /v1/picture/mode", "GET /v1/iris", "PUT /v1/iris", "GET /v1/light",
             "PUT /v1/light", "POST /v1/keystone/auto", "POST /v1/focus/manual", "POST /v1/lens/zoom",
             "POST /v1/lens/shift", "POST /v1/lens/memory", "POST /v1/keystone/manual", "GET /v1/lens/memory",
-            "POST /v1/lens/memory/{id}/recall", "POST /v1/power/{id}", "POST /v1/picture/mute/{id}", "POST /v1/input/{id}",
+            "GET /v1/keystone/corners", "POST /v1/lens/memory/{id}/recall", "POST /v1/power/{id}", "POST /v1/picture/mute/{id}", "POST /v1/input/{id}",
             "POST /v1/volume/{id}", "POST /v1/picture/mode/{id}", "POST /v1/iris/{id}", "POST /v1/light/{id}",
+            "POST /v1/keystone/corner/{id}",
             "POST /v1/focus/near", "POST /v1/focus/far", "POST /v1/lens/zoom/bigger", "POST /v1/lens/zoom/smaller",
             "POST /v1/lens/shift/up", "POST /v1/lens/shift/down", "POST /v1/lens/shift/left", "POST /v1/lens/shift/right",
+            "POST /v1/lens/shift/fine/up", "POST /v1/lens/shift/fine/down", "POST /v1/lens/shift/fine/left", "POST /v1/lens/shift/fine/right",
             "GET /v1/settings/{id}",
             "PUT /v1/settings/{id}", "POST /v1/actions/{id}", "POST /v1/screens/{id}").inOrder()
     }

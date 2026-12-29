@@ -19,12 +19,6 @@ internal object LayerEditorsPlay6 {
         return mapOf(path to LayerMade.File(LayerEditResume.user(call.bytes(path))))
     }
 
-    /** The recorded base was built with the patch, so no row places the file. */
-    fun patched(patch: LayerEditMarks.Patch, call: LayerCall): Map<String, LayerMade> {
-        LayerEditMarks.require(patch, call.file(patch.path))
-        return emptyMap()
-    }
-
     /**
      * The boot image of the base is the one that the compiler of the kept build tree works against. The row has the digest of the names and contents of all of its files,
      * which are the 45 of dex_bootjars and dex_mainlinejars of that base.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The menu's side and size (MenuLook) and the focus page of the Image correction page -->
+<!-- The menu's side and size and what the arrows do (MenuLook) and the focus page of the Image correction page -->
 <resources>
     <string name="lumen_m_menu_side">Położenie menu</string>
     <string name="lumen_m_menu_left">Po lewej</string>
@@ -7,6 +7,9 @@
     <string name="lumen_m_menu_density">Rozmiar menu</string>
     <string name="lumen_m_menu_normal">Zwykły</string>
     <string name="lumen_m_menu_compact">Kompaktowy</string>
+    <string name="lumen_m_menu_arrows">Strzałki zmieniają wartość</string>
+    <string name="lumen_m_menu_arrows_at_once">Od razu</string>
+    <string name="lumen_m_menu_arrows_after_ok">Po OK</string>
     <string name="lumen_m_hdr_menu">Menu</string>
     <string name="lumen_m_focus_settings">Ustawienia inteligentnego autofokusa</string>
 </resources>

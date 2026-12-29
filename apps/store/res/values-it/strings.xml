@@ -6,6 +6,8 @@
     <string name="store_offline">Nessuna connessione al server Lumen. L’elenco è l’ultimo ricevuto.</string>
     <string name="store_offline_none">Nessuna connessione al server Lumen</string>
     <string name="store_bad">L’elenco dei moduli del server non ha superato il controllo della firma e non viene usato.</string>
+    <string name="store_stick">Questo elenco viene dalla chiavetta USB, non dal server Lumen.</string>
+    <string name="store_stick_bad">L’elenco sulla chiavetta USB è danneggiato o superato e non viene usato.</string>
     <string name="store_empty">Ancora nessun modulo per questo proiettore</string>
     <string name="store_state_update">Aggiorna a %1$s</string>
     <string name="store_state_refused">Un’altra app usa questo nome, non viene toccata</string>
@@ -57,6 +59,7 @@
     <string name="store_sec_next">Cosa succede ora</string>
     <string name="store_fact_needs">Richiede</string>
     <string name="store_fact_needs_value">Lumen OS %1$s o successivo</string>
+    <string name="store_fact_file">File</string>
     <string name="store_fact_author">Autore</string>
     <string name="store_fact_signature">Firma</string>
     <string name="store_fact_signed">Lumen, verificata</string>
@@ -72,6 +75,8 @@
     <string name="store_step_checked">Firma Lumen verificata</string>
     <string name="store_step_install">Installazione</string>
     <string name="store_step_row">Riga del menu</string>
+    <string name="store_why_stick">Sulla chiavetta USB non c’è una copia integra di %1$s e il server Lumen non è raggiungibile.</string>
+    <string name="store_why_space">Sul proiettore non c’è abbastanza spazio libero per questo file.</string>
     <string name="store_why_check">Il file non ha superato il controllo della firma Lumen.</string>
     <string name="store_why_install">Android non l\'ha installato.</string>
     <string name="store_why_remove">Android non l\'ha rimosso.</string>

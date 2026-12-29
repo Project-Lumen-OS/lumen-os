@@ -24,10 +24,10 @@ The windows, the pages and their rows are a shared module, [lumen-panel](../core
 | `power-key` | the power key and its menu, sleep, the sleep timer, whether the display is on (`ScreenState`), what the vendor stops before a power off (`VendorHalt`) | `SleepPath`, `VendorHalt.Vendor` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
-| `geometry` | the base of the cards that adjust the picture, who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
+| `geometry` | the base of the cards that adjust the picture, who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), the one gate of what the network API moves (`NetworkSteps`), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
 | `placement` | how the projector stands: table or ceiling, in front of the screen or behind it | | |
 | `focus` | the card of the manual focus | `FocusCard.Lens` | |
-| `corners` | the card of the four corners | `CornersIo` | `geometry` |
+| `corners` | the card of the four corners, and one corner moved without it for the network API | `CornersIo` | `geometry` |
 | `rotation` | the card of the picture rotation | `RotateIo` | `geometry` |
 | `zoom` | the screen of the zoom, the lens shift and the screen shift | `ZoomIo`, `ShiftIo` | `geometry` |
 | `zoom-steps` | the steps of a motor zoom without a screen, for the network API | | `zoom` |

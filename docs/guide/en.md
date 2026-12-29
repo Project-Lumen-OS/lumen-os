@@ -137,6 +137,31 @@ storage and any USB stick plugged in.
 
 Without Google services, apps come from a USB stick: "Lumen Home > Files", the stick, the `.apk` file, OK.
 
+Lumen Store works without the internet too, from a USB stick that you fill on a computer:
+
+1. Make a folder `lumen-store` on the stick. Put the list <https://api.lumen-os.net/store/v4/catalog.json> and its signature
+   <https://api.lumen-os.net/store/v4/catalog.json.sig> into it, under the names `catalog.json` and `catalog.json.sig`.
+2. Put the stick into the projector and open Lumen Store: at the top it says that the list comes from the stick.
+3. Press Install on what you want. Its page names the `.apk` file that the stick does not have: the right one for your projector.
+4. Look for this name in `catalog.json` on the computer. The address of the file stands there under `url`. Put the file into `lumen-store`
+   beside the list, without a new name, and press the button again.
+
+If a page says that a newer Lumen Core is needed, the Core comes first: open its page from there, get its file in the same way, install it and
+restart the projector. Then install the add-on.
+
+You can also choose the files before you go to the projector. Most entries have several builds, and one is right:
+
+- `models` has the model code of your projector in small letters, for example `g0111`, or `*` for all. The codes are in the
+  [table of projectors](../../README.md#supported-projectors). G0118 and G0148 stand in the list as `g0130`;
+- `min_os` is not newer than your Lumen OS, whose version is at the top of the Store;
+- of the builds that are left, the one with the highest `version_code`. An older one is not taken. If there are two with the same number, their
+  `abis` differ, and the page in the Store names the one for your projector;
+- `min_core` is the level of Lumen Core that the build needs. If yours is lower, take the file of Lumen Core for your model too: the entry with
+  `"kind": "core"`, whose `core_api` is at least that number.
+
+The page also says when the projector has not enough free space for a file. A list or a file that was changed is not
+used, nor a list that is older than the last one your projector has seen. With the internet the Store shows the list of the server.
+
 ## Sleep and power-on
 
 - Hold Power: the projector sleeps, the lamp goes off at once. The remote wakes it where you left it. "All

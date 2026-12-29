@@ -16,6 +16,7 @@ catalogue
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.menu_arrows choice wide/small/round
     settings.anim_speed choice wide/small/round
     settings.screensaver toggle small/wide/round
     settings.screensaver_delay choice wide/small/round

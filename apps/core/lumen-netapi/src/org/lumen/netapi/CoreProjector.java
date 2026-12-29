@@ -190,6 +190,25 @@ public final class CoreProjector implements Projector {
         return outcome(control(CoreProtocol.CONTROL_LENS_RECALL, CoreProtocol.KEY_SLOT, id));
     }
 
+    /** Without a read of the vendor. False also for a Core below level 16, which does not know the question. */
+    @Override public boolean hasCorners() { return CorePort.b(control(CoreProtocol.CONTROL_CORNERS), CoreProtocol.KEY_ON); }
+
+    @Override public Corners corners() {
+        Map<String, Object> r = control(CoreProtocol.CONTROL_CORNERS, CoreProtocol.KEY_POINTS, true);
+        int[] points = CorePort.numbers(r, CoreProtocol.KEY_POINTS), x = new int[CORNERS.size()], y = new int[CORNERS.size()];
+        if (!CorePort.ok(r) || points.length != x.length + y.length) return null;
+        for (int c = 0; c < x.length; c++) {
+            x[c] = points[2 * c];
+            y[c] = points[2 * c + 1];
+        }
+        return new Corners(CorePort.i(r, CoreProtocol.KEY_WIDTH, 0), CorePort.i(r, CoreProtocol.KEY_HEIGHT, 0), x, y);
+    }
+
+    @Override public Outcome cornerStep(String corner, String dir, int steps) {
+        return outcome(control(CoreProtocol.CONTROL_CORNER_STEP, CoreProtocol.KEY_ID, corner, CoreProtocol.KEY_VALUE, dir,
+                CoreProtocol.KEY_STEPS, steps));
+    }
+
     // ------------------------------------------------------------------ the app's own state in Core
 
     /**

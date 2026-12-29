@@ -69,6 +69,18 @@ It lands in `build/gradle/framework-headers`. You need your own only if you chan
 
 ## A changed recipe and the recorded bases
 
-A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet.
+A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet. Where the rows of a menu hang on a patch, `./gradlew :image-plan:modelRules` holds them against `sources.tsv` of the recorded base: the keystone of a projector that leaves the picture to SurfaceFlinger is off without `sf` and has to come back with it.
 
-What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. Today all three are those of the recipes here.
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The recorded `arm32` of 29.12.2026 has all that its recipe has. The other two lack one change: `sf`, the keystone in SurfaceFlinger, has moved into `every`. The recorded `arm64` has no part of it, and its projectors should not need it (below). The recorded `arm32-legacy` has the patch as it was before, which is the same for the Play 6.
+
+On `arm32` the Z6X Pro Flagship needs the patch for every corner of its interface. The Z9X HB should need it for the moment in which a correction runs: that follows from logs of older versions. No projector has started an image on this base yet. Each image on a 32 bit base is refused without the patch (`check keystone` in `image-plan/layer/parts/arm32_layer.tsv`).
+
+Whether SurfaceFlinger has to bend is said by two properties of the vendor. With `vendor.mstar.trapezoid.enable` = 1 it draws every picture that it composes with 4 samples, as the stock does for the edges. `vendor.mstar.hwc.glcomposite` = 1 says that the HWC bends, and then the patch does nothing. Read both with `getprop` before a model gets a base with the patch. All that were read have the first one, on the stock:
+
+| `glcomposite` | base | models |
+|---|---|---|
+| 1 | `arm32` | RS 30: G0114, G0115, G0124, G0125, G0168, G0169, G0170, G0171. MIRA: G0110. Dangbei S9 Ultra Max: G0153 |
+| 1 | `arm32`, by the file of a sister | G0104 and G0109, whose firmware is one file with that of the G0110. G0155 on v1.1.66, v1.1.78 and v1.2.28, one file with that of the G0171 |
+| 1 | `arm64` | G0063, G0070, G0078, G0082, G0088, G0100, G0111, H0061, H0062, H0063, KD11CN, KD21CN, and by the file of a sister G0067, G0077, G0079, G0086, G0089 |
+| none | `arm32` | G0147, whose SurfaceFlinger bends everything. G0130, where it bends only while something moves and so pays with the 4 samples all the time, as far as the properties say. Nobody has measured what that costs |
+| not read | both | G0155 on its first firmware v1.1.42, G0087 |

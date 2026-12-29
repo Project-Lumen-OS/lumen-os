@@ -36,6 +36,7 @@ import org.lumen.system.CallProvider;
  * The HDMI options (the menu's HDMI page, lumen-hdmiports): "get_hdmi_prefs" -> {auto_switch_on_plug,
  * return_home_on_unplug, back_leaves_input: boolean, boot_source: int (0 home, else the HDMI port)}; "set_hdmi_pref", arg = one of those
  * keys, extras {value: boolean or int} -> {ok}.
+ * The signal of the port on screen, by the vendor (HdmiPorts.tellSignal): "set_signal", extras {port: int, none: boolean} -> {ok}.
  * Authority org.lumen.tvinput.hdmistate, exported, guarded by the signature permission
  * org.lumen.tvinput.permission.HDMI_STATE (checked by hand in call(): the framework enforces the
  * provider's read/write permissions only for query/insert/update/delete, not for call()).
@@ -47,7 +48,7 @@ public final class HdmiStateProvider extends CallProvider {
     /** Notified (ContentResolver.notifyChange) when "ports" changed (lumen-hdmiports HdmiPorts.watchShown). */
     private static final Uri SHOWN_URI = Uri.parse(PortState.URI + "/shown");
     private static final Set<String> HDMI_KEYS = Set.of(Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES), CEC_KEYS = Set.of(Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT);
-    private static final Set<String> METHODS = Set.of("hdmi_state", "get_cec_prefs", "set_cec_pref", "get_hdmi_prefs", "set_hdmi_pref");
+    private static final Set<String> METHODS = Set.of("hdmi_state", "get_cec_prefs", "set_cec_pref", "get_hdmi_prefs", "set_hdmi_pref", "set_signal");
 
     /** How many sessions of each HDMI port are in one state. Any thread; one lock for all, so an answer has all of them as they were at one time. */
     private static final class Count {
@@ -77,9 +78,9 @@ public final class HdmiStateProvider extends CallProvider {
 
     /** The sessions that hold their hardware. */
     private static final Count OPEN = new Count();
-    /** Those with a picture. */
+    /** Those whose stream is open. One that is in {@link #NO_SIGNAL} too has no picture: nothing comes from its source. */
     private static final Count STREAMING = new Count();
-    /** Those that hold the hardware, are tuned and report no video (no signal). */
+    /** Those that hold the hardware, are tuned and have no video (no signal). */
     private static final Count NO_SIGNAL = new Count();
 
     /** HdmiSession worker thread: a session started (true) or stopped (false) streaming. */
@@ -88,7 +89,7 @@ public final class HdmiStateProvider extends CallProvider {
     /** HdmiSession worker thread: a session started (true) or stopped (false) reporting no signal. */
     static void onSessionNoSignal(int port, boolean on) { NO_SIGNAL.add(port, on); }
 
-    /** A session on {@code port} streams a picture. Any thread. */
+    /** A session on {@code port} has its stream open. Any thread. */
     static boolean streaming(int port) { return STREAMING.at(port) > 0; }
 
     /** A session on {@code port} reports no signal. Any thread. */
@@ -129,6 +130,7 @@ public final class HdmiStateProvider extends CallProvider {
             }
             case "set_cec_pref" -> b.putBoolean("ok", set(CEC_KEYS, arg, extras));
             case "set_hdmi_pref" -> b.putBoolean("ok", BootSource.KEY.equals(arg) ? setBootSource(extras) : set(HDMI_KEYS, arg, extras));
+            case "set_signal" -> b.putBoolean("ok", setSignal(extras));
             default -> putState(b);
         }
         return b;
@@ -139,7 +141,7 @@ public final class HdmiStateProvider extends CallProvider {
             int[] open = OPEN.ports();
             b.putBoolean("active", open.length > 0);
             b.putIntArray("ports", open);
-            b.putIntArray("streams", STREAMING.ports());
+            b.putIntArray("streams", IntStream.of(STREAMING.ports()).filter(p -> NO_SIGNAL.at(p) == 0).toArray());
         }
         b.putBoolean("announces_sessions", true);
         putPortStates(b);
@@ -161,6 +163,12 @@ public final class HdmiStateProvider extends CallProvider {
     private boolean setBootSource(Bundle extras) {
         if (extras == null || !extras.containsKey("value") || !BootSource.set(getContext(), extras.getInt("value", BootSource.HOME))) return false;
         Log.i(TAG, "boot source = " + BootSource.get(getContext()) + " (menu)");
+        return true;
+    }
+
+    private static boolean setSignal(Bundle extras) {
+        if (extras == null || !extras.containsKey("port")) return false;
+        HdmiSession.onSignal(extras.getInt("port"), extras.getBoolean("none"));
         return true;
     }
 

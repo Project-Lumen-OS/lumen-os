@@ -35,6 +35,7 @@ import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.LevelAngles;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
@@ -333,11 +334,13 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public Set<String> lensMotors() { return implemented().contains(FeatureId.ZOOM) ? LENS_AND_FOCUS : MotorSteps.MOTORS; }
 
-    @Override public String lensBusy() { return MotorSteps.busy(); }
+    @Override public String lensBusy() { return NetworkSteps.busy(app); }
 
     @Override public Result lensStep(String motor, String dir, int steps) {
         return ZOOM.equals(motor) ? GmpfZoom.step(app, dir, steps) : MotorSteps.step(app, motor, dir, steps);
     }
+
+    @Override public CornerMoves corners() { return GmpfCorners.steps(app); }
 
     // ================================================================== the stored positions of the lens
 

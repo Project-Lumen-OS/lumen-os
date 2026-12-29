@@ -2,6 +2,7 @@
 package org.lumen.setup;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.ContentProvider;
@@ -10,9 +11,12 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
+import android.view.View;
+import android.widget.TextView;
 
 import java.io.File;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
 
 import org.junit.Before;
@@ -72,6 +76,30 @@ public final class UnitWatchTest {
         SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
         until(() -> Boolean.TRUE.equals(a.unit.bridgeOk));
         assertThat(new PictureStep(a).available()).isFalse();
+    }
+
+    private static View tile(View page, String name) {
+        ArrayList<View> found = new ArrayList<>();
+        page.findViewsWithText(found, name, View.FIND_VIEWS_WITH_TEXT);
+        found.removeIf(v -> !name.contentEquals(((TextView) v).getText()));
+        assertWithMessage(name).that(found).hasSize(1);
+        return (View) found.get(0).getParent();
+    }
+
+    /** A projector that adjusts its focus and no corners: the two tiles of the keystone could only answer that it cannot be done. */
+    @Test
+    public void aProjectorWithoutAKeystoneHasNoTilesForIt() {
+        PictureStep step = new PictureStep(Robolectric.buildActivity(SetupActivity.class).setup().get());
+        View page = step.createContent(), auto = tile(page, "Auto keystone"), manual = tile(page, "Manual keystone"), focus = tile(page, "Manual focus");
+        for (Boolean keystone : new Boolean[] {null, false, true}) {
+            Bundle said = new Bundle();
+            said.putString("what", "hal");
+            said.putBoolean("ready", true);
+            if (keystone != null) said.putBoolean("keystone", keystone);
+            step.onBridgeEvent(said);
+            for (View tile : new View[] {auto, manual}) assertWithMessage("told " + keystone).that(tile.getVisibility()).isEqualTo(Boolean.FALSE.equals(keystone) ? View.GONE : View.VISIBLE);
+            assertThat(focus.getVisibility()).isEqualTo(View.VISIBLE);
+        }
     }
 
     /** The remote of another maker is paired with other keys, and nobody finds that out from the ones that are not told. */

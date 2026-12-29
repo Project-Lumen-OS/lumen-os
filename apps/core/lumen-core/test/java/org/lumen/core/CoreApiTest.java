@@ -94,7 +94,7 @@ public final class CoreApiTest {
 
     @Test void theLevelAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(15);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(17);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()
@@ -109,7 +109,7 @@ public final class CoreApiTest {
         assertThat(names).containsExactly("control", "events", "light", "rows", "session", "settings").inOrder();
         assertThat(verbs.get(names.indexOf("control"))).isEqualTo("key|volume|volume_set|awake|standby|picture_off"
                 + "|picture_off_set|inputs|input|input_set|autofocus|notice|lens_memory|lens_busy|lens_motors|lens_step"
-                + "|lens_recall");
+                + "|lens_recall|corners|corner_step");
         assertThat(verbs.get(names.indexOf("light"))).isEqualTo("info|user|dim|back|off|on|state");
         assertThat(limits.get(names.indexOf("light")))
                 .isEqualTo("ceiling=user;floor=0;full=1000;lease_ms=1500;off_ms=40;write_ms=80");

@@ -37,6 +37,7 @@ final class ShowcaseView extends FrameLayout {
     private final FrameLayout grid;
     private final PassportView passport;
     private final PassportView.Extras extras;
+    private final TextView source;
     private final TextView device;
     private final TextView note;
     private final List<View> tabViews = new ArrayList<>();
@@ -68,7 +69,12 @@ final class ShowcaseView extends FrameLayout {
         app.setText(R.string.store_title);
         app.setSingleLine(true);
         header.addView(app, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HEADER_GAP));
-        header.addView(Widgets.fill(c));
+        source = StoreStyle.text(c, StoreStyle.DEVICE, p.text2);
+        source.setMaxLines(2);
+        source.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams rest = Widgets.after(c, 0, Widgets.WRAP, StoreStyle.HEADER_GAP);
+        rest.weight = 1f;
+        header.addView(source, rest);
         device = StoreStyle.text(c, StoreStyle.DEVICE, p.text2);
         device.setSingleLine(true);
         device.setEllipsize(TextUtils.TruncateAt.END);
@@ -118,6 +124,9 @@ final class ShowcaseView extends FrameLayout {
         else if (name.isEmpty()) device.setText(getContext().getString(R.string.store_os_only, os));
         else device.setText(getContext().getString(R.string.store_device, name, os));
     }
+
+    /** Where the list comes from when it is not the server, beside the name of the Store: "" for nothing to say. */
+    void source(CharSequence text) { source.setText(text); }
 
     /**
      * Shows {@code s}: the tab the user was on (or the first), the card that had the focus (by package) or the first;

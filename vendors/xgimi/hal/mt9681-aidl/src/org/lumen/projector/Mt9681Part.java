@@ -13,6 +13,7 @@ import org.lumen.projector.picture.NarrowLight;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * An optional part of this app: what some projectors of the family have and others do not. Its classes, texts, vendor calls and manifest entries
@@ -37,8 +38,11 @@ public interface Mt9681Part {
     /** The closes that a dead process of this part can still owe to the vendor (GeometryOwed). */
     default List<OwedCalls.Close> owed() { return Collections.emptyList(); }
 
-    /** Steps of a lens motor without its screen (ProjectorFeatures.LensSteps), null for a motor of another part. The caller's thread. */
-    default ProjectorFeatures.Result lensStep(String motor, String dir, int steps) { return null; }
+    /** Steps of a lens motor without its screen (ProjectorFeatures.LensSteps), null for a motor of another part. The caller's thread; {@code may} is asked before each step (NetworkSteps). */
+    default ProjectorFeatures.Result lensStep(String motor, String dir, int steps, BooleanSupplier may) { return null; }
+
+    /** The four corners without their screen, null for any other part. */
+    default ProjectorFeatures.CornerMoves corners(Context app) { return null; }
 
     /** The stored lens positions, null for any other part. */
     default ProjectorFeatures.LensPositions lens(Context app) { return null; }

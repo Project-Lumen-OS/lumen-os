@@ -71,7 +71,7 @@ public interface ShiftIo {
     /** An arrow went down, or is still held. */
     Place press(Way way, boolean repeat) throws Exception;
 
-    /** One small step of a lens ({@link Kind#LENS}). */
+    /** One small step of a lens ({@link Kind#LENS}) that counts them: {@link Place#rests} is there when it went out, {@link Place#NEVER} says that nothing was sent. */
     default Place fine(Way way) throws Exception { return press(way, false); }
 
     /** The arrow is up; null = whatever a key holds has to stop, as no key up comes any more. */

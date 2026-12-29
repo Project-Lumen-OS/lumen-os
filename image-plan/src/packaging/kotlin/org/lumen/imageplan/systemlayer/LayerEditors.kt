@@ -148,8 +148,8 @@ internal object LayerEditors {
         LayerEditor("input-word", 1..1, value = true, asks = true, run = LayerEditorsHb::word),
         LayerEditor("contexts", value = true, asks = true, files = ::listed, run = LayerEditorsHb::contexts),
         LayerEditor("resume-key", value = true, files = { listOf(LayerFile("${it.path}/${LayerEditResume.LAYOUT}")) }, run = LayerEditorsPlay6::resume),
-        LayerEditor("keystone", asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.KEYSTONE.path, base = true)) }) { LayerEditorsPlay6.patched(LayerEditMarks.Patch.KEYSTONE, it) },
-        LayerEditor("services", value = true, asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.SERVICES.path, base = true)) }) { LayerEditorsPlay6.patched(LayerEditMarks.Patch.SERVICES, it) },
+        LayerEditor("keystone", asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.KEYSTONE.path, base = true)) }) { LayerEditorsArm.patched(LayerEditMarks.Patch.KEYSTONE, it) },
+        LayerEditor("services", value = true, asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.SERVICES.path, base = true)) }) { LayerEditorsArm.patched(LayerEditMarks.Patch.SERVICES, it) },
         LayerEditor(LayerEditorsPlay6.COMPILED, 1..1, value = true, placed = true, many = true, files = ::listed, run = LayerEditorsPlay6::compiled),
         LayerEditor("boot-files", value = true, asks = true, run = LayerEditorsPlay6::bootFiles),
         // New editors go here, one line for each.

@@ -37,6 +37,9 @@ import org.lumen.hdmiports.HdmiPorts;
  * or a power off that Android announces. What is owed after all that (a crash, a pulled plug) goes back when this input is on
  * the window again (EdidFlip). The port on screen comes from {@link InputWindow}. A projector whose signal status or EDID
  * calls nobody has checked does not install this class.
+ *
+ * <p>The same reads tell the HDMI app that nothing comes from the source ({@link #signal}): it shows its card "No signal" in place of a
+ * black picture, as the stock player does.
  */
 public final class HdmiRelink {
     private static final String TAG = "LumenRelink";
@@ -50,11 +53,16 @@ public final class HdmiRelink {
     private static volatile Context sApp;
     private static volatile RelinkHost sHost;
     private static Handler sMain, sWork;
+    /** The word to the HDMI app has a thread of its own: the other one may wait for HDMI-CEC while the picture comes back. */
+    private static Handler sTell;
     // main thread state
     private static int sPort;
     private static int sGen;
     private static long sNoPictureSince;
     private static long sSourceOnSince;
+    private static long sNoSignalSince;
+    /** The last word to the HDMI app in this session was not "no signal". */
+    private static boolean sToldSignal;
     private static int sSessionRelinks;
     private static int sBootRelinks;
     private static int sLastStatus = Integer.MIN_VALUE;
@@ -77,6 +85,9 @@ public final class HdmiRelink {
         HandlerThread t = new HandlerThread("lumen-relink");
         t.start();
         sWork = new Handler(t.getLooper());
+        HandlerThread tell = new HandlerThread("lumen-hdmi-signal");
+        tell.start();
+        sTell = new Handler(tell.getLooper());
         sApp = ctx.getApplicationContext();
         host.onConnect(v -> EDID.restore(v, "HAL connect"));
         InputWindow.get().addListener(new InputWindow.Listener() {
@@ -127,6 +138,7 @@ public final class HdmiRelink {
             sKnown = s;
             sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, s, SystemClock.uptimeMillis());
             if (sNoPictureSince == 0) sSourceOnSince = 0;       // a stable report: no read follows that would stop the clocks
+            signal(s, false);
         });
     }
 
@@ -148,6 +160,8 @@ public final class HdmiRelink {
         sPort = port;
         sNoPictureSince = 0;
         sSourceOnSince = 0;
+        sNoSignalSince = SystemClock.uptimeMillis();            // nothing has come from this input yet
+        sToldSignal = false;
         sSessionRelinks = 0;
         sLastStatus = Integer.MIN_VALUE;
         sKnown = HdmiLink.UNKNOWN;
@@ -178,6 +192,7 @@ public final class HdmiRelink {
             sNoPictureSince = 0;
             sSourceOnSince = 0;
             sKnown = HdmiLink.UNKNOWN;
+            signal(HdmiLink.UNKNOWN, true);
             return;
         }
         // still owed: the vendor did not take it, or its switch to this input came later than the news of it
@@ -199,6 +214,7 @@ public final class HdmiRelink {
             sLastStatus = status;
         }
         sKnown = status;
+        signal(status, true);
         sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, status, now);
         if (sNoPictureSince == 0) {
             sSourceOnSince = 0;
@@ -212,6 +228,24 @@ public final class HdmiRelink {
             final boolean on = sourceOn(app, port);
             sMain.post(() -> onSource(app, port, gen, on));
         });
+    }
+
+    /**
+     * The HDMI app hears whether anything comes from the source. "No signal" may not cover a picture, so it is said only after a
+     * {@code read} of the vendor, never after an event alone, and when nothing has come for {@value HdmiLink#NO_SIGNAL_MS} ms. The vendor's status is that
+     * of the source on the window: while that is not this input (the vendor has refused the switch, or its service has just started again), it says
+     * nothing about it, and the time begins anew. The HDMI app believes the word for a few seconds only: it is said again at every read. Every
+     * other status takes it back at once.
+     */
+    private static void signal(int status, boolean read) {
+        long now = SystemClock.uptimeMillis();
+        final int port = sPort;
+        sNoSignalSince = InputWindow.get().port() == port ? HdmiLink.noSignalSince(sNoSignalSince, status, now) : 0;
+        final boolean none = HdmiLink.noSignal(sNoSignalSince, now);
+        if (none ? !read : sToldSignal) return;
+        sToldSignal = !none;
+        final Context app = sApp;
+        sTell.post(() -> HdmiPorts.tellSignal(app, port, none));
     }
 
     private static void onSource(Context app, int port, int gen, boolean on) {

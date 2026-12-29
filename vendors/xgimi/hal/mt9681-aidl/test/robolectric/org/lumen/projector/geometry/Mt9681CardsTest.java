@@ -22,6 +22,7 @@ import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.parts.corners.Mt9681Corners;
 import org.lumen.projector.parts.rotation.Mt9681RotateIo;
@@ -140,6 +141,36 @@ public final class Mt9681CardsTest implements InvocationHandler {
                 "keystoneApply[6, 0, 3839, 0, 3839, 2159, 0, 2159]", "keystoneGet", "keystoneGet").inOrder();
         s.close(() -> { });
         assertThat(sent()).containsExactly("keystoneGet", "kstPrepare[false, 0]", "moveAkTriggerSet[true]", "pushPullScreenState[0]").inOrder();
+    }
+
+    /** The network API: the session of the stock around one move, by pixels. */
+    @Test public void aStepOfTheNetworkApiIsOneSessionOfTheCorners() {
+        CornersIo io = new Mt9681Corners(vendor(GeometryHal.class));
+        List<CardVendor.Job<CornersIo>> queue = new ArrayList<>();
+        CardVendor<CornersIo> thread = new CardVendor<CornersIo>() {
+            @Override public boolean ready() { return true; }
+
+            @Override public boolean run(Job<CornersIo> job) {
+                queue.add(job);
+                if (queue.size() > 1) return true;                                // a job asks for the next one
+                for (; !queue.isEmpty(); queue.remove(0)) {
+                    try {
+                        queue.get(0).run(io);
+                    } catch (Exception e) {
+                        throw new AssertionError(e);
+                    }
+                }
+                return true;
+            }
+        };
+        CornerSteps steps = new CornerSteps(() -> thread, id -> "rule", () -> false, () -> 1, ms -> { }, line -> { });
+        assertThat(steps.cornerStep("top_right", "left", 4).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent()).containsExactly("gameOption", "pushPullScreenState[1]", "moveAk", "moveAkTriggerSet[false]", "keystoneGet", "kstPrepare[true, 0]",
+                "keystoneCheck[0, 0, 3835, 0, 3839, 2159, 0, 2159]", "keystoneApply[0, 0, 3835, 0, 3839, 2159, 0, 2159]", "keystoneGet", "keystoneGet", "keystoneGet",
+                "keystoneGet", "kstPrepare[false, 0]", "moveAkTriggerSet[true]", "pushPullScreenState[0]").inOrder();
+        assertThat(steps.corners().x).isEqualTo(new int[] {0, 3835, 3839, 0});
+        assertThat(grid.x[80]).isEqualTo(7);
+        assertThat(GeometryOwner.busy()).isFalse();
     }
 
     /** The vendor's grid has 81 points: those that are no corners go back as they came. */
