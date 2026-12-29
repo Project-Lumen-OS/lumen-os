@@ -11,24 +11,24 @@ import android.os.HandlerThread;
 import android.util.Log;
 
 import org.lumen.miracast.core.AudioPayload;
+import org.lumen.miracast.core.SoundQueue;
 
 import java.nio.ByteBuffer;
 
 /**
  * Sound of the mirrored screen: LPCM straight into an AudioTrack, AAC through MediaCodec first.
- * Everything runs on one audio thread. The AudioTrack is kept short (about 100 ms buffer) and a
- * chunk is dropped when more than {@link #MAX_QUEUED_MS} are already waiting, so audio never drifts
- * far behind the picture on a slow link.
+ * Everything runs on one audio thread. How much sound waits before the first of it is heard, and how much
+ * at most, says {@link SoundQueue}: a chunk over that is dropped, so audio never drifts far behind the
+ * picture on a slow link.
  */
 final class AudioRenderer {
     private static final String TAG = "LumenMiracast";
-    static final int MAX_QUEUED_MS = 250;
 
     private final HandlerThread thread = new HandlerThread("miracast-audio");
     private final Handler h;
     private AudioTrack track;
     private int trackRate, trackChannels;
-    private long framesWritten;
+    private long framesWritten, maxQueued;
     private MediaCodec aac;
     private int aacRate, aacChannels;
     private final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
@@ -78,7 +78,7 @@ final class AudioRenderer {
         if (!ensureTrack(rate, channels)) return;
         int frameBytes = 2 * channels;
         long queued = framesWritten - (track.getPlaybackHeadPosition() & 0xffffffffL);
-        if (queued * 1000 / rate > MAX_QUEUED_MS) {
+        if (queued > maxQueued) {
             dropped += len / frameBytes;
             return;
         }
@@ -109,16 +109,30 @@ final class AudioRenderer {
                     .setBufferSizeInBytes(size)
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build();
+            int buffer = track.getBufferSizeInFrames();
+            int start = startsAfter(track, rate, buffer);
+            maxQueued = SoundQueue.most(rate, start);
             track.play();
             trackRate = rate;
             trackChannels = channels;
             framesWritten = 0;
-            Log.i(TAG, "audio track " + rate + " Hz " + channels + " ch, buffer " + size);
+            Log.i(TAG, "audio track " + rate + " Hz " + channels + " ch, buffer " + buffer + " frames, starts with " + start);
             return true;
         } catch (Exception e) {
             Log.e(TAG, "audio track failed", e);
+            if (track != null) track.release();
             track = null;
             return false;
+        }
+    }
+
+    /** The frames after which the speaker starts. Where Android refuses the threshold it throws, and still waits for a full buffer. */
+    private static int startsAfter(AudioTrack track, int rate, int buffer) {
+        try {
+            return track.setStartThresholdInFrames(SoundQueue.start(rate, buffer));
+        } catch (IllegalStateException e) {
+            Log.w(TAG, "start threshold refused, the speaker waits for a full buffer: " + e);
+            return buffer;
         }
     }
 

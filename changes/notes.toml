@@ -1838,6 +1838,23 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "mirroring-sound"
+day = "2026-12-29"
+for = "all"
+from = "mirroring-sound-1229.md"
+en = "Screen mirroring (Miracast): the sound of the phone is heard on projectors where only the picture came, such as the Z9X HB. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Повтор экрана (Miracast): звук телефона теперь слышен и на проекторах, где была только картинка, например на Z9X HB. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["Sound in screen mirroring.", "Звук при повторе экрана."]
+
+[[note]]
+id = "home-stremio"
+day = "2026-12-29"
+for = "all"
+from = "home-stremio-1229.md"
+en = "Lumen Home opens popular films in Stremio too, if you have it. The button has not been tried on a projector yet, so please write how it went."
+ru = "Lumen Home открывает популярные фильмы и в Stremio, если он у вас стоит. Кнопку на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"

@@ -1,0 +1,1 @@
+- Lumen Home on every projector: Stremio counts as an app that plays films. With Stremio as the only one the popular films are there too, and the button of a film opens it in the search of Stremio. The address was tried by a user on a Z9X HB, the button in Lumen Home itself is checked by tests, not yet on a projector.

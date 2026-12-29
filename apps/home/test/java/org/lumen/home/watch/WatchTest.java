@@ -50,8 +50,11 @@ public final class WatchTest {
         assertWithMessage("Lampa leads the catalogue apps").that(firstCatalog == lampa).isTrue();
         for (WatchApps.Row r : t.rows()) {
             if (r.kind == WatchApps.Kind.PLATFORM) assertWithMessage("platform without provider ids: " + r).that(r.tmdb.isEmpty()).isTrue();
-            if (r.open == WatchApps.Open.URL) assertWithMessage("url row: " + r).that(r.url.contains("{q}") && r.url.startsWith("https://")).isTrue();
+            if (r.open == WatchApps.Open.URL) assertWithMessage("url row: " + r).that(r.url).matches("(https://[^/]|stremio:///).*\\{q\\}.*");
         }
+        WatchApps.Row stremio = t.of("com.stremio.one");
+        assertWithMessage("Stremio has no search for Android, but an address for its own")
+                .that(stremio.kind == WatchApps.Kind.CATALOG && stremio.open == WatchApps.Open.URL).isTrue();
         assertWithMessage("SmartTube forks in one row").that(t.of("org.smarttube.beta") == t.of("com.liskovsoft.smarttubetv.beta")).isTrue();
         boolean threw = false;
         try {
