@@ -5,6 +5,7 @@ plugins { id("lumen.shell-test") }
 dependencies {
     testImplementation(project(":models")) // which image gets which files (ImagesTest)
     testImplementation(project(":live-installer", "written")) // what the installer of Lumen OS Live writes (InstalledFilesTest)
+    testImplementation(project(":lumen-areas", "written")) // what an update of a projector with one half writes (OneHalfTest)
 }
 
 scripts.reads("release/ota/image", "devices", "vendors", "image-plan/layer/plans")

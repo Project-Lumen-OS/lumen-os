@@ -1,10 +1,10 @@
 # The pieces of the image for updates, for the first start and for the files of the manufacturer
 
 The recipes of the images place these files as they are (`image-plan/layer/parts/update_client.tsv` and the recipe of the
-line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for the two exceptions that the head of
+line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for the three exceptions that the head of
 `lumen_ota.sh` names.
 
-## 1. Every projector with two system halves
+## 1. Every projector that takes updates
 
 | Source (`release/ota/image/`) | Image path | Why |
 |---|---|---|
@@ -13,6 +13,7 @@ line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for
 | the model's `ota_gate.conf` | `system/etc/lumen/ota_gate.conf` | what differs between the models: the way to the boot HAL, the services that must run, the limits, the last step |
 | `lumen_escape.rc`, `lumen_escape.sh` | `system/etc/init/lumen_escape.rc`, `system/etc/lumen/lumen_escape.sh` | the watch over a start that never completes |
 | `lumen_update_verifier.rc` | `system/etc/init/update_verifier.rc` | **replaces** the base member (same service name; stock behaviour on normal boots) |
+| `lumen_areas.rc` | `system/etc/init/lumen_areas.rc` | only a projector with one half: the count of the starts at init, and the root side of an update |
 | `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | POST_NOTIFICATIONS pre-grant |
 
 The Z9X alone has the boot rescue before the gate: `lumen_rescue.rc` and `lumen_rescue.sh` (three failed starts in a row,
@@ -26,6 +27,10 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
 3. No proven way back: `last=` of `ota_gate.conf`. `fastbootd` on the HB. `restart` on the others: at most three restarts in a
    row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
 4. Lumen OS Live: a restart, which is the stock system.
+
+**One half** (`hal=areas`, the Play 6). There is no slot and no boot HAL, and the boot loader counts nothing. Two areas stand in for the halves, and the partition table of super for
+the HAL: which one starts is what its first table names, and the second table keeps the one before ([lumen-areas](../../../apps/core/lumen-areas/README.md)). So `lumen_ota.sh early` counts the starts of a new
+version at `init`, in one sector of misc, and puts the one before back at the 4th. The state files of the gate lie in `/data/misc/lumen_ota`, because such a system has no `/metadata`.
 
 `ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the
 halves in misc, and the boot rescue (`test/kotlin/org/lumen/ota/start`).
