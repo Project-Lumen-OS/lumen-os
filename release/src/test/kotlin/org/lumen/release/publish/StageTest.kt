@@ -17,12 +17,14 @@ class StageTest {
     private val calls = mutableListOf<String>()
     private val said = mutableListOf<String>()
     private var stands = mapOf<String, Queue.Stand>()
+    /** What becomes of a model behind its dry run. */
+    private var later = mapOf<String, Queue.Stand>()
 
     /** A queue that says what it was asked. */
     private inner class Asked : Line {
         override fun walk(models: List<String>, order: Queue.Order): Map<String, Queue.Stand> {
             calls += "walk $models ${dir.relativize(order.images!!)} publish=${order.publish} until=${order.until.word}"
-            return models.associateWith { stands[it] ?: Queue.Stand(null, null) }
+            return models.associateWith { stands[it] ?: later[it]?.takeIf { order.until > Step.DRY } ?: Queue.Stand(null, null) }
         }
         override fun go(model: String, commit: String, tag: String?) { calls += "go $model $commit" }
     }
@@ -36,7 +38,7 @@ class StageTest {
         assertThat(run(Stage.TAKE).lines).isEqualTo(done)
         assertThat(calls).containsExactly("walk [g0111, g0109] images publish=false until=dry") // nothing goes out
         assertThat(run(Stage.RELEASE).done).isTrue()
-        assertThat(calls).containsExactly("go g0111 c0", "go g0109 c0", "walk [g0111, g0109] images publish=true until=release").inOrder()
+        assertThat(calls).containsExactly("walk [g0111, g0109] images publish=true until=dry", "go g0111 c0", "go g0109 c0", "walk [g0111, g0109] images publish=true until=release").inOrder()
         assertThat(Files.isDirectory(dir.resolve("images"))).isTrue()
         run(Stage.OTA)
         assertThat(calls).containsExactly("walk [g0111, g0109] images publish=true until=clean")
@@ -61,15 +63,34 @@ class StageTest {
         assertThat(Files.isDirectory(dir.resolve("images"))).isTrue()
     }
 
-    @Test fun `the work of an old release goes, and nothing else does`() {
-        val now = java.time.Instant.parse("2026-12-26T12:00:00Z")
-        val (old, young) = listOf("9001.${"a".repeat(40)}", "9002.${"b".repeat(40)}")
-        for ((name, days) in listOf(old to 31L, young to 29L, "catalogue" to 99L)) dir.resolve(name).let { folder ->
-            Files.createDirectories(folder.resolve("images/g0111"))
-            Files.setLastModifiedTime(Files.writeString(folder.resolve("models.tsv"), "g0111\t1.0.10-beta5\n"), java.nio.file.attribute.FileTime.from(now.minusSeconds(days * 86_400)))
+    /** A family was pressed, and one model of it alone as well. Whichever of them comes second goes on with the models that are left, through all of its stages. */
+    @Test fun `a version that another press has published drops out alone`() {
+        val out = "g0111 1.0.10-beta5: another press has published this version first, and it stays as it is"
+        fun gone(step: Step) = mapOf("g0111" to Queue.Stand(step, Overtaken("x50-1.0.10-beta5/a is out with other bytes")))
+        // Between the dry run and the publication, or before both.
+        for (begin in listOf<() -> Unit>({ later = gone(Step.RELEASE); stands = emptyMap() }, { stands = gone(Step.DRY); later = emptyMap() })) {
+            Files.createDirectories(dir.resolve("images"))
+            begin()
+            for (stage in listOf(Stage.RELEASE, Stage.OTA)) run(stage).let { report ->
+                assertThat(report.lines).containsExactly(out, "g0109 1.0.10-beta2: done").inOrder()
+                assertThat(report.done to report.waits).isEqualTo(true to false)
+            }
+            assertThat(Files.exists(dir.resolve("images"))).isFalse()
         }
-        assertThat(Stages.tidy(dir, now)).containsExactly(old)
-        assertThat(listOf(old, young, "catalogue").map { Files.exists(dir.resolve(it)) }).containsExactly(false, true, true).inOrder()
+        assertThat(run(Stage.TAKE).lines).containsExactly(out, "g0109 1.0.10-beta2: done").inOrder()
+        run(Stage.RELEASE)
+        assertThat(calls).doesNotContain("go g0111 c0") // it has had no dry run
+        // If nothing is left the press ends red.
+        stands = stands + ("g0109" to Queue.Stand(Step.DRY, Overtaken("out")))
+        for (stage in listOf(Stage.TAKE, Stage.RELEASE, Stage.OTA)) run(stage).let { assertThat(it.done || it.waits).isFalse() }
+    }
+
+    @Test fun `whatever else is wrong is heard before the first change`() {
+        stands = mapOf("g0109" to Queue.Stand(Step.DRY, Refused("all is lost")))
+        val report = run(Stage.RELEASE)
+        assertThat(report.done).isFalse()
+        assertThat(report.lines.last()).isEqualTo("g0109 1.0.10-beta2: stopped at dry, the reason is in the log")
+        assertThat(calls).containsExactly("walk [g0111, g0109] images publish=true until=dry")
     }
 
     @Test fun `an image that the table does not give out`() {

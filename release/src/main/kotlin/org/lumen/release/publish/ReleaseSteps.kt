@@ -192,7 +192,7 @@ internal class Release(private val root: Path, private val given: Given, private
         try {
             val token = if (stage == Stage.TAKE) null else env["LUMEN_PUBLISH_TOKEN_FILE"]?.let(Path::of)?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it).trim() } ?: throw Refused("this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
             val place = root.resolve(releases)
-            if (stage == Stage.TAKE) Stages.tidy(place).forEach { say("the work of $it was old and is gone") }
+
             if (stage == Stage.LIVE_CATALOGUE) {
                 val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
                 lines += "the lists of Lumen OS Live are ${if (changed) "out" else "right already"}"

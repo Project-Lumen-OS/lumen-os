@@ -68,6 +68,8 @@ interface Work {
     fun sums(facts: ReleaseFacts, kit: Path)
     fun verify(facts: ReleaseFacts, kit: Path, say: (String) -> Unit)
     fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit): Publication
+    /** Asks whether the stable channel of the model is open. */
+    fun open(facts: ReleaseFacts, say: (String) -> Unit)
     fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit)
 }
 
@@ -208,6 +210,7 @@ private class Lane(private val row: NextRelease, val facts: ReleaseFacts, privat
         fun note(line: String) { Files.writeString(log, "$line\n", CREATE, APPEND) }
         return try { action(::note) } catch (waits: Waits) { throw waits } catch (stopped: Exception) {
             note("STOPPED ${stopped.message ?: stopped}")
+            if (stopped is Overtaken) throw stopped
             throw Refused("${stopped.message ?: stopped} ($log)")
         }
     }
@@ -227,7 +230,11 @@ private class Lane(private val row: NextRelease, val facts: ReleaseFacts, privat
             }
             Step.SUMS -> work.sums(facts, kit)
             Step.VERIFY -> work.verify(facts, kit, say)
-            Step.DRY -> work.publication(facts, kit, say).rehearse()
+            Step.DRY -> {
+                // The version is offered on the beta channel first, so whether it may become the stable is no question for the end.
+                if (Step.STABLE in steps) work.open(facts, say)
+                work.publication(facts, kit, say).rehearse()
+            }
             Step.GO -> demandGo()
             Step.RELEASE -> { mayPublish(); work.publication(facts, kit, say).release() }
             Step.CHANNEL -> { mayPublish(); work.publication(facts, kit, say).channel() }

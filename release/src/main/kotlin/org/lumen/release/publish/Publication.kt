@@ -9,6 +9,9 @@ import org.lumen.release.hex
 import org.lumen.release.need
 import org.lumen.release.sha256
 
+/** This version is out already, from another press of the button for the same model. Nothing is wrong with it, and nothing of this one goes out any more. */
+class Overtaken(message: String) : Refused(message)
+
 /**
  * One release out of its [kit]: the files of [ReleaseFacts.assets], the deltas beside them, `notes.md`, `BUILD_INFO.txt` and, for a model with updates, `channel/`.
  *
@@ -18,7 +21,7 @@ import org.lumen.release.sha256
  * [verified] is the [Verification] of a folder with the files and one with the files of the channels.
  *
  * **What is out stays what it is.** Somebody may have it, and a channel names its digest. An update package has the time of its making inside, so when the button was pressed twice for one version the
- * two runs have other bytes. The first one wins, and the second one is refused before it changes anything.
+ * two runs have other bytes. The first one wins, and the second one is refused before it changes anything ([Overtaken]). The other models of that press go on, see [Stages].
  *
  * A stable channel is not touched here, see [Stable], and neither is the release that is marked Latest: nothing new reads that mark.
  */
@@ -35,16 +38,15 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
     private fun files(): List<Pair<String, Path>> = listOf(RECORD to Files.writeString(kit.resolve("BUILD_INFO.public.txt"), SourceGate.open(kit))) + assets.map { it to kit.resolve(it) }
 
     /** Whether [out] has [file] as [name]. A file that did not come whole is none, and a whole one with other bytes is refused. */
-    private fun has(out: HubRelease?, name: String, file: Path): Boolean {
+    private fun has(out: HubRelease?, name: String, file: Path, why: (String) -> Refused = ::Refused): Boolean {
         val there = out?.file(name)?.takeIf { it.whole } ?: return false
-        need(there.size == Files.size(file) && (there.sha256 == null || there.sha256 == sha256(file).hex())) { "${facts.tag}/$name is out with other bytes, and what is out is never replaced. Another run has published this version first" }
+        if (there.size != Files.size(file) || there.sha256 != null && there.sha256 != sha256(file).hex()) throw why("${facts.tag}/$name is out with other bytes, and what is out is never replaced. Another run has published this version first")
         return true
     }
 
     /** Everything that can be asked without a change. */
     fun rehearse() {
-        val seen = look()
-        for ((name, file) in files()) has(seen.out, name, file)
+        look()
         say("ok   the kit of ${facts.tag} may go out, nothing was changed")
     }
 
@@ -54,7 +56,6 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
         need(hub.mayWrite) { "GH_TOKEN is not set" }
         need(Files.isRegularFile(notes)) { "the kit has no notes.md" }
         val files = files()
-        for ((name, file) in files) has(seen.out, name, file)
         if (seen.out == null) hub.create(facts.tag, seen.commit, facts.title, Files.readString(notes))
         sameCommit(seen.commit)
         for ((name, file) in files) upload(name, file)
@@ -65,7 +66,7 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
 
     fun channel() {
         need(updates != null) { "${facts.tag} has no update channel" }
-        val seen = look()
+        val seen = look(begun = true)
         need(hub.mayWrite) { "GH_TOKEN is not set" }
         need(seen.out != null) { "${facts.tag} is not out yet, and its files come before its channels" }
         sameCommit(seen.commit)
@@ -80,11 +81,17 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
         say("ok   the channels of ${facts.model.id} offer ${facts.version}")
     }
 
-    /** The questions, in the order in which they cost more. Each of them comes before any change. */
-    private fun look(): Seen {
+    /** The questions, in the order in which they cost more. Each of them comes before any change. With [begun] the files of this run are out, and a strange one among them is a fault. */
+    private fun look(begun: Boolean = false): Seen {
         for (name in assets) need(Files.isRegularFile(kit.resolve(name))) { "the kit has no $name" }
         val commit = SourceGate.commit(kit, hub)
         say("ok   the image names the public commit $commit")
+        val out = hub.release(facts.tag)
+        need(out == null || !out.draft) { "${facts.tag} is out already, as a draft" }
+        if (out != null && !out.beta) throw Overtaken("${facts.tag} is out already, as a normal release")
+        // Before the channels, which may offer the files of that other run by now.
+        if (!begun) for ((name, file) in files()) has(out, name, file, ::Overtaken)
+        say("ok   ${facts.tag} ${if (out == null) "has no release yet" else "is a pre-release already"}")
         verified(kit, kit.resolve("channel"))
         val latest = hub.latest().tag
         say("ok   $latest is the one marked Latest, and stays it")
@@ -97,9 +104,6 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
             guard.judge(live).forEach { say("ok   $it") }
             keep(live)
         }
-        val out = hub.release(facts.tag)
-        need(out == null || out.beta && !out.draft) { "${facts.tag} is out already, as ${if (out!!.draft) "a draft" else "a normal release"}" }
-        say("ok   ${facts.tag} ${if (out == null) "has no release yet" else "is a pre-release already"}")
         return Seen(commit, out, latest, guard, live)
     }
 

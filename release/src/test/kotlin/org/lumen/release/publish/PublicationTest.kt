@@ -92,7 +92,11 @@ class PublicationTest {
         val whole = Files.readString(kit.resolve(facts.image))
         for (bytes in listOf(whole.reversed(), "$whole and more")) {
             scene.write("kit/${facts.image}", bytes)
-            for (half in listOf(publication()::rehearse, publication()::release)) refused("${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced") { half() }
+            for (half in listOf(publication()::rehearse, publication()::release)) {
+                refused("${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced") { half() }
+                // Its channels offer the files of the first run by now, and that is not the reason which is given: the other models of this press go on without this one.
+                assertThrows<Overtaken> { half() }
+            }
         }
         // Not even the files that the first run has not brought up are taken from the second one.
         played.of(facts.tag).files -= "BUILD_INFO.txt"
@@ -114,7 +118,8 @@ class PublicationTest {
     /** Two runs at the same moment: the other one has brought a file up between the questions and the upload. */
     @Test fun `a file that comes meanwhile stays`() {
         played.meanwhile = { if (it == "upload ${facts.tag}/BUILD_INFO.txt") played.of(facts.tag).files[facts.image] = "of another run".encodeToByteArray() }
-        assertThat(assertThrows<Refused> { publication().release() }).hasMessageThat().contains("${facts.image} is out with other bytes")
+        // Half of the files are ours by now, so it is a fault, and nobody goes on without a word.
+        assertThat(assertThrows<Refused> { publication().release() }.let { it is Overtaken to it.message }).isEqualTo(false to "${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced. Another run has published this version first")
         assertThat(played.text(facts.tag, facts.image)).isEqualTo("of another run")
     }
 
@@ -135,6 +140,7 @@ class PublicationTest {
         played.of("x50").files -= "update-x50-beta.json"
         val out = played.release(facts.tag, beta = false)
         refused("is out already, as a normal release") { publication().release() }
+        assertThrows<Overtaken> { publication().rehearse() } // another press of a stable
         out.beta = true
         played.tags[facts.tag] = "f".repeat(40)
         refused("is on ${"f".repeat(40)} and not on ${Neutral.COMMIT}") { publication().release() }

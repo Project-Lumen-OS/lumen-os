@@ -36,7 +36,7 @@ class RunReportTest {
         assertThat(publish).startsWith("## Not released\n")
         assertThat(publish).contains("`Re-run failed jobs` goes on with the publication")
         assertThat(publish).doesNotContain("approv") // the press was for all of it
-        assertThat(publish).contains("with `9001.abc` in the field `images`")
+        assertThat(publish).contains("with `9001.abc` in the field `images`, and the other fields as they are in the title")
         assertThat(publish).doesNotContain("releases/tag") // nobody looks for what is not there
         assertThat(files()).containsExactly("summary.md") // and nobody announces it
         assertThat(report("ask=success,build=failure,publish=skipped,offers=skipped", models = emptyList(), word = null)).contains("Nothing went out.")
