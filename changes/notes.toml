@@ -1827,6 +1827,14 @@ ru = "Повтор экрана (Miracast): звук телефона тепер
 short = ["Sound in screen mirroring.", "Звук при повторе экрана."]
 
 [[note]]
+id = "home-stremio"
+day = "2026-12-29"
+for = "all"
+from = "home-stremio-1229.md"
+en = "Lumen Home opens popular films in Stremio too, if you have it."
+ru = "Lumen Home открывает популярные фильмы и в Stremio, если он у вас стоит."
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"
