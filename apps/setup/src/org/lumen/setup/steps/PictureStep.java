@@ -58,7 +58,7 @@ public class PictureStep extends Step {
     public String id() { return ID; }
 
     @Override
-    public boolean available() { return !Boolean.FALSE.equals(host.unit.bridgeOk); }
+    public boolean available() { return !Boolean.FALSE.equals(host.unit.bridgeOk) && host.unit.placesPicture; }
 
     @Override
     public int layout() { return FULL; }
