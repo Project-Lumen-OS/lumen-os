@@ -9,6 +9,7 @@ import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.approval.NotApproved
+import org.lumen.imageplan.approval.Pressed
 import org.lumen.imageplan.approval.PublicRun
 import org.lumen.imageplan.readJson
 
@@ -25,11 +26,14 @@ internal class Approval(private val env: Map<String, String>, private val people
     private fun answer(name: String): JsonElement = place.resolve(name).let { file -> try { readJson(Files.readAllBytes(file)) } catch (_: Exception) { refuse("the answer of GitHub about the run of the button cannot be read: $name") } }
 
     /** Who has pressed the button for [stage] of the images of [plan] that [accepted] names. */
-    fun by(stage: String, plan: ImagePlan, accepted: Path): String = try {
+    fun by(stage: String, plan: ImagePlan, accepted: Path): String = by(stage, plan.run, plan.approval, plan.form, accepted)
+
+    /** The same for whatever the [run] has made that the button with the number [approval] has started, and the [form] that stands in its plan. */
+    fun by(stage: String, run: Run, approval: Long?, form: Pressed, accepted: Path): String = try {
         val public = PublicRun(number, answer("run.json"), answer("jobs.json"), answer("main.json"), now(), people)
         // The run that has made the images is known by them, so the commit is enough for it. Any other one has to name them.
-        val who = public.pressed(Button.jobs(stage, plan.run.revision.takeIf { plan.approval == number }, word(plan.run.id, accepted)))
-        need(public.form == plan.form, "these images were made for \"${plan.form}\", and run $number of the button was pressed for \"${public.form}\"")
+        val who = public.pressed(Button.jobs(stage, run.revision.takeIf { approval == number }, word(run.id, accepted)))
+        need(public.form == form, "these images were made for \"$form\", and run $number of the button was pressed for \"${public.form}\"")
         who
     } catch (refused: NotApproved) { refuse("run $number of the button opens nothing: ${refused.message}") }
 

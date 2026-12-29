@@ -31,6 +31,8 @@ for ((name, about) in linkedMapOf(
     "imageInputs" to "Compare the inputs of this runner for -PimageModels with the common part, ask the host for room as the job -PimageBatch and write the calls that make the images.",
     "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what images and imageResults would leave, with -PimageOrder=yes what signOrder would, or with -PimageStage=yes what releaseStage would.",
     "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimageBatch back.",
+    "imageStoreRoom" to "Ask the host for room for the job that makes what Lumen Store brings.",
+    "imageStoreRoomBack" to "The last step of that job: give its room back.",
     "imageCheck" to "Compare every result with the plan by SHA-256. A missing, wrong or surplus one stops the run.",
     "imageStage" to "Let one stage of a release in, LUMEN_STAGE, if the owner has pressed the button of the public repository for it, and lay the accepted images down for its programs.",
     "imageStageAsk" to "Lay down what LUMEN_STAGE asks the computer with the keys, because it only waits for a signature.")

@@ -7,6 +7,7 @@ import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.approval.Pressed
 import org.lumen.imageplan.readJsonObject
 
 /** The word of the form for every way of delivery that is open. */
@@ -86,6 +87,8 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
         private const val STOCK = "stock"
         /** What the button of a release has beside the fields of a form: the word of images that are there already. */
         private const val IMAGES = Button.IMAGES
+        /** What goes into Lumen Store, for the kind of the same name. It has a plan of its own, storePlan of the project release, and no image. */
+        private const val STORE = Pressed.STORE
         /** lumen.sh writes the number of its run into this field of the private form. Nobody types it. */
         const val APPROVAL = "approval"
         /** Every field with the value of one that is left out. The form of a fork has only some of them. */
@@ -106,8 +109,9 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
             // A field that is there twice is refused by the reader, whatever its values are.
             val sent = try { fields(raw) } catch (_: IllegalArgumentException) { refuse("the form is not one flat object with each field once") }
             need(sent[STOCK].let { it == null || it == "all" }, "a model has one image for all of its stocks: leave the field stock on all")
+            need(sent[STORE].let { it == null || it == "" }, "the field store is for the kind store alone, and that one takes no image")
             val images = (sent[IMAGES] ?: "").let { if (it == "") null else "$it".takeIf(Button.word::matches) ?: refuse("images is the number of a run, a dot and 40 signs of its digest, as its report has it") }
-            val given = sent - STOCK - IMAGES - APPROVAL
+            val given = sent - STOCK - IMAGES - STORE - APPROVAL
             val approval = (sent[APPROVAL] ?: "").let { if (it == "") null else "$it".takeIf(Regex("[1-9][0-9]{0,17}")::matches)?.toLong() ?: refuse("approval is the number of a run, and only a button of the public repository writes it") }
             need(defaults.keys.containsAll(given.keys), "the form has other fields than ${defaults.keys.joinToString(" ")}")
             fun text(name: String) = (given[name] ?: defaults.getValue(name)) as? String ?: refuse("$name is not a text")
@@ -119,6 +123,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
                 "beta" -> Kind.BETA
                 "stable" -> Kind.STABLE
                 "live" -> refuse("Lumen Live is a way to deliver, not a kind: choose beta or stable, and delivery live")
+                STORE -> refuse("the kind store has no images: its form is read by storeAsk and storePlan")
                 else -> refuse("kind is check, trial, beta or stable")
             }
             val delivery = text("delivery").let { need(it in ways, "delivery is ${ways.keys.joinToString(", ")}"); ways[it] }
@@ -135,7 +140,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
          * The form [raw], which [read] has taken, as one line for the form of the private repository. A word of the list goes into the text field: GitHub refuses
          * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that the button has named, whatever main is later.
          */
-        fun handOn(raw: String, commit: String): String = (defaults + (fields(raw) - STOCK - IMAGES) + ("revision" to commit)).let { form ->
+        fun handOn(raw: String, commit: String): String = (defaults + (fields(raw) - STOCK - IMAGES - STORE) + ("revision" to commit)).let { form ->
             Gson().toJson(if (form["target"] == Choice.NOTHING) form else form + mapOf("target" to Choice.NOTHING, "models" to form["target"]))
         }
 

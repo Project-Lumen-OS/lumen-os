@@ -401,7 +401,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val COMMON = "lumen-infra-common"
         private const val RUN = 9000L
         private const val STAGES = 9_500_000L
-        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "SIGNATURE_")
+        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "STORE ", "SIGNATURE_")
 
         /**
          * Answers every question in [place], or those with these [names], with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. The jobs of a

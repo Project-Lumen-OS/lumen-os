@@ -28,6 +28,9 @@ fun main(args: Array<String>) {
             "release:releaseReport" -> Files.writeString(Files.createDirectories(Path.of(options.getValue("to"))).resolve("summary.md"), "neutral report of ${options["models"]}, ${options["ends"]}\n")
             "signOrder" -> job("imageStandIn", mapOf("imageModels" to "${options["models"]}", "imageOrder" to "yes"))
             "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
+            "release:storeAsk" -> neutralAsk(module)
+            "release:storePlan" -> neutralPlan(module)
+            "fetchInputs+release:storeBuild" -> neutralStore(module, options.getValue("cores"))
             else -> job(name, options)
         }
     } catch (refused: ImageRefused) {
@@ -44,6 +47,33 @@ private fun releaseStep(name: String, options: Map<String, String>) {
     if (wrong.isEmpty()) return
     wrong.forEach(System.err::println)
     exitProcess(1)
+}
+
+// The steps of a press for Lumen Store, whose real ones ask GitHub, the server and the repository of the modules. What they hand on has the form of the real ones.
+private fun form() = ImageForm.fields(System.getenv("LUMEN_IMAGE_FORM")).mapValues { "${it.value}" }
+private fun work(module: Path): Path = Files.createDirectories(module.resolve("build/image-run"))
+
+private fun neutralAsk(module: Path) {
+    Files.writeString(work(module).resolve("outputs.txt"), "form=${jsonOf(ImageForm.defaults + form().filterKeys { it in listOf("models", "kind", "store", "version") } + ("revision" to System.getenv("LUMEN_COMMIT")))}\n")
+}
+
+private fun neutralPlan(module: Path) {
+    val form = form()
+    val (words, models) = listOf("store", "models").map { form.getValue(it).split(' ') }
+    val images = Files.writeString(Files.createDirectories(work(module).resolve("plan")).resolve(StorePlan.IMAGES), "neutral\n")
+    val plan = StorePlan(Run.of(System.getenv()), form.getValue(ImageForm.APPROVAL).toLong(), form.getValue("version"), words, models, listOf("fan" to models), look(images).sha256).table.write(images.resolveSibling("plan.tsv"))
+    Files.writeString(work(module).resolve("outputs.txt"), "plan=${look(plan).sha256}\nstore=${models.joinToString(",")}\n")
+    println("STORE PLAN ${words.joinToString(" ")} for ${models.joinToString(" ")}")
+}
+
+private fun neutralStore(module: Path, cores: String) {
+    val env = System.getenv()
+    val plan = StorePlan.read(Path.of(env.getValue("LUMEN_IMAGE_HANDOVER")).resolve("plan/plan.tsv"), env["LUMEN_IMAGE_PLAN"])
+    val files = Files.createDirectories(work(module).resolve("store"))
+    Files.writeString(files.resolve("fan-1.apk"), "neutral package of ${plan.words}\n")
+    val accepted = StoreMade.keep(files, env.getValue("LUMEN_IMAGE_PLAN"), ImageStore.of(env)!!).table.write(work(module).resolve("accepted/accepted.tsv"))
+    Files.writeString(work(module).resolve("public.md"), "### Lumen images: store made\nThe word of it is `${Approval.word(plan.run.id, accepted)}`.\n")
+    println("STORE MADE with the Core of $cores")
 }
 
 /** What `apps` would leave, one neutral package. */
