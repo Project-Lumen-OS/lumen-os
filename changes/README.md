@@ -14,4 +14,4 @@ Whoever adds a file here adds its note there, or a line in `[left_out]` with the
 ```
 
 `releaseAfter` asks GitHub what is out, moves the rows of [wave.tsv](../tools/release/wave.tsv) on, and takes the files and notes away that have nothing new for anybody any more. The run of the button
-`release` leaves the same as a patch ([docs/RELEASE.md](../docs/RELEASE.md#the-next-releases)). `./gradlew foldChanges` moves all files at once, whoever was told.
+`release` does it by itself and leaves a branch with the link to its pull request ([docs/RELEASE.md](../docs/RELEASE.md#the-next-releases)). `./gradlew foldChanges` moves all files at once, whoever was told.

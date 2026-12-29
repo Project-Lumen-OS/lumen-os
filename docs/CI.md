@@ -3,14 +3,14 @@
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
 | [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper, the guards of the tree, the tables of every model, the tests, every package of every app |
-| [thorough](../.github/workflows/thorough.yml) | every night, or a person with write access here | runners of GitHub | the same anew, without a kept answer, and the mutants and planted faults |
-| [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with about four images each, report. The button here makes checks alone |
-| [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each step on the computers of the project | the one button for a trial, a beta and a stable: build, signature, publication, a look at what users get, report. [Below](#a-release) |
-| [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computer of the project that publishes | one stage of a release, after it has asked GitHub about the approval itself |
+| [thorough](../.github/workflows/thorough.yml) | every commit of `main`, every night, or a person with write access here | runners of GitHub | the same anew, without a kept answer, and the mutants and planted faults |
+| [image](../.github/workflows/image.yml) | the owner, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with about four images each, report. The button here makes checks alone |
+| [release](../.github/workflows/release.yml) | the owner | runners of GitHub, which start each step on the computers of the project | the one button for a trial, a beta and a stable: build, signature, publication, a look at what users get, report. One press is enough. [Below](#a-release) |
+| [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computer of the project that publishes | one stage of a release, after it has asked GitHub itself who has pressed the button |
 
-Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`. A merge waits for the checks `tree`, `images` and `host-tests`. The last one answers for every row of the workflow, so a new row needs no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
+Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. The buttons `image` and `release` open nothing for them either, only the owner's press counts ([below](#whose-press-counts)). A pull request runs only `check`. A merge waits for the checks `tree`, `images` and `host-tests`. The last one answers for every row of the workflow, so a new row needs no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write, but for one job of `release` that puts the next tables on a branch. This repository has no runner of its own and must never get one: a pull request could run its code there.
 
-**The computer with the keys is no runner either, and never becomes one.** No workflow and no other computer has a way to it. What needs a signature is laid into a folder. That computer looks into it by itself, asks GitHub whether the owner has approved exactly this, signs and brings the answers, see [Signatures](#signatures).
+**The computer with the keys is no runner either, and never becomes one.** No workflow and no other computer has a way to it. What needs a signature is laid into a folder. That computer looks into it by itself, asks GitHub whether the owner has pressed the button for exactly this, signs and brings the answers, see [Signatures](#signatures).
 
 ## What a pull request runs
 
@@ -47,16 +47,16 @@ For this a task must not read what it has not declared. The build script of a mo
 **`main` leaves nothing out**, because the run of the commit before may have been red or may still go on. It takes kept answers for the same inputs, and those are its own: only `main` writes the caches, and a pull request
 cannot. `CheckWorkflowsTest` holds the workflow to all of this.
 
-**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without the cache of the build, and beside it what takes long: the mutants of the modules and the
-planted faults of the scripts. Out of the caches of `check` it takes the libraries of others and nothing else, because the build compares each file of them with `gradle/verification-metadata.xml`. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
-of today: Actions, thorough, Run workflow, with the commit in the field `revision`, and then the button of the release. Without that the button refuses in its first job and names the commit. A trial goes nowhere and needs `check` alone.
+**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** For every merge and every night it asks the newest commit of `main` everything anew without the cache of the build, and beside it what takes long: the mutants of the modules and the
+planted faults of the scripts. Out of the caches of `check` it takes the libraries of others and nothing else, because the build compares each file of them with `gradle/verification-metadata.xml`. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. The button of
+a release waits for both in its first job, about 40 minutes behind a merge, and stops if one of them is red. Only for an older commit that has no such run somebody starts it: Actions, thorough, Run workflow, with the commit in the field `revision`. A trial goes nowhere and needs `check` alone.
 
 **Libraries.** Maven Central refuses an address that asks for much with HTTP 429, and the machines of GitHub share theirs with others. So each group of libraries is asked for only where it is at home (`settings.gradle.kts`): those of Android at
 Google, one plugin at the plugin portal of Gradle, all others in Google's copy of Maven Central and then there. A place that is busy is asked again for two minutes (`gradle.properties`), and what `main` has brought lies in the cache of both workflows.
 
 ## On the computers of the project
 
-Actions, image (a check) or release (all that is signed), Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`). A model has one image for all of its stocks. The job `ask` checks the form on a runner of GitHub and names the commit. Then GitHub asks the owner for his approval in the environment `lumen-build`: the title of the run has every field, the job behind it (`lumen` or `build`) the full commit, and exactly this commit is built, wherever `main` is by then. That job starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there. If a job over there fails, it starts the failed ones again, twice at most: so the images of a computer that has gone go to the others.
+Actions, image (a check) or release (all that is signed), Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`). A model has one image for all of its stocks. The job `ask` checks the form on a runner of GitHub and names the commit. The title of the run has every field, the job behind it (`lumen` or `build`) the full commit, and exactly this commit is built, wherever `main` is by then. That job starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there. If a job over there fails, it starts the failed ones again, twice at most: so the images of a computer that has gone go to the others.
 
 **No image is made on a runner of GitHub**, and none is an artifact here: whatever a run of a public repository leaves can be downloaded by everybody, and an image has the whole Android base in it. The bases are not public ([BASE.md](BASE.md)). The finished images stay on the computers of the project, a report has only their SHA-256.
 
@@ -64,11 +64,28 @@ What the owner sets up once:
 
 | | |
 |---|---|
-| environments of this repository | `lumen-build` and `lumen-release`: the owner as required reviewer, only the branch `main`, administrators may not bypass. No other one is used |
+| environments of this repository | `lumen-build` and `lumen-release`: only the branch `main`, administrators may not bypass, no required reviewer. With one GitHub stops there and asks a second time, and nothing else changes: nobody reads that answer. No other environment is used |
 | secret `LUMEN_INFRA_TOKEN` | in both of them, the same token. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
 | rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `CheckWorkflowsTest` holds the workflow to them |
 
-Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
+Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it.
+
+### Whose press counts
+
+One press of the owner is his approval of everything that the button does, and nobody is asked again. What fails a check goes nowhere. GitHub would let everybody with write access press, so three places ask it who it was, each for itself: the job that has the secret ([lumen.sh](../image-plan/ci/lumen.sh)), the gate before each stage, and the computer with the keys. The last two have the same judge, [PublicRun.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/approval/PublicRun.kt), whose list `APPROVERS` has a login **and** a number for each person, because a login can be given up and taken by somebody else.
+
+| somebody tries | what stops it |
+|---|---|
+| to press, or to start the run of the owner again | GitHub names both in the run, `actor` and `triggering_actor`, and both have to be the owner. `Re-run failed jobs` by himself is fine |
+| to start his own run and to have the owner start it again | the same: `actor` stays the other one |
+| a run by a push, a pull request, the clock or a workflow | it was not started by hand (`workflow_dispatch`), whomever GitHub names there. A workflow that presses has a name of its own |
+| another branch, a fork, another workflow file, a changed form | the run has to be `release.yml` of this repository on `main`, and its commit on `main` too, so its file is the one that everybody sees |
+| an old run once more | a run that has ended opens nothing. Its job has to be at work, in the attempt that the run is at, and not for more than 24 hours |
+| other models or files under the number of a good run | the computer with the keys reads the models and the kind in the title of the run, and signs only the questions whose digest that very run has hung out |
+| a commit that is not good | `check` and, but for a trial, `thorough` have to be green for it. The plan and the computer with the keys ask that themselves |
+| to press twice for one version | the first run wins. What is out is never replaced by other bytes, so the second one ends red and changes nothing |
+
+What this does not prove is who sat at the keyboard. Every program that is logged in to GitHub as the owner can press.
 
 ## With computers of your own
 
@@ -98,7 +115,7 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 |---|---|
 | `LUMEN_RELEASES` | a directory for the work of the releases. A wave of 30 models needs about 60 GB in it until it is out. What nobody has touched for 30 days goes |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
-| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused before it uses its approval. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
+| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
 
 It also needs what `./gradlew doctor -Prelease=true` asks for.
 
@@ -133,17 +150,15 @@ An image is packed with files that are signed already ([README of image-plan](..
 Then nobody has to do anything:
 
 1. The run on the computers of the project makes one table of all its questions and lays it beside them. Its name is its digest, `asked-<SHA-256>`.
-2. The job of the public run that the owner has approved hangs this name out, as the name of an artifact.
+2. The job of the public run hangs this name out, as the name of an artifact.
 3. The computer with the keys looks into the folder every minute. For a question it asks the public pages of GitHub, without a token, and signs only if
    * the run of the table is `release.yml` of this repository on `main`, its job for this commit or these images is at work, and it has hung out exactly this table,
-   * the owner has let that job go, by his login and his number ([PublicRun.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/approval/PublicRun.kt)),
-   * the commit of the images is on `main`, and `check` has ended well for it there,
+   * the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)),
+   * the commit of the images is on `main`, and `check` has ended well for it there, for a beta or a stable `thorough` too,
    * the question is one that this stage asks, about a model and a kind of version that the form has.
 4. The public job starts the waiting jobs again after three minutes, and then less and less often.
 
-A question that is refused gets the reason in the place of an answer, and the report shows it. One that no approved run asks is left alone. The report also says when the computer with the keys has looked into the folder last, so nobody waits for one that is off.
-
-What this does not prove is who sat at the keyboard when the approval was given. Every program that is logged in to GitHub as the owner can give it.
+A question that is refused gets the reason in the place of an answer, and the report shows it. One that no run of the button asks is left alone. The report also says when the computer with the keys has looked into the folder last, so nobody waits for one that is off.
 
 A person can answer too, for a run that somebody has started in the private repository, or when the watch is off:
 
@@ -159,21 +174,22 @@ The answer is believed by nobody: the build holds each file to the unsigned one 
 
 ## A release
 
-Before it, on `main`: the rows of [wave.tsv](../tools/release/wave.tsv) have a decision, see [RELEASE.md](RELEASE.md#the-next-releases), and for a beta or a stable `check` and `thorough` are green for the commit ([above](#what-a-pull-request-runs)). Then **release**, Run workflow, with the models, the kind and the way of delivery. Nobody has to do anything but to approve twice:
+**release**, Run workflow, with the models, the kind and the way of delivery. That is all: the owner presses once, and nobody is asked again. The button builds the version that [wave.tsv](../tools/release/wave.tsv) has for each model. A family, a brand and `all` leave out what a person holds back there, and the report names it, see [RELEASE.md](RELEASE.md#the-next-releases). For a stable the same press is enough, once its version stands there.
 
 | job | behind | what it does |
 |---|---|---|
-| `ask` | | reads the form, names the commit |
+| `ask` | | reads the form, names the commit, and waits until `check` and, but for a trial, `thorough` have ended well for it. If one is red the run ends here |
 | `build` | `lumen-build` | makes the images. Then the stage `take`: update packages, notes, sums, and a try of the publication without publishing. Nothing goes out |
 | `publish` | `lumen-release` | the stages `release` (files on GitHub, downloaded again), `ota` (the update channels, for a stable its beta channel first) and `live-catalogue` (the lists of Lumen OS Live, made of what is out now) |
 | `offers` | | asks GitHub, the channels, the lists and the site as a user does ([releaseOffersCheck](RELEASE.md#what-users-really-get)) |
-| `report` | | one table of all of it with what is left for a person. The artifact `after-release` has drafts of the announcements in Russian and English, and `after-release.patch`: the table of the next releases and the changelog. Nothing is sent, and no workflow here may write into the repository |
+| `report` | | one table of all of it with what is left for a person. The artifact `after-release` has drafts of the announcements in Russian and English, and `after-release.patch`: the table of the next releases with the versions that the models allow, the changelog and the tables of the projectors. Nothing is sent |
+| `next` | | puts this change on the branch `after-release-<run>`, and the page of the run has the link that makes a pull request of it. A person opens and merges it, because GitHub starts no `check` for one that a workflow has made, and `main` takes nothing without. It is the only job that may write into this repository. It starts no program of the checkout, and refuses a change of any other file |
 
 A trial ends behind the images: it is signed for our own projectors and goes nowhere.
 
-The report of the images ends with their word, `<run>.<40 signs of a digest>`: the run that made them, and a digest of the plan and of every image. The job `publish` has it in its name, so the owner sees which images he lets go. With this word in the field `images` a new run goes on with images that are there already.
+The report of the images ends with their word, `<run>.<40 signs of a digest>`: the run that made them, and a digest of the plan and of every image. The job `publish` has it in its name, so everybody sees which images go out. With this word in the field `images` a new run goes on with images that are there already.
 
-**When something stops.** `Re-run failed jobs` in the run of `release` goes on where it was, after a new approval. Every step may be started again: what is made is not made again, a release that is out is left alone, a file that is there is not uploaded twice, a channel never goes back.
+**When something stops.** `Re-run failed jobs` in the run of `release` goes on where it was, when the owner presses it. Every step may be started again: what is made is not made again, a release that is out is left alone, a file that is there is not uploaded twice and never replaced by another one, a channel never goes back.
 
 | what stops | what happens |
 |---|---|
@@ -188,9 +204,9 @@ These stages are the steps of [tools/release](../tools/release/README.md), the s
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 
 * the run is `release.yml` of this repository, started by hand on `main`, from a commit of `main`, and not ended,
-* its approved job for exactly these images is at work: `publish <word>`, whose digest is worked out anew, or for `take` also `build <commit>` if this very run has made the images,
-* the environment of this job was approved by somebody in `APPROVERS` of [PublicRun.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/approval/PublicRun.kt), by his login and his number,
-* this approval was not used for this stage before. A stage that comes to no end gives it back, and a new attempt of the public job has a new one,
+* its job for exactly these images is at work, in the attempt that the run is at: `publish <word>`, whose digest is worked out anew, or for `take` also `build <commit>` if this very run has made the images,
+* the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)). Nobody writes down which stage was started: one computer does one at a time, and a stage that is started again finds what is done,
+* no person holds one of the models back in `wave.tsv`,
 * the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
 
@@ -212,7 +228,7 @@ To take them over, in a branch of that clone, and then a pull request there that
 
 It takes only a commit of `main` for which `check` has ended well, and prints the address of the difference that the owner looks at. As long as forty zeros stand there no stage starts.
 
-A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
+A stable follows a published beta of the same model, and its code is above every known one. Its version comes into `wave.tsv` and into `candidates` of the model by a pull request, and then the press with the kind `stable` is enough. The update channel for everybody opens only after a real update over the air ([RELEASE.md](RELEASE.md#from-a-beta-to-a-stable)). The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
 
 ## Without GitHub
 
@@ -221,4 +237,4 @@ A stable follows a published beta of the same model, its code is above every kno
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-The first line presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. The neutral one needs the last of them too, for the libraries of the build. The gate of a stage takes no home of anybody, so with a beta or a stable it also needs `LUMEN_OFFLINE=no`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
+The first line presses both buttons and runs the gate of every stage with neutral files, also when somebody else has pressed, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. The neutral one needs the last of them too, for the libraries of the build. The gate of a stage takes no home of anybody, so with a beta or a stable it also needs `LUMEN_OFFLINE=no`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the press itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

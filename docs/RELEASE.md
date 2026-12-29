@@ -13,7 +13,7 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): it builds, asks for the signatures, publishes behind the approval of the owner and looks at what users get. A beta or a stable needs a green `check` on `main` and a green `thorough` for its commit, or the button refuses. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
+The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): one press of the owner builds, asks for the signatures, publishes and looks at what users get. It waits for a green `check` on `main` and, for a beta or a stable, a green `thorough` of the commit, and without them nothing goes out. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
 
 ## From the signed images to the publication
 
@@ -34,7 +34,7 @@ GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true
 
 ### What the computer with the keys is asked
 
-It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has approved it, and answers ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
+It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has pressed it, and answers ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
 
 | question | who asks | what is signed |
 |---|---|---|
@@ -96,17 +96,18 @@ The steps of a release take the two programs from there, unless the variables `D
 
 ## The next releases
 
-[wave.tsv](../tools/release/wave.tsv) has a row for each model that gets a release: what is out, what comes next, and the word of the decision about it. Nobody types the versions. This moves each row whose version is out on to the version that comes next, by the same rule that a trial has:
+[wave.tsv](../tools/release/wave.tsv) has a row for each model that gets a release: what is out, what comes next, and whether the next press of the button may take it. Nobody types the versions, and nobody opens a row before a release.
+
+Behind a wave the button makes the change itself, on a branch with a ready link to its pull request. It is what `./gradlew releaseAfter modelsTable` makes: each row whose version is out moves on to the version that comes next, by the same rule that a trial has, and gets the word `press`, the file of the model allows the same version, the files of `changes` that everybody was told go into `CHANGELOG-next.md`, without their notes, and the READMEs get their tables of the projectors. If only a part of the models is out, what is new for the others stays. When it is merged, the button takes the next versions.
+
+**To hold a model back**, write `open` in the last column of its row. Then no beta and no stable of it is built, a family and `all` leave it out, and it stays so until a person opens it again:
 
 ```sh
-./gradlew releaseNext                                              # what is out becomes `last`, the next version waits for a decision
-./gradlew releaseNext -Pdecision=owner-20270102 -Pmodels=g0111     # the owner has decided: the row and the file of the model allow this version. Without -Pmodels for all
-./gradlew :image-plan:modelTables -PmodelTablesWrite=true && ./gradlew releaseCheck guardNotes
+./gradlew releaseNext -Pdecision=press -Pmodels=g0111              # the row and the file of the model allow its next version again. Without -Pmodels all of them, also those that are held back
+./gradlew releaseCheck guardNotes
 ```
 
-The change goes to `main` by a pull request, and then the button takes it. As long as a row says `open`, no beta of this model is built. A model gets its first row by hand, because that is a decision of its own.
-
-Behind a wave the run of the button leaves `after-release.patch`. It is what `./gradlew releaseAfter modelsTable` makes: the table moved on, the files of `changes` that everybody was told in `CHANGELOG-next.md`, without their notes, and the tables of the projectors in the READMEs. If only a part of the models is out, what is new for the others stays.
+A model gets its first row by hand, because that is a decision of its own, and so does a stable: its version, such as `1.0.12`, takes the place of the next beta in the row and in `candidates`.
 
 ## Checking build, trial, beta, stable
 
@@ -121,15 +122,14 @@ Behind a wave the run of the button leaves `after-release.patch`. It is what `./
 
 | key | what it says |
 |---|---|
-| `candidates` | which version of the model was released for a build |
+| `candidates` | which version of the model may be built, and the word of its row in `wave.tsv` |
 | `starts` | the stocks that Lumen OS Live may start |
 | `install` | the stocks on which Lumen OS may be installed for good. `InstallModels.java` of the installer is made of it |
 
-Two more tables in `image-plan` are about what went out:
+One more table in `image-plan` is about what went out:
 
 | table | what it says |
 |---|---|
-| `ci/stable-admitted.tsv` | the models that may become stable |
 | `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [below](#another-version-of-an-app) |
 
 ### A trial

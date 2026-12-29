@@ -95,9 +95,9 @@ An arrow means "names its types". There is no way back and no circle: what a sha
 
 ## From a commit to a user
 
-1. A pull request runs `check`: guards, the plan of every model, the tests that the change touches, and all packages if it touches an app, but no image. `main` is asked everything, and every night `thorough` asks it anew, with code that is broken on purpose.
-2. The button `release` takes the models, the kind and the way of delivery. For a beta or a stable it wants a green `check` and a green `thorough` of this commit. The owner approves the commit. Our computers make the packages once and then the images, about four in a job.
-3. The computer with the keys looks for questions by itself, asks GitHub whether the owner has approved exactly these, and signs.
-4. The owner approves the finished images. They go to GitHub, into the update channels and into the lists of Lumen OS Live. At the end the run asks all of these places what a user gets.
+1. A pull request runs `check`: guards, the plan of every model, the tests that the change touches, and all packages if it touches an app, but no image. `main` is asked everything, and for each merge and every night `thorough` asks it anew, with code that is broken on purpose.
+2. The owner presses the button `release` once, with the models, the kind and the way of delivery. For a beta or a stable it waits for a green `check` and a green `thorough` of this commit. Our computers make the packages once and then the images, about four in a job.
+3. The computer with the keys looks for questions by itself, asks GitHub whether the owner has pressed the button for exactly these, and signs.
+4. The finished images go to GitHub, into the update channels and into the lists of Lumen OS Live. Then the run asks all of these places what a user gets, and lays the change for the next betas ready.
 
 [CI.md](CI.md) has the workflows, [RELEASE.md](RELEASE.md) the kinds of a build and the same steps by hand. A module of the Store has a way of its own, in lumen-modules, and needs no image.

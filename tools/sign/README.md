@@ -45,8 +45,8 @@ The program keeps what it has signed in `~/.cache/lumen/signer`, so the same ord
 
 ## The watch
 
-`signer.jar watch` is one look without a person. It signs only what the owner has approved on GitHub, in a run of the button `release` that waits for exactly these files. [Proof.kt](src/main/kotlin/org/lumen/sign/Proof.kt)
-says what it asks there, without a token. A wrong question gets the reason in the place of an answer. One that no approved run asks is left for a person, and one that cannot be read over there is named once (`UNREAD`) and stops none of the others. The units in [watch](watch) start a look every minute, as the
+`signer.jar watch` is one look without a person. It signs only for a run of the button `release` on GitHub that the owner has pressed himself, that nobody else has started again, and that waits for exactly these files. That one press is enough for every signature of the release. [Proof.kt](src/main/kotlin/org/lumen/sign/Proof.kt)
+says what it asks there, without a token: who has pressed, where and how, whether the job is at work, and whether `check` and, but for a trial, `thorough` are green for the commit. A wrong question gets the reason in the place of an answer. One that no run of the button asks is left for a person, and one that cannot be read over there is named once (`UNREAD`) and stops none of the others. The units in [watch](watch) start a look every minute, as the
 person who has the keys and without root. The archive has them too.
 
 Once, on this computer. It gets a key of its own for the build computer, which can do nothing there but copy files of the one folder:
@@ -90,7 +90,7 @@ systemctl --user link ~/tools/lumen-signer/watch/lumen-sign.service && systemctl
 JDK, the build-tools, the archive and the keys. Whoever has them elsewhere changes them with `systemctl --user edit lumen-sign`.
 
 It works on questions of one folder at a time, and so does a person: whoever starts signer.jar with the same `--work` while a look is going is told to come back in a minute. A new version of the jar takes the place of the old
-one while nothing is signed. The jar has the tables of the models inside, and the name of whoever may approve. So a new model needs a new jar, and a change on GitHub alone gives nobody a signature.
+one while nothing is signed. The jar has the tables of the models inside, and the login and number of whoever may press the button. So a new model needs a new jar, and a change on GitHub alone gives nobody a signature.
 
 ## The keys of a new model
 

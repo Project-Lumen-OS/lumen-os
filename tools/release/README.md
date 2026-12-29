@@ -41,22 +41,23 @@ GH_TOKEN=... ./gradlew releasePublish -Pwork=DIR
 GH_TOKEN=... ./gradlew liveCatalogue -Pwork=DIR2 -Phandover=DIR -Preally=true      # after each group, because people with Lumen OS Live see a beta only through it
 ```
 
-Four rules stop a publication, in the dry run and again before every upload:
+Five rules stop a publication, in the dry run and again before every upload:
 
 * **The source.** The commit of the image is on `main` of this repository, because the tag is put on it.
 * **The channels.** No channel goes back, and nobody writes over a file that he has not seen: a new file needs a higher `version_code` and the same `trial_only`. Only a plain 404 means that there is none yet.
 * **Lumen Store.** It serves every app of `devices/_image/bare_apps.tsv` for the model, at least in the version of the table. Bring those entries out before the release.
-* **The word of a person.** Without `go` for this tag and this commit nothing is published.
+* **What is out stays.** A file of a release that is there whole is never replaced by other bytes. Two runs that have made the same version do not mix: the first one wins.
+* **The word of a person.** Without `go` for this tag and this commit nothing is published. For the button the press of the owner is that word.
 
 A beta never writes a stable channel, and nothing here moves the mark Latest.
 
 ## The table of the next betas
 
-`wave.tsv` has one row for each model that gets a beta: the last one and its day, the next version, and its way. `ota` is a release with updates, `live` one of Lumen OS Live alone, also for a model that could take updates: there is no channel file, and the catalogue offers no install for good. The image must not offer it either, and `checkImage` refuses one that does. The word `open` in the last column means that nobody has decided yet.
+`wave.tsv` has one row for each model that gets a beta: the last one and its day, the next version, and its way. `ota` is a release with updates, `live` one of Lumen OS Live alone, also for a model that could take updates: there is no channel file, and the catalogue offers no install for good. The image must not offer it either, and `checkImage` refuses one that does. The word `press` in the last column means that the next press of the button may take the row, `open` that a person holds the model back.
 
 `next` is the next beta of the same x.y.z, the first beta of a higher one, or the x.y.z itself: a stable with a build of its own. That one goes the way of a beta, so whoever follows the betas gets it first, and the step `stable` at the end makes it the stable.
 
-Nobody types the versions: `./gradlew releaseNext` moves the table on, and behind a wave `releaseAfter` does it together with `changes` ([docs/RELEASE.md](../../docs/RELEASE.md#the-next-releases)).
+Nobody types the versions, and nobody opens a row before a release: behind a wave the button moves the table on with `releaseAfter`, together with `changes` and the files of the models. `./gradlew releaseNext` does the same for the table alone, and `-Pdecision=press` opens what was held back ([docs/RELEASE.md](../../docs/RELEASE.md#the-next-releases)).
 
 ## A bad beta
 
