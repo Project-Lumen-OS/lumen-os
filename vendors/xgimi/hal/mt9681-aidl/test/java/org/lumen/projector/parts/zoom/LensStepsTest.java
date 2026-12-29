@@ -71,6 +71,22 @@ public final class LensStepsTest {
         assertThat(waits).containsExactly(LensPulse.SHIFT_MS, LensPulse.GAP_MS, LensPulse.SHIFT_MS).inOrder();
     }
 
+    /** The counted twin of the held move, as many motor steps as one press of the page with small steps on; the compensation once, after the last. */
+    @Test
+    public void smallStepsAreCountedMovesOfTheMotor() {
+        String left = "shiftSteps[" + (ZoomHal.SHIFT_LEFT + ZoomHal.SHIFT_STEPS_OFFSET) + ", " + ZoomHal.SHIFT_FINE_STEPS + "]";
+        assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 2).kind).isEqualTo(ResultKind.DONE);
+        assertThat(vendor.sent).containsExactly("pushPullScreenState[1]", "shiftKstAlgInfo[]", "shiftPage[false]", "zoomStart[]", "shiftPage[true]",
+                "kstPrepare[true, 1]", left, left, SETTLE, "zoomFinish[]", "kstPrepare[false, 1]", LAST).inOrder();
+        assertThat(waits).containsExactly(150L, LensHold.FINE_SETTLE_MS).inOrder();
+        vendor.horizontal = "1,0";
+        assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 1).reason).isEqualTo(LensSteps.AT_END);
+        vendor.horizontal = null;
+        assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(vendor.sent).doesNotContain(left);
+        assertThat(last()).isEqualTo(LAST);
+    }
+
     @Test
     public void theWordsAreThoseOfThePictureAlsoUnderACeiling() {
         vendor.put = Placement.FRONT_CEILING;

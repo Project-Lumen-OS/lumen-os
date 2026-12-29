@@ -28,6 +28,9 @@ public final class ZoomStepsTest {
     /** Where the lens stands ("left,right" and "up,down" of the stock), null = the vendor does not say it; and whether it stands still. */
     private String horizontal = "0.2,0", vertical = "0,0.2";
     private ShiftIo.Says says = ShiftIo.Says.MOVES;
+    /** Where the lens stands after a small step, null = as before. */
+    private String ends;
+    private static final long RESTS_MS = 300;
     private final List<String> log = new ArrayList<>();
 
     private final ZoomIo io = new ZoomIo() {
@@ -70,6 +73,12 @@ public final class ZoomStepsTest {
                     return Place.SAME;
                 }
 
+                @Override public Place fine(Way way) throws Exception {
+                    call("fine " + way);
+                    if (ends != null) vertical = ends;
+                    return Place.SAME.rests(RESTS_MS);
+                }
+
                 @Override public Place release(Way way) throws Exception {
                     call("stop");
                     return Place.SAME;
@@ -80,6 +89,11 @@ public final class ZoomStepsTest {
                     return horizontal == null ? Place.SAME.says(says) : Place.of(LensSpot.of(horizontal, vertical, 0, LensSpot.Motion.RESTS)).says(says);
                 }
             };
+        }
+
+        @Override public Size rested(Size last) throws Exception {
+            call("rested");
+            return last;
         }
 
         @Override public boolean close(String who, boolean moved) {
@@ -231,6 +245,69 @@ public final class ZoomStepsTest {
         assertThat(Thread.interrupted()).isTrue();
         assertThat(r.kind).isEqualTo(ResultKind.FAILED);
         assertThat(sent).containsExactly("open", "the page of the shift", "look", "start UP", "stop", "close").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the shift of the lens in small steps
+    private Result fine(String dir, int steps) { return new ZoomSteps(vendor, slept::add, log::add).run(LensSteps.SHIFT_FINE, dir, steps); }
+
+    @Test public void aSmallStepIsOnePressWithFineStepsOn() {
+        assertThat(fine(LensSteps.UP, 2).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "fine UP", "look", "fine UP", "look", "rested", "close").inOrder();
+        assertThat(slept).containsExactly(ZoomSession.FINE_GAP_MS, RESTS_MS).inOrder();
+    }
+
+    @Test public void smallStepsEndWhereTheLensEnds() {
+        ends = "1,0";                                                           // the top
+        assertThat(fine(LensSteps.UP, 3).kind).isEqualTo(ResultKind.DONE);       // it went as far as it could
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "fine UP", "look", "rested", "close").inOrder();
+        sent.clear();
+        Result r = fine(LensSteps.UP, 3);
+        assertThat(r.kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(r.reason).isEqualTo(LensSteps.AT_END);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "close").inOrder();
+    }
+
+    /** A counted move has no end of its own, so none goes out from a place that nobody knows. */
+    @Test public void fromAnUnknownPlaceNoSmallStepGoesOut() {
+        horizontal = "";
+        assertThat(fine(LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
+        horizontal = null;
+        assertThat(fine(LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).doesNotContain("fine LEFT");
+        assertThat(slept).isEmpty();
+    }
+
+    @Test public void aSmallStepThatTheVendorRefusesIsTheLastOne() {
+        says = ShiftIo.Says.REFUSED;
+        assertThat(fine(LensSteps.DOWN, 3).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "fine DOWN", "look", "rested", "close").inOrder();
+    }
+
+    @Test public void aLostSmallStepIsTheLastOne() {
+        lost = "fine DOWN";
+        assertThat(fine(LensSteps.DOWN, 3).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "fine DOWN", "close").inOrder();
+        assertThat(log.get(0)).isEqualTo("fine shift: java.io.IOException: lost");
+    }
+
+    @Test public void smallStepsStopForAnAutoKeystone() {
+        boolean[] runs = {false};
+        GeometryOwner.keystone(() -> runs[0]);
+        try {
+            Result r = new ZoomSteps(vendor, ms -> runs[0] = true, log::add).run(LensSteps.SHIFT_FINE, LensSteps.UP, 3);
+            assertThat(r.kind).isEqualTo(ResultKind.FAILED);
+            assertThat(sent.stream().filter("fine UP"::equals).count()).isEqualTo(1);       // it began in the pause before the second
+        } finally {
+            GeometryOwner.keystone(null);
+        }
+    }
+
+    @Test public void smallStepsOfACallerThatIsStopped() {
+        Result r = new ZoomSteps(vendor, ms -> { throw new InterruptedException(); }, log::add).run(LensSteps.SHIFT_FINE, LensSteps.UP, 2);
+        assertThat(Thread.interrupted()).isTrue();
+        assertThat(r.kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "fine UP", "look", "close").inOrder();
+        assertThat(fine("in", 1).kind).isEqualTo(ResultKind.FAILED);
     }
 
     /** While it waits for the vendor's thread, which is busy with something else. */

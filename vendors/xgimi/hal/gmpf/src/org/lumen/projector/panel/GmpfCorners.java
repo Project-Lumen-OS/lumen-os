@@ -8,6 +8,8 @@ import android.util.Log;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.game.GamePrefs;
+import org.lumen.projector.geometry.CardVendor;
+import org.lumen.projector.geometry.CornerSteps;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryOwner;
@@ -57,8 +59,13 @@ public final class GmpfCorners implements CornersIo {
     /** Main thread. */
     public static void open(Context c, Runnable back) {
         Context app = c.getApplicationContext();
-        CornerPanel.open(app, OverlayPanelHost.get(app), new GmpfCard<CornersIo>((g, g2) -> new GmpfCorners(app, g, g2)), Family.KST_TITLE, back);
+        CornerPanel.open(app, OverlayPanelHost.get(app), vendor(app), Family.KST_TITLE, back);
     }
+
+    private static CardVendor<CornersIo> vendor(Context app) { return new GmpfCard<>((g, g2) -> new GmpfCorners(app, g, g2)); }
+
+    /** For the network API. */
+    public static CornerSteps steps(Context app) { return CornerSteps.of(app, () -> vendor(app)); }
 
     // ------------------------------------------------------------------ what is owed
 

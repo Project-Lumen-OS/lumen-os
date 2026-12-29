@@ -67,6 +67,8 @@ public final class Mt9681Parts {
         return r == null ? ProjectorFeatures.Result.failed(null) : r;
     }
 
+    public static ProjectorFeatures.CornerMoves corners(Context app) { return first(p -> p.corners(app)); }
+
     public static ProjectorFeatures.LensPositions lens(Context app) { return first(p -> p.lens(app)); }
 
     public static NarrowLight narrowLight() { return first(Mt9681Part::narrowLight); }

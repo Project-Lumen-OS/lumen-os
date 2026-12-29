@@ -25,10 +25,13 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuRequest;
+import org.lumen.menu.ProjectorFeatures.LensPositions;
 import org.lumen.projector.Family;
 import org.lumen.projector.Screen;
 import org.lumen.projector.eye.EyeCover.Front;
 import org.lumen.projector.geometry.FocusPanel;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.home.PanelRequestReceiver;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.QuickPanel;
@@ -105,6 +108,19 @@ public final class EyeCoverTest {
         assertThat(Family.eyeCovered(app)).isFalse();
         screen(own);
         assertThat(Family.eyeCovered(app)).isTrue();
+    }
+
+    /** What the network API moves without a screen: the picture stays as it is while it covers somebody near the lens. */
+    @Test public void nothingMovesUnderTheCover() {
+        screen(GUARD, HOME);
+        assertThat(NetworkSteps.busy(app)).isEqualTo(LensPositions.EYE_PROTECTION);
+        screen(own);
+        assertThat(NetworkSteps.busy(app)).isEqualTo(LensPositions.EYE_PROTECTION);      // nobody knows
+        screen(HOME);
+        assertThat(NetworkSteps.busy(app)).isNull();
+        GeometryOwner.opened(GeometryOwner.Tool.CORNERS, this);
+        assertThat(NetworkSteps.busy(app)).isEqualTo(LensPositions.SCREEN_OPEN);
+        GeometryOwner.closed(this);
     }
 
     @Test public void theLayersOverAGameGoUnderTheCoverAndUnderAnythingUnknown() {

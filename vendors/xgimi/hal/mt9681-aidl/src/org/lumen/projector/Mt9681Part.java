@@ -40,6 +40,9 @@ public interface Mt9681Part {
     /** Steps of a lens motor without its screen (ProjectorFeatures.LensSteps), null for a motor of another part. The caller's thread. */
     default ProjectorFeatures.Result lensStep(String motor, String dir, int steps) { return null; }
 
+    /** The four corners without their screen, null for any other part. */
+    default ProjectorFeatures.CornerMoves corners(Context app) { return null; }
+
     /** The stored lens positions, null for any other part. */
     default ProjectorFeatures.LensPositions lens(Context app) { return null; }
 

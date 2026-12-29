@@ -14,6 +14,9 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.control.Projector;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ResultKind;
 import org.lumen.projector.ui.KeyTools;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedStore;
@@ -77,6 +80,29 @@ public final class Play6CornersTest extends Play6Session {
         OverlayHost.get(app).dismissAll(false);
         settle();
         assertThat(order()).containsExactly("186(0)", "573(2, 1)", "g2 125(0)").inOrder();
+        assertThat(GeometryOwner.busy()).isFalse();
+    }
+
+    /** The network API waits on a thread of its own. This vendor says yes and keeps its corners, so the pixel was not taken, and everything is closed. */
+    @Test public void aStepOfTheNetworkApiIsASessionWithoutACard() throws Exception {
+        ProjectorFeatures.CornerMoves corners = new Play6MenuParts().features(app).corners();
+        settle();
+        order();
+        Object[] got = new Object[2];
+        Thread caller = new Thread(() -> {
+            got[0] = corners.corners();
+            got[1] = corners.cornerStep("bottom_right", "up", 1);
+        });
+        caller.start();
+        while (caller.isAlive()) {
+            settle();
+            caller.join(5);
+        }
+        assertThat(((Projector.Corners) got[0]).width).isEqualTo(1920);
+        assertThat(((ProjectorFeatures.Result) got[1]).kind).isEqualTo(ResultKind.FAILED);
+        List<String> sent = order();
+        assertThat(sent).containsAtLeast("186(0)", "647()", "g2 125(1)", "586()", "573(2, 0)", "185(buffer)", "573(2, 1)", "g2 125(0)").inOrder();
+        assertThat(sent.stream().filter("185(buffer)"::equals).count()).isEqualTo(1);
         assertThat(GeometryOwner.busy()).isFalse();
     }
 

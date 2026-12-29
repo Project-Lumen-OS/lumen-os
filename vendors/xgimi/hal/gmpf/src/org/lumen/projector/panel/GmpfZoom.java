@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.menu.LensPulse;
-import org.lumen.menu.ProjectorFeatures.LensPositions;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
@@ -15,6 +14,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
@@ -106,15 +106,11 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     /** Steps for the network API, on the caller's thread, never the main one. */
     public static Result step(Context app, String dir, int steps) {
         if (!Hal.isReady()) return Result.notReady();
-        Object run = new Object();
-        if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) return Result.refused(LensPositions.SCREEN_OPEN, null);
-        try {
+        return NetworkSteps.run(() -> {
             ZoomSteps zoom = new ZoomSteps(new GmpfZoom(app).vendor(), LensPulse.THREAD, line -> Log.i(TAG, line));
             Result r = zoom.run(LensSteps.ZOOM, dir, steps);
             return zoom.rule() == 0 ? r : Result.refused(app.getResources().getResourceEntryName(zoom.rule()), null);
-        } finally {
-            GeometryOwner.closed(run);
-        }
+        });
     }
 
     /** App start: a session that a dead process left open is closed after every connection. */

@@ -9,6 +9,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.CardIo;
 import org.lumen.projector.geometry.CardVendor;
+import org.lumen.projector.geometry.CornerSteps;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryLimit;
@@ -45,6 +46,9 @@ public final class Play6PanelIo {
     static void openCorners(Context app, Runnable back) {
         CornerPanel.open(app, OverlayPanelHost.get(app), vendor((g, g2) -> corners(app, g, g2)), R.string.lumen_manual_keystone, back);
     }
+
+    /** For the network API. */
+    static CornerSteps cornerSteps(Context app) { return CornerSteps.of(app, () -> vendor((g, g2) -> corners(app, g, g2))); }
 
     /** Main thread. A turn is slow on this vendor (IGmpf2 138), so the keys add up. */
     static void openRotation(Context app, Runnable back) {

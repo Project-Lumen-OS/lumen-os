@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
@@ -298,8 +299,70 @@ public final class MenuRemoteTest {
         assertThat(call(with::lensBusy)).isNull();
         lens.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
         assertThat(call(with::lensBusy)).isEqualTo(ProjectorFeatures.LensPositions.SCREEN_OPEN);
+        Outcome no = call(() -> with.lensRecall(2));
+        assertThat(no.kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(no.reason).isEqualTo(ProjectorFeatures.LensPositions.SCREEN_OPEN);
+        assertThat(lens.at).isEqualTo(1);
+        lens.busy = null;
         assertThat(call(() -> with.lensRecall(2)).kind).isEqualTo(Outcome.Kind.DONE);
         assertThat(lens.at).isEqualTo(2);
+    }
+
+    /** The corners and the steps of the lens are there with their rows, and whoever asks: nothing moves while the projector says no. */
+    @Test
+    public void theCornersMoveOnlyWhereTheMenuHasTheRow() throws Exception {
+        List<String> moved = new ArrayList<>();
+        class Moving extends TestProjector implements ProjectorFeatures.LensSteps {
+            String busy;
+
+            Moving() { super(FeatureId.PICTURE_MODE, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM); }
+
+            @Override public Set<String> lensMotors() { return new java.util.LinkedHashSet<>(List.of(SHIFT, SHIFT_FINE)); }
+            @Override public String lensBusy() { return busy; }
+            @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
+                moved.add(motor + " " + dir + " " + steps);
+                return ProjectorFeatures.Result.done(null);
+            }
+            @Override public ProjectorFeatures.CornerMoves corners() {
+                return new ProjectorFeatures.CornerMoves() {
+                    @Override public Projector.Corners corners() { return new Projector.Corners(1920, 1080, new int[4], new int[4]); }
+                    @Override public ProjectorFeatures.Result cornerStep(String corner, String dir, int steps) {
+                        moved.add(corner + " " + dir + " " + steps);
+                        return ProjectorFeatures.Result.refused(ProjectorFeatures.LensSteps.AT_END, null);
+                    }
+                };
+            }
+        }
+        Moving device = new Moving();
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\"]}");
+        MenuRemote without = new MenuRemote(app, AppStore.of(app, device, new OneThread()), pages::add);
+        assertThat(call(without::hasCorners)).isFalse();
+        assertThat(call(without::corners)).isNull();
+        assertThat(call(without::lensMotors)).isEmpty();
+        assertThat(call(() -> without.cornerStep("top_left", "up", 1)).kind).isEqualTo(Outcome.Kind.FAILED);
+        assertThat(moved).isEmpty();
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\"]}, \"keystone.manual\": {}, \"zoom\": {}");
+        MenuRemote with = new MenuRemote(app, AppStore.of(app, device, new OneThread()), pages::add);
+        assertThat(call(with::hasCorners)).isTrue();
+        assertThat(call(with::corners).width).isEqualTo(1920);
+        assertThat(call(with::lensMotors)).containsExactly(Projector.SHIFT, Projector.SHIFT_FINE).inOrder();
+        for (String why : new String[] {ProjectorFeatures.LensPositions.SCREEN_OPEN, ProjectorFeatures.LensPositions.EYE_PROTECTION}) {
+            device.busy = why;
+            assertThat(call(() -> with.cornerStep("top_left", "up", 1)).reason).isEqualTo(why);
+            assertThat(call(() -> with.lensStep(Projector.SHIFT_FINE, "up", 1)).reason).isEqualTo(why);
+        }
+        assertThat(moved).isEmpty();
+        device.busy = null;
+        assertThat(call(() -> with.cornerStep("top_left", "up", 2)).reason).isEqualTo(ProjectorFeatures.LensSteps.AT_END);
+        assertThat(call(() -> with.lensStep(Projector.SHIFT_FINE, "up", 3)).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(moved).containsExactly("top_left up 2", "shift_fine up 3").inOrder();
+    }
+
+    /** A projector whose adapter has no such moves, though its menu has the row. */
+    @Test
+    public void anAdapterWithoutTheCornersSaysSo() throws Exception {
+        assertThat(call(remote::hasCorners)).isFalse();
+        assertThat(call(() -> remote.cornerStep("top_left", "up", 1)).kind).isEqualTo(Outcome.Kind.FAILED);
     }
 
     /** The inputs are Home and the ports of the TV input list, not the options of the power-on source: hdmi1 was unknown on the X50. */

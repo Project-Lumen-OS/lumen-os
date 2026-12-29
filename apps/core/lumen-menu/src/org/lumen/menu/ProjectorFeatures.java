@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import org.lumen.control.Projector;
+
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -232,11 +234,13 @@ public interface ProjectorFeatures {
         String MOVING = "lens_moving";
         /** {@link #lensBusy}: a lens, keystone or focus screen of the projector holds the motors now. */
         String SCREEN_OPEN = "screen_open";
+        /** {@link #lensBusy}: the eye protection covers the picture, or nobody can say that it does not. */
+        String EYE_PROTECTION = "eye_protection";
 
         /** The stored positions as the page reads them when it opens; null when they could not be read. */
         LensList lensList();
 
-        /** Main thread, cheap: why no move may start now ({@link #SCREEN_OPEN}), or null. */
+        /** Main thread, cheap: why no move may start now ({@link #SCREEN_OPEN}, {@link #EYE_PROTECTION}), or null. */
         String lensBusy();
 
         /**
@@ -256,18 +260,18 @@ public interface ProjectorFeatures {
      * the main thread's, as in {@link LensPositions}.
      */
     interface LensSteps {
-        /** The motors. */
-        String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift";
+        /** The motors. {@link #SHIFT_FINE}: the lens shift in the small steps of its screen, for a lens whose motor counts them. */
+        String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift", SHIFT_FINE = "shift_fine";
         /** The directions: focus, zoom (the picture's size), shift (where the picture goes). */
         String NEAR = "near", FAR = "far", BIGGER = "bigger", SMALLER = "smaller", UP = "up", DOWN = "down",
                 LEFT = "left", RIGHT = "right";
         /** {@link Result#reason} of a step refused because the motor stands at the end of its travel. */
         String AT_END = "at_end";
 
-        /** The motors this unit steps (any thread, cheap): a subset of {@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT}. */
+        /** The motors this unit steps (any thread, cheap): a subset of {@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT}, {@link #SHIFT_FINE}. */
         Set<String> lensMotors();
 
-        /** Main thread, cheap: why no step may start now ({@link LensPositions#SCREEN_OPEN}), or null. */
+        /** Main thread, cheap: why no step may start now, also none of a corner ({@link LensPositions#SCREEN_OPEN}, {@link LensPositions#EYE_PROTECTION}), or null. */
         String lensBusy();
 
         /**
@@ -275,6 +279,29 @@ public interface ProjectorFeatures {
          * when it stood at the end before the first step, FAILED when the vendor refused or a direction is unknown.
          */
         Result lensStep(String motor, String dir, int steps);
+    }
+
+    // ================================================================== the four corners (optional)
+
+    /** The four corners of the manual keystone without its screen, for the network API; null where the adapter has none. Main thread, cheap. */
+    default CornerMoves corners() { return null; }
+
+    /**
+     * What {@link #corners} can do: the calls of the screen of the corners, in its order and inside its limits. Both methods block on the
+     * caller's thread, never the main thread. Whether something may move now says {@link LensSteps#lensBusy}, for the corners too.
+     */
+    interface CornerMoves {
+        /** {@link Result#reason} of a step while the corners stand where no key may move them: the reset of that screen comes first. */
+        String RESET_FIRST = "reset_first";
+
+        /** The corners that the vendor holds now, null when they could not be read. */
+        Projector.Corners corners();
+
+        /**
+         * {@code corner} (Projector.CORNERS) goes {@code steps} pixels towards {@code dir} ({@link LensSteps#UP} and the others): DONE once the
+         * vendor has it there, {@link LensSteps#AT_END} or {@link #RESET_FIRST} refused when it stayed where it was, FAILED when the vendor did not take it.
+         */
+        Result cornerStep(String corner, String dir, int steps);
     }
 
     /** The stored lens positions in the vendor's order, the one the lens stands on (-1: none) and a move running. */

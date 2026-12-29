@@ -5,9 +5,6 @@ import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -16,10 +13,6 @@ import java.util.function.Consumer;
  * steps, so whatever else needs the projector is not held up, and the timer of a motor runs.
  */
 public final class ZoomSteps {
-    private static final long CALL_MS = 10_000;
-
-    private interface Ask<T> { T of(ZoomIo io) throws Exception; }
-
     private final CardVendor<ZoomIo> vendor;
     private final LensPulse.Sleeper sleep;
     private final Consumer<String> log;
@@ -34,9 +27,10 @@ public final class ZoomSteps {
         this.log = log;
     }
 
-    /** {@link LensSteps#ZOOM} or {@link LensSteps#SHIFT}. */
+    /** {@link LensSteps#ZOOM}, {@link LensSteps#SHIFT} or {@link LensSteps#SHIFT_FINE}. */
     public Result run(String motor, String dir, int steps) {
         if (LensSteps.ZOOM.equals(motor)) return size(dir, steps);
+        if (LensSteps.SHIFT_FINE.equals(motor)) return fine(dir, steps);
         return LensSteps.SHIFT.equals(motor) ? shift(dir, steps) : Result.failed(null);
     }
 
@@ -49,11 +43,11 @@ public final class ZoomSteps {
         int moved = 0;
         ZoomIo.Answer last = null;
         try {
-            ZoomIo.Size at = ask(this::open);
+            ZoomIo.Size at = vendor.ask(this::open);
             while (at != null && moved < steps) {
                 if (moved > 0) sleep.sleep(ZoomSession.GAP_MS);
                 ZoomIo.Size from = at;
-                ZoomIo.Press p = ask(io -> io.press(from, dir));
+                ZoomIo.Press p = vendor.ask(io -> io.press(from, dir));
                 last = p.answer;
                 at = p.size;
                 if (last == ZoomIo.Answer.LOST) first = -1;
@@ -71,25 +65,20 @@ public final class ZoomSteps {
     }
 
     private Result shift(String word, int steps) {
-        Way way = way(word);
+        Way way = Way.of(word);
         if (way == null) return Result.failed(null);
         int done = 0;
         boolean atEnd = false, stood = false;
         try {
-            ShiftIo.Place at = ask(io -> {
-                ZoomIo.Size size = open(io);
-                if (!open) return null;
-                io.page(true, size);
-                return io.shift().look();
-            });
+            ShiftIo.Place at = vendor.ask(this::place);
             atEnd = at != null && at.lens != null && ShiftIo.atEnd(at.lens, way);
             if (at != null && !atEnd) {
                 done = LensPulse.run(new LensPulse.Motor() {
-                    @Override public void start() throws Exception { ask(io -> io.shift().press(way, false)); }
+                    @Override public void start() throws Exception { vendor.ask(io -> io.shift().press(way, false)); }
 
-                    @Override public void stop() throws Exception { ask(io -> io.shift().release(way)); }
+                    @Override public void stop() throws Exception { vendor.ask(io -> io.shift().release(way)); }
                 }, steps, LensPulse.SHIFT_MS, sleep);
-                stood = done > 0 && ask(io -> io.shift().look()).says == ShiftIo.Says.REFUSED;
+                stood = done > 0 && vendor.ask(io -> io.shift().look()).says == ShiftIo.Says.REFUSED;
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -101,14 +90,43 @@ public final class ZoomSteps {
         return done == steps && !stood ? Result.done(null) : Result.failed(null);
     }
 
-    private static Way way(String word) {
-        switch (word == null ? "" : word) {
-            case LensSteps.UP: return Way.UP;
-            case LensSteps.DOWN: return Way.DOWN;
-            case LensSteps.LEFT: return Way.LEFT;
-            case LensSteps.RIGHT: return Way.RIGHT;
-            default: return null;
+    /** Small steps ({@link ShiftIo#fine}): each is a counted move that ends by itself. From a place that nobody knows none is sent. */
+    private Result fine(String word, int steps) {
+        Way way = Way.of(word);
+        if (way == null) return Result.failed(null);
+        int done = 0;
+        boolean atEnd = false;
+        try {
+            ShiftIo.Place at = vendor.ask(this::place);
+            long rests = ShiftIo.Place.NEVER;
+            while (at != null && at.lens != null && at.lens.known() && done < steps && !(atEnd = ShiftIo.atEnd(at.lens, way))) {
+                if (done > 0) sleep.sleep(ZoomSession.FINE_GAP_MS);
+                if (GeometryOwner.keystoneRuns()) break;
+                rests = vendor.ask(io -> io.shift().fine(way)).rests;
+                at = vendor.ask(io -> io.shift().look());
+                if (at.says == ShiftIo.Says.REFUSED) break;
+                done++;
+            }
+            if (rests != ShiftIo.Place.NEVER) {
+                sleep.sleep(rests);
+                vendor.ask(io -> io.rested(null));
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            log.accept("fine shift: " + e);
         }
+        close();
+        if (atEnd && done == 0) return Result.refused(LensSteps.AT_END, null);
+        return atEnd || done == steps ? Result.done(null) : Result.failed(null);
+    }
+
+    /** The opening of the page that moves the lens, and where the lens stands; null: it stays shut. */
+    private ShiftIo.Place place(ZoomIo io) throws Exception {
+        ZoomIo.Size size = open(io);
+        if (!open) return null;
+        io.page(true, size);
+        return io.shift().look();
     }
 
     private ZoomIo.Size open(ZoomIo io) throws Exception {
@@ -131,7 +149,7 @@ public final class ZoomSteps {
     private void close() {
         boolean cut = Thread.interrupted();
         try {
-            ask(io -> {
+            vendor.ask(io -> {
                 if (open) ZoomSession.leave(io, first, log);
                 open = false;
                 return null;
@@ -140,23 +158,6 @@ public final class ZoomSteps {
             log.accept("close: " + e);
         } finally {
             if (cut) Thread.currentThread().interrupt();
-        }
-    }
-
-    private <T> T ask(Ask<T> a) throws Exception {
-        CompletableFuture<T> got = new CompletableFuture<>();
-        boolean queued = vendor.run(io -> {
-            try {
-                got.complete(a.of(io));
-            } catch (Exception e) {
-                got.completeExceptionally(e);
-            }
-        });
-        if (!queued) throw new IllegalStateException("the projector does not answer");
-        try {
-            return got.get(CALL_MS, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException e) {
-            throw e.getCause() instanceof Exception ? (Exception) e.getCause() : e;
         }
     }
 }

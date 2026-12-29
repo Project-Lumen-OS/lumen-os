@@ -212,7 +212,7 @@ public interface Projector {
     /** The stored lens positions as the projector's own list reads them; null when they could not be read now. */
     default LensMemory lensMemory() { return null; }
 
-    /** Why no lens move may start now (a lens, keystone or focus screen holds the motors), or null. */
+    /** Why no lens and no corner may move now (a screen of the projector or an auto keystone has the motors, the eye protection covers the picture), or null. */
     default String lensBusy() { return null; }
 
     /**
@@ -223,12 +223,12 @@ public interface Projector {
 
     // ------------------------------------------------------------------ lens steps (one call moves a motor)
 
-    /** The motors of {@link #lensMotors}: the focus, the optical zoom, the lens shift. */
-    String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift";
+    /** The motors of {@link #lensMotors}: the focus, the optical zoom, the lens shift, and the lens shift in the small steps of its screen. */
+    String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift", SHIFT_FINE = "shift_fine";
 
     /**
-     * The lens motors this unit moves by steps without its screen ({@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT}),
-     * empty where none. Cheap.
+     * The lens motors this unit moves by steps without its screen ({@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT},
+     * {@link #SHIFT_FINE}), empty where none. Cheap.
      */
     default Set<String> lensMotors() { return Collections.emptySet(); }
 
@@ -238,4 +238,37 @@ public interface Projector {
      * DONE, refused {@code at_end} at the end of travel, {@code lens_moving} while another move runs, FAILED.
      */
     default Outcome lensStep(String motor, String dir, int steps) { return Outcome.FAILED; }
+
+    // ------------------------------------------------------------------ the four corners of the picture (the manual keystone)
+
+    /** The names of the corners, in the order of {@link Corners#x}. */
+    List<String> CORNERS = List.of("top_left", "top_right", "bottom_right", "bottom_left");
+
+    /** Where the four corners of the picture stand on the panel of the projector, in its pixels, counted from the top left. */
+    final class Corners {
+        /** The panel. */
+        public final int width, height;
+        /** One number for each of {@link Projector#CORNERS}. */
+        public final int[] x, y;
+
+        public Corners(int width, int height, int[] x, int[] y) {
+            this.width = width;
+            this.height = height;
+            this.x = x;
+            this.y = y;
+        }
+    }
+
+    /** True where this unit has the manual keystone by four corners, which {@link #corners} reads and {@link #cornerStep} moves. */
+    default boolean hasCorners() { return false; }
+
+    /** The corners as the projector holds them now; null when they could not be read. */
+    default Corners corners() { return null; }
+
+    /**
+     * Moves {@code corner} (one of {@link #CORNERS}) {@code steps} pixels up, down, left or right, with the checks and limits of the
+     * projector's own corner screen, and blocks until it is there: DONE, refused {@code at_end} at the edge of the panel or where the
+     * projector allows no such picture (then nothing moved), {@code reset_first} while the corners can only be reset, FAILED.
+     */
+    default Outcome cornerStep(String corner, String dir, int steps) { return Outcome.FAILED; }
 }

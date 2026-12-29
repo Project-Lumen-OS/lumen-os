@@ -29,7 +29,7 @@ import org.lumen.projector.geometry.FitGuideActivity;
 import org.lumen.projector.geometry.FocusPanel;
 import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.geometry.GeometryHal;
-import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.model.ModelMenu;
@@ -178,28 +178,14 @@ public final class MenuHost {
 
         @Override public void menuChanged() { ProjectorMenu.moved(); }
 
-        /**
-         * Neither a stored lens position nor a step of the network API moves anything while a page of the app has the
-         * remote or the motors, while an auto keystone runs, or while a motor whose stop got lost may still run.
-         */
-        @Override public String lensBusy() {
-            return GeometryOwner.taken() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
-        }
+        @Override public String lensBusy() { return NetworkSteps.busy(app); }
+
+        @Override public ProjectorFeatures.CornerMoves corners() { return Mt9681Parts.corners(app); }
 
         @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(Unit.model()).lensMotors(); }
 
         /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on the thread of their part (Mt9681Parts). */
-        @Override public Result lensStep(String motor, String dir, int steps) {
-            Object run = new Object();
-            if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
-                return Result.refused(ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
-            }
-            try {
-                return steps(motor, dir, steps);
-            } finally {
-                GeometryOwner.closed(run);
-            }
-        }
+        @Override public Result lensStep(String motor, String dir, int steps) { return NetworkSteps.run(() -> steps(motor, dir, steps)); }
 
         private static Result steps(String motor, String dir, int steps) {
             if (ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
