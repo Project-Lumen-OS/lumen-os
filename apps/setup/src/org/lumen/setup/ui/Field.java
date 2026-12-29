@@ -11,17 +11,21 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
+import org.lumen.ui.page.ShownSpaces;
 import org.lumen.ui.theme.Theme;
 
 /**
  * Text field for passwords, SSIDs and names: 84 high, radius 16, surface fill, the card focus ring
- * when focused, a 3 px error line before the ring after a wrong entry ({@link #setError(boolean)}), system IME.
+ * when focused, a 3 px error line before the ring after a wrong entry ({@link #setError(boolean)}), system IME. A space that can be seen
+ * is drawn with its sign.
  */
 public class Field extends EditText {
     private final Ring mRing;
     /** The text kept after a wrong password: shown selected, the first key typed replaces it all. */
     private String mKept;
     private int mReselects;
+    /** The field itself changes how the text looks, and Android moves the cursor by that. */
+    private boolean mRestyles;
 
     public Field(Context c, CharSequence hint, boolean password) {
         super(c);
@@ -68,7 +72,8 @@ public class Field extends EditText {
     /**
      * Shows {@code text} selected (a password that was wrong): typing replaces it, a delete clears it, also with a
      * keyboard that moves the cursor to the end when it opens (the selection is put back a few times until the user
-     * types, and the first edit drops the old text either way).
+     * types, and the first edit drops the old text either way). Who moves the cursor into the text wants to repair it, a
+     * space that was forgotten for example: then it stays.
      */
     public void keepSelected(String text) {
         mKept = null;
@@ -83,7 +88,13 @@ public class Field extends EditText {
     @Override
     protected void onSelectionChanged(int start, int end) {
         super.onSelectionChanged(start, end);
-        if (mKept == null || (start == 0 && end == length()) || mReselects >= 3) return;
+        if (mKept == null || mRestyles || (start == 0 && end == length())) return;
+        if (start == end && end < length()) {
+            mKept = null;
+            setSelectAllOnFocus(false);
+            return;
+        }
+        if (mReselects >= 3) return;
         mReselects++;
         post(() -> {
             if (mKept != null && getText().toString().equals(mKept)) selectAll();
@@ -92,6 +103,7 @@ public class Field extends EditText {
 
     public void setPassword(boolean password, boolean visible) {
         int sel = getSelectionEnd();
+        mRestyles = true;
         if (password) {
             setInputType(InputType.TYPE_CLASS_TEXT | (visible ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                     : InputType.TYPE_TEXT_VARIATION_PASSWORD));
@@ -99,7 +111,10 @@ public class Field extends EditText {
             setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         }
         setTypeface(Ui.font(Theme.Text.BODY.weight, Theme.Text.BODY.size));
-        if (sel >= 0 && sel <= length()) setSelection(sel);
+        if (!password || visible) ShownSpaces.in(this);
+        if (mKept != null) selectAll();
+        else if (sel >= 0 && sel <= length()) setSelection(sel);
+        mRestyles = false;
     }
 
     /** The error line around the field (wrong password): stays until the next {@code setError(false)}. */

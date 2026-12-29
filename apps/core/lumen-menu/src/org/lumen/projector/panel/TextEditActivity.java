@@ -24,6 +24,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.TvFocus;
+import org.lumen.ui.page.ShownSpaces;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.TextStyle;
@@ -112,6 +113,7 @@ public final class TextEditActivity extends ToolActivity {
         edit.setSingleLine(true);
         edit.setFilters(field.filters(this));
         edit.setInputType(field.inputType());
+        if (field.showsSpaces()) ShownSpaces.in(edit);
         edit.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         String now = field.value(this);
         if (now != null) {

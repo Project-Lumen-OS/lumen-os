@@ -16,6 +16,9 @@ interface TextField {
     /** android.text.InputType of the field. */
     int inputType();
 
+    /** Each space is drawn with its sign: in a password one counts and could not be seen. */
+    default boolean showsSpaces() { return false; }
+
     /** The text now, null when it cannot be read. */
     String value(Context c);
 
