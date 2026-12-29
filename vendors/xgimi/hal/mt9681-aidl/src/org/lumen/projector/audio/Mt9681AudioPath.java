@@ -13,7 +13,7 @@ import org.lumen.xgimi.audio.VendorAudio;
 import org.lumen.xgimi.audio.VendorCall;
 
 /**
- * How the shared switch of the vendor's audio path and the split of the volume (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume) reach this vendor: IGmAudioManager 2
+ * How the shared switch of the vendor's audio path and the split of the volume (PathSwitch of xgimi-audio, StockVolume of lumen-chip-volume) reach this vendor: IGmAudioManager 2
  * setAudioOutput and 3 getAudioOutput on "lumen-hal". The volume steps of a model are its audio/chip_volume.tsv. The stock's libxgimiaudiopolicy.so sends the same
  * switch, the audio server of AOSP none.
  */

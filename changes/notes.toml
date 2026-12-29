@@ -2117,3 +2117,12 @@ for = "all"
 from = "store-blink-1230.md"
 en = "Lumen Store: the chosen tile or button no longer shrinks and grows by itself while the Store reads its list or downloads an app. On the page of an app the choice no longer jumps back to the first button."
 ru = "Lumen Store: выбранная плитка или кнопка больше не уменьшается и не увеличивается сама собой, пока магазин читает список или загружает приложение. На странице приложения выбор больше не перескакивает на первую кнопку."
+
+[[note]]
+id = "jmgo-volume"
+day = "2026-12-30"
+for = "jmgo n5s-ultra"
+from = "jmgo-volume-1230.md"
+en = "The volume keys should now change how loud the projector really is. Before, the bar on the screen moved, but the sound stayed equally loud. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Кнопки громкости теперь должны менять громкость самого проектора. Раньше ползунок на экране двигался, а звук оставался таким же громким. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["The volume keys change the sound. Not tried yet.", "Кнопки громкости меняют звук. Не проверено."]

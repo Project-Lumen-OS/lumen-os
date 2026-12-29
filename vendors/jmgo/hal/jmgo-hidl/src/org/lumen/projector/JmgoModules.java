@@ -3,6 +3,7 @@ package org.lumen.projector;
 
 import android.content.Context;
 
+import org.lumen.chipvolume.StockVolume;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.jmgo.shark.SharkHidl;
 import org.lumen.projector.audio.JmgoPeq;
@@ -45,6 +46,8 @@ final class JmgoModules implements ProjectorModules {
                 ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)),
                 ModuleStep.of("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET))),
                 CommonSteps.menuKeys(app),
+                // before everything that plays: the chip has the level, as MediaTek's policy manager of the stock gives it
+                ModuleStep.of("StockVolume", () -> StockVolume.install(app)),
                 CommonSteps.bootSound(app),
                 ModuleStep.of("JmgoPeq", () -> JmgoPeq.install(app)),
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),
@@ -60,7 +63,10 @@ final class JmgoModules implements ProjectorModules {
                 CommonSteps.lumenCore(app));
     }
 
-    @Override public void bootCompleted(Context c) { AndroidBoot.run(c, "boot completed"); }
+    @Override public void bootCompleted(Context c) {
+        AndroidBoot.run(c, "boot completed");
+        ModuleStep.run("volume", () -> StockVolume.onBootCompleted(c));
+    }
 
     /** The panels close, then the light goes off (stock: before Android sleeps). From here on the sleep has it, and its wake lights it. */
     @Override public void screenOff(Context c) {

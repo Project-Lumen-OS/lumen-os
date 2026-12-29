@@ -12,7 +12,7 @@ module    lumen-aipq
 module    lumen-hdmi
 # the voice assistant: the mic key, the capsule, its commands and its rows of the menu
 module    lumen-voice
-# the path of the vendor's sound and the volume that its chip keeps
+# the path of the vendor's sound
 module    xgimi-audio
 # the remote of the XGIMI phone app
 module    xgimi-phone-remote
@@ -23,10 +23,9 @@ module    lumen-cec
 file      vendors/xgimi/cec_defaults.tsv assets/lumen_cec/defaults.tsv
 # the parts that every XGIMI adapter serves
 feature   geometry placement focus game-mode power-key menu-requests remote-host setup-bridge voice picture-modes screensaver diagnostics
-# the data of the model: its menu, the rows of the signal panel and of the sensor card, its inputs, its volume steps, its picture modes
+# the data of the model: its menu, the rows of the signal panel and of the sensor card, its inputs, its picture modes
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/signal.tsv assets/lumen_signal/items.tsv
 file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 file      {device}/source.tsv assets/lumen_source/source.tsv
-file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv

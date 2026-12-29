@@ -18,6 +18,8 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.chipvolume.ChipTable;
+import org.lumen.chipvolume.StockVolume;
 import org.lumen.testkit.FakeAudio;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
