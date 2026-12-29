@@ -152,6 +152,18 @@ class KeptLogTest {
         assertThat(text("snap")).doesNotContain("abcd1234secret")
     }
 
+    /** The writer knows the head of most lines again without reading it whole. One that differs in a single place is no line of logcat, and nothing is left out of those. */
+    @Test fun aLineThatIsAlmostAsLogcatPrintsItIsNotCounted() {
+        val whole = "11-28 10:05:01.11%d  1000  500  500 I Flood: line"
+        val odd = listOf("11-28 10:05:01.1x%d  1000  500  500 I Flood: line", "11-28 10;05:01.11%d  1000  500  500 I Flood: line", "11-28 10:05:01.11%d  1000  5o0  500 I Flood: line",
+            "11-28 10:05:01.11%d  1000  500  500 i Flood: line", "11-28 10:05:01.11%d  1000  500  500 IFlood: line")
+        starts("boot", *(1..4).map { "11-28 10:0$it:00.000  1000  500  500 I Other: a minute" }.toTypedArray(), *(0..8).flatMap { n -> (listOf(whole) + odd).map { it.format(n) } }.toTypedArray(),
+            "11-28 10:05:02.000  1000  500  500 I Other: the end", with = mapOf("LUMEN_LOGKEEP_TAG_CAP" to "3"))
+        val kept = lines("log")
+        assertThat(kept.count { it.matches(Regex(".*\\.11\\d  1000  500  500 I Flood: line")) && ";" !in it }).isEqualTo(3)
+        for (form in odd) assertWithMessage(form).that(kept).containsAtLeastElementsIn((0..8).map { form.format(it) })
+    }
+
     @Test fun aKeeperThatStartsAgainGoesOnBehindItsLastLine() {
         kernel = "[    1.000000] init: kernel line 1\n[    3.000000] init: kernel line 3\n"
         starts("aaaa-1111", "11-28 10:05:00.000  1000  600  600 I SomeTag: the last line")
