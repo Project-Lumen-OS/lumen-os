@@ -48,7 +48,7 @@ key 138        GUIDE
 # key 224      NFC_BOOT_STR  (dropped: XGIMI-only label, no AOSP keycode)
 key 225        TV_INPUT  # XGIMI: SINGAL; Source -> org.lumen.projector input overlay
 key 66         SETTINGS  # XGIMI: MOVE_HOME; gear -> org.lumen.projector quick panel (short) / TvSettings (long)
-key 260        POWER WAKE  # X50: system power key (LayerEditKeys of image-plan)
+key 260        STB_POWER WAKE  # XGIMI: KPPOWER (RS-232); as the remote power key -> org.lumen.x50.projector (LayerEditKeys of image-plan)
 # key 261      CAST  (dropped: XGIMI-only label, no AOSP keycode)
 # key 262      DYNAMICS  (dropped: XGIMI-only label, no AOSP keycode)
 # key 263      CINEMA  (dropped: XGIMI-only label, no AOSP keycode)

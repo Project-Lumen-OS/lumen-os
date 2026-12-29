@@ -1920,6 +1920,15 @@ ru = "Быстрое меню и «Все настройки» больше не
 short = ["The menu no longer stops answering OK.", "Меню больше не перестаёт отвечать на OK."]
 
 [[note]]
+id = "rs232-power"
+day = "2026-12-29"
+for = "x50 titan"
+from = "rs232-power-1229.md"
+en = "RS-232: the command Power does what the power key of the remote does, so it opens the power menu if you have chosen that. Until now it always went to sleep."
+ru = "RS-232: команда Power делает то же, что кнопка питания пульта, и открывает меню питания, если вы так выбрали. Раньше она всегда усыпляла проектор."
+short = ["RS-232 Power works as the key of the remote.", "Команда Power по RS-232 работает как кнопка пульта."]
+
+[[note]]
 id = "statistics-question"
 day = "2026-12-29"
 for = "all"

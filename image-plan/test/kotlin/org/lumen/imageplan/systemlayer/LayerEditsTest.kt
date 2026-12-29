@@ -46,6 +46,7 @@ private fun filled(text: String, version: String, buildId: String): String =
 private const val NOTE = "LayerEditKeys of image-plan"
 private const val APP = "-> org.lumen.x50.projector ($NOTE)"
 private const val REMOTE = "# XGIMI: KPPOWER (BT remote); the remote power key $APP"
+private const val SERIAL = "# XGIMI: KPPOWER (RS-232); as the remote power key $APP"
 private const val POWER = "# X50: system power key ($NOTE)"
 
 /** Every layout with rules: what the base has and what comes out. */
@@ -72,7 +73,7 @@ private val layouts = mapOf(
         "key 190 POWER WAKE  $POWER\nkey 75 POWER WAKE  $POWER\n" +
         "key 116 WAKEUP  # X50: the vendor power HAL's STR resume key, wake only ($NOTE RESUME)\n"),
     "Vendor_3697_Product_0002.kl" to ("key 30 STB_POWER WAKE\nkey 116 STB_POWER WAKE\nkey 260 STB_POWER WAKE\n" to
-        "key 30 POWER WAKE  $POWER\nkey 116 POWER WAKE  $POWER\nkey 260 POWER WAKE  $POWER\n"),
+        "key 30 POWER WAKE  $POWER\nkey 116 POWER WAKE  $POWER\nkey 260 STB_POWER WAKE  $SERIAL\n"),
 )
 
 private fun keys(vararg changed: Pair<String, String?>): Map<String, String> {

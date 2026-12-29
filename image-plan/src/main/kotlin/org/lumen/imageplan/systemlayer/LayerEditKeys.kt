@@ -3,8 +3,8 @@ package org.lumen.imageplan.systemlayer
 
 /**
  * The power keys of the MT9681 family in the key layouts of the layer. The shared layouts (vendors/xgimi/image/keylayout) send every
- * power key to KEYCODE_STB_POWER, the global key of the projector app. Here only the remotes keep it, all others become the power
- * key of the system. The buttons that only this family takes are added. Every other one is as in the shared layouts.
+ * power key to KEYCODE_STB_POWER, the global key of the projector app. Here only the remotes and the RS-232 port keep it, all others become
+ * the power key of the system. The buttons that only this family takes are added. Every other one is as in the shared layouts.
  */
 internal object LayerEditKeys {
     private sealed interface Rule
@@ -23,6 +23,8 @@ internal object LayerEditKeys {
     // The power HAL of the vendor writes this code after every resume. As a power key it would end the resume again.
     private val resume = Power("WAKEUP", "X50: the vendor power HAL's STR resume key, wake only $SCRIPT RESUME)", settled = true)
     private val remote = Power(REMOTE_POWER, "XGIMI: KPPOWER (BT remote); the remote power key$MOVED")
+    // The RS-232 port presses it for the frame "Power". On the stock it opens the power menu, as the key of the remote does.
+    private val serial = Power(REMOTE_POWER, "XGIMI: KPPOWER (RS-232); as the remote power key$MOVED")
     private fun added(key: String, why: String) = Added(key, "XGIMI: $why$MOVED")
 
     /** The rules of every changed layout by scancode. Added codes keep their order. */
@@ -40,7 +42,7 @@ internal object LayerEditKeys {
         "Vendor_1d5a_Product_c081.kl" to mapOf(116 to system),
         "Vendor_26e3_Product_af02.kl" to mapOf(116 to system),
         "Vendor_3697_Product_0001.kl" to mapOf(190 to system, 75 to system, 116 to resume),
-        "Vendor_3697_Product_0002.kl" to mapOf(30 to system, 116 to system, 260 to system),
+        "Vendor_3697_Product_0002.kl" to mapOf(30 to system, 116 to system, 260 to serial),
     )
 
     private val mapping = Regex("key([ \t]+)([0-9]{1,9})([ \t]+)(\\S+)")
@@ -59,7 +61,7 @@ internal object LayerEditKeys {
             // No app of this image takes that key from any other code.
             for (line in new.split('\n').map { it.substringBefore('#') }) if ("STB_POWER" in line) {
                 val rule = code(line)?.let(own::get)
-                layerDemand(rule === remote || rule === Second) { "$name: STB_POWER on a key that is no remote power key: ${line.trim()}" }
+                layerDemand(rule === remote || rule === serial || rule === Second) { "$name: STB_POWER on a key that is no remote power key: ${line.trim()}" }
             }
             if (new != old) changed[name] = new.encodeToByteArray()
         }

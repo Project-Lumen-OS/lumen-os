@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row "Match content frame rate" chooses between the modes of the screen, and this projector gives Android one, 1080p at 60 Hz. TvSettings does not ask how many there are. -->
+    <bool name="enable_framerate_config">false</bool>
+</resources>
