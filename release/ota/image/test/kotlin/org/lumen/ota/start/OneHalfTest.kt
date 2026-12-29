@@ -48,7 +48,7 @@ class OneHalfTest {
         val ota get() = this["sys.lumen.ota"]
         val runs get() = disk.runs!!
         /** What the boot loader reads at the begin of misc. */
-        val word get() = disk.partition("misc").copyOf(32).decodeToString().trimEnd('\u0000')
+        val word get() = disk.partition("misc").copyOf(64).decodeToString().substringBefore('\u0000')
         val note get() = disk.partition("misc").copyOfRange(56 shl 10, (56 shl 10) + 512).decodeToString().split(' ').drop(2).take(2).joinToString(" ")
 
         fun update(build: String) = assertThat(disk.update(build)).isNull()
@@ -158,6 +158,8 @@ class OneHalfTest {
     @Test fun `a start that hangs is taken back by the watch`() {
         on {
             boot(); update("two"); boot()
+            // as on a Play 6 after a start: the boot loader leaves other bytes where the word was
+            disk.partition("misc", disk.partition("misc").also { misc -> for (at in 0 until 50) misc[at] = (at * 37 + 91).toByte() })
             val begun = seconds
             gate("watch")
             assertThat(restart).isEqualTo(BACK)
