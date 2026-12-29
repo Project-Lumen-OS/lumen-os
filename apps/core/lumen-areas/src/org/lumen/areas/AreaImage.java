@@ -3,6 +3,7 @@ package org.lumen.areas;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ final class AreaImage {
             if (same[1].isEmpty() || !same[1].equals(said.getProperty(same[0]))) return same[0] + " is " + said.getProperty(same[0]) + ", not " + same[1];
         if (!List.of(said.getProperty("ro.lumen.models", "").split("[ ,]+")).containsAll(List.of(d.prop("ro.lumen.models").split("[ ,]+")))) return "it is for " + said.getProperty("ro.lumen.models");
         if (number(base.getProperty("ro.build.version.sdk")) < number(d.prop("ro.build.version.sdk"))) return "its Android is older: " + base.getProperty("ro.build.version.sdk");
-        if (!Arrays.equals(kind(Files.newInputStream(file(INIT).toPath()).readNBytes(ELF)), kind(Arrays.copyOf(d.readFile(INIT), ELF)))) return "its init is another kind of program";
+        if (!Arrays.equals(kind(head(file(INIT))), kind(Arrays.copyOf(d.readFile(INIT), ELF)))) return "its init is another kind of program";
         for (String path : needed()) if (!file(path).exists()) return "it has no " + path + ", which the running system needs here";
         if (!text(SKIPPED).lines().anyMatch(("/" + o.spare())::equals)) return "it would mount /" + o.spare() + ", where a system can lie";
         boolean back = text(EARLY).contains("lumen_ota.sh early") && text(GATE).contains("areas_early") && text(CONF).lines().anyMatch("hal=areas"::equals)
@@ -53,6 +54,13 @@ final class AreaImage {
         if (modules != null) for (String name : modules) out.add("/system/etc/lumen/" + name);
         out.removeIf(path -> !d.exists(path));
         return out;
+    }
+
+    /** Closed at once: the image is unmounted right behind the questions. */
+    private static byte[] head(File program) throws IOException {
+        try (InputStream in = Files.newInputStream(program.toPath())) {
+            return in.readNBytes(ELF);
+        }
     }
 
     private static byte[] kind(byte[] head) throws IOException {
