@@ -86,8 +86,7 @@ restore_names = 'G0066:XGIMI_DRAGONHEALTHY_XN03D.bin,G0080:XGIMI_DRAGONHEALTHY_X
 restore_stock = 'G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127 G0066:v1.7.116>v1.7.116 G0080:v1.1.10>v1.1.10'
 
 [installer]
-# no release has it yet
-status = 'not_yet'
+status = 'supported'
 profile = '{id}'
 layout = 'single'
 # df of a unit: 2756224 KiB free on cache, where Lumen OS goes beside the stock, and 64 MiB of it stay free
@@ -134,7 +133,7 @@ miracast = '1'
 mirror_4k = '0'
 
 [release]
-decision = 'OUTSIDE_WAVE'
+decision = 'OPEN'
 # A trial leaves nothing on the partitions of the stock, and a restart brings the stock back. So it is open where the kernel and the vendor were read, and
 # the installation for good stays closed until somebody has started that pair from Lumen OS Live once. What was compared for each pair is in stock/
 install = [
@@ -154,3 +153,4 @@ starts = [
     'G0066 v1.7.116 owner 29.12.2026, devices/g0058/model.toml',
     'G0080 v1.1.10 owner 29.12.2026, devices/g0058/model.toml',
 ]
+candidates = ['1.0.11-beta1 owner-20261229']

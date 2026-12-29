@@ -66,4 +66,8 @@ mirror_4k = '0'
 camera = 'CameraType 7, camera/camera.ini; the feature is off on this model'
 
 [release]
-decision = 'OPEN'
+decision = 'LIVE_ONLY'
+starts = [
+    'G0147 v3.2.1 owner 29.12.2026, released for Lumen OS Live without an earlier start on a projector',
+]
+candidates = ['1.0.10-beta1 owner-20261229']
