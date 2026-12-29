@@ -2,6 +2,8 @@
 # Made of the files model.toml by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 code	known	device	name	tags
 G0058	dragon_healthy	dragon_healthy	XGIMI Play 6	play6
+G0066	dragon_healthy	dragon_healthy	XGIMI Play 6e	play6
+G0080	dragon_healthy	dragon_healthy	XGIMI Play 6 Speed	play6
 G0063	g0063	horse_popular	XGIMI RS 20 Plus	rs20plus
 G0067	g0067	horse_popular	XGIMI RS 20 Ultra	rs20ultra
 G0070	g0070	horse_popular	XGIMI T10	t10

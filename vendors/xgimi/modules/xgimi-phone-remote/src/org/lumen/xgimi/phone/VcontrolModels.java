@@ -24,11 +24,13 @@ public final class VcontrolModels {
         switch (xgimiModel == null ? "" : xgimiModel.trim()) {
             case "G0058": return new VcontrolModels("dragon_healthy", 20500319, "v2.5.3.19", true);
             case "G0063": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
+            case "G0066": return new VcontrolModels("dragon_healthy", 20500319, "v2.5.3.19", true);
             case "G0067": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
             case "G0070": return new VcontrolModels("horse_popular", 20500502, "v2.5.5.2", true);
             case "G0077": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
             case "G0078": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
             case "G0079": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
+            case "G0080": return new VcontrolModels("dragon_healthy", 2050020, "v2.5.2.0", true);
             case "G0082": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
             case "G0086": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);
             case "G0087": return new VcontrolModels("horse_popular", 20500320, "v2.5.3.20", true);

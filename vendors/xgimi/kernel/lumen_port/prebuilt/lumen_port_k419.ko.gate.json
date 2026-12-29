@@ -22,10 +22,299 @@
   "recipe": "k419 arm lumen-kmod:clang11 - p6tree/linux-4.19.116 4.19.116+_7ea0deac 4.19.116+ - -",
   "reproducible": "built twice in fresh folders by build.sh: the same sha256"
  },
- "kernel_rows": 2,
- "stock_builds": 2,
- "accepted": 2,
+ "kernel_rows": 3,
+ "stock_builds": 3,
+ "accepted": 3,
  "builds": [
+  {
+   "stock": "4.19.116+_2e1b04fd",
+   "kernel": "Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri May 16 14:11:05 HKT 2025",
+   "kernel_sha256": "2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "MODULE_SIG off"
+    ],
+    "elf": [
+     "ok",
+     "ELF32 machine 40"
+    ],
+    "layout": [
+     "ok",
+     "struct module 512 B, init/exit {'init_module': 216, 'cleanup_module': 500}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout e22991c4"
+    ],
+    "vermagic": [
+     "ok",
+     "4.19.116+ SMP preempt mod_unload modversions ARMv7 "
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 32}"
+    ],
+    "exports": [
+     "ok",
+     "3 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [0, 2, 28, 29, 42, 43, 44]"
+    ]
+   },
+   "ref": {
+    "elf_class": 1,
+    "machine": 40,
+    "this_module_size": 512,
+    "init_exit": {
+     "init_module": 216,
+     "cleanup_module": 500
+    },
+    "vermagic": "4.19.116+ SMP preempt mod_unload modversions ARMv7 ",
+    "module_layout": "e22991c4"
+   },
+   "policy": {
+    "MODULE_SIG": false,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": false
+   },
+   "imports": [
+    {
+     "sym": "strcpy",
+     "from": "vmlinux",
+     "crc": "e914e41e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "bcmp",
+     "from": "vmlinux",
+     "crc": "bb14eb31",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "try_module_get",
+     "from": "vmlinux",
+     "crc": "8c08921c",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__init_rwsem",
+     "from": "vmlinux",
+     "crc": "570b40c7",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "strim",
+     "from": "vmlinux",
+     "crc": "77bc13a0",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "snprintf",
+     "from": "vmlinux",
+     "crc": "b81960ca",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_guard",
+     "from": "vmlinux",
+     "crc": "8f678b07",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_streq",
+     "from": "vmlinux",
+     "crc": "222e7ce2",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__aeabi_unwind_cpp_pr0",
+     "from": "vmlinux",
+     "crc": "efd6cf06",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "scnprintf",
+     "from": "vmlinux",
+     "crc": "f9e73082",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "9d669763",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kfree",
+     "from": "vmlinux",
+     "crc": "037a0cba",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "becdb713",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "kmem_cache_alloc_trace",
+     "from": "vmlinux",
+     "crc": "91a40dd9",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "f0fdf6cb",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "module_put",
+     "from": "vmlinux",
+     "crc": "cfbc2b26",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "down_write",
+     "from": "vmlinux",
+     "crc": "3c55f208",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "up_write",
+     "from": "vmlinux",
+     "crc": "019e2bd3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "c271c3be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "faaa4627",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sscanf",
+     "from": "vmlinux",
+     "crc": "20c55ae0",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "printk",
+     "from": "vmlinux",
+     "crc": "7c32d0f0",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__mutex_init",
+     "from": "vmlinux",
+     "crc": "e346f67a",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "50c8c531",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "strcmp",
+     "from": "vmlinux",
+     "crc": "e2d5255a",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "down_read",
+     "from": "vmlinux",
+     "crc": "18495708",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "067ea780",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "strlen",
+     "from": "vmlinux",
+     "crc": "97255bdf",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "up_read",
+     "from": "vmlinux",
+     "crc": "0b055b6d",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__kmalloc",
+     "from": "vmlinux",
+     "crc": "12da5bb2",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kmalloc_caches",
+     "from": "vmlinux",
+     "crc": "476a3fec",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "6d3bf836",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
   {
    "stock": "4.19.116+_7ea0deac",
    "kernel": "Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri Apr 10 19:00:06 CST 2026",
