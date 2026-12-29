@@ -118,9 +118,7 @@ public final class FanCap implements CoreCalls.Capability {
                 return says(client, null);                        // so the row keeps its step for the next start of this system
             }
             String now = look();
-            Object h = holder();
             if (AUTO.equals(now)) release();                      // too warm: the vendor has gone back to Auto
-            else if (h != null && now != null) lend(h, now);
             return says(client, now);
         }
     }

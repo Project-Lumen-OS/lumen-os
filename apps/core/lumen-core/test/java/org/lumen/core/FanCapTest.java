@@ -347,6 +347,7 @@ final class FanCapTest {
         takes(A, "1");
         vendor.dark = true;
         assertThat(info(B)).containsEntry(CoreProtocol.KEY_BUSY, true);
+        assertThat(disk.loan).isEqualTo(A.pkg + " 1");
         vendor.dark = false;
         vendor.has = "auto";
         assertThat(info(B)).containsEntry(CoreProtocol.KEY_BUSY, false);
@@ -381,7 +382,9 @@ final class FanCapTest {
     @Test void aLookOfTheModuleIsEnoughToLeave() {
         takes(A, "6");
         vendor.leaves = true;
-        assertThat(info(A)).doesNotContainKey(CoreProtocol.KEY_VALUE);
+        Map<String, Object> said = info(A);
+        assertThat(said).doesNotContainKey(CoreProtocol.KEY_VALUE);
+        assertThat(said).containsEntry(CoreProtocol.KEY_HELD, false);
         info(A);
         assertThat(vendor.sent).containsExactly("6", "auto").inOrder();
         vendor.leaves = false;
