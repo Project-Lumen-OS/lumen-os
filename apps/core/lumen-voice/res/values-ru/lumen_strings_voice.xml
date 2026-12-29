@@ -22,7 +22,7 @@
     <string name="lumen_voice_not_now">Сейчас это сделать нельзя</string>
     <string name="lumen_voice_not_here">На этом проекторе такого нет</string>
     <string name="lumen_voice_eye_menu">Защита глаз выключается только в меню</string>
-    <string name="lumen_voice_examples">Попробуйте: «сделай громче», «HDMI 1», «режим кино», «перемотай на минуту вперёд» или «выключи через 30 минут»</string>
+    <string name="lumen_voice_examples">Попробуйте: «сделай громче», «пауза», «режим кино», «перемотай на минуту вперёд» или «выключи через 30 минут»</string>
     <string name="lumen_voice_hold_hint">Зажмите кнопку микрофона и говорите</string>
     <string name="lumen_voice_key_off">Голос устройства</string>
     <string name="lumen_voice_key_on">Gemini</string>

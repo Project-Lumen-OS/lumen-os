@@ -1911,6 +1911,14 @@ ru = "Lumen Home больше не падает и не превращается
 short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
 
 [[note]]
+id = "statistics-question"
+day = "2026-12-29"
+for = "all"
+from = "statistics-question-1229.md"
+en = "The setup now asks about the anonymous statistics: the model, the version and a short code of the projector, never names or what you watch. The switch is on, and you can turn it off there or later in General > Help. An installation for good also tells our server that it has begun and that it is done."
+ru = "Мастер настройки теперь спрашивает про анонимную статистику: это модель, версия и короткий код проектора, без имён и без того, что вы смотрите. Переключатель включён, выключить его можно там же или позже в разделе «Общие > Помощь». Установка насовсем тоже сообщает нашему серверу, что она началась и закончилась."
+
+[[note]]
 id = "mirroring-sound"
 day = "2026-12-29"
 for = "all"

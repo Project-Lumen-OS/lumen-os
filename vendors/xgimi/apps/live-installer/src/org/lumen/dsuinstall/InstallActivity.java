@@ -20,6 +20,8 @@ import android.widget.TextView;
 
 import org.lumen.icons.IconStatus;
 import org.lumen.icons.IconText;
+import org.lumen.privacy.Choice;
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.PillButton;
 import org.lumen.ui.page.Ask;
@@ -394,13 +396,18 @@ public class InstallActivity extends Activity {
     /** The install request: the consent to the copy (FwConsent.request), the plan id, then the request itself. */
     void startInstall() {
         SystemProperties.set(Engine.FW_CONSENT, FwConsent.request(planId, fwAllowedFor));
-        // only what the user chose in an older Lumen OS Live. Else the installed system asks in its own setup
-        SystemProperties.set(Engine.STATS_CHOICE, SystemProperties.get(org.lumen.privacy.Choice.STATS_PROP, ""));
+        SystemProperties.set(Engine.STATS_CHOICE, statisticsChoice());
         news.tell(InstallNews.BEGUN); // now, while the network is there: the installed system may never have it
         SystemProperties.set(P + "confirm", planId);
         SystemProperties.set(P + "state", InstallLock.WRITING);
         SystemProperties.set(P + "request", "install");
         toWriteScreen();
+    }
+
+    /** What the user has said about the statistics in this Lumen OS Live, else in an older app, for the installed system. Empty: its own setup asks. */
+    private String statisticsChoice() {
+        if (StatisticsConsent.refused(this)) return "0";
+        return Boolean.TRUE.equals(StatisticsConsent.chosen(this)) ? "1" : SystemProperties.get(Choice.STATS_PROP, "");
     }
 
     void showProgress() {

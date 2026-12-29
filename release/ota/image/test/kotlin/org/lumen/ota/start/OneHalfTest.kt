@@ -34,7 +34,7 @@ class OneHalfTest {
             unit.program("blockdev") { done }
             unit.write("/proc/sysrq-trigger", "")
             properties += mapOf("ro.lumen.ota.gate" to "1", "ro.gsid.image_running" to "0", "init.svc.zygote" to "running", "init.svc.surfaceflinger" to "running", "init.svc.gmpf_main" to "running",
-                "init.svc_debug_pid.zygote" to "300", "sys.lumen.blobs" to "ok")
+                "init.svc_debug_pid.zygote" to "300", "sys.lumen.blobs" to "ok", "odsign.verification.done" to "1")
             properties += Tree.text("devices/g0058/image/product_prop.txt").lines().filter { it.startsWith("ro.lumen.restart_word=") }.associate { it.substringBefore('=') to it.substringAfter('=') }
         }
 
@@ -47,6 +47,8 @@ class OneHalfTest {
         val restart get() = this["sys.powerctl"]
         val ota get() = this["sys.lumen.ota"]
         val runs get() = disk.runs!!
+        /** What the boot loader reads at the begin of misc. */
+        val word get() = disk.partition("misc").copyOf(32).decodeToString().trimEnd('\u0000')
         val note get() = disk.partition("misc").copyOfRange(56 shl 10, (56 shl 10) + 512).decodeToString().split(' ').drop(2).take(2).joinToString(" ")
 
         fun update(build: String) = assertThat(disk.update(build)).isNull()
@@ -161,8 +163,16 @@ class OneHalfTest {
             assertThat(restart).isEqualTo(BACK)
             assertWithMessage("150 s, and the minute in which init should have restarted").that(seconds - begun).isEqualTo(210.0)
             assertThat(unit.read("/proc/sysrq-trigger")).isEqualTo("b\n")
+            assertWithMessage("without a word the projector stays off").that(word).isEqualTo("boot-poweron")
             boot()
             assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+        }
+        // a request that stands there is not lost
+        on {
+            boot(); update("two"); boot()
+            disk.partition("misc", disk.partition("misc").also { "boot-recovery".encodeToByteArray().copyInto(it) })
+            gate("watch")
+            assertThat(word).isEqualTo("boot-recovery")
         }
         on { boot(); update("two"); boot(); properties["sys.system_server.start_count"] = "4"; gate("watch"); boot(); assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder() }
     }
@@ -188,10 +198,25 @@ class OneHalfTest {
         boot(); update("two"); boot("init")
         assertThat(starts).contains("lumen_ota_watch")
         assertThat(ota).isEmpty()
+        properties["odsign.verification.done"] = ""
+        val begun = seconds
         gate("watch")
         assertThat(restart).isEqualTo(BACK)
+        assertWithMessage("330 s for odsign, 150 s, and the minute for init").that(seconds - begun).isEqualTo(540.0)
         boot()
         assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+    }
+
+    /** A version with other boot classes: odsign compiles them at the first start, which then goes on as any other. */
+    @Test fun `a start that compiles for minutes is a good one`() = on {
+        boot(); update("two"); boot()
+        properties["odsign.verification.done"] = ""
+        unit.later(240.0) { properties["odsign.verification.done"] = "1" }
+        unit.later(300.0) { properties["sys.boot_completed"] = "1" }
+        gate("watch")
+        assertThat(restart).isEmpty()
+        complete()
+        assertThat(ota).isEqualTo("marked")
     }
 
     @Test fun `the watch leaves a good version alone`() {

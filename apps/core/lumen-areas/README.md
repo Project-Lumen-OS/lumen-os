@@ -53,7 +53,7 @@ The boot loader does not. So the new version does it, with the boot gate of ever
 
 - `lumen_ota.sh early` is the first thing that init runs when the partitions are there, before `/data` and before anything of Android. It counts the start in the
   note. The fourth start without a complete one before puts the second table back and restarts.
-- From then on the gate judges as everywhere: `system_server` or zygote that begins again and again, no end of the start within 150 seconds, or services that are missing
+- From then on the gate judges as everywhere: `system_server` or zygote that begins again and again, no end of the start within 150 seconds behind odsign, or services that are missing
   90 seconds after it take the version back at once. Only a complete start with sound services makes it a good one.
 - A start that hangs in the kernel or in init ends by the watchdog of the projector. That can switch the projector off, and then somebody has to switch it on again
   before the next start is counted.

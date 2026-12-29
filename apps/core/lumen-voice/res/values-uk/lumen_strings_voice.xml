@@ -22,7 +22,7 @@
     <string name="lumen_voice_not_now">Зараз це зробити не можна</string>
     <string name="lumen_voice_not_here">На цьому проєкторі такого немає</string>
     <string name="lumen_voice_eye_menu">Захист очей вимикається тільки в меню</string>
-    <string name="lumen_voice_examples">Команди працюють російською та англійською, наприклад “louder”, “HDMI 1” або “movie mode”</string>
+    <string name="lumen_voice_examples">Команди працюють російською та англійською, наприклад “louder”, “pause” або “movie mode”</string>
     <string name="lumen_voice_hold_hint">Затисніть кнопку мікрофона й говоріть</string>
     <string name="lumen_voice_key_off">Голос пристрою</string>
     <string name="lumen_voice_key_on">Gemini</string>

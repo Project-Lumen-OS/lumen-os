@@ -144,8 +144,10 @@ public final class Assistant {
 
     private static void offer() {
         String language = language(sApp).getLanguage();
-        List<String> all = Commands.examples(language);
-        if (sHeard != null || !sTurn.active() || all.isEmpty()) return;
+        if (sHeard != null || !sTurn.active()) return;
+        List<String> all = new ArrayList<>(Commands.examples(language));
+        all.removeIf(e -> lacks(sApp, Commands.parse(e)));
+        if (all.isEmpty()) return;
         String e = all.get(sOffered++ % all.size());
         setText("ru".equals(language) ? "\u00ab" + e + "\u00bb" : "\u201c" + e + "\u201d", true);
     }
@@ -206,8 +208,7 @@ public final class Assistant {
         Log.i(TAG, "command " + cmd.kind);                            // never the words: a problem report carries the log
         Locale loc = language(c);
         try {
-            FeatureId row = needs(cmd);
-            switch (row == null || sHost.has(c, row) ? cmd.kind : CommandKind.UNKNOWN) {
+            switch (lacks(c, cmd) ? CommandKind.UNKNOWN : cmd.kind) {
                 case OPEN_APP -> {
                     AppMatcher.App a = AppMatcher.match(cmd.arg, apps(c));
                     Intent start = a == null ? null : launcher(c, a.pkg);
@@ -256,6 +257,12 @@ public final class Assistant {
             Log.w(TAG, "do " + cmd.kind + ": " + t);
             reply(text(R.string.lumen_voice_failed), false, 1800);
         }
+    }
+
+    /** This projector has nothing that the command could change or open. */
+    private static boolean lacks(Context c, Commands.Cmd cmd) {
+        FeatureId row = needs(cmd);
+        return row != null && !sHost.has(c, row);
     }
 
     /** The row of the menu that this command stands for, null for one that every projector knows. */
