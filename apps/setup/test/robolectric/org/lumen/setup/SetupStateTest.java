@@ -76,6 +76,24 @@ public final class SetupStateTest {
         assertThat(stored().getString("other", null)).isEqualTo("kept");
     }
 
+    /** The next setup asks again: a yes from the last one is no answer any more, a no is not lost. */
+    @Test
+    public void aSetupThatBeginsAgainKeepsOnlyARefusal() throws Exception {
+        for (boolean answer : new boolean[] {true, false}) {
+            SetupState s = new SetupState(app);
+            s.setStatistics(answer);
+            s.setLauncherApplied(true);
+            s.setState(SetupState.STATE_DONE);
+            s = restart();
+            assertThat(s.statistics()).isEqualTo(answer);
+            s.beginAgain();
+            s = restart();
+            assertThat(s.state()).isEqualTo(SetupState.STATE_UI);
+            assertThat(s.launcherApplied()).isFalse();
+            assertThat(s.statistics()).isEqualTo(answer ? null : false);
+        }
+    }
+
     /** recordCrash runs in the last moment of a process: the next one counts it. */
     @Test
     public void aCrashIsCountedByTheNextProcess() throws Exception {

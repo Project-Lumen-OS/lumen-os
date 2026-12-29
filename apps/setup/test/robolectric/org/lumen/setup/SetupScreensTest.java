@@ -12,6 +12,7 @@ import android.content.pm.PackageInfo;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,7 +24,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -31,6 +31,7 @@ import java.util.function.BooleanSupplier;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.setup.net.WifiUtil;
 import org.lumen.setup.steps.DoneStep;
 import org.lumen.setup.steps.NetworkStep;
@@ -189,14 +190,15 @@ public final class SetupScreensTest {
         assertThat(a.current().id()).isEqualTo(way.get(way.size() - 2));
     }
 
-    /** The last step asks whether the statistics may be sent. Only a press is an answer, and the switch says what is stored. */
+    /** The last step asks whether the statistics may be sent. Only a press is an answer, and it is stored at once. */
     @Test
     public void theStatisticsAreAskedFor() throws Exception {
         Map<String, String> t = speak("");
         Robolectric.setupContentProvider(Statistics.class, Bridge.AUTHORITY);
         for (boolean before : new boolean[] {true, false}) {
+            app.createDeviceProtectedStorageContext().getSharedPreferences("setup", 0).edit().clear().commit();
+            Settings.Global.putString(app.getContentResolver(), "lumen_statistics", null);
             Statistics.on = before;
-            Statistics.answers.clear();
             SetupActivity a = open();
             a.goTo(DoneStep.ID);
             idle(600);
@@ -207,19 +209,54 @@ public final class SetupScreensTest {
             assertThat(Legible.texts(page(a)).stream().map(v -> v.getText().toString())).contains(t.get("done_stats_what"));
             assertThat(focus(a)).isEqualTo(t.get("done_start"));
             assertWithMessage("one key up from Start").that(a.current().initialFocus().focusSearch(View.FOCUS_UP)).isSameInstanceAs(question);
-            assertWithMessage("nobody has answered").that(Statistics.answers).isEmpty();
-            if (before) assertThat(a.state.statistics()).isNull();
+            assertWithMessage("nobody has answered").that(a.state.statistics()).isNull();
+            assertThat(StatisticsConsent.chosen(app)).isNull();
             question.performClick();
-            until(() -> !Statistics.answers.isEmpty());
-            idle(50);
-            assertThat(Statistics.answers).containsExactly(!before);
             assertThat(question.isOn()).isEqualTo(!before);
-            // it is not stored: the switch does not say that it is
-            Statistics.refuses = true;
-            question.performClick();
-            until(() -> Statistics.answers.size() == 2 && question.isOn() == !before);
+            until(() -> StatisticsConsent.chosen(app) != null);
+            assertThat(StatisticsConsent.chosen(app)).isEqualTo(!before);
+            // the projector app still says what it had read before: that does not turn the answer round
+            a.goTo(ThemeStep.ID);
+            idle(600);
+            a.goTo(DoneStep.ID);
+            idle(600);
+            until(() -> row(page(a), t.get("done_stats")) != null);
+            assertThat(row(page(a), t.get("done_stats")).isOn()).isEqualTo(!before);
             assertThat(a.state.statistics()).isEqualTo(!before);
-            Statistics.refuses = false;
+        }
+    }
+
+    /** The projector app is being restarted when the step comes: the question is there once it answers, and it is not asked for behind the step. */
+    @Test
+    public void aBusyProjectorAppDoesNotSwallowTheQuestion() throws Exception {
+        Map<String, String> t = speak("");
+        Robolectric.setupContentProvider(Statistics.class, Bridge.AUTHORITY);
+        Statistics.on = true;
+        Statistics.busy = true;
+        try {
+            int asked = Statistics.asked;
+            SetupActivity a = open();
+            a.goTo(DoneStep.ID);
+            until(() -> Statistics.asked >= asked + 3);
+            assertThat(row(page(a), t.get("done_stats"))).isNull();
+            Statistics.busy = false;
+            until(() -> row(page(a), t.get("done_stats")) != null);
+            Statistics.busy = true;
+            a.goTo(ThemeStep.ID);
+            a.goTo(DoneStep.ID);
+            int again = Statistics.asked;
+            until(() -> Statistics.asked > again);
+            a.goTo(ThemeStep.ID);
+            idle(100);
+            Thread.sleep(100);
+            int left = Statistics.asked;
+            for (int i = 0; i < 10; i++) {
+                idle(1_000);
+                Thread.sleep(10);
+            }
+            assertThat(Statistics.asked).isEqualTo(left);
+        } finally {
+            Statistics.busy = false;
         }
     }
 
@@ -243,21 +280,17 @@ public final class SetupScreensTest {
 
     /** The projector app, which knows nothing but the statistics. */
     public static final class Statistics extends FinisherTest.Quiet {
-        static final List<Boolean> answers = Collections.synchronizedList(new ArrayList<>());
-        static volatile boolean on = true, available = true, refuses;
+        static volatile boolean on = true, available = true, busy;
         static volatile int asked;
 
         @Override public synchronized Bundle call(String method, String arg, Bundle extras) {
-            boolean set = method.equals(Bridge.M_STATS_SET), known = set || method.equals(Bridge.M_STATS);
-            if (set) {
-                if (!refuses) on = extras.getBoolean("on");
-                answers.add(extras.getBoolean("on"));
-            }
+            boolean known = method.equals(Bridge.M_STATS);
+            if (known) asked++;
             Bundle b = new Bundle();
-            b.putBoolean("ok", known && !(set && refuses));
+            b.putBoolean("ok", known && !busy);
+            if (!known || busy) b.putString("err", known ? "not_ready" : "unsupported");
             b.putBoolean("available", available);
             b.putBoolean("on", on);
-            if (known) asked++;
             return b;
         }
     }

@@ -62,13 +62,12 @@ public final class Bridge {
     public static final String M_SET_LAUNCHER = "set_launcher";
     public static final String M_FEATURE = "feature";
     public static final String M_STATS = "stats";
-    public static final String M_STATS_SET = "stats_set";
     public static final String M_SETUP_OVER = "setup_over";
 
     private static final Set<String> METHODS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             M_PING, M_REMOTE_STATE, M_HAL_STATE, M_AF_RUN, M_KST_AUTO, M_KST_FIT, M_KST_MANUAL,
             M_FOCUS_MANUAL, M_TOGGLES_GET, M_TOGGLE_SET, M_SET_DEVICE_NAME, M_SET_LAUNCHER, M_FEATURE,
-            M_STATS, M_STATS_SET, M_SETUP_OVER)));
+            M_STATS, M_SETUP_OVER)));
 
     /** Toggle names of toggles_get / toggle_set that the wizard shows (subset of the bridge's). */
     public static final String T_POWER_ON_AF = "POWER_ON_AF";
@@ -142,7 +141,9 @@ public final class Bridge {
         return r;
     }
 
-    private static boolean polled(String method) { return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method) || M_PING.equals(method); }
+    private static boolean polled(String method) {
+        return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method) || M_PING.equals(method) || M_STATS.equals(method);
+    }
 
     /**
      * Async call; the callback runs on the main thread exactly once (result or timeout). A state that is polled is not asked for again while
@@ -216,19 +217,11 @@ public final class Bridge {
 
     public static void feature(Context c, String name, Callback cb) { call(c, M_FEATURE, name, null, TIMEOUT_MS, cb); }
 
-    /** The question about the anonymous statistics: {@code on} is what it shows, without {@code available} there is nothing to ask. */
+    /**
+     * The question about the anonymous statistics: {@code on} is what it shows, without {@code available} there is nothing to ask. The answer does
+     * not go this way ({@link SetupState#storeStatistics}).
+     */
     public static void stats(Context c, Callback cb) { call(c, M_STATS, null, null, TIMEOUT_MS, cb); }
-
-    /** The answer of the user; the reply is that of {@link #stats} after it. */
-    public static void statsSet(Context c, boolean on, Callback cb) { call(c, M_STATS_SET, null, answer(on), TIMEOUT_MS, cb); }
-
-    public static Bundle statsSetSync(Context c, boolean on) { return callSync(c, M_STATS_SET, null, answer(on), TIMEOUT_MS); }
-
-    private static Bundle answer(boolean on) {
-        Bundle e = new Bundle();
-        e.putBoolean("on", on);
-        return e;
-    }
 
     /**
      * The first setup is over: before that nothing of the statistics is sent. The updater sends them, or the projector app where there is none,

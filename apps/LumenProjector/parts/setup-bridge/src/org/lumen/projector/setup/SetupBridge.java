@@ -35,7 +35,7 @@ import java.util.List;
  * {@code <caller> <method> -> <ok|err> <ms>} (the 1-2 Hz state polls only when they fail).
  *
  * <b>Methods</b>: ping, remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual,
- * toggles_get, toggle_set, set_device_name, set_launcher, feature, stats, stats_set, setup_over. Deliberately NOT offered: any generic
+ * toggles_get, toggle_set, set_device_name, set_launcher, feature, stats, setup_over. Deliberately NOT offered: any generic
  * HAL code / transact, calibration, factory or gyro calls, manual focus motor runs from another
  * process (manual focus stays inside ManualFocusWindow with its watchdog), Bluetooth bond / unbond.
  */
@@ -99,10 +99,6 @@ public abstract class SetupBridge extends CallProvider {
                 yield b;
             }
             case "stats" -> statistics(app);
-            case "stats_set" -> {
-                if (!x.containsKey("on")) yield err("denied");
-                yield StatisticsConsent.set(app, x.getBoolean("on")) ? statistics(app) : err("not_ready");
-            }
             // nothing is sent before that, and the job of this start has run already
             case "setup_over" -> {
                 StatsJob.schedule(app);
@@ -110,15 +106,6 @@ public abstract class SetupBridge extends CallProvider {
             }
             default -> err("unsupported");
         };
-    }
-
-    /** The question of the setup: {@code on}, what it shows, and {@code available}, false where this app may never send and an answer would change nothing. */
-    private static Bundle statistics(Context app) {
-        List<String> apps = StatisticsConsent.apps();
-        Bundle b = ok();
-        b.putBoolean("available", Ping.configured() && apps != null && apps.contains(app.getPackageName()));
-        b.putBoolean("on", StatisticsConsent.offered(app));
-        return b;
     }
 
     private static Bundle ping(Context app) {
@@ -164,6 +151,18 @@ public abstract class SetupBridge extends CallProvider {
         }
         Log.i(tag, "device name set (" + n.length() + " chars)");
         return ok();
+    }
+
+    /**
+     * The question of the setup: {@code on}, what it shows, and {@code available}, false where this app may never send and an answer would change
+     * nothing. Lumen Setup stores the answer itself.
+     */
+    private static Bundle statistics(Context app) {
+        List<String> apps = StatisticsConsent.apps();
+        Bundle b = ok();
+        b.putBoolean("available", Ping.configured() && apps != null && apps.contains(app.getPackageName()));
+        b.putBoolean("on", StatisticsConsent.offered(app));
+        return b;
     }
 
     // ------------------------------------------------------------------ replies

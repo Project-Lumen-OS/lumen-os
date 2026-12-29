@@ -175,10 +175,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             runFinish("one home screen, nothing to choose");
             return;
         }
-        if (SetupState.STATE_DONE.equals(st)) {              // somebody took the flags back
-            state.setLauncherApplied(false);
-            state.setState(SetupState.STATE_UI);
-        }
+        if (SetupState.STATE_DONE.equals(st)) state.beginAgain();        // somebody took the flags back
         if (mNoQuestions) {
             L.w("!!! safe-finish crashloop crashes=" + crashes);
             safeFinish("crashloop");

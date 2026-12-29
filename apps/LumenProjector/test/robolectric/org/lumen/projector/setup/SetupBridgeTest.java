@@ -46,24 +46,15 @@ public final class SetupBridgeTest {
         ShadowSystemProperties.override(StatisticsConsent.APPS_PROP, "");
     }
 
-    private Bundle answer(boolean on) {
-        Bundle x = new Bundle();
-        x.putBoolean("on", on);
-        return bridge.call("stats_set", null, x);
-    }
-
     @Test
-    public void theAnswerIsTheChoiceOfTheProjector() {
+    public void theQuestionShowsTheChoiceOfTheProjector() {
         Bundle first = bridge.call("stats", null, null);
         assertThat(first.getBoolean("ok") && first.getBoolean("available") && first.getBoolean("on")).isTrue();
         assertThat(StatisticsConsent.chosen(app)).isNull();              // to ask is no answer
-        assertThat(answer(false).getBoolean("on", true)).isFalse();
-        assertThat(StatisticsConsent.on(app)).isFalse();
-        assertThat(bridge.call("stats", null, null).getBoolean("on", true)).isFalse();
-        assertThat(answer(true).getBoolean("on")).isTrue();
-        assertThat(StatisticsConsent.chosen(app)).isTrue();
-        assertThat(bridge.call("stats_set", null, null).getBoolean("ok")).isFalse();
-        assertThat(StatisticsConsent.chosen(app)).isTrue();
+        for (boolean choice : new boolean[] {false, true}) {
+            assertThat(StatisticsConsent.set(app, choice)).isTrue();
+            assertThat(bridge.call("stats", null, null).getBoolean("on", !choice)).isEqualTo(choice);
+        }
     }
 
     @Test

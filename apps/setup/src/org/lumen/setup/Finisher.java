@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.SystemClock;
 
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
 import org.lumen.system.HomeChoice;
@@ -17,9 +18,9 @@ import java.util.function.Supplier;
 
 /**
  * The end of the setup, step by step ("finish home screen: DONE" in the log). What the setup promises comes first and is read back: the home
- * screen that the user chose, then the flags that say that the setup is over. While one of them is missing the wizard stays on, and the
- * user is asked ({@link Missing}). "finishing" is written before all of it and "done" after it, so a power cut in between runs it again at
- * the next start, and every step may run twice.
+ * screen that the user chose, the answer about the statistics, then the flags that say that the setup is over. While one of them is missing
+ * the wizard stays on, and the user is asked ({@link Missing}). "finishing" is written before all of it and "done" after it, so a power cut in
+ * between runs it again at the next start, and every step may run twice.
  */
 public final class Finisher {
     /** What became of a step. */
@@ -49,8 +50,8 @@ public final class Finisher {
             if (!withoutHome) return Missing.HOME_SCREEN;
             step("home screen, written down", () -> writeDown(c, st));
         }
-        // before the flags: they let the statistics go, and a refusal that got lost on its way counts first
-        if (ends) step("answer about the statistics", () -> answer(c, st));
+        // before the flags, for they let the statistics go: without the answer the setup is not over, and nothing is sent
+        if (ends && step("answer about the statistics", () -> answer(c, st)) == Did.FAILED) return Missing.END;
         if (step("end", () -> SetupWizard.end(c) ? Did.DONE : Did.FAILED) == Did.FAILED) return Missing.END;
         // the setup is over: what follows tidies up and promises nothing, a failure is only in the log
         step("Google's wizard off", () -> googlesWizardOff(c));
@@ -111,15 +112,13 @@ public final class Finisher {
         return Did.FAILED;
     }
 
-    /** What the user has answered in the last step, once more: the projector app may have been away in that moment. */
+    /**
+     * What the user has answered in the last step, in case it could not be stored then. Behind the flags the choice that Android has counts, as with
+     * the home screen: the answer was stored before them, and the user may have changed it since.
+     */
     private static Did answer(Context c, SetupState st) {
-        Boolean on = st.statistics();
-        if (on == null) return Did.NOT_NEEDED;
-        for (int i = 1; !Bridge.ok(Bridge.statsSetSync(c, on)); i++) {
-            if (i == HOME_TRIES) return Did.FAILED;
-            SystemClock.sleep(HOME_AGAIN_MS);
-        }
-        return Did.DONE;
+        if (st.statistics() == null || FirstSetup.done(c) && StatisticsConsent.chosen(c) != null) return Did.NOT_NEEDED;
+        return st.storeStatistics(c) ? Did.DONE : Did.FAILED;
     }
 
     private static Did writeDown(Context c, SetupState st) {
