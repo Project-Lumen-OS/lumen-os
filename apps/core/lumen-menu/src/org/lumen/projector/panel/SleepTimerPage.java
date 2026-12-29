@@ -57,7 +57,7 @@ public final class SleepTimerPage extends Page {
     public static void install(Timer t) { sTimer = t; }
 
     /** The app's timer, null in an app without one. */
-    static Timer timer() { return sTimer; }
+    public static Timer timer() { return sTimer; }
 
     private final Context app;
     private final Timer timer;
@@ -84,7 +84,7 @@ public final class SleepTimerPage extends Page {
     }
 
     /** "15 min", "1 h", "1 h 30 min". */
-    static String duration(Context c, int minutes) {
+    public static String duration(Context c, int minutes) {
         int h = minutes / 60, m = minutes % 60;
         if (h == 0) return c.getString(R.string.lumen_1_d_min, m);
         return m == 0 ? c.getString(R.string.lumen_1_d_h, h) : c.getString(R.string.lumen_m_timer_hours_min, h, m);
@@ -94,7 +94,7 @@ public final class SleepTimerPage extends Page {
     static int minutesLeft(Timer t) { return (int) ((t.leftMs() + 59_999) / 60_000); }
 
     /** "Turns off at 23:15", in the clock the user has set. */
-    static String endsAt(Context c, Timer t) {
+    public static String endsAt(Context c, Timer t) {
         return c.getString(R.string.lumen_m_timer_ends,
                 DateFormat.getTimeFormat(c).format(new Date(System.currentTimeMillis() + t.leftMs())));
     }

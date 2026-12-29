@@ -12,6 +12,8 @@ import java.util.List;
  * <li>A recogniser without the pack of a language says "nothing heard" at once (Google's, ru-RU):
  *     it is asked which packs it has, and the turn ends with {@link End#LANGUAGE} instead.</li>
  * <li>What counts is the final text, else the last words shown while speaking.</li>
+ * <li>Words that are whole already ({@link Listener#settled}) end the turn when they stand still, also while the key is held, and
+ *     at once when it goes up.</li>
  * <li>A turn ends once: with {@link Listener#onText} or {@link Listener#onEnd}, or without a word after {@link #cancel}.</li>
  * </ul>
  * One thread for everything (Android: the main one).
@@ -60,6 +62,9 @@ public final class SpeechTurn {
 
         /** The turn is over without a text. */
         void onEnd(End why);
+
+        /** How long {@code text} has to stand still until nothing more is waited for; below 0: until the key goes up and the recogniser is done. */
+        default long settled(String text) { return -1; }
     }
 
     /** The device's recogniser ({@link SystemRecognizer}). It answers through {@link #level}, {@link #partial}, {@link #heard} and {@link #failed}. */
@@ -103,11 +108,14 @@ public final class SpeechTurn {
     static final long AGAIN_MS = 250, HELD_MAX_MS = 30_000;
     /** How long a "nothing heard" at once waits for the answer about the pack. */
     static final long PACK_ANSWER_MS = 1_500;
+    /** Whole words that stand so long when the key goes up are not waited for: a recogniser has shown by then what else it heard. */
+    static final long STOOD_MS = 400;
 
     private final Recognizer rec;
     private final Clock clock;
     private final Listener listener;
-    private final Runnable again = this::listen, late = () -> end(End.SILENCE), unanswered = this::unanswered;
+    private final Runnable again = this::listen, late = () -> end(End.SILENCE), unanswered = this::unanswered,
+            settled = this::settled;
 
     private String language = "";
     private Pack pack = Pack.UNKNOWN;
@@ -121,6 +129,8 @@ public final class SpeechTurn {
     private boolean resting;
     private long downAt, startedAt;
     private String last;
+    /** Since when {@link #last} is what it is. */
+    private long lastAt;
     /** The end that waits for the answer about the pack. */
     private End owed;
 
@@ -173,6 +183,10 @@ public final class SpeechTurn {
             end(End.SILENCE);
             return;
         }
+        if (last != null && clock.now() - lastAt >= STOOD_MS && listener.settled(last) >= 0) {
+            settled();
+            return;
+        }
         rec.stop();
         clock.after(ANSWER_MS, late);
     }
@@ -205,6 +219,15 @@ public final class SpeechTurn {
         clock.drop(again);
         clock.drop(late);
         clock.drop(unanswered);
+        clock.drop(settled);
+    }
+
+    /** The last words are all that was to be said. */
+    private void settled() {
+        String said = last;
+        finish();
+        rec.cancel();
+        listener.onText(said);
     }
 
     private void end(End why) {
@@ -220,7 +243,13 @@ public final class SpeechTurn {
 
     void partial(String text) {
         if (!on || blank(text)) return;
-        last = text;
+        if (!text.equals(last)) {
+            last = text;
+            lastAt = clock.now();
+            clock.drop(settled);
+            long ms = byKey ? listener.settled(text) : -1;
+            if (ms >= 0) clock.after(ms, settled);
+        }
         listener.onPartial(text);
     }
 
@@ -277,14 +306,21 @@ public final class SpeechTurn {
     /** Google's Assistant app: never the recogniser (it is not in the images, and what it hears goes its own way). */
     static final String ASSISTANT_APP = "com.google.android.katniss/";
 
+    /** The recogniser of Lumen (apps/speech): it takes hints, and it steps back where somebody has installed another one, also when the system names it. */
+    static final String OWN = "org.lumen.speech/";
+
     /**
      * The recogniser to use, all as package/class: the one the system names, when it is there and not the Assistant,
-     * else the first other one. Null: there is none.
+     * else the first other one, that of Lumen last. Null: there is none.
      */
     static String recognizer(String named, List<String> installed) {
-        if (named != null && !named.startsWith(ASSISTANT_APP) && installed.contains(named)) return named;
-        for (String s : installed) if (!s.startsWith(ASSISTANT_APP)) return s;
-        return null;
+        if (named != null && !named.startsWith(ASSISTANT_APP) && !named.startsWith(OWN) && installed.contains(named)) return named;
+        String own = null;
+        for (String s : installed) {
+            if (s.startsWith(OWN)) own = s;
+            else if (!s.startsWith(ASSISTANT_APP)) return s;
+        }
+        return own;
     }
 
     /**

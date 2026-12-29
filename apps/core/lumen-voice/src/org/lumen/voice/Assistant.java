@@ -38,9 +38,10 @@ import java.util.function.Consumer;
 
 /**
  * The voice assistant: it listens while the mic key is held and shows it on the screen.
+ * A whole command is done before the key goes up ({@link Commands#settled}).
  * Hold the remote's mic key ({@link MicKey}): the Siri-like glass capsule (OrbView) drops over
  * whatever is on screen, the words appear as they are recognised ({@link SpeechTurn}); release: the projector carries out the
- * command itself (Commands, AppMatcher: apps, volume, playback, Home, settings pages, focus, keystone, time, search, YouTube),
+ * command itself (Commands, AppMatcher and ProjectorDeeds: apps, volume, playback, inputs, light, modes, timer, focus, time, search),
  * shows what it did and says it (Speaker: Gemini's voice with the user's key, else the device voice). Anything it
  * does not know becomes a Lumen Home search. Nothing but the reply text ever leaves the projector (and only for
  * the Gemini voice); speech recognition is the device's recogniser.
@@ -66,7 +67,10 @@ public final class Assistant {
     private static OrbView sWave;
     /** What was heard (shown small above the answer). */
     private static String sHeard;
-    private static final Runnable HIDE = Assistant::hide;
+    private static final Runnable HIDE = Assistant::hide, OFFER = Assistant::offer;
+    /** Nothing was said for so long after the key went down: an example shows what can be. Another one each time. */
+    private static final long OFFER_MS = 2_500;
+    private static int sOffered;
     /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
     static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-door"));
 
@@ -75,7 +79,7 @@ public final class Assistant {
     /** The start of the projector app: who carries out the projector's own commands, and the assistant's rows of the menu. */
     public static void install(Context c, VoiceHost host) {
         sApp = c.getApplicationContext();
-        sTurn = SystemRecognizer.turn(sApp, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM, LISTENER);
+        sTurn = SystemRecognizer.turn(sApp, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM, Commands.hints(), LISTENER);
         sHost = host;
         VoiceRows.install(new VoiceSettings());
     }
@@ -93,7 +97,7 @@ public final class Assistant {
         }
     }
 
-    private static String text(int res, Object... args) { return L(sApp).getString(res, args); }
+    static String text(int res, Object... args) { return L(sApp).getString(res, args); }
 
     static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -122,8 +126,18 @@ public final class Assistant {
         sDownAt = SystemClock.uptimeMillis();
         Chime.play(Chime.START);
         sHeard = null;
+        Ui.main().removeCallbacks(OFFER);
+        Ui.main().postDelayed(OFFER, OFFER_MS);
         sTurn.start(language(sApp).toLanguageTag(), true);
         return true;
+    }
+
+    private static void offer() {
+        String language = language(sApp).getLanguage();
+        List<String> all = Commands.examples(language);
+        if (sHeard != null || !sTurn.active() || all.isEmpty()) return;
+        String e = all.get(sOffered++ % all.size());
+        setText("ru".equals(language) ? "\u00ab" + e + "\u00bb" : "\u201c" + e + "\u201d", true);
     }
 
     /** Mic key UP: the result follows. */
@@ -146,7 +160,12 @@ public final class Assistant {
 
         @Override public void onLevel(float rmsDb) { if (sWave != null) sWave.setLevel(rmsDb); }
 
-        @Override public void onPartial(String text) { setText(text, false); }
+        @Override public void onPartial(String text) {
+            setText(text, false);
+            if (sWave != null) sWave.setKnown(Commands.settled(text) >= 0);
+        }
+
+        @Override public long settled(String text) { return Commands.settled(text); }
 
         @Override public void onText(String text) {
             if (sHost.covered(sApp)) hideNow();                       // the eye protection came while the user spoke
@@ -181,7 +200,7 @@ public final class Assistant {
                     AppMatcher.App a = AppMatcher.match(cmd.arg, apps(c));
                     Intent start = a == null ? null : launcher(c, a.pkg);
                     if (start != null) open(c, a.pkg, start, text(R.string.lumen_voice_opening, a.label), loc);
-                    else if (cmd.n == 1 || a == null) search(c, cmd.arg, loc);
+                    else ProjectorDeeds.device(c, cmd.arg, () -> search(c, cmd.arg, loc));
                 }
                 case VOLUME_UP -> volume(am -> steps(am, AudioManager.ADJUST_RAISE, cmd.n));
                 case VOLUME_DOWN -> volume(am -> steps(am, AudioManager.ADJUST_LOWER, cmd.n));
@@ -202,6 +221,24 @@ public final class Assistant {
                 case AUTOFOCUS -> { show(text(R.string.lumen_voice_focus)); sHost.autofocus(c); }
                 case KEYSTONE -> { show(text(R.string.lumen_voice_keystone)); sHost.keystone(c); }
                 case TIME -> answer(text(R.string.lumen_voice_time, DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date())), loc);
+                case DATE -> answer(capital(DateFormat.getDateInstance(DateFormat.FULL, loc).format(new Date())), loc);
+                case WEATHER -> ProjectorDeeds.weather(c, loc, () -> search(c, said, loc));
+                case HELP -> reply(text(R.string.lumen_voice_examples), true, 7000);
+                case PLAYING -> {
+                    String title = Playback.title(c);
+                    if (title != null) reply(title, true, 5000);
+                    else show(text(Playback.visible(c) ? R.string.lumen_voice_nothing_plays : R.string.lumen_voice_not_now));
+                }
+                case FORWARD, BACK -> ProjectorDeeds.jump(c, cmd.kind == CommandKind.BACK ? -cmd.n : cmd.n, loc);
+                case INPUT -> ProjectorDeeds.input(c, cmd.n);
+                case LIGHT_UP, LIGHT_DOWN, LIGHT_SET, CHOICE, EYE_ON -> ProjectorDeeds.change(c, cmd);
+                case EYE_OFF -> reply(text(R.string.lumen_voice_eye_menu), true, 3500);
+                case TIMER, TIMER_OFF, TIMER_LEFT -> ProjectorDeeds.timer(c, cmd);
+                case SCREEN -> {
+                    hideNow();
+                    if (!sHost.values(c).open(cmd.row, () -> { })) Ui.toast(c, R.string.lumen_voice_not_now);
+                }
+                case SLEEP -> { hideNow(); sHost.sleep(c); }
                 case YOUTUBE -> youtube(c, cmd.arg, loc);
                 case SEARCH -> search(c, cmd.arg, loc);
                 default -> search(c, said, loc);
@@ -217,8 +254,12 @@ public final class Assistant {
         return switch (cmd.kind) {
             case AUTOFOCUS -> FeatureId.FOCUS_AF_NOW;
             case KEYSTONE -> FeatureId.KEYSTONE_AK_NOW;
-            case SECTION -> Commands.SEC_INPUT.equals(cmd.arg) ? FeatureId.of(Commands.SEC_INPUT) : null;
-            default -> null;
+            case SECTION -> Commands.SEC_INPUT.equals(cmd.arg) || Commands.SEC_BLUETOOTH.equals(cmd.arg) ? FeatureId.of(cmd.arg) : null;
+            case INPUT -> FeatureId.of(Commands.SEC_INPUT);
+            case EYE_OFF -> FeatureId.EYE;
+            case TIMER, TIMER_OFF, TIMER_LEFT -> FeatureId.SETTINGS_SLEEP_TIMER;
+            case SCREEN -> cmd.row;
+            default -> MenuOrders.row(cmd);
         };
     }
 
@@ -242,11 +283,16 @@ public final class Assistant {
     }
 
     private static void media(int key, int says) {
+        press(key);
+        show(text(says));
+    }
+
+    /** A media key, to whatever plays. */
+    static void press(int key) {
         AudioManager am = audio();
         long t = SystemClock.uptimeMillis();
         am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0));
         am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0));
-        show(text(says));
     }
 
     /** Launchable apps (TV first, then phone launchers), one per package, marked when they open TV channels. */
@@ -346,27 +392,27 @@ public final class Assistant {
     }
 
     /** An answer the user asked for (the time): shown and spoken with whichever voice there is. */
-    private static void answer(String text, Locale loc) {
+    static void answer(String text, Locale loc) {
         reply(text, true, 1800 + 45L * text.length());
         Speaker.speak(sApp, text, loc);
     }
 
-    private static void show(String text) {
+    static void show(String text) {
         reply(text, true, 1500);
     }
 
-    private static void reply(String text, boolean done, long hideAfterMs) {
+    static void reply(String text, boolean done, long hideAfterMs) {
         if (sRoot == null) return;
         if (sWave != null) sWave.setReply(done && sHeard != null ? sHeard : "", text);
         hideSoon(hideAfterMs);
     }
 
-    private static void hideSoon(long ms) {
+    static void hideSoon(long ms) {
         Ui.main().removeCallbacks(HIDE);
         Ui.main().postDelayed(HIDE, ms);
     }
 
-    private static void hideNow() {
+    static void hideNow() {
         Ui.main().removeCallbacks(HIDE);
         final FrameLayout root = sRoot;
         if (root == null) return;

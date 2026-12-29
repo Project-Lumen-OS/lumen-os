@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">Алдыңғы</string>
     <string name="lumen_voice_focus">Фокустап жатырмын</string>
     <string name="lumen_voice_keystone">Суретті түзетіп жатырмын</string>
+    <string name="lumen_voice_nothing_plays">Қазір ештеңе ойнап тұрған жоқ</string>
+    <string name="lumen_voice_not_now">Қазір мұны істеу мүмкін емес</string>
+    <string name="lumen_voice_not_here">Бұл проекторда ондай жоқ</string>
+    <string name="lumen_voice_eye_menu">Көзді қорғау тек мәзірде өшіріледі</string>
+    <string name="lumen_voice_examples">Командалар орыс және ағылшын тілдерінде жұмыс істейді, мысалы “louder”, “HDMI 1” немесе “movie mode”</string>
     <string name="lumen_voice_hold_hint">Микрофон түймесін басып тұрып сөйлеңіз</string>
     <string name="lumen_voice_key_off">Құрылғы дауысы</string>
     <string name="lumen_voice_key_on">Gemini</string>

@@ -75,12 +75,18 @@ public final class OrbView extends View {
     private final SweepGradient ringShader = new SweepGradient(0, 0,
             new int[] {Color.VOICE_BLUE_CLEAR, Color.VOICE_BLUE, Color.VOICE_PURPLE, Color.VOICE_PINK,
                     Color.VOICE_ORANGE}, null);
+    /** The same colours all the way round, without an end. */
+    private final SweepGradient glowShader = new SweepGradient(0, 0,
+            new int[] {Color.VOICE_BLUE, Color.VOICE_PURPLE, Color.VOICE_PINK, Color.VOICE_ORANGE, Color.VOICE_PINK, Color.VOICE_PURPLE, Color.VOICE_BLUE}, null);
     private final float[] ys = new float[65];
 
     // spring state of the capsule: centre x, top, width, height (real px)
     private final float[] cur = new float[4], vel = new float[4], goal = new float[4];
     private float level, target, alpha, alphaGoal = 1f;
     private int mode = LISTEN;
+    /** The words so far are a command: the rim of the capsule takes the colours of the voice. */
+    private boolean known;
+    private float glow;
     private boolean hiding;
     private Runnable onHidden;
     private long start = -1, last;
@@ -128,6 +134,7 @@ public final class OrbView extends View {
 
     public void setMode(int m) {
         mode = m;
+        known = false;
         if (m != LISTEN) liveAlphaGoal = 0f;
         invalidate();
     }
@@ -138,6 +145,12 @@ public final class OrbView extends View {
         liveDim = dim;
         liveLayout = null;
         liveAlphaGoal = live.isEmpty() ? 0f : 1f;
+        invalidate();
+    }
+
+    /** What was said until now is something that the projector can do, so the key may go up. */
+    public void setKnown(boolean is) {
+        known = is;
         invalidate();
     }
 
@@ -226,6 +239,7 @@ public final class OrbView extends View {
         target *= (float) Math.pow(0.3, dt);
         alpha += (alphaGoal - alpha) * Math.min(1f, dt * (hiding ? 5f : 10f));
         liveAlpha += (liveAlphaGoal - liveAlpha) * Math.min(1f, dt * 9f);
+        glow += ((known && mode == LISTEN ? 1f : 0f) - glow) * Math.min(1f, dt * 9f);
         textAlpha += (textAlphaGoal - textAlpha) * Math.min(1f, dt * 7f);
 
         if (hiding && alpha < 0.03f) {
@@ -290,6 +304,15 @@ public final class OrbView extends View {
         }
         rim.setAlpha((int) (0x40 * alpha));
         c.drawRoundRect(r, rad, rad, rim);
+        if (glow > 0.02f && !hiding) {
+            mx.setRotate((t * 90f) % 360f);
+            mx.postTranslate(r.centerX(), r.centerY());
+            glowShader.setLocalMatrix(mx);
+            ring.setShader(glowShader);
+            ring.setStrokeWidth(Stroke.W2 * s);
+            ring.setAlpha((int) (a * glow));
+            c.drawRoundRect(r, rad, rad, ring);
+        }
 
         // the words being heard, under the capsule on a small dark plate
         if (liveAlpha > 0.02f && !live.isEmpty()) {

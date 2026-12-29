@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">Önceki</string>
     <string name="lumen_voice_focus">Odaklanıyor</string>
     <string name="lumen_voice_keystone">Görüntü düzeltiliyor</string>
+    <string name="lumen_voice_nothing_plays">Şu anda hiçbir şey oynatılmıyor</string>
+    <string name="lumen_voice_not_now">Bu şu anda mümkün değil</string>
+    <string name="lumen_voice_not_here">Bu projektörde bu yok</string>
+    <string name="lumen_voice_eye_menu">Göz koruma yalnızca menüden kapatılır</string>
+    <string name="lumen_voice_examples">Komutlar Rusça ve İngilizce çalışır, örneğin “louder”, “HDMI 1” veya “movie mode”</string>
     <string name="lumen_voice_hold_hint">Mikrofon tuşunu basılı tutup konuşun</string>
     <string name="lumen_voice_key_off">Cihaz sesi</string>
     <string name="lumen_voice_key_on">Gemini</string>

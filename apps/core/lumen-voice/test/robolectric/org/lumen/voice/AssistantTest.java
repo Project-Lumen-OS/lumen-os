@@ -17,6 +17,11 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ProviderInfo;
 import android.database.Cursor;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSession;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
@@ -38,6 +43,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,9 +53,14 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
 import org.lumen.menu.GeneralChoices;
+import org.lumen.menu.MenuProfile;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures;
 import org.lumen.parental.ParentalClient;
 import org.lumen.projector.R;
+import org.lumen.projector.panel.SleepTimerPage;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.testkit.NamedResources;
 import org.robolectric.Robolectric;
@@ -56,6 +68,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowContentResolver;
+import org.robolectric.shadows.ShadowMediaController;
 import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.shadows.ShadowSpeechRecognizer;
 
@@ -80,6 +93,31 @@ public final class AssistantTest {
     /** The window of the eye protection is over the picture. */
     private boolean covered;
 
+    /** The values of the projector as they were read last. */
+    private MenuState values = MenuState.builder().number(FeatureId.LAMP, 5).put(FeatureId.PICTURE_MODE, "standard").put(FeatureId.EYE, "off").build();
+    /** What it answers to a write; null: it does it. */
+    private ProjectorFeatures.Result refusal;
+    private final FeatureStore store = new FeatureStore(new ProjectorFeatures() {
+        @Override public Set<FeatureId> implemented() { return Set.of(FeatureId.LAMP, FeatureId.EYE, FeatureId.PICTURE_MODE); }
+        @Override public boolean ready() { return true; }
+        @Override public void read(Consumer<MenuState> cb) { cb.accept(values); }
+        @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+            done.add(f + "=" + value);
+            if (refusal == null) values = values.with(MenuState.builder().put(f, value).build());
+            cb.accept(refusal != null ? refusal : Result.done(values));
+        }
+        @Override public void run(FeatureId f, Consumer<Result> cb) { throw new AssertionError(f); }
+        @Override public boolean open(FeatureId screen, Runnable back) { throw new AssertionError(screen); }
+    }, MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10},"
+            + "\"eye\": {\"options\": [\"off\", \"on\"]}, \"picture.mode\": {\"options\": [\"standard\", \"movie\"]}},"
+            + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"), List.of(), new FeatureStore.Threads() {
+        @Override public void main(Runnable r) { r.run(); }
+        @Override public void later(Runnable r, long ms) { }
+        @Override public void work(Runnable r) { r.run(); }
+        @Override public long now() { return SystemClock.uptimeMillis(); }
+        @Override public boolean setupDone() { return true; }
+    }, (f, v) -> { });
+
     private final VoiceHost host = new VoiceHost() {
         private final PanelHost layer = (PanelHost) Proxy.newProxyInstance(PanelHost.class.getClassLoader(), new Class<?>[] {PanelHost.class}, (p, m, a) -> {
             WindowManager screen = app.getSystemService(WindowManager.class);
@@ -95,6 +133,10 @@ public final class AssistantTest {
         });
 
         @Override public boolean has(Context c, FeatureId row) { return !lacks.contains(row); }
+
+        @Override public FeatureStore values(Context c) { return store; }
+
+        @Override public void sleep(Context c) { done.add("sleep"); }
 
         @Override public void autofocus(Context c) { done.add("autofocus"); }
 
@@ -415,6 +457,126 @@ public final class AssistantTest {
         }
         assertThat(done).containsAtLeast("keystone", "menu " + Commands.SEC_INPUT);
     }
+
+    /** A row of the menu changes by its rules, and the eye protection is never turned off. */
+    @Test
+    public void theVoiceChangesTheRowsOfTheMenu() {
+        installed(GOOGLE);
+        say("сделай ярче");
+        say("режим кино");
+        say("включи защиту глаз");
+        say("выключи защиту глаз");
+        say("режим спорт");                          // this projector has none
+        assertThat(done).containsExactly("lamp=6", "picture.mode=movie", "eye=on").inOrder();
+        assertThat(windows).hasSize(1);
+        refusal = ProjectorFeatures.Result.failed(null);
+        say("яркость 9");
+        assertThat(done).contains("lamp=9");
+        assertThat(windows).hasSize(1);              // it says that it is not possible now
+    }
+
+    /** A whole command is done while the key is still held; the end of the projector's day is not. */
+    @Test
+    public void aWholeCommandIsDoneBeforeTheKeyGoesUp() {
+        installed(GOOGLE);
+        down();
+        idle(500);
+        recogniser().triggerOnPartialResults(words("автофокус"));
+        idle(Commands.SETTLED_MS);
+        assertThat(done).containsExactly("autofocus");
+        up();
+        assertThat(done).containsExactly("autofocus");
+        down();
+        idle(500);
+        recogniser().triggerOnPartialResults(words("выключи проектор"));
+        idle(5_000);
+        assertThat(done).containsExactly("autofocus");
+        up();
+        recogniser().triggerOnResults(words("выключи проектор"));
+        assertThat(done).containsExactly("autofocus", "sleep").inOrder();
+        assertThat(windows).isEmpty();
+    }
+
+    @Test
+    public void theSleepTimerRunsByVoice() {
+        long[] left = {0};
+        SleepTimerPage.install((SleepTimerPage.Timer) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {SleepTimerPage.Timer.class}, (p, m, a) -> {
+            switch (m.getName()) {
+                case "start": left[0] = (int) a[0] * 60_000L; return null;
+                case "stop": left[0] = 0; return null;
+                case "leftMs": return left[0];
+                default: throw new AssertionError(m.getName());
+            }
+        }));
+        installed(GOOGLE);
+        say("выключи через полчаса");
+        assertThat(left[0]).isEqualTo(30 * 60_000L);
+        say("таймер на 600 минут");
+        assertThat(left[0]).isEqualTo(SleepTimerPage.CUSTOM_MAX * 60_000L);
+        say("отмени таймер");
+        assertThat(left[0]).isEqualTo(0);
+        SleepTimerPage.install(null);
+        say("таймер на 5 минут");
+        assertThat(windows).hasSize(1);
+    }
+
+    /** The film that plays is named, and it jumps from where it is now. */
+    @Test
+    public void theFilmThatPlaysJumps() {
+        installed(GOOGLE);
+        say("перемотай вперёд на 10 секунд");        // it may not look at what plays: the key of a remote does it
+        assertThat(Playback.jump(app, 10)).isFalse();
+        shadowOf(app).grantPermissions(Manifest.permission.MEDIA_CONTENT_CONTROL);
+        assertThat(Playback.title(app)).isNull();
+        MediaSession film = new MediaSession(app, "film");
+        MediaController c = film.getController();
+        ShadowMediaController s = shadowOf(c);
+        s.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_SEEK_TO).setState(PlaybackState.STATE_PAUSED, 25_000, 0f, 1).build());
+        s.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Film").putString(MediaMetadata.METADATA_KEY_ARTIST, "Studio").build());
+        shadowOf(app.getSystemService(MediaSessionManager.class)).addController(c);
+        assertThat(Playback.title(app)).isEqualTo("Film \u00b7 Studio");
+        assertThat(Playback.jump(app, -30)).isTrue();
+        s.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 25_000, 1f, 1).build());
+        assertThat(Playback.jump(app, 10)).isFalse();  // a broadcast has nowhere to go
+        film.release();
+    }
+
+    /** Lumen's own recogniser hears commands better with hints, and it steps back behind any other one. */
+    @Test
+    public void onlyLumensRecogniserIsToldWhatIsLikely() {
+        installed(new ComponentName("org.lumen.speech", "org.lumen.speech.SpeechService"));
+        down();
+        idle(3_000);                                 // an example stands on the capsule meanwhile
+        assertThat(recogniser().getLastRecognizerIntent().getStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS)).contains("сделай погромче");
+        up();
+        recogniser().triggerOnResults(words("автофокус"));
+        assertThat(done).containsExactly("autofocus");
+        installed(GOOGLE);
+        down();
+        assertThat(recogniser().getLastRecognizerIntent().hasExtra(RecognizerIntent.EXTRA_BIASING_STRINGS)).isFalse();
+        up();
+    }
+
+    /** The keyboard and other apps go by the setting of Android: Lumen's recogniser stands there only while there is no other one. */
+    @Test
+    public void theSystemNamesLumensRecogniserUntilAnotherOneComes() {
+        ComponentName own = new ComponentName("org.lumen.speech", "org.lumen.speech.SpeechService");
+        installed(own);
+        assertThat(SystemRecognizer.available(app)).isTrue();
+        assertWithMessage("an app that may not").that(theSetting()).isNull();
+        shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertThat(SystemRecognizer.available(app)).isTrue();
+        assertThat(theSetting()).isEqualTo(own.flattenToString());
+        installed(GOOGLE);
+        assertThat(SystemRecognizer.available(app)).isTrue();
+        assertThat(theSetting()).isEqualTo(GOOGLE.flattenToString());
+        String gone = "org.example.gone/org.example.gone.Service";
+        Settings.Secure.putString(app.getContentResolver(), "voice_recognition_service", gone);
+        assertThat(SystemRecognizer.available(app)).isTrue();
+        assertWithMessage("somebody else's").that(theSetting()).isEqualTo(gone);
+    }
+
+    private String theSetting() { return Settings.Secure.getString(app.getContentResolver(), "voice_recognition_service"); }
 
     /** Offline there is no model of the language: the same turn goes on online, the key is still held. */
     @Test

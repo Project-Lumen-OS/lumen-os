@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">上一个</string>
     <string name="lumen_voice_focus">正在对焦</string>
     <string name="lumen_voice_keystone">正在校正画面</string>
+    <string name="lumen_voice_nothing_plays">当前没有播放内容</string>
+    <string name="lumen_voice_not_now">现在无法执行此操作</string>
+    <string name="lumen_voice_not_here">这台投影仪没有此功能</string>
+    <string name="lumen_voice_eye_menu">护眼功能只能在菜单中关闭</string>
+    <string name="lumen_voice_examples">语音命令支持俄语和英语，例如“louder”“HDMI 1”或“movie mode”</string>
     <string name="lumen_voice_hold_hint">按住麦克风键说话</string>
     <string name="lumen_voice_key_off">设备语音</string>
     <string name="lumen_voice_key_on">Gemini</string>
