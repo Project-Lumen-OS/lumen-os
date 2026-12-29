@@ -128,6 +128,7 @@
     <string name="lumen_high">High</string>
     <string name="lumen_high_2">High</string>
     <string name="lumen_hold_back_and_home_together">Hold Back and Home together for 3 seconds until the light blinks.</string>
+    <string name="lumen_hold_settings_and_menu_together">Hold Settings and Menu together until the light blinks.</string>
     <string name="lumen_home_screen">Home screen</string>
     <string name="lumen_home_screen_2">Home screen</string>
     <string name="lumen_home_screen_3">Home screen</string>

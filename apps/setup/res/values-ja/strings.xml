@@ -104,6 +104,7 @@
     <string name="name_hint">名前（32 文字まで）</string>
     <string name="remote_not_found">リモコンが見つかりません</string>
     <string name="remote_not_found_hint">新しい電池を入れ、リモコンをプロジェクターに近づけて、もう一度戻るボタンとホームボタンを 3 秒間長押ししてください。</string>
+    <string name="remote_not_found_hint_menu">新しい電池を入れ、リモコンをプロジェクターに近づけて、もう一度設定ボタンとメニューボタンを同時に長押ししてください。</string>
     <string name="action_search_again">もう一度探す</string>
     <string name="net_nearby">近くの Wi-Fi ネットワーク</string>
     <string name="net_secured">保護されたネットワーク</string>

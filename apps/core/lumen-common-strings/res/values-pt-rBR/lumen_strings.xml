@@ -125,6 +125,7 @@
     <string name="lumen_high">Alta</string>
     <string name="lumen_high_2">Alto</string>
     <string name="lumen_hold_back_and_home_together">Mantenha Voltar e Início pressionados juntos por 3 segundos até a luz piscar.</string>
+    <string name="lumen_hold_settings_and_menu_together">Mantenha Configurações e Menu pressionados juntos até a luz piscar.</string>
     <string name="lumen_home_screen">Tela inicial</string>
     <string name="lumen_home_screen_2">Tela inicial</string>
     <string name="lumen_home_screen_3">Tela inicial</string>

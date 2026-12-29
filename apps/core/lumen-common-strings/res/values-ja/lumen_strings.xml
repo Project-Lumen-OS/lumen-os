@@ -125,6 +125,7 @@
     <string name="lumen_high">強</string>
     <string name="lumen_high_2">高</string>
     <string name="lumen_hold_back_and_home_together">ランプが点滅するまで、戻るボタンとホームボタンを同時に 3 秒間長押ししてください。</string>
+    <string name="lumen_hold_settings_and_menu_together">ランプが点滅するまで、設定ボタンとメニューボタンを同時に長押ししてください。</string>
     <string name="lumen_home_screen">ホーム画面</string>
     <string name="lumen_home_screen_2">ホーム画面</string>
     <string name="lumen_home_screen_3">ホーム画面</string>

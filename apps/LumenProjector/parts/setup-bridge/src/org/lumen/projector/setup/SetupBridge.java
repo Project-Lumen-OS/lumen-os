@@ -97,9 +97,10 @@ public abstract class SetupBridge extends CallProvider {
         };
     }
 
-    private static Bundle ping(Context app) {
+    private Bundle ping(Context app) {
         Bundle b = ok();
         b.putInt("version", API_VERSION);
+        b.putBoolean("picture", placesPicture());
         try {
             PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
             b.putString("projectorVersion", pi.versionName);
@@ -109,6 +110,9 @@ public abstract class SetupBridge extends CallProvider {
         }
         return b;
     }
+
+    /** Lumen can put the picture in its place here: autofocus and keystone, the step "Picture" of the setup. False hides that step. */
+    protected boolean placesPicture() { return true; }
 
     /**
      * The family's methods (remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual, toggles_get,

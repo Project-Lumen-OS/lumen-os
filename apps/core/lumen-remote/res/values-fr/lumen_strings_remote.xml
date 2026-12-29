@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Association de la télécommande…</string>
     <string name="lumen_remote_pair_searching">Recherche de la télécommande…</string>
     <string name="lumen_remote_pair_hint">Maintenez Retour et Accueil enfoncés sur la télécommande</string>
+    <string name="lumen_remote_pair_hint_menu">Maintenez Paramètres et Menu enfoncés sur la télécommande</string>
     <string name="lumen_remote_pair_window">Recherche pendant 2 minutes</string>
     <string name="lumen_remote_pair_not_found">Télécommande introuvable</string>
     <string name="lumen_remote_pair_failed">Impossible d\'associer la télécommande</string>

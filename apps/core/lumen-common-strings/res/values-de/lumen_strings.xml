@@ -125,6 +125,7 @@
     <string name="lumen_high">Hoch</string>
     <string name="lumen_high_2">Hoch</string>
     <string name="lumen_hold_back_and_home_together">Halte Zurück und Home 3 Sekunden gleichzeitig gedrückt, bis die Leuchte blinkt.</string>
+    <string name="lumen_hold_settings_and_menu_together">Halte Einstellungen und Menü gleichzeitig gedrückt, bis die Leuchte blinkt.</string>
     <string name="lumen_home_screen">Startbildschirm</string>
     <string name="lumen_home_screen_2">Startbildschirm</string>
     <string name="lumen_home_screen_3">Startbildschirm</string>

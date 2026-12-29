@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Fernbedienung wird gekoppelt…</string>
     <string name="lumen_remote_pair_searching">Fernbedienung wird gesucht…</string>
     <string name="lumen_remote_pair_hint">Auf der Fernbedienung Zurück und Home gedrückt halten</string>
+    <string name="lumen_remote_pair_hint_menu">Auf der Fernbedienung Einstellungen und Menü gedrückt halten</string>
     <string name="lumen_remote_pair_window">Suche läuft 2 Minuten</string>
     <string name="lumen_remote_pair_not_found">Fernbedienung nicht gefunden</string>
     <string name="lumen_remote_pair_failed">Fernbedienung konnte nicht gekoppelt werden</string>

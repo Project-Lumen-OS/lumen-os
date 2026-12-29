@@ -104,6 +104,7 @@
     <string name="name_hint">الاسم (حتى 32 حرفًا)</string>
     <string name="remote_not_found">لم يتم العثور على جهاز التحكم</string>
     <string name="remote_not_found_hint">ضع بطاريات جديدة، وقرّب جهاز التحكم من جهاز العرض، ثم اضغط مع الاستمرار على زري الرجوع والشاشة الرئيسية مرة أخرى لمدة 3 ثوانٍ.</string>
+    <string name="remote_not_found_hint_menu">ضع بطاريات جديدة، وقرّب جهاز التحكم من جهاز العرض، ثم اضغط مع الاستمرار على زري الإعدادات والقائمة معًا مرة أخرى.</string>
     <string name="action_search_again">البحث مرة أخرى</string>
     <string name="net_nearby">شبكات Wi-Fi القريبة</string>
     <string name="net_secured">شبكة محمية</string>

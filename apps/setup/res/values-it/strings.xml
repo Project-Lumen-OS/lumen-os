@@ -104,6 +104,7 @@
     <string name="name_hint">Nome (fino a 32 caratteri)</string>
     <string name="remote_not_found">Telecomando non trovato</string>
     <string name="remote_not_found_hint">Metti batterie nuove, avvicina il telecomando al proiettore e tieni di nuovo premuti Indietro e Home per 3 secondi.</string>
+    <string name="remote_not_found_hint_menu">Metti batterie nuove, avvicina il telecomando al proiettore e tieni di nuovo premuti insieme Impostazioni e Menu.</string>
     <string name="action_search_again">Cerca di nuovo</string>
     <string name="net_nearby">Reti Wi-Fi vicine</string>
     <string name="net_secured">Rete protetta</string>

@@ -125,6 +125,7 @@
     <string name="lumen_high">높음</string>
     <string name="lumen_high_2">높음</string>
     <string name="lumen_hold_back_and_home_together">표시등이 깜박일 때까지 뒤로 버튼과 홈 버튼을 함께 3초 동안 누르세요.</string>
+    <string name="lumen_hold_settings_and_menu_together">표시등이 깜박일 때까지 설정 버튼과 메뉴 버튼을 함께 길게 누르세요.</string>
     <string name="lumen_home_screen">홈 화면</string>
     <string name="lumen_home_screen_2">홈 화면</string>
     <string name="lumen_home_screen_3">홈 화면</string>

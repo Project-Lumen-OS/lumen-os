@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Kumanda eşleniyor…</string>
     <string name="lumen_remote_pair_searching">Kumanda aranıyor…</string>
     <string name="lumen_remote_pair_hint">Kumandada Geri ve Ana Sayfa tuşlarını basılı tutun</string>
+    <string name="lumen_remote_pair_hint_menu">Kumandada Ayarlar ve Menü tuşlarını basılı tutun</string>
     <string name="lumen_remote_pair_window">2 dakika boyunca aranıyor</string>
     <string name="lumen_remote_pair_not_found">Kumanda bulunamadı</string>
     <string name="lumen_remote_pair_failed">Kumanda eşlenemedi</string>

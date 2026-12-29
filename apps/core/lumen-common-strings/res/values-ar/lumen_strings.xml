@@ -125,6 +125,7 @@
     <string name="lumen_high">مرتفع</string>
     <string name="lumen_high_2">مرتفع</string>
     <string name="lumen_hold_back_and_home_together">اضغط مع الاستمرار على زري الرجوع والشاشة الرئيسية معًا لمدة 3 ثوانٍ حتى يومض الضوء.</string>
+    <string name="lumen_hold_settings_and_menu_together">اضغط مع الاستمرار على زري الإعدادات والقائمة معًا حتى يومض الضوء.</string>
     <string name="lumen_home_screen">الشاشة الرئيسية</string>
     <string name="lumen_home_screen_2">الشاشة الرئيسية</string>
     <string name="lumen_home_screen_3">الشاشة الرئيسية</string>

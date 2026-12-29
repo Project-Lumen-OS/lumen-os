@@ -125,6 +125,7 @@
     <string name="lumen_high">高</string>
     <string name="lumen_high_2">高</string>
     <string name="lumen_hold_back_and_home_together">同时按住返回键和主页键 3 秒，直到指示灯闪烁。</string>
+    <string name="lumen_hold_settings_and_menu_together">同时按住设置键和菜单键，直到指示灯闪烁。</string>
     <string name="lumen_home_screen">主屏幕</string>
     <string name="lumen_home_screen_2">主屏幕</string>
     <string name="lumen_home_screen_3">主屏幕</string>

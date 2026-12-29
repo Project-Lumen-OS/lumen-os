@@ -84,5 +84,13 @@ Facts about an installation for good, which this model does not have: super is 4
 slot. The boot loader says orange, SELinux is permissive, and vbmeta is signed with its checks on (flags 0). Its system.ini names a restore file
 (`DANGBEI_HORSEPOPULAR_DH13A.bin`) that nobody offers. Without a way back nothing is written to the stock.
 
+What an installation without that file would need, thought through and not built: the stock stays whole in its own half until the first update of Lumen writes there
+([DESIGN.md](../../vendors/xgimi/apps/live-installer/DESIGN.md), section 5), and the image (627052544 bytes in beta 4) fits beside it.
+1. **No updates**, so nobody ever writes into the half of the stock, and the installer leaves its vbmeta as it is (step 10a is there for updates alone).
+2. **A way back that a person can ask for.** Today only a first start that never completes goes back (`lumen_ota.sh escape`). A Lumen that starts and is of no use has no entry for it, and the user's data goes with it either way.
+3. **Proof on a unit that can be lost.** Only the partitions of half a were in the dump, so nobody knows whether those of half b that the installer never writes are the same. The boot image, the vendor partition and the boot loader serve both halves: if one
+   of them is damaged, neither system starts, and no file can repair it.
+Until 2 is there and 3 has been done, this model stays with Lumen OS Live.
+
 Not known until somebody starts it again: whether a person near the lens is seen under Lumen, and whether the picture, the motors and the sound do what the tables say. The
 Lumen HDR module stays off, because its driver build was never tried here. A wireless speaker has a volume key of its own in the stock (`xgimi_wlspk_volume`), which Lumen does not send.

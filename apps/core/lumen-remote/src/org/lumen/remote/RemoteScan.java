@@ -152,6 +152,7 @@ final class RemoteScan {
         int flags = rec != null ? rec.getAdvertiseFlags() : -1;
         List<ParcelUuid> uuids = rec != null ? rec.getServiceUuids() : null;
         byte[] xgimi = rec != null ? rec.getManufacturerSpecificData(RemoteMatch.ADV_COMPANY) : null;
-        return new RemoteAdvert(name, r.isConnectable(), flags, uuids != null && uuids.contains(HID), xgimi, rec != null && RemoteMatch.dangbeiPairing(rec.getBytes()), r.getRssi());
+        boolean held = rec != null && RemoteMatch.held(rec.getBytes(), rec.getDeviceName());
+        return new RemoteAdvert(name, r.isConnectable(), flags, uuids != null && uuids.contains(HID), xgimi, held, r.getRssi());
     }
 }

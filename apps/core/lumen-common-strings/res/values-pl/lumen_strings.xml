@@ -125,6 +125,7 @@
     <string name="lumen_high">Wysoka</string>
     <string name="lumen_high_2">Wysoki</string>
     <string name="lumen_hold_back_and_home_together">Przytrzymaj jednocześnie Wstecz i Ekran główny przez 3 sekundy, aż lampka zacznie migać.</string>
+    <string name="lumen_hold_settings_and_menu_together">Przytrzymaj jednocześnie Ustawienia i Menu, aż lampka zacznie migać.</string>
     <string name="lumen_home_screen">Ekran główny</string>
     <string name="lumen_home_screen_2">Ekran główny</string>
     <string name="lumen_home_screen_3">Ekran główny</string>

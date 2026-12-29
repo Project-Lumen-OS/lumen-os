@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import lumen.fake.Hooks;
@@ -604,6 +605,120 @@ final class PairingTest {
             held(r);
             World.run(20_000);
             checkpoint(s, "25s");
+        });
+    }
+
+    /**
+     * The remote of a JMGO: no mark, no appearance that a stock would ask for, and flags that say General at most. Its stock takes every advertisement
+     * with its exact name for one of a remote whose keys are held.
+     */
+    private static World.Remote jmgo(boolean bonded) {
+        World.setupDone(true);
+        World.ownName = "JMGO N5S Ultra Max";
+        World.remoteNames = new String[] {"RemoteControl", "JMGO Controller"};
+        World.props.put("ro.lumen.remote.pair", "settings_menu");
+        World.Remote r = bonded ? World.bondedRemote("C0:00:00:00:00:46", "JMGO Controller", 0x0525, 0x0001, false)
+                : World.remote("C0:00:00:00:00:46", "JMGO Controller", 0x0525, 0x0001);
+        r.flags = 0x06;
+        r.hidUuid = false;
+        return r;
+    }
+
+    /** A key press wakes the bonded remote {@code r}. It advertises, and its link comes up {@code linkMs} after the first time. */
+    private static void wakes(World.Remote r, long linkMs) {
+        r.sleeping = false;
+        World.pairingMode(r, true);
+        World.run(200 + linkMs);
+        World.linkUp(World.device(r.addr));
+        World.run(20_000);
+    }
+
+    /** Nobody knows whether a JMGO remote that only wakes has its name in the advertisement. If it has, its bond stays all the same. */
+    @TestFactory Stream<DynamicTest> aWorkingRemoteKeepsItsBondWhenItsLinkIsLate() {
+        return Stream.of(false, true).flatMap(user -> LongStream.iterate(100, ms -> ms < 6_000, ms -> ms + 100).mapToObj(ms -> DynamicTest.dynamicTest((user ? "Pair remote, " : "by itself, ") + ms + " ms", () -> {
+            String did = run(new Sc("", "", s -> {
+                World.Remote r = jmgo(true);
+                s.start();
+                World.run(5_000);
+                if (user) s.pair();
+                World.run(7_000);
+                wakes(r, ms);
+                checkpoint(s, "end");
+            }));
+            assertThat(did).doesNotContain("removeBond");
+            assertThat(did).contains("connected=true bonded=1");
+        })));
+    }
+
+    static {
+        sc("S46", "JMGO: the bonded remote was paired with the system of the maker, its advert says General and no service", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            r.lostKeys = true;
+            r.sleeping = false;
+            World.pairingMode(r, true);
+            World.run(30_000);
+            checkpoint(s, "42s");
+        });
+        sc("S47", "JMGO: after the setup, nothing bonded, its advert has neither a discoverable mode nor a service", s -> {
+            World.Remote r = jmgo(false);
+            r.flags = 0x04;
+            s.start();
+            World.run(5_000);
+            World.pairingMode(r, true);
+            World.run(20_000);
+            checkpoint(s, "25s");
+        });
+        sc("S48", "JMGO: the bonded remote only wakes: its bond stays", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            r.sleeping = false;
+            World.pairingMode(r, true);
+            World.run(2_000);
+            World.pairingMode(r, false);
+            World.linkUp(World.device(r.addr));
+            World.run(20_000);
+            checkpoint(s, "34s");
+        });
+        sc("S49", "JMGO: Pair remote says which keys its own remote has", s -> {
+            jmgo(false);
+            s.start();
+            World.run(5_000);
+            s.pair();
+            World.run(1_000);
+            checkpoint(s, "6s");
+        });
+        sc("S50", "JMGO: the bonded remote only wakes, its link comes up just before the look", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            wakes(r, 5_900);
+            checkpoint(s, "38s");
+        });
+        sc("S51", "JMGO: the same while the user pairs", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(5_000);
+            s.pair();
+            World.run(7_000);
+            wakes(r, 5_900);
+            checkpoint(s, "38s");
+        });
+        sc("S52", "JMGO: the remote has the keys of the system of the maker, its link breaks each time, once just at the look", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            r.sleeping = false;
+            r.otherKeys = true;
+            World.pairingMode(r, true);
+            World.run(6_100);
+            World.linkUp(World.device(r.addr));
+            World.run(350);
+            World.pairingMode(r, true);
+            World.run(30_000);
+            checkpoint(s, "48s");
         });
     }
 }

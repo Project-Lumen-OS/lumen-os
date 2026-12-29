@@ -125,6 +125,7 @@
     <string name="lumen_high">Alto</string>
     <string name="lumen_high_2">Alto</string>
     <string name="lumen_hold_back_and_home_together">Mantén pulsados Atrás e Inicio a la vez durante 3 segundos hasta que la luz parpadee.</string>
+    <string name="lumen_hold_settings_and_menu_together">Mantén pulsados Ajustes y Menú a la vez hasta que la luz parpadee.</string>
     <string name="lumen_home_screen">Pantalla de inicio</string>
     <string name="lumen_home_screen_2">Pantalla de inicio</string>
     <string name="lumen_home_screen_3">Pantalla de inicio</string>

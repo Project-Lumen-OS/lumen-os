@@ -16,7 +16,8 @@ import org.lumen.ui.theme.Theme;
  * vector layers with one viewport: the neutral remote (a lighter one on the dark theme), a warm glow and the lit Back and Home
  * keys, and the lit OK key with its halo. While searching only the alpha of the glow pulses (the vectors are drawn once, nothing
  * is redrawn for a frame). Once connected the lit keys and the glow fade out, and while OK is waited for ({@link #setAwaitOk})
- * the OK layer pulses the same way. The pulse runs only while attached and visible.
+ * the OK layer pulses the same way. The pulse runs only while attached and visible. For a remote with other keys to hold ({@link PairKeys}) nothing
+ * is lit until OK is waited for: the text beside it names them.
  */
 public final class RemoteArt extends FrameLayout {
     private static final long PULSE_MS = 1_100;
@@ -29,6 +30,8 @@ public final class RemoteArt extends FrameLayout {
     private boolean mConnected;
     private boolean mAwaitOk;
     private boolean mLost;
+    /** Back and Home are the keys to hold. */
+    private final boolean mBackHome = PairKeys.ofThisProjector() == PairKeys.BACK_HOME;
 
     /** {@code dark}: on the dark theme. */
     public RemoteArt(Context c, boolean dark) {
@@ -40,6 +43,10 @@ public final class RemoteArt extends FrameLayout {
         mKeys = layer(c, R.drawable.lumen_remote_xgimi_keys);
         mOk = layer(c, R.drawable.lumen_remote_xgimi_ok);
         mOk.setAlpha(0f);
+        if (!mBackHome) {
+            mGlow.setVisibility(GONE);
+            mKeys.setVisibility(GONE);
+        }
     }
 
     private ImageView layer(Context c, int res) {
@@ -96,7 +103,7 @@ public final class RemoteArt extends FrameLayout {
     }
 
     private void update() {
-        View target = mLost ? null : !mConnected ? mGlow : mAwaitOk ? mOk : null;
+        View target = mLost ? null : !mConnected ? (mBackHome ? mGlow : null) : mAwaitOk ? mOk : null;
         boolean want = target != null && isAttachedToWindow() && isShown();
         if (want && mPulsing != target) stopPulse();
         if (want && mPulse == null) {

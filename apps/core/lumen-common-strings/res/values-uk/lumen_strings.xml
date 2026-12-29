@@ -125,6 +125,7 @@
     <string name="lumen_high">Висока</string>
     <string name="lumen_high_2">Високий</string>
     <string name="lumen_hold_back_and_home_together">Утримуйте кнопки «Назад» і «Додому» 3 секунди, доки не заблимає індикатор.</string>
+    <string name="lumen_hold_settings_and_menu_together">Утримуйте разом кнопки «Налаштування» і «Меню», доки не заблимає індикатор.</string>
     <string name="lumen_home_screen">Головний екран</string>
     <string name="lumen_home_screen_2">Головний екран</string>
     <string name="lumen_home_screen_3">Головний екран</string>

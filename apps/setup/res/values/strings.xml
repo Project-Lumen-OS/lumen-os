@@ -42,6 +42,7 @@
     <string name="net_saved">Saved</string>
     <string name="remote_title">Pair your remote</string>
     <string name="remote_subtitle">@string/lumen_hold_back_and_home_together</string>
+    <string name="remote_subtitle_menu">@string/lumen_hold_settings_and_menu_together</string>
     <string name="remote_searching">Searching for the remote…</string>
     <string name="remote_found">Found remote %1$s</string>
     <string name="remote_connected">Remote connected</string>
@@ -124,6 +125,7 @@
     <string name="setup_step_of">@string/lumen_step_of</string>
     <string name="remote_not_found">Remote not found</string>
     <string name="remote_not_found_hint">Put in new batteries, bring the remote closer to the projector and hold Back and Home again for 3 seconds.</string>
+    <string name="remote_not_found_hint_menu">Put in new batteries, bring the remote closer to the projector and hold Settings and Menu together again.</string>
     <string name="action_search_again">Search again</string>
     <string name="net_nearby">Wi-Fi networks nearby</string>
     <string name="net_secured">Secured network</string>
