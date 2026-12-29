@@ -60,7 +60,7 @@ interface Published {
  *    the one that is marked Latest,
  *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
  *  - `unread`: the stocks that users have and nobody here has read, see [UnreadStocks],
- *  - `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
+ *  - `restore_files`, `restore_names` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
  *    sources that its build was made of.
  *
  * And in `[installer]`:
@@ -108,7 +108,8 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             val row = row(model, code, ways[code]) ?: return@mapNotNull null.also { say("$code: the owner has opened no stock of it") }
             // Nobody could install any of these for good.
             val stocks = if (offers.isNotEmpty() && offers.all { it.alone }) row.stocks.map { it.copy(install = false) } else row.stocks
-            val builds = offers.map { offer -> offer.build.copy(stocks = stocks.map { it.version }.filter { offer.stocks == null || it in offer.stocks }) }
+            // The installers that a computer started knew the first code of their model and no other one.
+            val builds = offers.filter { it.build.delivery == Delivery.TRIAL || code == model.codes.first() }.map { offer -> offer.build.copy(stocks = stocks.map { it.version }.filter { offer.stocks == null || it in offer.stocks }) }
                 .filter { build -> build.stocks.isNotEmpty().also { if (!it) say("$code: ${build.tag} fits none of its stocks") } }
             val offered = trials(code, builds)
             // A stock that the owner has opened after the build is named with the next one. The site shows this list too, and nobody may read that Lumen OS runs where it cannot be started yet.
@@ -120,8 +121,9 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
 
     /** What the files of the model say about one of its codes. Null if the owner has opened no stock of it. */
     private fun row(model: Model, code: String, wayBack: WayBack?): Row? {
+        val lines = model.release.install.filter { it.code == code }
         val installs = when (val status = model[Model.INSTALLER, "status"]) {
-            "supported" -> model.release.install.filter { it.code == code }
+            "supported" -> lines
             "not_yet", null -> null
             else -> model.refuse(Model.INSTALLER, "status", "is supported or not_yet, not $status")
         }
@@ -136,7 +138,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         val checks = model[Model.INSTALLER, "config_check"].also { if (it != null && it != "yes") model.refuse(Model.INSTALLER, "config_check", "is yes or left out, not $it") } != null
         return Row(code, model.nameOf(code), model.device("hardware"), model.device("platform"),
             if (installs == null) null else model.product(code) ?: model.refuse(Model.DEVICE, "model_products", "has no name for the stock of $code"), checks,
-            installs?.filter { it.verdict != Verdict.REFUSE }?.map { Stock(it.stock, it.verdict == Verdict.LIVE) } ?: model.stocks.map { Stock(it, false) }, refused,
+            installs?.filter { it.verdict != Verdict.REFUSE }?.map { Stock(it.stock, it.verdict == Verdict.LIVE) } ?: model.stocks.filter { stock -> lines.none { it.stock == stock && it.verdict == Verdict.REFUSE } }.map { Stock(it, false) }, refused,
             model.certificates.map { Files.readString(root.resolve(it)) }, model[Model.DEVICE, "dlp_controller"], wayBack,
             systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), emptyMap(), emptyList())
     }
@@ -210,7 +212,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         private val note = Regex("note[.]([a-z]{2}(?:-r[A-Z]{2})?)")
         /** A note as it stands in a TOML file: a text on one line without an escape. */
         private val noted = Regex("['\"]${note.pattern}['\"] *= *(?:'([^']*)'|\"([^\"\\\\]*)\")")
-        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_files", "restore_stock")
+        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_files", "restore_names", "restore_stock")
         private val dash = Regex("[\u2014\u2013;]")
         private val line = Regex("([0-9a-f]{64}) [ *](\\S+)")
     }

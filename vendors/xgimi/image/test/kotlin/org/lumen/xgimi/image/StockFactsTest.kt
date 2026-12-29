@@ -29,13 +29,13 @@ class StockFactsTest {
     private val chain = "kheaders kdrv_platform kdrv_xc kdrv_alg kdrv_dolby_vision libdmdbraslia utpa2k iniparser hdcp1x hdcp2x xcker mwgifker misck mik".split(' ')
     private val pins = table("vendors/xgimi/image/test/early_mik_stock.tsv")
 
-    /** Nothing but these commands, in the order of the vendor, on this model alone and at that moment. */
+    /** Nothing but these commands, in the order of the vendor, on this chip alone and at that moment. */
     @Test fun thePlay6LoadsTheDriversOfItsVendorEarlyAndInItsOrder() {
         val rc = Rc(Tree.text("devices/g0058/image/lumen_early_mik.rc"))
         assertThat(rc.services).isEmpty()
         val action = rc.actions.single()
         assertThat(action.trigger).isEqualTo("late-fs")
-        assertThat(action.properties).containsExactly("ro.boot.xgimi.modelname", "G0058")
+        assertThat(action.properties).containsExactly("ro.boot.hardware", Regex("(?m)^hardware = '(.*)'").find(Tree.text("devices/g0058/model.toml"))!!.groupValues[1])
         assertThat(action.commands).containsExactlyElementsIn(listOf("write /proc/boottime \"lumen mik chain start\"") + chain.map { "insmod /vendor/lib/modules/$it.ko" } + "write /proc/boottime \"lumen mik chain end\"").inOrder()
         assertThat(placed("g0058", "lumen_early_mik.rc")).containsExactly(listOf("devices/g0058/image/lumen_early_mik.rc", "0644"))
     }

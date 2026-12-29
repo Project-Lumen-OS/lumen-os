@@ -2,7 +2,7 @@
 # system/product/etc/build.prop, which init reads last, so they win over the base and the vendor. props.tsv adds the
 # version and what every model has, and what adb may do is written by the policy (image-plan/policy).
 ro.lumen.device=play6
-ro.lumen.models=G0058
+ro.lumen.models=G0058 G0066 G0080
 # GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
 # implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
 # with a libGLES_*.so wildcard, Android 14 only tries libGLES_<ro.hardware.egl> and libGLES_<board>

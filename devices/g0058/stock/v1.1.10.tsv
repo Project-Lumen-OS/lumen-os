@@ -1,0 +1,22 @@
+# The stock v1.1.10 of the G0080, which XGIMI sells as Play 6 with the word for speed. Read from the dump of all partitions of a unit and from the
+# official package. It is a line of its own, built in May 2025 between v1.1.67 and v1.7.116 of the G0058, and its number says nothing against theirs.
+# It also has the settings of the G0058 and the G0066, which were never sold with it. Columns (tab separated): kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_dayaospeed/dragon_healthy:11/RP1A.200720.011/v1.1.10:user/dev-keys	getprop of a G0080
+fact	package_md5	4570bfee124b68f25dc7f2d9161e970e	XGIMI_DRAGONHEALTHY_XN03C01.bin, 1881215552 bytes: MD5 of the file and ETag of the server
+fact	kernel_sha256	2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502	boot image of the unit and of the package, 19776396 bytes: 4.19.116+ of 16 May 2025
+fact	ramdisk_sha256	b82614098fb1c6fb10d3286ea5c0ce4852ad3fe45adc0412c0af9e65b54f4c11	boot image. The same bytes in all three versions, so one first stage and one fstab, which has no line for /metadata
+fact	dtb_sha256_start	47c1b50ab0b1fa6f	device tree of the boot image, the same in v1.1.10 and v1.8.127
+fact	kernel_exports_sha256	c950e3f9764c2d73d86e646a8a0752b3d3b2fd435828c5d2a2230e36180cf4d4	the list of v1.7.116
+fact	kernel_jump	as v1.7.116	the functions that lumen_kexec depends on are the same instructions. An older version of the module started this kernel on a unit in December 2026, which then stopped at the shared memory of optee: the fault that the module of today repairs
+fact	gmpf_library	4bcb67c88f184110c2285d0e3a2a45318391e89754f46b404dc754132ab4be83	vendor/lib/xgimi.hardware.gmpf@1.0.so, the library of v1.1.67 (firmwares.tsv play6-v1.1.67)
+fact	settings_tree	settings_tree_product_dayaospeed 81de188f85b083d9fa8b13ba7cd65d2b8731bcb3d70f14ca7be2e9bbfdc33a70	newsettings 6.02.03.097, sha256 dc7d0717. Against settings_tree_product_dayao of v1.7.116 it lacks the rows of the Android version, smart home, parental control and legal pages, none of them a row of Lumen, and has my_app_switch more
+fact	size_system	1181712384	the table of super, 2308032 sectors
+fact	size_vendor	1724956672	the table of super, 3369056 sectors
+fact	size_cache	2936012800	partitions of the unit, 5734400 sectors
+fact	modules	27 of 33 as v1.7.116	vendor/lib/modules of the unit: btmtk_usb, kheaders, mali_kbase, utpa2k, wlan_mt7663 and wlan_mt7961 are other builds
+fact	model_prop_sha256	9b7dd2d6ed0de2cfe7adcfdb69a74be44d1caba523cff193aa09922061ea9d19	vendor/etc/xgimimodelname/G0080/build.prop: that of the G0058 with another name of the product
+fact	feature_sha256	6d0dbb08a32193ee5f3646f3c90a8a4e314c37ed97f82aec2d680d583f41d3b7	xgimiconfig/G0080/feature/feature_2.xml, with support_battery=true
+fact	config	as g0058 but for the tables of the amplifier in its sound modes and one speed of the focus motor in its self test	the 175 files of xgimiconfig/G0080 and xgimiconfig/G0058 of this version side by side
+fact	wifi	mt7663 mt7961	vendor/lib/modules, and mstar.wlan.driver MT7663STA of the unit
+fact	vcontrol	2050020 v2.5.2.0	vendor/priv-app/vcontrol_release838
+fact	stick	XGIMI_DRAGONHEALTHY_XN03C01.bin	xgimiconfig/G0080/system.ini UpdateBinName

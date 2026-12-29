@@ -63,7 +63,7 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     val release: Release by lazy { Release.of(this) }
 
     /** The name of one of its [codes] alone. The stock can be another edition with a name of its own. */
-    fun editionName(code: String): String = byCode("model_names")[code] ?: name
+    fun editionName(code: String): String = byCode(DEVICE, "model_names")[code] ?: name
     /** The name that users see for one of its [codes]: `XGIMI Z9X HB` for the main one, `XGIMI Z9X HB (G0148)` and `XGIMI Z9X Flagship (G0118)` for the others. */
     fun nameOf(code: String): String = editionName(code).let { if (code == codes.first() && it == name) it else "$it ($code)" }
     /** The names that people see for some of its codes, each with the codes that have it. */
@@ -85,11 +85,11 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         stocks.filter { it.lowercase() in files }.takeIf { it.isNotEmpty() }?.joinToString(",") { "$it>$it" }?.let { own -> codes.joinToString(" ") { "$it:$own" } }.orEmpty()
     }
     /** What the stock of [code] calls itself, null if nobody has written it down. */
-    fun product(code: String): String? = byCode("model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
-    /** What [key] of [DEVICE] says about some codes of the model, `CODE:text,CODE:text`. */
-    private fun byCode(key: String): Map<String, String> = get(DEVICE, key).orEmpty().split(',').filter { it.isNotBlank() }.associate { item ->
-        val (code, said) = item.split(':', limit = 2).map { it.trim() }.takeIf { it.size == 2 && it.none(String::isEmpty) } ?: refuse(DEVICE, key, "\"$item\" is no code and name")
-        if (code !in codes) refuse(DEVICE, key, "$code is no code of this model")
+    fun product(code: String): String? = byCode(DEVICE, "model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
+    /** What [key] of [table] says about some codes of the model, `CODE:text,CODE:text`. */
+    fun byCode(table: String, key: String): Map<String, String> = get(table, key).orEmpty().split(',').filter { it.isNotBlank() }.associate { item ->
+        val (code, said) = item.split(':', limit = 2).map { it.trim() }.takeIf { it.size == 2 && it.none(String::isEmpty) } ?: refuse(table, key, "\"$item\" is no code and name")
+        if (code !in codes) refuse(table, key, "$code is no code of this model")
         code to said
     }
 

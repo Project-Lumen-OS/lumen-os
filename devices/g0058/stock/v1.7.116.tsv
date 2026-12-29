@@ -1,0 +1,23 @@
+# The stock v1.7.116 of the Play 6 (G0058) and of the Play 6e (G0066), read from a backup of all partitions of a G0058. No G0066 was read here, and
+# none has to be: XGIMI has one official file for both. XN03C.bin and XN03D.bin in the folder of this build have one size and one MD5 (the ETag of the
+# server, which for XN03C is the MD5 of the file that was read), and so had they on v1.1.67. The vendor is one for all codes and
+# takes what differs from the folder of the code in xgimiconfig. The facts below that name no code are true for both. Columns (tab separated): kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_dayao/dragon_healthy:11/RP1A.200720.011/v1.7.116:user/dev-keys	getprop of a G0058. A G0066 says Product_dayaolite in its place
+fact	package_md5	55ae66ed7e14a20759ea4b9d5686d591	ETag of XGIMI_DRAGONHEALTHY_XN03C.bin and of XGIMI_DRAGONHEALTHY_XN03D.bin, both 2051543712 bytes (HEAD, 29.12.2026)
+fact	kernel_sha256	be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b	boot image, 19776396 bytes: 4.19.116+ of 25 November 2025
+fact	ramdisk_sha256	b82614098fb1c6fb10d3286ea5c0ce4852ad3fe45adc0412c0af9e65b54f4c11	boot image. The same bytes in all three versions, so one first stage and one fstab, which has no line for /metadata
+fact	kernel_exports_sha256	c950e3f9764c2d73d86e646a8a0752b3d3b2fd435828c5d2a2230e36180cf4d4	names and CRC of its 10716 exports, the same list in v1.8.127 and v1.1.10, so a module for one of them loads into each
+fact	kernel_jump	as v1.8.127 and v1.1.10	the functions whose layout lumen_kexec reads (the buffers of mma, device_shutdown, soft_restart, the shared memory of optee, mmc_blk_shutdown, the boot of the other processors) are the same instructions in all three kernels, only addresses of texts differ. A G0058 on this version was started by it
+fact	gmpf_library	7092e3d0c67ee0fd95fdfb5558b36173620df68b83aac7b76be400c3f26f6bc7	vendor/lib/xgimi.hardware.gmpf@1.0.so (vendors/xgimi/hal-tables/gmpf-hidl/firmwares.tsv play6-v1.7.116)
+fact	settings_tree	settings_tree_product_dayao 6da26387f2b4e08141ec7b4abb9da6573fba37518a72dffa8b195604bab9284a	newsettings 6.02.10.15, sha256 15a87168. settings_tree_product_dayaolite is the same file
+fact	size_system	1141489664	the table of super, 2229472 sectors
+fact	size_vendor	2027597824	the table of super, 3960152 sectors
+fact	size_cache	2936012800	the partition table, 5734400 sectors. The whole table is that of the G0080, sector for sector
+fact	model_prop_sha256_g0058	ba0c60538be0ba040b6a9e028b40a3e601b103520c4b99fa61585349e8948278	vendor/etc/xgimimodelname/G0058/build.prop
+fact	model_prop_sha256_g0066	329bd96fd7ec9a3ae88b13196b60f8be3ee813f49ecf4f9741fe5789e699ef32	vendor/etc/xgimimodelname/G0066/build.prop: only the names of the product and the keys of hilink are others
+fact	battery_g0058	yes	xgimiconfig/G0058: support_battery=true in feature/feature_2.xml, powerSupply.ini type 3
+fact	battery_g0066	no	xgimiconfig/G0066: no line support_battery, powerSupply.ini type 0
+fact	config_g0066	as g0058 but for the battery, one line about cars over Bluetooth, the lower limit of an angle and the 6 seconds that its button is held for the stick	the 175 files of xgimiconfig/G0066 and xgimiconfig/G0058 side by side. Amplifier (TI 5805 with the same tables), focus motor, distance sensor (type 12), light and colours are the same
+fact	stick_g0058	XGIMI_DRAGONHEALTHY_XN03C.bin	xgimiconfig/G0058/system.ini UpdateBinName
+fact	stick_g0066	XGIMI_DRAGONHEALTHY_XN03D.bin	xgimiconfig/G0066/system.ini UpdateBinName
+fact	wifi	mt7663 mt7961	the only modules of vendor/lib/modules for the internal Wi-Fi and Bluetooth: a G0058 of the newer batch (USB 368b:8d90, AIC) has neither on this version
