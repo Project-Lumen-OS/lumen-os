@@ -11,6 +11,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Ui;
@@ -110,6 +114,22 @@ final class Widgets {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
         lp.setMarginStart(Ui.px(c, start));
         return lp;
+    }
+
+    /**
+     * Gives {@code row} one view for each of {@code keys}, whose order never changes. A view that {@code shows} one of them already is not taken out of the row: out of it, or with a
+     * new one in its place, what has the focus loses it, begins small and grows into it again.
+     */
+    static <K> void keep(LinearLayout row, List<K> keys, BiPredicate<View, K> shows, Function<K, View> make, int h, int gap) {
+        for (int i = row.getChildCount() - 1; i >= 0; i--) {
+            View v = row.getChildAt(i);
+            if (keys.stream().noneMatch(k -> shows.test(v, k))) row.removeViewAt(i);
+        }
+        for (int i = 0; i < keys.size(); i++) {
+            LinearLayout.LayoutParams lp = i == 0 ? new LinearLayout.LayoutParams(WRAP, h) : after(row.getContext(), WRAP, h, gap);
+            if (i < row.getChildCount() && shows.test(row.getChildAt(i), keys.get(i))) row.getChildAt(i).setLayoutParams(lp);
+            else row.addView(make.apply(keys.get(i)), i, lp);
+        }
     }
 
     /** A space that takes the rest of a row or column. */

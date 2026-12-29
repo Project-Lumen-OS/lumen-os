@@ -65,7 +65,7 @@ public final class FailedPageTest {
             NamedResources.texts(AppTexts.shown(language, RES));
             for (Card.Why why : new Card.Why[] {Card.Why.STICK, Card.Why.SPACE}) {
                 Card card = failed(why);
-                DetailView page = new DetailView(app, LumenTheme.DARK, "en", card, ModulePackage.of(app, card), NOTHING, (a, c) -> { });
+                DetailView page = new DetailView(app, LumenTheme.DARK, "en", card, NOTHING, (a, c) -> { });
                 page.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
                 page.layout(0, 0, 1920, 1080);
                 String says = DetailView.why(app, card), at = language + ": " + says;

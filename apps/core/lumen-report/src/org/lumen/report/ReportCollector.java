@@ -95,7 +95,7 @@ final class ReportCollector {
 
         r.step(ReportView.STEP_HELPER);
         boolean root = logs.ofThisStart(since);
-        helperLogs(logs);
+        helperLogs(logs, new File("/"));
 
         if (r.manual) {
             r.step(ReportView.STEP_KERNEL);
@@ -269,11 +269,16 @@ final class ReportCollector {
     /**
      * The own logs of the image's root helpers that keep one (report name, path; a tmpfs file readable by the app's
      * group), in every kind of report where the image has them: the EDID bridge of Core's hdmi_audio (lumen_edid.sh of
-     * the vendor layer: every refusal and failure with its reason).
+     * the vendor layer: every refusal and failure with its reason), and what the HDMI receiver saw each time that a source sent
+     * nothing (lumen_hdmirx.sh of lumen-signal: 5 V, clock and EDID of each port, eARC).
      */
-    static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}};
+    static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}, {"helpers/lumen_hdmirx.txt", "/dev/lumen_hdmirx/ports.txt"}};
 
-    private void helperLogs(ReportLogs logs) {
-        for (String[] h : HELPER_LOGS) if (new File(h[1]).exists()) logs.textFile(h[0], h[1], ReportConfig.CAP_HELPER_LOG);
+    /** {@code root}: where the files of the image lie. */
+    static void helperLogs(ReportLogs logs, File root) {
+        for (String[] h : HELPER_LOGS) {
+            File f = new File(root, h[1]);
+            if (f.exists()) logs.textFile(h[0], f.getPath(), ReportConfig.CAP_HELPER_LOG);
+        }
     }
 }

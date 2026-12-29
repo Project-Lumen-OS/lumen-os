@@ -11,8 +11,8 @@
 //                    AkRunTest: an auto keystone whose screen the user has hidden; EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
 //                    StrPrepareTest: one deep sleep after the other
 //                    LayerSetTest: which layers lie over the video while something covers it
-//                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu and for
-//                    older images
+//                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu, the first
+//                    setup and older images
 //                    PartsTest: the optional parts that the recipe of a family takes are the ones that its class Parts names
 //                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
 //                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
@@ -71,7 +71,7 @@ val manifests = lumen.manifests()
 val ofModels = lumen.models()
 tasks.named<Test>("test") {
     lumen.readsTree(this,
-        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
+        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml", "apps/setup/AndroidManifest.xml",
         "devices/g0058/apps/updater/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src")
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.manifests", manifests)

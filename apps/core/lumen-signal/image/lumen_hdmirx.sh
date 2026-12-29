@@ -24,6 +24,9 @@
 # whitelisted info lines without the time stamps (receiver blocks, colour space and depth, AVI / VS / GC / HDR / SPD
 # packet bytes, the port on screen and its size, the receiver's own depth and link rate). No EDID bytes, no HDCP lines,
 # nothing of other drivers.
+# Output /dev/lumen_hdmirx/ports.txt 0644, for the problem report (helpers/lumen_hdmirx.txt): what each port saw (ports() below), one look behind the other,
+# the last LOOKS of this start. Only a request that ends in -look<port> writes it (HdmiRxBridge): nothing comes from the source on that port of the
+# receiver. What the panel and Core ask leaves it as it is, also where a port that is no input of the projector reads 5 V (the Z9X has two).
 # mksh + toybox only, no number above 2^31 in $(( )).
 
 # R is empty on the device (init gives services a clean environment); the host test sets it.
@@ -35,6 +38,7 @@ KMSG=$R/dev/kmsg
 MIN_GAP_CS=90
 # 0.1 s steps: the Z9X dump ends in about 0.3 s, the HB dump in 1.6 s
 WAIT_STEPS=30
+LOOKS=20
 KEEP='^-+ +Mstar HDMI (IP|port)[0-9] Info|^Signal invalid|^Active HDMI Port [0-9]|^HDE: *[0-9]+ *$|^VDE: *[0-9]+ *$|^Interlace mode: *[0-9]|^Color space |^Color depth |^AVMute:[0-9]|^(AVI|VS|GC|HDR|SPD) packet Byte [0-9]+: 0x[0-9a-fA-F]+ *$|^u8FRLRate +[0-9]+ +is +[A-Z0-9_]+ *$|^-+ HDMI Utopia PollingInfo HDMI IP [0-9]|^ucHDMIInfoSource |^bYUV420Flag |^u8Colordepth |^HDE: *[0-9]+ +VDE: *[0-9]+ *$|^=+ eARC Start'
 
 req=$(getprop sys.lumen.hdmirx.req)
@@ -42,6 +46,7 @@ case "$req" in ''|*[!0-9a-z-]*) exit 0 ;; esac
 [ "${#req}" -le 24 ] || exit 0
 # this request has its answer: init only looks for a newer one (lumen_hdmirx.rc)
 case "$(getprop sys.lumen.hdmirx.done)" in "$req "*) exit 0 ;; esac
+case "$req" in *-look[0-9]) look=${req##*-look} ;; *) look= ;; esac
 
 answer() {
   setprop sys.lumen.hdmirx.done "$req $1"
@@ -79,6 +84,53 @@ wait_dump() {
   since | grep -qE 'Mstar HDMI IP[0-9] Info'
 }
 
+heard() { since | sed 's/^\[[ 0-9.]*\] //'; }
+
+# A line for each port of the receiver (signal.tsv says which HDMI input it is): its 5 V, its clock and the EDID that a source reads there, as kind, size
+# and md5 of the bytes in the receiver. The vendor writes its files unchanged (in three reports the bytes are those of a stock file), so the md5 is that of
+# one of xgimiconfig/<model>/tv/edid*.bin, or the EDID is spoiled. The FreeSync files have a third block, which only their HDMI Forum block (E2 78) counts.
+# An EDID with a row that the kernel log has lost gets no md5. Behind them the eARC block.
+# The hot plug line has no read here: the kernel log has the vendor's commands (HPD High, HPD Low), and the eARC state fell to that of no cable with each Low.
+ports() {
+  echo "asked at ${now%??} s of uptime, nothing comes on port $look, $req"
+  heard | awk '
+    function byte(k) { return 16 * (index(D, substr(hex, 3 * k + 2, 1)) - 1) + index(D, substr(hex, 3 * k + 3, 1)) - 1 }
+    BEGIN { D = "0123456789ABCDEF" }
+    $2 == "Mstar" && $4 ~ /^port[0-9]$/ { port = substr($4, 5); hex = ""; rows = 0; whole = 1; next }
+    port == "" && /^(bEnableHPDInvert|u8EARCSupportMode|u8EARCTXConnectState) / { print $1 " " $2; next }
+    port == "" { next }
+    rows < 32 && /^[01][0-9A-F]: [0-9A-F][0-9A-F] / {
+      if (16 * (index(D, substr($1, 1, 1)) - 1) + index(D, substr($1, 2, 1)) - 1 != rows) whole = 0
+      for (k = 2; k <= 17; k++) hex = hex " " $k
+      rows++
+    }
+    /^Input clock / {
+      line = "port " port ": 5 V " $NF ", clock " ($3 == "stable," ? "stable" : "unstable")
+      bytes = ""
+      if (!whole || rows < 32) line = line ", EDID not read whole"
+      else if (substr(hex, 1, 24) != " 00 FF FF FF FF FF FF 00") line = line ", no EDID"
+      else {
+        size = 128 * (1 + (substr(hex, 3 * 132 + 1, 6) == " E2 78" ? byte(134) : byte(126)))
+        if (size > 512) size = 512
+        line = line ", EDID HDMI " (index(hex, " D8 5D C4") ? "2.0" : "1.4") ", " size " bytes"
+        for (k = 0; k < size; k++) bytes = bytes sprintf("\\%03o", byte(k))
+      }
+      print line "|" bytes
+      port = ""
+    }' | while IFS='|' read -r line bytes; do
+    [ -z "$bytes" ] || line="$line, md5 $(printf "$bytes" | md5sum | cut -c1-32)"
+    echo "$line"
+  done
+}
+
+# the looks before this one that stay: a source that is unplugged now does not cover what was seen with its cable in
+before() {
+  [ ! -e "$OUT/ports.txt" ] || awk -v keep=$((LOOKS - 1)) '
+    /^asked at / { n++ }
+    { line[NR] = $0; look[NR] = n }
+    END { for (i = 1; i <= NR; i++) if (look[i] > n - keep) print line[i] }' "$OUT/ports.txt"
+}
+
 trigger=read
 cat "$NODE" > /dev/null 2>&1
 if ! wait_dump; then
@@ -90,8 +142,9 @@ fi
 {
   echo "token $req"
   echo "trigger $trigger"
-  since | sed 's/^\[[ 0-9.]*\] //' | grep -E "$KEEP" | head -n 400
+  heard | grep -E "$KEEP" | head -n 400
 } > "$OUT/info.new" 2>/dev/null || answer none
 chmod 0644 "$OUT/info.new"
 mv -f "$OUT/info.new" "$OUT/info.txt" || answer none
+[ -z "$look" ] || { { before; ports; } > "$OUT/ports.new" 2>/dev/null && chmod 0644 "$OUT/ports.new" && mv -f "$OUT/ports.new" "$OUT/ports.txt"; }
 answer ok

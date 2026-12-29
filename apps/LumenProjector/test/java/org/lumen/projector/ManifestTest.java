@@ -7,6 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -148,7 +149,7 @@ public final class ManifestTest {
         String[][] asks = {{"apps/home/AndroidManifest.xml", "SHOW_PANEL", "SET_LAUNCHER"},
                 {"apps/tvinput/AndroidManifest.xml", "SHOW_PANEL", "SHOW_SOURCE", "NOTIFY", "HDMI_EVENT"},
                 {"apps/store/AndroidManifest.xml", "SHOW_PANEL"}, {"apps/updater/AndroidManifest.xml", "OTA_STATE"},
-                {"devices/g0058/apps/updater/AndroidManifest.xml", "OTA_STATE"}};
+                {"devices/g0058/apps/updater/AndroidManifest.xml", "OTA_STATE"}, {"apps/setup/AndroidManifest.xml", "SETUP_BRIDGE"}};
         for (String[] a : asks) {
             List<String> holds = names(file(a[0]), "uses-permission");
             for (int i = 1; i < a.length; i++) assertWithMessage(a[0]).that(holds).contains("org.lumen.projector.permission." + a[i]);
@@ -185,6 +186,30 @@ public final class ManifestTest {
                 }
                 assertWithMessage(m.getPath()).that(names(m, "permission")).contains(permission);
             }
+        }
+    }
+
+    /**
+     * Lumen Setup hears of the remote and has the home screen switched under this one address, whoever made the projector. The first images for the JMGO had
+     * nothing there: the setup said "Remote not found" to a user who steered it with that remote, and at its end that the home screen could not be switched.
+     */
+    @Test
+    public void everyProjectorAppAnswersTheFirstSetup() throws Exception {
+        String permission = "org.lumen.projector.permission.SETUP_BRIDGE";
+        for (File m : projectors()) {
+            int found = 0;
+            for (Element p : all(m, "provider")) {
+                if (!Arrays.asList(of(p, "authorities").split(";")).contains("org.lumen.projector.setupbridge")) continue;
+                found++;
+                assertWithMessage(m.getPath()).that(of(p, "permission")).isEqualTo(permission);
+                assertWithMessage(m.getPath()).that(of(p, "exported")).isEqualTo("true");
+                assertWithMessage(m.getPath()).that(of(p, "enabled")).isNotEqualTo("false");
+            }
+            assertWithMessage(m + ": the bridge of the first setup").that(found).isEqualTo(1);
+            for (Element d : all(m, "permission")) {
+                if (of(d, "name").equals(permission)) assertWithMessage(m.getPath()).that(of(d, "protectionLevel")).isEqualTo("signature");
+            }
+            assertWithMessage(m.getPath()).that(names(m, "permission")).contains(permission);
         }
     }
 

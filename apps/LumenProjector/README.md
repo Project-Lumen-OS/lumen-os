@@ -50,7 +50,8 @@ The windows, the pages and their rows are a shared module, [lumen-panel](../core
 
 ## A projector of another maker
 
-The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
+The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. The
+model or its line brings `audio/chip_volume.tsv`, the levels that its chip keeps ([lumen-chip-volume](../core/lumen-chip-volume/README.md)), and the app is not built without it. Then the
 adapter answers one interface after the other, and each answer is one more word behind `feature`. `vendors/jmgo/lines/n5s/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.

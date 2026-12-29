@@ -8,17 +8,10 @@ is decided in [lumen-audio](../../../../apps/core/lumen-audio/README.md), and th
 - `SinkOrder` (plain Java) and `HalSink` (Android): the one writer of the vendor HAL sink (`xgimi_audiopath_switch_end`).
   A sink gets a ticket where it is decided, with the media route it is for; it reaches the HAL only when no newer ticket did and the route is still that one, so a late speaker end never lands
   after a newer A2DP end (a Z9X HB had the HAL sink "speaker" with the route on Bluetooth, and A2DP never played).
-- `StockVolume` (Android) with `ChipTable`, `ChipKey`, `ChipLevels` (plain Java) and `DspOwned`: the stock volume split,
-  one implementation for every model. Stock XGIMI AudioService (VolumeStreamState.setDspVolumes / setDspVolumesToHal,
-  the same code on the Z9X, HB, MT9681 projectors and, in its Android 11 form, the Play 6) keeps Android's index of every
-  stream on every device at the maximum and sends each device's music index to the vendor DSP with that device's key.
-  Here every output with a key in the model's table gets AudioService's absolute volume behaviour (`DspOwned`: mixer
-  and offload gain at 0 dB for every stream, the UI clicks included, the index still moving with the keys), and each
-  output's OWN music index goes to its key at process start, at boot, after an audio server restart and on every music
-  volume or mute change (unchanged values skipped). So the volume is applied once, after the Dolby chain, for Android
-  PCM, offload and the HDMI input alike.
-- The model data: `audio/chip_volume.tsv` of the model or of its family, shipped as the app asset `lumen_audio/chip_volume.tsv`
-  (`vendors/xgimi/app/LumenProjector.common`). One row per output: AudioDeviceInfo type, chip key (`spk_volume`, `headphone_volume`,
+- The volume that the chip keeps for each output is [lumen-chip-volume](../../../../apps/core/lumen-chip-volume/README.md), the same for every maker: `StockVolume` with the table of the model. It is
+  applied once, after the Dolby chain, for Android PCM, offload and the HDMI input alike. The stock of XGIMI does it in its AudioService (VolumeStreamState.setDspVolumes / setDspVolumesToHal, the
+  same code on the Z9X, HB, MT9681 projectors and, in its Android 11 form, the Play 6).
+- The model data: `audio/chip_volume.tsv` of the model or of its family. One row per output: AudioDeviceInfo type, chip key (`spk_volume`, `headphone_volume`,
   `bluetooth_volume` with `;device=` on the Android 14 stocks, `usb_volume`, `xgimi_pcm_volume`), and its vendor path;
   `fixed` rows (stock fixed volume devices), `levels after-end` (the Play 6 HAL keeps no level per sink). HDMI ARC /
   eARC keep AOSP's full volume behaviour: the sound is the stock one (mixer at 0 dB, no chip key, the soundbar's own

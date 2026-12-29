@@ -2,6 +2,7 @@
 package org.lumen.store;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
@@ -23,6 +24,7 @@ import android.os.Environment;
 import android.os.Looper;
 import android.os.Process;
 import android.os.storage.StorageManager;
+import android.view.ViewGroup;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -41,6 +43,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -61,6 +64,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.ui.page.PillButton;
+import org.lumen.ui.theme.Theme;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -567,6 +574,37 @@ public final class EngineInstallTest {
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
         assertThat(HeldSession.answer).isNull();
         until("the damaged file is gone", () -> !downloaded(1).exists());
+    }
+
+    /** The list is read again while the page of a module is open: it stays the same page, and the button in the focus keeps the focus and its size. */
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
+    public void anOpenPageStaysWhileTheListIsReadAgain() throws Exception {
+        NamedResources.use(R.class);
+        shadowOf(app.getPackageManager()).installPackage(info(7));
+        offer(8, apk(8));
+        StoreActivity store = Robolectric.buildActivity(StoreActivity.class).setup().get();
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        ViewGroup screen = store.findViewById(android.R.id.content);
+        FrontPageTest.all(screen, CardView.class, new java.util.ArrayList<>()).get(0).performClick();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        List<PillButton> buttons = FrontPageTest.all(screen, PillButton.class, new java.util.ArrayList<>());
+        PillButton first = buttons.get(0), last = buttons.get(buttons.size() - 1);
+        assertThat(first.isFocused()).isTrue();
+        assertThat(last).isNotSameInstanceAs(first);
+        last.requestFocus();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        int[] told = {0};
+        engine.addListener(() -> {
+            told[0]++;
+            assertWithMessage("the page").that(FrontPageTest.all(screen, PillButton.class, new java.util.ArrayList<>())).containsExactlyElementsIn(buttons).inOrder();
+            assertWithMessage("the focus").that(last.isFocused()).isTrue();
+            assertWithMessage("the size").that(last.getScaleX()).isWithin(0.001f).of(Theme.Focus.BUTTON);
+        });
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(told[0]).isAtLeast(2);
     }
 
     // ------------------------------------------------------------------ a USB stick

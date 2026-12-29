@@ -19,8 +19,7 @@ public final class HdmiAudioKeys {
     public static final String ON = "xgimi_source_hdmi=1", OFF = "xgimi_source_hdmi=0",
             OFF_DELAYED = "xgimi_source_hdmi_delay=0";
     public static final long DELAY_MS = 500;
-    private static final String STABLE = "3", UNPLUGGED = "0";
-    private static final int NO_SOURCE = -1;
+    private static final String STABLE = "3";
 
     /** Where the keys go: now, or after a delay. */
     public interface Out {
@@ -53,8 +52,8 @@ public final class HdmiAudioKeys {
                 out.later(OFF_DELAYED, DELAY_MS);
             }
         } else if (type == TvEvents.HOT_PLUG) {
-            int unplugged = unpluggedSource(msg);
-            if (unplugged == NO_SOURCE) return;
+            int unplugged = TvEvents.cable(msg, false);
+            if (unplugged == TvEvents.NO_SOURCE) return;
             int current;
             try {
                 current = source.current();
@@ -62,19 +61,6 @@ public final class HdmiAudioKeys {
                 return;
             }
             if (unplugged == current) out.now(OFF);
-        }
-    }
-
-    /** The source of a cable out message "x:SOURCE,state:0", NO_SOURCE for a cable in or anything else. */
-    private static int unpluggedSource(String msg) {
-        String[] parts = msg.split(",");
-        if (parts.length < 2) return NO_SOURCE;
-        String[] dev = parts[0].split(":"), state = parts[1].split(":");
-        if (dev.length < 2 || state.length < 2 || !"state".equals(state[0]) || !UNPLUGGED.equals(state[1])) return NO_SOURCE;
-        try {
-            return Integer.parseInt(dev[1]);
-        } catch (NumberFormatException e) {
-            return NO_SOURCE;
         }
     }
 }

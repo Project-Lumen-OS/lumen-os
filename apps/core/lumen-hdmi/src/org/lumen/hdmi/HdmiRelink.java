@@ -39,7 +39,8 @@ import org.lumen.hdmiports.HdmiPorts;
  * calls nobody has checked does not install this class.
  *
  * <p>The same reads tell the HDMI app that nothing comes from the source ({@link #signal}): it shows its card "No signal" in place of a
- * black picture, as the stock player does.
+ * black picture, as the stock player does. {@link #onNoSignal} hears the first of these words in a session,
+ * and the first one after the cable came in or the EDID of the input changed.
  */
 public final class HdmiRelink {
     private static final String TAG = "LumenRelink";
@@ -63,6 +64,11 @@ public final class HdmiRelink {
     private static long sNoSignalSince;
     /** The last word to the HDMI app in this session was not "no signal". */
     private static boolean sToldSignal;
+    /** What {@link #onNoSignal} has not heard of yet is so since then (uptime): the input on screen, its cable, its EDID. 0 = it has heard of all. */
+    private static long sNews;
+    /** The EDID version at the last read while nothing came, null before the first one. */
+    private static Integer sEdid;
+    private static volatile Runnable sOnNoSignal = () -> { };
     private static int sSessionRelinks;
     private static int sBootRelinks;
     private static int sLastStatus = Integer.MIN_VALUE;
@@ -105,6 +111,12 @@ public final class HdmiRelink {
                 + " s");
     }
 
+    /**
+     * {@code r} runs when the source of the input on screen has sent nothing for {@value HdmiLink#NO_SIGNAL_MS} ms (main thread, it must only post):
+     * once in a session, and once more for a cable that came in and for another EDID version, each with as long for the source to answer.
+     */
+    public static void onNoSignal(Runnable r) { sOnNoSignal = r; }
+
     // ================================================================== events (main thread)
 
     /** The HDMI port that the HDMI app shows, 0 for none. */
@@ -128,6 +140,11 @@ public final class HdmiRelink {
     public static void onTvEvent(int type, String msg) {
         final Handler main = sMain;
         if (sApp == null || main == null) return;
+        if (type == TvEvents.HOT_PLUG) {
+            final int port = InputWindow.get().portOf(TvEvents.cable(msg, true));
+            if (port != InputWindow.NONE) main.post(() -> { if (port == sPort) sNews = SystemClock.uptimeMillis(); });
+            return;
+        }
         final int s = type == TvEvents.SIGNAL ? TvEvents.status(msg) : HdmiLink.UNKNOWN;
         if (s < 0) return;
         main.post(() -> {
@@ -162,6 +179,8 @@ public final class HdmiRelink {
         sSourceOnSince = 0;
         sNoSignalSince = SystemClock.uptimeMillis();            // nothing has come from this input yet
         sToldSignal = false;
+        sNews = sNoSignalSince;
+        sEdid = null;
         sSessionRelinks = 0;
         sLastStatus = Integer.MIN_VALUE;
         sKnown = HdmiLink.UNKNOWN;
@@ -203,6 +222,13 @@ public final class HdmiRelink {
         sHost.query(HdmiRelink::readStatus, st -> {
             if (gen != sGen || port != sPort) return;
             onStatus(port, gen, st == null ? HdmiLink.UNKNOWN : st);
+        });
+        if (sNoSignalSince == 0 || !HdmiLink.nothing(sKnown)) return;
+        // whoever writes another version, the menu or a relink: the source has a new EDID to answer to
+        sHost.query(RelinkHost.Vendor::edidVersion, v -> {
+            if (gen != sGen || v == null) return;
+            if (sEdid != null && !sEdid.equals(v)) sNews = SystemClock.uptimeMillis();
+            sEdid = v;
         });
     }
 
@@ -246,6 +272,10 @@ public final class HdmiRelink {
         sToldSignal = !none;
         final Context app = sApp;
         sTell.post(() -> HdmiPorts.tellSignal(app, port, none));
+        if (!none || !HdmiLink.noSignal(sNews, now)) return;
+        sNews = 0;
+        Log.i(TAG, "HDMI " + port + " nothing from the source for " + (now - sNoSignalSince) / 1000 + " s");
+        sOnNoSignal.run();
     }
 
     private static void onSource(Context app, int port, int gen, boolean on) {

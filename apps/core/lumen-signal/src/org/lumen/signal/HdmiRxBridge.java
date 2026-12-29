@@ -25,6 +25,8 @@ final class HdmiRxBridge implements ReceiverReport.Bridge {
     /** the bridge needs 0.3 to 1.7 s, up to 6 s when its first way of asking gives nothing */
     static final long TIMEOUT_MS = 7_000L, POLL_MS = 40L;
     static final int MAX_BYTES = 32 * 1024;
+    /** The end of a token: nothing comes on this port of the receiver, and the bridge writes down what every port sees. */
+    static final String LOOK = "-look";
 
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "lumen-hdmirx");
@@ -37,11 +39,11 @@ final class HdmiRxBridge implements ReceiverReport.Bridge {
     HdmiRxBridge(Handler main) { this.main = main; }
 
     /** Asks the bridge once; {@code cb} gets the answer on the main thread. */
-    @Override public void ask(Consumer<ReceiverReport.Answer> cb) {
+    @Override public void ask(int silent, Consumer<ReceiverReport.Answer> cb) {
         ONE.execute(() -> {
             ReceiverReport.Answer a = ReceiverReport.Answer.NONE;
             try {
-                a = request();
+                a = request(silent);
             } catch (Throwable t) {
                 Log.w(SignalPanel.TAG, "hdmirx: " + t);
             }
@@ -51,8 +53,8 @@ final class HdmiRxBridge implements ReceiverReport.Bridge {
     }
 
     /** The bridge's answer to a fresh token: its report, busy, or nothing on a refusal, a timeout or an old file. */
-    private ReceiverReport.Answer request() throws Exception {
-        String token = Long.toString(SystemClock.uptimeMillis(), 36) + "-" + (++seq);
+    private ReceiverReport.Answer request(int silent) throws Exception {
+        String token = Long.toString(SystemClock.uptimeMillis(), 36) + "-" + (++seq) + (silent < 0 ? "" : LOOK + silent);
         SystemProperties.set(PROP_REQ, token);
         long end = SystemClock.uptimeMillis() + TIMEOUT_MS;
         String done;

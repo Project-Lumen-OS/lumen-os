@@ -36,7 +36,9 @@ from the others.
   for 10 s too, one EDID flip (the other stock version, the user's again 2 s later), one per session, three per boot.
   The same reads tell the HDMI app when nothing comes from the source (status 1 for 8 s, `HdmiPorts.tellSignal`): its session then has
   no video although the stream is open, and the viewer shows "No signal" (`HdmiSession`). Status 2 or 3, a read that failed and a sleep take it back at
-  once, and the HDMI app forgets it after 7 s without a new word.
+  once, and the HDMI app forgets it after 7 s without a new word. The first of these words in a session also has the receiver look at its ports once
+  (`onNoSignal`, lumen-signal `SignalPanel.onNoSignal`), for the problem report. So does the first one 8 s after the cable came in (`TvEvents.HOT_PLUG`) and
+  8 s after the EDID version of the input changed (read with the status while nothing comes): what was seen before says nothing about either.
 - `EdidFlip` (plain Java): the flip and the way back. The vendor keeps the version of each input for good, and the original
   system of the projector reads the same one. Its two calls name no input, they mean the one on the window, and with an app
   there they answer all the same (a constant, or a slot that belongs to no input). So the user's version is saved with

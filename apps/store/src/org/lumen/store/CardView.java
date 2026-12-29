@@ -20,19 +20,21 @@ import org.lumen.ui.theme.Ui;
 /**
  * One card of the showcase grid: the module's tile and beta tag, its name (two lines at most), its state line at the
  * bottom. Focused it grows by the card focus scale, lifts and wears the focus ring outside a clear gap (the parents
- * do not clip). TalkBack reads the name and the state.
+ * do not clip). TalkBack reads the name and the state. It stays the view of its package for as long as the grid has it.
  */
 final class CardView extends LinearLayout {
-    final Card card;
+    /** What it shows now. */
+    Card card;
     private final Palette pal;
+    private final String lang;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final float radius;
 
-    CardView(Context c, Palette p, Card card, String lang) {
+    CardView(Context c, Palette p, String lang) {
         super(c);
-        this.card = card;
         this.pal = p;
+        this.lang = lang;
         setOrientation(VERTICAL);
         int ph = Ui.px(c, StoreStyle.CARD_PAD_H), pv = Ui.px(c, StoreStyle.CARD_PAD_V);
         setPaddingRelative(ph, pv, ph, pv);
@@ -52,7 +54,16 @@ final class CardView extends LinearLayout {
         setClipChildren(false);
         setClipToPadding(false);
         ring.setStyle(Paint.Style.STROKE);
+    }
 
+    /** Shows {@code now}. The view itself, its focus and its size stay: only what is written on it changes. */
+    void show(Card now) {
+        boolean same = card != null && now.module() == card.module() && now.state == card.state && now.percent == card.percent;
+        card = now;
+        if (same) return;
+        removeAllViews();
+        Context c = getContext();
+        Palette p = pal;
         Catalog.Module m = card.module();
         LinearLayout top = Widgets.row(c);
         top.setGravity(android.view.Gravity.TOP);

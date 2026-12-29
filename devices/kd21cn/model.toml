@@ -1,5 +1,5 @@
 # JMGO N5S Ultra (KD21CN), the sister of the KD11CN (devices/kd21cn/README.md). Lumen OS Live only, as that one: no install, no updates.
-# Its stock has been read. Nothing of Lumen has run on one yet, and the first tests stand in the README.
+# Its stock has been read. Lumen OS Live has run on one since 29 December 2026, and what was seen stands in the README.
 extends = 'vendors/jmgo/lines/n5s'
 
 [facts]
@@ -15,8 +15,8 @@ vendor_firmware = '1.1.31.16 1.1.31.18'
 
 [catalog]
 # shown with the model on the main screen of the app
-'note.en' = 'Lumen OS Live only, and nobody has tried it on this model yet. It runs from the projector memory and never replaces the JMGO system. Not working: focus, keystone, eye protection, HDMI input, the focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
-'note.ru' = 'Только Lumen OS Live, и на этой модели её ещё никто не пробовал. Система запускается из памяти проектора и никогда не заменяет систему JMGO. Не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only. It has started on one projector of this model so far. It runs from the projector memory and never replaces the JMGO system. Not working: focus, keystone, eye protection, HDMI input, the focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live. На этой модели она пока запускалась на одном проекторе. Система запускается из памяти проектора и никогда не заменяет систему JMGO. Не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
 
 [release]
 decision = 'LIVE_ONLY'

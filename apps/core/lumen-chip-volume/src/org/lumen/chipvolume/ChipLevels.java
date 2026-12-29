@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.xgimi.audio;
+package org.lumen.chipvolume;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The chip levels of the stock volume split (stock XGIMI AudioService VolumeStreamState.applyDeviceVolume_syncVSS and
- * setDspVolumesToHal): each output's own music index goes to the HAL with its key, 0 while muted, the full level for an
- * A2DP device that applies AVRCP absolute volume itself. Remembers what each HAL slot got, so an unchanged level is not
- * sent again unless forced. Plain Java, host tested; StockVolume is the Android side.
+ * The chip levels of the stock volume split: each output's own music index goes to the HAL with its key, 0 while muted, the full level for an A2DP device that applies
+ * AVRCP absolute volume itself. Remembers what each HAL slot got, so an unchanged level is not sent again unless forced. Plain Java, host tested; StockVolume is the Android side.
  */
 public final class ChipLevels {
     /** The HAL level that leaves the sound as it is (0 dB on the vendor curve, the top of the stock 0..100 scale). */

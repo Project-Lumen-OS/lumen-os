@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-source host tests (docs/TESTING.md): ./gradlew :lumen-source:check
 //   test             JUnit 5 + Truth (test/java): the cycle of the Source key, quick presses, the card's text, the table of every model
-//   robolectricTest  SourceKeyDoorTest: the child lock before an input that the key, the lists or the network open
+//   robolectricTest  SourceKeyDoorTest: the child lock before an input that the key, the lists or the network open; SourceInputsTest: which
+//                    input a port is
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

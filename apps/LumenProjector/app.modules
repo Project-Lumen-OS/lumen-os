@@ -39,6 +39,9 @@ module    lumen-stats
 # what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
 module    lumen-privacy
 module    lumen-audio
+# the volume where the audio HAL of the chip keeps it, with the table of the model: without them the bar moves and the sound stays as loud as before
+module    lumen-chip-volume
+file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 # the projector for somebody outside of the remote: what he may ask (Projector, answered by the menu), and the keys and the volume on Android
 module    lumen-control
 module    lumen-control-android

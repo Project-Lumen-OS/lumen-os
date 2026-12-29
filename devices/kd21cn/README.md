@@ -1,10 +1,10 @@
 # JMGO N5S Ultra (KD21CN)
 
-Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has reported yet how Lumen OS starts on one**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
+Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Lumen OS started on one for the first time on 29.12.2026**, and [what was seen there](#the-first-start-29122026) is little: [the first tests](#the-first-tests-in-this-order) are still to be done. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
 
 ## What was read, and where
 
-Nothing was changed on the unit, no call was sent to its hardware, and its light stayed off.
+This is about the stock, before the first start of Lumen. Nothing was changed on the unit, no call was sent to its hardware, and its light stayed off.
 
 | source | what it gave |
 | --- | --- |
@@ -24,9 +24,11 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 | The order of the calls | The light at sleep and wake (205, 208), the way the picture is turned (204, 202, 261) and the steps of the brightness are the same in hippo 9.5.0.6560, 9.5.0.6579 and that of the KD11CN |
 | The light levels | [`hal/light.tsv`](hal/light.tsv), from its own hippo. The unit had `R431G441B437C0`, which is between the darkest and the brightest level |
 | The temperatures of the lasers and the lens | The same thermistors at the same converter (`1c020a00.saradc` is there on the unit), and the same limits: dimmed at 58 degrees, off at 58.5. So `hal/heat.tsv` of the line is right for it |
+| The volume | The library that sends the level to the audio HAL, `libaudiopolicymanagercustom.so`, and the volume curves are the same files as on the KD11CN, and its HAL takes the same keys: one table in the line, `audio/chip_volume.tsv`. On the unit the mixer stands at 0 dB for the music with the volume at 4 of 100 (`dumpsys media.audio_flinger`, stock 1.1.31.16) |
 | Its menu | [`menu.json`](menu.json). The settings app has a page for each row of the light, the projection and the picture that the line gives |
 | The display | One mode, 3840x2160 with 60 Hz, drawn at 1920x1080. Its composer has the same library as the KD11CN, whose first image did not start because of it, so it needs the same property (`platform/image/composer3_prefreeze_prop.txt`), and the line gives it |
 | The codec and sound files that its image takes from the projector | All nine are the same as on the KD11CN: one list in the line |
+| Its HDMI sockets | Two. The TV input service of the chip (`tv_input.mt5877.so`, the same file as on the KD11CN) calls them device 5 and 6 and lists both once more, as 16 and 17, for a second window. The stock makes inputs of 5 and 6 alone. It says "cable connected" of all four with nothing plugged in: only the 5 V of the HDMI service tells |
 | The kernel | 5.15.192, `CONFIG_USERFAULTFD=y`: the Android base `arm64`, as on the KD11CN. No module of Lumen loads into it |
 | The remote | JMGO Controller, 0525:0001 over Bluetooth. Its 20 key layouts are those of the line |
 | Is 1.1.31.18 another system? | Not in anything that Lumen uses. 49 of 4804 files differ, among them hippo, whose calls, settings of this model and libraries are the same |
@@ -46,6 +48,18 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 
 So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
+## The first start, 29.12.2026
+
+Lumen OS Live 1.0.10-beta1 on stock 1.1.31.16, read over adb while it ran. It came up to Lumen Home, with a picture, and its remote was paired and steered it. The causes below were seen on this unit. **None of the repairs has run on a projector yet.**
+
+| seen | cause | repair |
+| --- | --- | --- |
+| The first setup stayed at "Search again" and "Skip" while the remote worked | Proven: the bridge that the setup asks for the remote is missing in the projector app of this image | In the app since 29.12.2026, and a test holds the finished app of every model to it |
+| The bar of the volume moved, the sound stayed as loud | Proven: Lumen never sent `spk_volume` to the audio HAL. Sent by hand (`AudioSystem.setParameters`, `spk_volume=10`), the HAL took it: "mi_device_set: set volume: device speaker, volume index 10" | `StockVolume` with the table `audio/chip_volume.tsv` of the line |
+| HDMI 1 and HDMI 2 were in the list twice, all as connected | The TV input HAL names device 5, 6, 16 and 17 as HDMI, port 1 and 2 twice, and calls all four connected, sockets with nothing in them too | The HDMI app gives a port one input, the lowest device, the only one that Android tells whether something is plugged in |
+
+Not read there: the fans, the temperatures, the light, and a sleep. So nothing in the next list but the start itself, its picture and the remote is answered by it.
+
 ## What nobody knows yet
 
 By weight, the heaviest first:
@@ -55,8 +69,8 @@ By weight, the heaviest first:
    whether the fans come back after a sleep.
 2. **No eye protection.** The lasers stay as bright as they are when somebody stands in front of the lens.
 3. **The light after a sleep.** Lumen switches it off and on with the calls of the stock. If the second one fails, the picture stays dark until a restart.
-4. **The remote.** Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
-5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model.
+4. **The remote.** It worked at the first start. Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
+5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model, and its first start had a picture.
 6. **The rows of the light and the picture.** Their calls are proven by reading, and nobody has reported yet what they do on this model.
 
 An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.
