@@ -90,10 +90,13 @@ class OwnUpdates internal constructor(private val root: Path, private val models
         val own = certificates.of(facts)
         val made = Files.createDirectories(work).resolve(PACKAGE)
         val file = made.resolve(facts.fullPackage)
-        val pack = UpdatePackage(rules, made, programs(), say)
         val before = made.resolve(OF)
         need(Files.notExists(before) || Files.readString(before) == image.content.sha256) { "$work is about another image, give a new -Pwork" }
-        if (Files.notExists(file)) {
+        if (Files.notExists(file)) if (facts.areas) {
+            Files.writeString(before, image.content.sha256)
+            AreaPackage.make(image.file, file)
+        } else {
+            val pack = UpdatePackage(rules, made, programs(), say)
             if (Files.notExists(before)) {
                 pack.prepare(image, time = Instant.now().epochSecond)
                 Files.writeString(before, image.content.sha256)
@@ -101,12 +104,12 @@ class OwnUpdates internal constructor(private val root: Path, private val models
             sign.digests(facts, made)
             pack.finish(image.file, own, certificates.others(own))
         }
-        val whole = FinishedPackage(file, null)
+        val (whole, built) = if (facts.areas) AreaPackage(file) to image.built else FinishedPackage(file, null).let { it to it.payload.timestamp!! }
         val channel = facts.channels.single { it.packages }
         val name = "${ReleaseFiles.CHANNELS}/${channel.file}"
         val offer = work.resolve(name)
         // Once more it would be another file, which waits for another signature.
-        if (Files.notExists(offer)) ChannelFile.write(ChannelFile(rules, image, whole.payload.timestamp!!, jsonObject("en" to english, "ru" to russian), offered = offered).packages(channel, whole), offer)
+        if (Files.notExists(offer)) ChannelFile.write(ChannelFile(rules, image, built, jsonObject("en" to english, "ru" to russian), offered = offered).packages(channel, whole), offer)
         sign.channel(facts, work, name)
         val stick = work.resolve(STICK)
         stick.toFile().deleteRecursively()

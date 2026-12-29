@@ -19,29 +19,30 @@ import org.lumen.release.need
 class UpdateImage(val file: Path, val content: Content, val version: ReleaseVersion, /** [version], or the name of a trial of it. */ val name: String, val code: Int, val build: String, val built: Long, val channel: String, val codecs: List<String>)
 
 /**
- * How the updates of a model with update_engine are made. Nothing of it can be asked of a projector that is somewhere else: the group of partitions in super with its size, whether the vendor takes
+ * How the updates of a model are made. Most have update_engine. Nothing of it can be asked of a projector that is somewhere else: the group of partitions in super with its size, whether the vendor takes
  * compressed snapshots, the partitions that update_engine copies from the running half. They are data of the model, table `[ota]` of its model.toml. The Z9X had updates before there was such a
- * table, and what it has in other places is read there.
+ * table, and what it has in other places is read there. A projector with one half ([ReleaseFacts.Updates.areas]) needs none of that: its image writes the system alone.
  */
 class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
     val model: Model = facts.model
     /** The group in super that has the system, without the letter of a slot, and the most that it can hold. */
-    val group: Group = (facts.group ?: model.need(Model.OTA, "super_group")).let { said ->
+    val group: Group get() = given ?: throw Refused("${model.id} has one half, and no group of partitions is written there")
+    private val given: Group? = if (facts.areas) null else (facts.group ?: model.need(Model.OTA, "super_group")).let { said ->
         val (name, size) = Regex("([A-Za-z0-9_]+)=([0-9]+)").matchEntire(said)?.destructured ?: throw Refused("${model.id}: the group in super is NAME=SIZE, not $said")
         need(!name.endsWith("_a") && !name.endsWith("_b")) { "${model.id}: the group $name in super has the letter of a slot" }
         Group(name, size.toLong(), listOf(Payload.SYSTEM))
     }
     /** Compressed snapshots, or the plain ones of a vendor that says ro.virtual_ab.compression.enabled=false. */
-    val compressed: Boolean = if (facts.hasTable) yes(Model.OTA, "vabc") else true
+    val compressed: Boolean = if (facts.areas) false else if (facts.hasTable) yes(Model.OTA, "vabc") else true
     /** What update_engine copies from the running half beside the system, and the partitions that the updater copies itself as the last step. */
-    private val copied: List<String> = if (facts.hasTable) words(model.need(Model.OTA, "ab_ota_partitions")) else model.need(Model.IMAGE, "word.AB_OTA").split(',')
+    private val copied: List<String> = if (facts.areas) emptyList() else if (facts.hasTable) words(model.need(Model.OTA, "ab_ota_partitions")) else model.need(Model.IMAGE, "word.AB_OTA").split(',')
     private val copiedLast: List<String> = words(model[Model.OTA, "last_copy"].orEmpty())
     /** The first build whose updater takes these packages. The Z9X began with smaller numbers. */
     val firstCode: Int = if (facts.hasTable) 1_000_000 else 10_000
 
     init {
         if (facts.hasTable) (model.table(Model.OTA).keys - words).firstOrNull()?.let { model.refuse(Model.OTA, it, "is no word of this table") }
-        need(copied.isNotEmpty() && copied.distinct() == copied) { "${model.id}: the list of the copied partitions is empty or has one twice" }
+        need(copied.isNotEmpty() != facts.areas && copied.distinct() == copied) { "${model.id}: the list of the copied partitions is empty or has one twice" }
         copied.firstOrNull { it in never || !Regex("[a-z0-9_]+").matches(it) }?.let { throw Refused("${model.id}: no update ever copies $it") }
         need(!facts.hasTable || facts.wire == model.installerId) { "${model.id}: its updates are called ${facts.wire}, and the installer calls it ${model.installerId}" }
         for (channel in model.channels) if (facts.hasTable) need(channel.startsWith("${facts.wire}-")) { "${model.id}: the channel $channel is none of ${facts.wire}" }
@@ -72,6 +73,7 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
         fun hold(name: String, wanted: String) { if (said[name] != wanted) wrong += "$name=${said[name]}, wanted $wanted" }
         need(content.size % BLOCK == 0L) { "${file.fileName} has no whole blocks" }
         if (facts.hasTable) hold("ro.lumen.ota.device", facts.wire)
+        if (facts.areas) hold("ro.lumen.ota.spare", model.need(Model.OTA, "spare"))
         hold("ro.lumen.ota.gate", "1")
         val list = said["ro.product.ab_ota_partitions"].orEmpty().split(',').filter { it.isNotEmpty() }
         // A build from before the updater copied anything itself has the last ones in this list too. Its own update_engine copies them, and the difference between two builds has the system alone.
@@ -133,7 +135,7 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
         const val REAL_UPDATE = "T7"
         private const val BLOCK = 4096
         /** What the table `[ota]` of a model may say. */
-        private val words = setOf("wire_id", "super_group", "vabc", "ab_ota_partitions", "last_copy", "stage_channel", "manifest_tag")
+        private val words = setOf("wire_id", "super_group", "vabc", "ab_ota_partitions", "last_copy", "stage_channel", "manifest_tag", "spare")
         /** The root of the verified start is never written by an update, and what lies in super is no partition of a slot. */
         private val never = setOf("vbmeta", "system", "vendor", "product", "system_ext", "odm", "vendor_dlkm", "odm_dlkm", "system_dlkm", "super", "userdata", "metadata", "misc")
 

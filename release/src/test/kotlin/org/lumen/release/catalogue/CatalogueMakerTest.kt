@@ -42,6 +42,29 @@ class CatalogueMakerTest {
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
     }
 
+    /** An app that does not know the start writes nothing, so only the list of the newest apps has the row. The release of that day was one for a computer. */
+    @Test fun `a stock that cannot start a trial says how it is started`() {
+        val old = day.make().row("G0058")
+        assertThat(old.start).isNull()
+        assertThat(LiveList.entries.filter { it.takes(old) }).hasSize(3)
+        val row = old.copy(start = Jump.of(Checkout.models["g0058"]), builds = old.builds.map { it.copy(delivery = Delivery.TRIAL) })
+        assertThat(LiveList.entries.filter { it.takes(row) }).containsExactly(LiveList.THIRD)
+        val said = row.json(LiveList.THIRD).getAsJsonObject("start")
+        assertThat(said.keySet()).containsExactly("route", "module", "size", "sha256", "args", "kernels", "keep", "metadata")
+        assertThat("${said["route"]} ${said["keep"]} ${said["metadata"]}").isEqualTo("\"jump\" [\"debugserver\",\"gmpf_main\"] \"cache\"")
+        assertThat(said["args"].asJsonArray.map { it.asString }).contains("mma_keep=1")
+        assertThat(Jump.of(Checkout.models["g0111"])).isNull()
+        for ((good, bad) in listOf("route = 'jump'" to "route = 'walk'", "wdt=60" to "wdt=60;reboot", "metadata = 'cache'" to "metadata = '../x'", "size = '" to "size = '-", "keep = '" to "keep = '/bin/x ", "[start]" to "[start]\nmore = 'x'"))
+            assertThat(refusal { Jump.of(Checkout.with("devices/g0058/model.toml") { it.replace(good, bad) }["g0058"]) }).contains("[start]")
+    }
+
+    /** What a computer wrote has no update, and its channel is not there. */
+    @Test fun `the releases before the first update are offered by themselves`() {
+        assertThat(Checkout.models["g0058"]["catalog", "updates_from"]).isEqualTo("1.0.11-beta1")
+        assertThat(day.make().row("G0058").builds.map { it.tag }).containsExactly("play6-1.0.10")
+        assertThat(refusal { CatalogueMaker(Checkout.root, Checkout.with("devices/g0058/model.toml") { it.replace("updates_from = '1.0.11-beta1'\n", "") }, day) {}.make(1) }).contains("update-play6-nogms.json is not there")
+    }
+
     @Test fun `a stock that was opened after the build is not in the row yet`() {
         assertThat(Checkout.models["g0111"].stocks).contains("v1.3.38")
         assertThat(day.make().row("G0111").stocks.map { it.version }).containsExactly("v1.2.64", "v1.2.54")

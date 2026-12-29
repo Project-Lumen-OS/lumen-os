@@ -16,6 +16,7 @@ import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
 import org.lumen.release.hex
+import org.lumen.release.ota.AreaPackage
 import org.lumen.release.publicAddress
 import org.lumen.release.sha256
 
@@ -26,7 +27,7 @@ import org.lumen.release.sha256
  *  - `SHA256SUMS` names exactly the files that people start from, and they are those. The key of the model has signed it, and no key of another model,
  *  - the script of Lumen OS Live asks for this image on this model,
  *  - the file of each channel is signed in the same way, says this model, channel and version, and names the files of this release,
- *  - the package of an update has the signature of the model inside.
+ *  - the package of an update has the signature of the model inside, or on a projector with one half the image of the release.
  */
 class Verification(private val facts: ReleaseFacts, private val folder: Path, private val channels: Path, private val certificates: Certificates, private val packages: Packages, private val say: (String) -> Unit) {
     private val faults = mutableListOf<String>()
@@ -81,6 +82,7 @@ class Verification(private val facts: ReleaseFacts, private val folder: Path, pr
             check(wrong == null, "${channel.file} offers the files of ${facts.tag}", "${channel.file} is wrong: $wrong")
         }
         val full = folder.resolve(facts.fullPackage)
+        if (facts.areas) return check(packages.system(full) == digest(folder.resolve(facts.image)), "the update package has the image of ${facts.tag}", "the update package has another system than ${facts.image}")
         val signer = packages.signer(full, listOf(own) + others)
         check(signer == own, "the update package is signed by the key of ${facts.model.id}", "the update package is signed by ${signer?.file ?: "no key of ours"}")
     }
@@ -120,4 +122,6 @@ class Verification(private val facts: ReleaseFacts, private val folder: Path, pr
 fun interface Packages {
     /** Which of [keys] has signed the payload in an update package and its metadata, null if none has. */
     fun signer(pack: Path, keys: List<Certificate>): Certificate?
+    /** The digest of the whole system in the package of a projector with one half. */
+    fun system(pack: Path): String = AreaPackage(pack).image.sha256
 }

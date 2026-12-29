@@ -10,8 +10,15 @@ import org.lumen.imageplan.paxreader.PaxReaderLz4
 import org.lumen.imageplan.paxreader.PaxReaderSource
 import org.lumen.imageplan.paxreader.SUPER
 
+/** Single files of an image that is far away. */
+internal interface FarFiles {
+    fun has(path: String): Boolean
+    /** The text of the file [path], null if there is none. */
+    fun text(path: String): String?
+}
+
 /** Finds single files in an EROFS image and reads nothing else of it, because the image is far away. A structure that no image of ours has is refused with an [IllegalArgumentException]. */
-internal class ErofsLookup(private val raw: PaxReaderSource) {
+internal class ErofsLookup(private val raw: PaxReaderSource) : FarFiles {
     private class Node(val mode: Int, val layout: Int, val size: Long, val address: Long, /** The end of its attributes. */ val end: Long)
 
     private fun field(at: Long, size: Int) = ByteBuffer.wrap(raw.bytes(at, size)).order(ByteOrder.LITTLE_ENDIAN)
@@ -62,10 +69,9 @@ internal class ErofsLookup(private val raw: PaxReaderSource) {
         else -> throw IllegalArgumentException("the unknown layout ${node.layout}")
     }
 
-    fun has(path: String): Boolean = find(path) != null
+    override fun has(path: String): Boolean = find(path) != null
 
-    /** The text of the file [path], null if there is none. */
-    fun text(path: String): String? {
+    override fun text(path: String): String? {
         val node = find(path)?.takeIf { it.mode and TYPE == FILE } ?: return null
         require(node.size <= LIMIT) { "$path has ${node.size} bytes" }
         val out = ByteArrayOutputStream()
@@ -91,7 +97,7 @@ internal class ErofsLookup(private val raw: PaxReaderSource) {
 
 /** What an image says about itself, null if it cannot be read. */
 internal fun factsOf(image: PaxReaderSource): ImageFacts? = try {
-    val files = ErofsLookup(image)
+    val files = if (Ext4Lookup.isOne(image)) Ext4Lookup(image) else ErofsLookup(image)
     if (!files.has("system/build.prop")) null else ImageFacts(INSTALLER.all(files::has), files.has(READER), words(files))
 } catch (_: IllegalArgumentException) { null }
 
@@ -101,5 +107,5 @@ private val INSTALLER = listOf("system/priv-app/LumenDsuInstall/LumenDsuInstall.
 private const val READER = "system/etc/lumen/blobs.conf"
 
 /** The models that the image is for. Init reads these files in this order, and the last word counts. */
-private fun words(files: ErofsLookup): List<String> = listOf("system/build.prop", "system/system_ext/etc/build.prop", "system/product/etc/build.prop").flatMap { files.text(it).orEmpty().lines() }
+private fun words(files: FarFiles): List<String> = listOf("system/build.prop", "system/system_ext/etc/build.prop", "system/product/etc/build.prop").flatMap { files.text(it).orEmpty().lines() }
     .lastOrNull { it.substringBefore('=').trim() == "ro.lumen.models" && '=' in it }?.let { org.lumen.models.words(it.substringAfter('=')) }.orEmpty()

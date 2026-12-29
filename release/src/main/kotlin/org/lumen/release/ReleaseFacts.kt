@@ -45,13 +45,16 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
     class Updates internal constructor(model: Model, version: ReleaseVersion, val trial: TrialVersion? = null) : ReleaseFacts(model, version, "${trial ?: version}") {
         /** What the model is called in its updates. */
         val wire = model.installerId
+        /** The projector has one half, and its image writes the next version itself: the package is the image, see AreaPackage. Nothing in it waits for a signature. */
+        val areas = model.engine == OtaEngine.TWO_AREAS
         /** Whether its updates are made by a table of its own, `[ota]`. The Z9X, which had updates before there was one, takes the [group] of its partitions from `[build]`. */
         val hasTable = model.table(Model.OTA).isNotEmpty()
         val group: String? = if (hasTable) null else model.need(Model.BUILD, "var.SUPER_GROUP").also { if (!Regex("[A-Za-z0-9_]+=[0-9]+").matches(it)) model.refuse(Model.BUILD, "var.SUPER_GROUP", "is NAME=SIZE, not $it") }
         override val image = model.need(Model.CATALOG, "image").also { if (!it.endsWith(IMAGE) || "{version}" !in it) model.refuse(Model.CATALOG, "image", "is lumen-os-...{version}$IMAGE, not $it") }.replace("{version}", name)
         val fullPackage = if (hasTable) "lumen-os-$wire-$name-nogms-full-ota.zip" else image.removeSuffix("-system.img") + "-full-ota.zip"
-        val metadata = fullPackage.removeSuffix("-ota.zip") + "-payload_metadata.bin"
-        override val files = listOf(metadata, fullPackage, image)
+        /** What an updater with update_engine loads before the package. */
+        val metadata: String? = if (areas) null else fullPackage.removeSuffix("-ota.zip") + "-payload_metadata.bin"
+        override val files = listOfNotNull(metadata, fullPackage, image)
         /** The number of the version, which its channels offer. The image of a trial has a lower one inside, so that the version itself is an update for it. */
         val code: Int = requireNotNull(VersionCode.ORDERED.inside(version)) { "$version has no version code" }
 
@@ -84,7 +87,7 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
     companion object {
         /** A trial of a [model] whose installed systems update themselves. Only OwnUpdates asks for one, and no step of a release. */
         fun trial(model: Model, trial: TrialVersion): Updates {
-            if (model.engine != OtaEngine.UPDATE_ENGINE || !model.hasImage) model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, so a trial of ${model.id} is started by Lumen OS Live and is no update (trialLive)")
+            if (model.engine == OtaEngine.NONE || !model.hasImage) model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, so a trial of ${model.id} is started by Lumen OS Live and is no update (trialLive)")
             return Updates(model, trial.tries, trial)
         }
 
@@ -101,8 +104,7 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
             val alone = wave[model.id]?.let { it.next == version && it.way == Way.LIVE } == true
             return when (model.engine) {
                 OtaEngine.NONE -> Live(model, version)
-                OtaEngine.UPDATE_ENGINE -> if (alone) Live(model, version) else Updates(model, version)
-                OtaEngine.RECOVERY_BLOCK -> model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, and there is no such release")
+                OtaEngine.UPDATE_ENGINE, OtaEngine.TWO_AREAS -> if (alone) Live(model, version) else Updates(model, version)
             }
         }
     }

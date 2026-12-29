@@ -6,6 +6,7 @@ import org.lumen.imageplan.flag
 import org.lumen.imageplan.tables
 import org.lumen.imageplan.text
 import org.lumen.models.InstallFlow
+import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.release.Guides
 import org.lumen.release.ReleaseTags
@@ -34,7 +35,7 @@ class ModelsTable(private val models: Models, private val guides: Guides) {
         return models.built.flatMap { model -> model.editions(offered.keys).map { (name, codes) ->
             val rows = codes.map(offered::getValue)
             val use = when {
-                model.flow == InstallFlow.NONE -> Use.PREPARED
+                model.flow == InstallFlow.NONE || model[Model.INSTALLER, "status"] == "not_yet" -> Use.PREPARED
                 rows.any { row -> row.tables("stock").any { it.flag("install") } } -> Use.INSTALL
                 else -> Use.LIVE
             }
