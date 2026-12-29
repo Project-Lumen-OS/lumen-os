@@ -146,7 +146,8 @@ jobs:
     # first. It ends after some seconds if nothing has changed that they take from here, see StoreModules.kt.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
-    timeout-minutes: 40
+    # It takes six minutes at most. A machine of GitHub that went away in the middle leaves no log and is only seen by its time.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
