@@ -119,7 +119,7 @@ public final class GeometrySequences {
      */
     public static boolean toggle(GeometryHal h, HalToggle t, boolean on) throws Exception {
         h.set(t, on);
-        if (t == HalToggle.SMART_AF) h.moveAfSet(on);
+        if (t == HalToggle.SMART_AF) h.set(HalToggle.MOVE_AF, on);
         return h.get(t);
     }
 

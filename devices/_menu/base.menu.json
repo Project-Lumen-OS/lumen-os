@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "model_rows": ["lamp.off", "eye.elder_color", "settings.temperature", "settings.high_altitude", "settings.cec", "settings.serial", "settings.ambient_speaker", "lamp.eco", "power.on_ac"],
+  "model_rows": ["lamp.off", "eye.elder_color", "settings.temperature", "settings.high_altitude", "settings.quiet", "settings.cec", "settings.serial", "settings.ambient_speaker", "lamp.eco", "power.on_ac"],
   "features": {
     "eye": {"options": ["off", "on"], "ordered": true},
     "keystone.ak_now": {},
@@ -164,6 +164,8 @@
     "keystone.on_move": "no auto keystone after a move in the stock settings (displacement_autoKeystone_v5): the same switch is the real-time keystone there (keystone.realtime)",
     "keystone.color_uniformity": "no colour uniformity adjustment in the stock settings (color_uniformity_adjustment): the X50 and TITAN lines have it",
     "settings.high_altitude": "no high altitude switch in the stock settings (high_altitude_mode)",
+    "settings.quiet": "no quiet mode in the stock settings (silent_mode): the MIRA and the AURA 3 Max have it",
+    "focus.on_power focus.on_move": "no switches of their own for the autofocus at power on and after a move in the stock settings (boot_focus, displacement_focus), which the MIRA, the AURA 3 Max and the T10 have: smart_auto_focus is one switch for both",
     "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "no serial port control in the stock settings (serial_port_control_*)",
     "picture.settings": "the professional settings are a page of their own in the stock settings (picture.pro)",
     "picture.ultra120": "no Ultra 120 Hz switch in the stock settings (image_mode_prefect_120): the Z9X and the RS 20 have it",

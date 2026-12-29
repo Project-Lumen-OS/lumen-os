@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">Түйме дыбыстары</string>
     <string name="lumen_m_colour_vision">Түсті түзету</string>
     <string name="lumen_m_high_altitude">Үлкен биіктік режимі</string>
+    <string name="lumen_m_quiet">Тыныш режим</string>
+    <string name="lumen_m_quiet_note">Желдеткіштер тынышырақ. Сурет сәл күңгірттенуі мүмкін</string>
     <string name="lumen_m_colour_vision_gray">Сұр реңктер</string>
     <string name="lumen_m_colour_vision_red_green">Қызыл/жасыл</string>
     <string name="lumen_m_colour_vision_green_red">Жасыл/қызыл</string>

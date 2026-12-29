@@ -65,7 +65,7 @@
     <string name="pic_fit">Fit to screen</string>
     <string name="pic_kst_manual">Manual keystone</string>
     <string name="pic_focus_manual">Manual focus</string>
-    <string name="pic_poweron_af">Auto focus at power-on</string>
+    <string name="pic_poweron_af">@string/lumen_autofocus_at_power_on</string>
     <string name="pic_move_ak">Auto keystone when moved</string>
     <string name="pic_starting">Projector is starting…</string>
     <string name="pic_busy">Adjusting…</string>

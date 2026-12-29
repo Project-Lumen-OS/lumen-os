@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">按鍵音</string>
     <string name="lumen_m_colour_vision">色覺優化</string>
     <string name="lumen_m_high_altitude">高海拔模式</string>
+    <string name="lumen_m_quiet">靜音模式</string>
+    <string name="lumen_m_quiet_note">風扇更安靜，畫面可能會稍暗</string>
     <string name="lumen_m_colour_vision_gray">灰階</string>
     <string name="lumen_m_colour_vision_red_green">紅/綠</string>
     <string name="lumen_m_colour_vision_green_red">綠/紅</string>

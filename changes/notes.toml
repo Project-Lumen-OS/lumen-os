@@ -1853,6 +1853,31 @@ for = "all"
 from = "home-stremio-1229.md"
 en = "Lumen Home opens popular films in Stremio too, if you have it. The button has not been tried on a projector yet, so please write how it went."
 ru = "Lumen Home открывает популярные фильмы и в Stremio, если он у вас стоит. Кнопку на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
+id = "rs20-film-modes"
+day = "2026-12-29"
+for = "rs20 t10"
+from = "rs20-film-modes-1229.md"
+en = "New picture modes, as in the system of XGIMI: Movie, TV, Vivid and Filmmaker Mode."
+ru = "Новые режимы изображения, как в системе XGIMI: «Кино», «ТВ», «Яркий» и Filmmaker Mode."
+short = ["Picture modes Movie, TV, Vivid and Filmmaker Mode.", "Режимы «Кино», «ТВ», «Яркий» и Filmmaker Mode."]
+
+[[note]]
+id = "focus-two-switches"
+day = "2026-12-29"
+for = "mira aura t10"
+from = "focus-switches-1229.md"
+en = "Focus settings: autofocus at power-on and autofocus after moving can be turned on and off, as in the system of XGIMI."
+ru = "Настройки фокуса: автофокус при включении и автофокус после перемещения можно включать и выключать, как в системе XGIMI."
+short = ["Switches for autofocus at power-on and after moving.", "Автофокус при включении и после перемещения."]
+
+[[note]]
+id = "quiet-mode"
+day = "2026-12-29"
+for = "mira aura"
+from = "quiet-mode-1229.md"
+en = "Quiet mode in General, Advanced settings: the fans are quieter, and the picture may get a little darker."
+ru = "Тихий режим («Общие», «Расширенные настройки»): вентиляторы работают тише, а изображение может стать чуть темнее."
+short = ["Quiet mode.", "Тихий режим."]
 
 [[note]]
 id = "kd21cn-first"

@@ -121,7 +121,7 @@ public final class GeometrySequencesTest {
             for (boolean to : new boolean[] {true, false}) {
                 assertWithMessage(t + " " + to).that(GeometrySequences.toggle(vendor, t, to)).isEqualTo(to);
                 List<String> calls = new ArrayList<>(List.of("set [" + t + ", " + to + "]"));
-                if (t == HalToggle.SMART_AF) calls.add("moveAfSet [" + to + "]");               // two halves of one row in the stock
+                if (t == HalToggle.SMART_AF) calls.add("set [MOVE_AF, " + to + "]");               // two halves of one row in the stock
                 assertThat(sent()).containsExactlyElementsIn(calls).inOrder();
             }
         }

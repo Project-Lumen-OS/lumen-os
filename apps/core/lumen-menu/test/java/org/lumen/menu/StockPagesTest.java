@@ -167,7 +167,7 @@ final class StockPagesTest {
     /** The rows of the focus right behind the manual keystone, each where the model has it. The stock has them in a group of their own. */
     private static void focusUp(List<Group> groups, MenuProfile menu) {
         List<Object> focus = new ArrayList<>(those(menu, "focus.af_now", "focus.manual"));
-        List<String> sub = those(menu, "focus.smart", "focus.guide");
+        List<String> sub = those(menu, "focus.on_power", "focus.on_move", "focus.smart", "focus.guide");
         if (!sub.isEmpty()) focus.add(new Page("focus.settings", List.of(new Group(null, new ArrayList<>(sub)))));
         for (Group g : groups) {
             if (!g.rows.contains("keystone.manual")) continue;

@@ -39,6 +39,7 @@
     <string name="lumen_m_panel_boost_leave_press_again">Націсніце ← яшчэ раз, каб выйсці з Boost</string>
     <string name="lumen_m_lamp_off_press_again">Выява адключыцца. Каб уключыць яе зноў, націсніце кнопку сілкавання. Націсніце ← яшчэ раз, каб адключыць.</string>
     <string name="lumen_m_panel_move_ak">Аўтатрапецыя пасля перамяшчэння</string>
+    <string name="lumen_m_af_on_move">Аўтафокус пасля перамяшчэння</string>
     <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
     <string name="lumen_m_pm_tv">ТБ</string>
     <string name="lumen_m_ct_cool">Халодная</string>

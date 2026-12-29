@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">Tastentöne</string>
     <string name="lumen_m_colour_vision">Farbsehen</string>
     <string name="lumen_m_high_altitude">Modus für große Höhen</string>
+    <string name="lumen_m_quiet">Leiser Modus</string>
+    <string name="lumen_m_quiet_note">Leisere Lüfter. Das Bild kann etwas dunkler werden</string>
     <string name="lumen_m_colour_vision_gray">Graustufen</string>
     <string name="lumen_m_colour_vision_red_green">Rot/Grün</string>
     <string name="lumen_m_colour_vision_green_red">Grün/Rot</string>

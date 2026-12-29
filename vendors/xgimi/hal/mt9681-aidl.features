@@ -9,6 +9,7 @@ dark-scene         row:picture.db_page            src/org/lumen/projector/parts/
 iris-light         row:picture.iris_light         src/org/lumen/projector/parts/irislight/*.java
 boost              row:boost                      src/org/lumen/projector/parts/boost/*.java res/values*/strings_boost.xml
 high-altitude      row:settings.high_altitude     src/org/lumen/projector/parts/altitude/*.java
+quiet              row:settings.quiet             src/org/lumen/projector/parts/quiet/*.java
 lens-memory        row:zoom.memory                src/org/lumen/projector/parts/lensmemory/*.java
 pan-tilt           row:zoom.move                  src/org/lumen/projector/parts/pantilt/*.java res/values*/strings_pan_tilt.xml
 zoom               row:zoom                       src/org/lumen/projector/parts/zoom/*.java res/values*/strings_lens.xml

@@ -25,6 +25,8 @@ section keystone  (stock order: settings_tree_product_bollywoodpro projection_sc
 section focus
   action focus.af_now
   screen focus.manual
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 section lamp
   slider lamp 1..10
@@ -171,6 +173,7 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
+  toggle settings.quiet
 page picture.settings
   choice picture.custom_base [sport, cinema, gorgeous, eye_care]
   -- basic
@@ -201,6 +204,8 @@ page picture.settings
   page picture.inputs
   action picture.custom_delete
 page focus.settings
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   keystone.fit_now

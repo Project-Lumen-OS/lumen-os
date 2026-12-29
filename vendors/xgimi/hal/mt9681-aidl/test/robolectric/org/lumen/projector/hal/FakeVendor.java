@@ -72,7 +72,7 @@ public final class FakeVendor extends ShadowServiceManager {
     /** The getters that are not called as their setter: "setPictureMode" and "getPictureMode" are. */
     private static final Map<String, String> GETTERS = Map.of("setEARCEnable", "getEARCEnableState", "setAllmEnable", "getAllmEnableState", "setCecWakeUp", "getCecWakeUpState",
             "toggleFDBoost", "getFDBoostStatus", "toggleAIContrast", "getAIContrastStatus", "ToggleHDRDyToneMapping", "GetHDRDyToneMappingStatus",
-            "switchInputSource", "getCurrentInputSource");
+            "switchInputSource", "getCurrentInputSource", "powerOnAFEnable", "isPowerOnAFEnabled");
     private static final Set<String> LOST = Collections.synchronizedSet(new HashSet<>()), STUBBORN = Collections.synchronizedSet(new HashSet<>());
     private static final List<Long> TIMES = Collections.synchronizedList(new ArrayList<>());
     /** The vendor says yes to what changes something, and keeps it; else it answers zeros and keeps nothing. */

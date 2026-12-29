@@ -57,7 +57,6 @@
     <string name="pic_fit">Dopasuj do ekranu</string>
     <string name="pic_kst_manual">Ręczna korekcja trapezu</string>
     <string name="pic_focus_manual">Ręczna ostrość</string>
-    <string name="pic_poweron_af">Autofokus po włączeniu</string>
     <string name="pic_move_ak">Automatyczna korekcja trapezu po przesunięciu</string>
     <string name="pic_starting">Projektor się uruchamia…</string>
     <string name="pic_busy">Regulacja…</string>

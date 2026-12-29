@@ -1,12 +1,19 @@
 # The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the stock settings app of the RS 20 line (newsettings release_838 of v1.6.55), trees settings_tree_product_athena*.
-# No Standard there: the vendor value 1, Standard on the Z9X tree, is another mode of these trees, so it reads as Other. The
-# stock modes without a row (rs20/stock.tsv, gap rows) are neither offered nor named. Colour temp 2 (0) is this line's own.
+# No Standard there: the vendor value 1, Standard on the Z9X tree, is Movie in these trees. Each value is the "other" of the node
+# (res raw/picture), and the stock sends it with the same call as every other mode of the list (PictureRepository.setImageMode).
+# Left out, so they read as Other and are never sent (rs20/stock.tsv, gap rows): IMAX Enhanced 2, which the vendor turns on
+# only when somebody answers its event for it, and ISF day 38 and night 39, which only six of the nine trees have.
+# Colour temp 2 (0) is this line's own.
 picture.mode	ai	10	image_mode_ai
+picture.mode	tv	7	image_mode_teleplay
+picture.mode	movie	1	image_mode_movice_v3
+picture.mode	gorgeous	0	image_mode_gorgeous
 picture.mode	sport	9	image_mode_sport
 picture.mode	hdr_vivid	26	image_mode_hdr_vivid
 picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	filmmaker	27	picture_filmmaker_mode
 picture.mode	office	25	image_mode_office_platform_9270
 picture.mode	performance	5	image_mode_performance
 picture.color_temp	d65	16	image_mode_3_color_temp

@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Автоматты</string>
     <string name="lumen_auto_short">Авто</string>
     <string name="lumen_autofocus_now">Қазір автофокус</string>
+    <string name="lumen_autofocus_at_power_on">Қосқанда автофокус</string>
     <string name="lumen_af_in_progress">Автофокустау орындалуда</string>
     <string name="lumen_back">Артқа</string>
     <string name="lumen_backup_of_the_menus_and">Мәзір мен басты экранның сақтық көшірмесі</string>

@@ -122,7 +122,7 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
     @Test public void everySwitchIsOneCallButTheSmartAutofocus() {
         Map<FeatureId, String> switches = Map.of(FeatureId.KEYSTONE_REALTIME, "setAccTriggerAK", FeatureId.KEYSTONE_ON_POWER, "savePowerOnAKFlag",
                 FeatureId.KEYSTONE_CURTAIN, "setProjCurtainAdp", FeatureId.KEYSTONE_OBSTACLE, "setProjScreenAdp", FeatureId.FOCUS_SMART, "setPowerOnAFUseDistance",
-                FeatureId.POWER_ON_AC, "setPowerOnMode");
+                FeatureId.FOCUS_ON_POWER, "powerOnAFEnable", FeatureId.FOCUS_ON_MOVE, "setAngTriggerAF", FeatureId.POWER_ON_AC, "setPowerOnMode");
         for (String m : MODELS) {
             on(m);
             switches.forEach((f, call) -> {
@@ -135,6 +135,21 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
                 }
             });
             assertWithMessage(m).that(menu.implemented()).contains(FeatureId.POWER_ON_AC);
+        }
+    }
+
+    /** The MIRA and the AURA 3 Max have two switches in place of the smart autofocus. No other model is asked for them. */
+    @Test public void theAutofocusIsOneSwitchOrTwo() {
+        for (String m : MODELS) {
+            on(m);
+            boolean two = List.of("g0104", "g0109", "g0110").contains(m);
+            assertWithMessage(m).that(menu.implemented().contains(FeatureId.FOCUS_SMART)).isEqualTo(!two);
+            FakeVendor.answers("isPowerOnAFEnabled", 1);
+            FakeVendor.answers("getAngTriggerAF", 0);
+            FakeVendor.asked();
+            assertWithMessage(m).that(shows(FeatureId.FOCUS_ON_POWER)).isEqualTo(two ? "on" : null);
+            assertWithMessage(m).that(shows(FeatureId.FOCUS_ON_MOVE)).isEqualTo(two ? "off" : null);
+            if (!two) assertWithMessage(m).that(sentOf("isPowerOnAFEnabled", "getAngTriggerAF")).isEmpty();
         }
     }
 

@@ -21,6 +21,7 @@ public final class MenuLinesTest {
                 FeatureId.BOOST,                // the text of the stock
                 FeatureId.SIGNAL_REFRESH,       // reading often can cost frames
                 FeatureId.SETTINGS_SCREENSAVER, // off, the projector goes to sleep in its place
+                FeatureId.SETTINGS_QUIET,       // the light goes down with the fans
                 FeatureId.PICTURE_KEEP_CONTRAST)); // it changes four rows on every input
     }
 }

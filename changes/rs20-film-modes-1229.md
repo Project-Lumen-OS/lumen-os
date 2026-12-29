@@ -1,0 +1,3 @@
+- RS 20 (all nine models) and T10: the picture modes TV, Movie, Vivid and Filmmaker Mode, which the system of XGIMI has on them. Until now Lumen OS showed Other when one of them was on, and none of them could be chosen. The settings of each mode are those that the projector keeps for it.
+- Not there yet: IMAX Enhanced, for which the projector waits for an answer that Lumen OS does not give on these models, and the two ISF modes of six of the RS 20. A picture in one of them still says Other.
+- Checked by tests, not yet on a projector.

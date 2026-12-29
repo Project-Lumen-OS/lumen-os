@@ -124,8 +124,6 @@ diff	wall_color_calibration	Z9X only	node of settings_tree_product_dapeng, not i
 diff	zoom_and_move	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
 gap	auto_keystone	not shown	stock row of the T10 tree, the Z9X app has no code for it
 gap	auto_keystone_shift_curtain	not shown	stock row of the T10 tree, the Z9X app has no code for it
-gap	boot_focus	not shown	stock row of the T10 tree, the Z9X app has no code for it
-gap	displacement_focus	not shown	stock row of the T10 tree, the Z9X app has no code for it
 gap	gyroscope_calibration	not shown	stock row of the T10 tree, the Z9X app has no code for it
 gap	image_3d_frame_packing	not shown	stock row of the T10 tree, the Z9X app has no code for it
 gap	keystone_pattern_jy	not shown	stock row of the T10 tree, the Z9X app has no code for it

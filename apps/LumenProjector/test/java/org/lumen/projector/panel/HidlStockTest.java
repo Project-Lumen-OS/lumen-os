@@ -47,8 +47,9 @@ public final class HidlStockTest {
         eq("Standard on the Z9X", "standard", mode(1));
         for (int scene = 10; scene <= 17; scene++) eq("scene " + scene, "ai", mode(scene));
         eq("Office", "office", mode(25));
-        ModelTables.use("g0063");                                        // an RS 20: no Standard in its tree
-        eq("1 on the RS 20", "other", mode(1));
+        ModelTables.use("g0063");                                        // an RS 20: 1 is Movie in its tree
+        eq("1 on the RS 20", "movie", mode(1));
+        eq("IMAX Enhanced, which Lumen does not offer there", "other", mode(2));
         eq("sport on the RS 20", "sport", mode(9));
         ModelTables.use("g0070");                                        // the T10 has no Office either
         eq("Office on the T10", "other", mode(25));

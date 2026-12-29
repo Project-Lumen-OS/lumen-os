@@ -4,8 +4,8 @@
   "features": {
     "picture.mode": {
       "note": "with image_mode_picture_dolby_bright and image_mode_picture_dolby_soft of the stock list, which are for a film in Dolby Vision alone and the only ones then (IGmpf 623 and 624)",
-      "options": ["ai", "sport", "hdr_vivid", "color_accuracy", "office", "performance", "dv_bright", "dv_dark"],
-      "support": {"hdr_vivid": ["hdr_vivid"], "color_accuracy": ["sdr", "hdr", "hdr10"], "dv_bright": ["dolby"], "dv_dark": ["dolby"]}
+      "options": ["ai", "tv", "movie", "gorgeous", "sport", "hdr_vivid", "color_accuracy", "filmmaker", "office", "performance", "dv_bright", "dv_dark"],
+      "support": {"hdr_vivid": ["hdr_vivid"], "color_accuracy": ["sdr", "hdr", "hdr10"], "filmmaker": ["sdr", "hdr", "hdr10", "filmmaker"], "dv_bright": ["dolby"], "dv_dark": ["dolby"]}
     },
     "picture.dv_screen": {},
     "picture.dv_screen.size": {"options": ["80", "88", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "250", "300"], "ordered": true},

@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">ボタンの操作音</string>
     <string name="lumen_m_colour_vision">色覚サポート</string>
     <string name="lumen_m_high_altitude">高高度モード</string>
+    <string name="lumen_m_quiet">静音モード</string>
+    <string name="lumen_m_quiet_note">ファンの音が静かになります。映像が少し暗くなることがあります</string>
     <string name="lumen_m_colour_vision_gray">グレースケール</string>
     <string name="lumen_m_colour_vision_red_green">赤/緑</string>
     <string name="lumen_m_colour_vision_green_red">緑/赤</string>
