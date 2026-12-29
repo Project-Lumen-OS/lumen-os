@@ -4,6 +4,9 @@ package org.lumen.dsuinstall;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+
 /**
  * The two blocks of misc the installer deals with.
  *

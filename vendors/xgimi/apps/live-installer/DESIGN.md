@@ -263,8 +263,9 @@ runs, and `Spare.why` is the whole list of writes that `WriteGuard` allows:
 3. zeros in the first 4096 bytes of `userdata`, so that Android formats it. Not by the recovery, because the recovery of the stock empties `cache` too,
 4. the first copy of the table. This one write decides: before it the stock starts, after it Lumen OS (`SpareTest.startsAtEveryMoment`).
 
-The stock stays in super, and the second table keeps naming it. There is **no way back by itself**: the boot loader knows of no other system. When the
-installed system does not start, the XGIMI recovery USB stick is needed, and the screens say so (`*_single` of the strings). The image must not
+The stock stays in super until the first update, which takes its place (`apps/core/lumen-areas`, where the table and the reader of ext4 are too), and the
+second table keeps naming it. The installation has **no way back by itself**: the boot loader knows of no other system. When the
+installed system does not start, the XGIMI recovery USB stick is needed, and the screens say so (`*_single` of the strings). An update has one. The image must not
 mount `/cache` (`skip_mount.cfg`, asked by the check and by `modelRules`), and it answers a factory reset itself
 (`devices/g0058/image/lumen_reset.rc`).
 

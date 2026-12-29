@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SuperHead;
 
 /**
  * An update of the stock that was begun and never applied: XGIMI loads a new firmware by itself, and the user starts Lumen OS Live meanwhile. It
@@ -50,8 +52,8 @@ final class BegunUpdateTest {
         m.major = 10; m.minor = 2; m.headerSize = 256; m.flags = Lp.HEADER_FLAG_VIRTUAL_AB; m.rawHeader = new byte[256];
         long[][] stock = {{2048, 1353616}, {1355776, 2688128}, {4044800, 115960}, {4161536, 6520}};
         for (int i = 0; i < stock.length; i++) {
-            m.parts.add(Scenario.part(Updates.PARTS[i] + "_a", "group_oem_a", stock[i][0], stock[i][1]));
-            m.parts.add(Scenario.part(Updates.PARTS[i] + "_b", "group_oem_b", 0, 0));
+            m.parts.add(SuperHead.part(Updates.PARTS[i] + "_a", "group_oem_a", stock[i][0], stock[i][1]));
+            m.parts.add(SuperHead.part(Updates.PARTS[i] + "_b", "group_oem_b", 0, 0));
         }
         for (String g : new String[] {"default", "group_oem_a", "group_oem_b"}) {
             Lp.Group x = new Lp.Group();
@@ -61,13 +63,13 @@ final class BegunUpdateTest {
         Lp.BlockDevice bd = new Lp.BlockDevice();
         bd.firstLogicalSector = 2048; bd.alignment = 1048576; bd.size = 3464495104L; bd.name = "super";
         m.bdevs.add(bd);
-        byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
+        byte[] head = SuperHead.of(m, 3, 65536, 4096);
         Lp.Metadata b = Updates.inPlace(m, "_a", "_b");
         Lp.Group cow = new Lp.Group();
         cow.name = "cow";
         b.groups.add(cow);
-        b.parts.add(Scenario.part("system_b-cow", "cow", 4168056, 1356920));
-        b.parts.add(Scenario.part("vendor_b-cow", "cow", 5524976, 1241616));
+        b.parts.add(SuperHead.part("system_b-cow", "cow", 4168056, 1356920));
+        b.parts.add(SuperHead.part("vendor_b-cow", "cow", 5524976, 1241616));
         Updates.writeSlot(head, Lp.geometry(head), 1, b, true, true);
 
         LpPlan.Spec sp = new LpPlan.Spec();

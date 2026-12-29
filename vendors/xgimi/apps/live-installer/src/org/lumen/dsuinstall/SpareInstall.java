@@ -6,6 +6,12 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SpareFile;
+
 /**
  * The run of a plan on a projector with one half ({@link Spare}). The boot loader knows of no other system here, so everything is written and read
  * back before the one write that decides: the first copy of the table. The first stage reads that copy, and the second one only when it is broken. Cut
@@ -73,7 +79,7 @@ final class SpareInstall extends InstallRun {
         try {
             d.hold(spare.mount, true);
             try (Blk raw = d.open(partition, false)) {
-                spare.image(p.head, SpareFile.places(raw, Spare.FILE, p.sourceBytes), p.sourceBytes);
+                spare.image(p.head, SpareFile.places(raw, SpareFile.IMAGE, p.sourceBytes), p.sourceBytes);
             }
         } catch (IOException | Lp.LpException e) {
             throw new Engine.Failure("system", "the image on " + spare.partition + ": " + e.getMessage(), true);

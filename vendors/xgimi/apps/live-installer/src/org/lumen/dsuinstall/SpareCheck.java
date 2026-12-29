@@ -4,6 +4,11 @@ package org.lumen.dsuinstall;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SpareTable;
+
 /** The steps of {@link Planner} for a projector with one half: whether the image fits on the partition that the stock hardly uses, and may be started from there. */
 final class SpareCheck {
     /** the mounts that the first and the second stage of this image leave out */

@@ -14,6 +14,10 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
 
 /**
  * An install into slot b that never started: the boot loader went back to the stock in slot a, and slot b keeps a table that names the whole
@@ -136,7 +140,7 @@ final class RetryTest {
         tail = (tail + 2047) / 2048 * 2048;
         Lp.Geometry g = Lp.geometry(after);
         Lp.Metadata spare = Lp.readSlot(after, 2, false);
-        spare.parts.add(Scenario.part("lumen_test_fill", "default", tail, spare.bdevs.get(0).size / 512 - tail));
+        spare.parts.add(SuperHead.part("lumen_test_fill", "default", tail, spare.bdevs.get(0).size / 512 - tail));
         writeSlot(after, g, 2, spare, true, true);
         Scenario r = z9xAt("6.15.62");
         useHead(r, after);

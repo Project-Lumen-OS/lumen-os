@@ -29,6 +29,9 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
 import org.lumen.snapshot.UpdateState;
 
 /**
@@ -261,7 +264,7 @@ final class CowClearTest {
     void aCopyIsFoundByItsName() throws Exception {
         Scenario s = hb();
         Lp.Metadata m = Lp.readSlot(s.head, 0, false);
-        m.parts.add(Scenario.part("system_a-cow", "default", 100000, 2048));
+        m.parts.add(SuperHead.part("system_a-cow", "default", 100000, 2048));
         setTable(s, m);
         s.put("/metadata/ota/state", new byte[0]);
         keepsRefusal(s, "left system_a-cow (1 MiB of super) in the stock table");
@@ -299,7 +302,7 @@ final class CowClearTest {
         setTable(s, m);
         keepsRefusal(s, "vendor_a-cow in group default: not a COW partition");
         m.find("vendor_a-cow").group = "cow";
-        Lp.Partition x = Scenario.part("odm_a", "cow", 90000, 2048);
+        Lp.Partition x = SuperHead.part("odm_a", "cow", 90000, 2048);
         m.parts.add(x);
         setTable(s, m);
         keepsRefusal(s, "odm_a in group cow: not a COW partition");
@@ -318,7 +321,7 @@ final class CowClearTest {
         keepsRefusal(s2, "odm_a-cow belongs to no partition odm_a");
         Scenario s3 = hb();
         Lp.Metadata m = Lp.readSlot(s3.head, 0, false);
-        m.parts.add(Scenario.part("odm_a", "group_oem_a", 0, 0));
+        m.parts.add(SuperHead.part("odm_a", "group_oem_a", 0, 0));
         setTable(s3, m);
         s3.addCow("odm_a-cow");
         s3.put("/metadata/ota/state", new byte[0]);
@@ -424,12 +427,12 @@ final class CowClearTest {
         for (Lp.Partition q : run.parts) for (Lp.Extent e : q.extents) end = Math.max(end, e.targetData + e.numSectors);
         long x1 = (end + 2047) / 2048 * 2048, x2 = x1 + 8192;
         Lp.Metadata tgt = Lp.readSlot(s.head, 1, false);
-        tgt.parts.add(Scenario.part("system_b-cow", "cow", x2, 8192));
+        tgt.parts.add(SuperHead.part("system_b-cow", "cow", x2, 8192));
         Lp.Group cg = new Lp.Group(); cg.name = "cow"; tgt.groups.add(cg);
         Lp.Metadata spare = Lp.readSlot(s.head, 2, false);
         spare.find("system_a-cow").extents.clear();
         spare.find("system_a-cow").extents.add(new Lp.Extent(8192, 0, x1, 0));
-        spare.parts.add(Scenario.part("system_b-cow", "cow", x2, 8192));
+        spare.parts.add(SuperHead.part("system_b-cow", "cow", x2, 8192));
         Lp.Geometry g = Lp.geometry(s.head);
         writeSlot(s.head, g, 1, tgt, true, true);
         writeSlot(s.head, g, 2, spare, true, true);
@@ -446,9 +449,9 @@ final class CowClearTest {
     void anOldCopyThatIsMappedStaysTaken() throws Exception {
         Scenario s = stale();
         Lp.Metadata m = Lp.readSlot(s.head, 1, false);
-        m.parts.add(Scenario.part("system_b-cow", "cow", 100000, 2048));
-        m.parts.add(Scenario.part("vendor_b-cow", "cow", 102048, 2048));
-        m.parts.add(Scenario.part("product_b-cow", "default", 104096, 2048));
+        m.parts.add(SuperHead.part("system_b-cow", "cow", 100000, 2048));
+        m.parts.add(SuperHead.part("vendor_b-cow", "cow", 102048, 2048));
+        m.parts.add(SuperHead.part("product_b-cow", "default", 104096, 2048));
         s.d.dm.put("vendor_b-cow", new ArrayList<>());
         assertWithMessage("old COW").that(Snapshots.staleOld(s.d, m, null).toString()).isEqualTo("[system_b-cow]");
     }

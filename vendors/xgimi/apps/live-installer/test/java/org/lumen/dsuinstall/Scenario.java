@@ -20,6 +20,10 @@ import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SuperHead;
+
 /**
  * A fake Z9X HB (G0130) on stock, slot a, running Lumen OS as a DSU: the HB stock table shape (system/vendor/product/
  * system_ext _a filled, _b empty, VAB flag), the HB misc A/B block bytes, static per-slot partitions where optee,
@@ -109,15 +113,8 @@ final class Scenario {
 
     String allowPath() { return x50() ? "/system/etc/lumen/x50_blobs_allow.txt" : "/system/etc/lumen/blobs_allow.txt"; }
 
-    static Lp.Partition part(String name, String group, long start, long sectors) {
-        Lp.Partition p = new Lp.Partition();
-        p.name = name; p.group = group; p.attributes = Lp.ATTR_READONLY;
-        if (sectors > 0) p.extents.add(new Lp.Extent(sectors, 0, start, 0));
-        return p;
-    }
-
     /** the head of super of the made-up HB, without the projector around it */
-    static byte[] hbHead() throws Exception { return buildHead(table("hb", false, false), 3, 65536, 4096); }
+    static byte[] hbHead() throws Exception { return SuperHead.of(table("hb", false, false), 3, 65536, 4096); }
 
     /** the partitions of the stock in slot a with their bytes, those of slot b empty */
     static Lp.Metadata table(String model, boolean lumen, boolean cow) {
@@ -126,18 +123,18 @@ final class Scenario {
         m.rawHeader = new byte[256];
         long s = FIRST;
         boolean nob = "z9xnob".equals(model);
-        m.parts.add(part("system_a", "group_oem_a", s, SYSTEM)); s += SYSTEM;
-        if (!nob) m.parts.add(part("system_b", "group_oem_b", 0, 0));
-        m.parts.add(part("vendor_a", "group_oem_a", s, VENDOR)); s += VENDOR;
-        if (!nob) m.parts.add(part("vendor_b", "group_oem_b", 0, 0));
-        m.parts.add(part("product_a", "group_oem_a", s, PRODUCT)); s += PRODUCT;
-        if (!nob) m.parts.add(part("product_b", "group_oem_b", 0, 0));
-        m.parts.add(part("system_ext_a", "group_oem_a", s, SYSTEM_EXT)); s += SYSTEM_EXT;
-        if (!nob) m.parts.add(part("system_ext_b", "group_oem_b", 0, 0));
-        if (cow) m.parts.add(part("system_b-cow", "cow", s + 4096, 2048));
+        m.parts.add(SuperHead.part("system_a", "group_oem_a", s, SYSTEM)); s += SYSTEM;
+        if (!nob) m.parts.add(SuperHead.part("system_b", "group_oem_b", 0, 0));
+        m.parts.add(SuperHead.part("vendor_a", "group_oem_a", s, VENDOR)); s += VENDOR;
+        if (!nob) m.parts.add(SuperHead.part("vendor_b", "group_oem_b", 0, 0));
+        m.parts.add(SuperHead.part("product_a", "group_oem_a", s, PRODUCT)); s += PRODUCT;
+        if (!nob) m.parts.add(SuperHead.part("product_b", "group_oem_b", 0, 0));
+        m.parts.add(SuperHead.part("system_ext_a", "group_oem_a", s, SYSTEM_EXT)); s += SYSTEM_EXT;
+        if (!nob) m.parts.add(SuperHead.part("system_ext_b", "group_oem_b", 0, 0));
+        if (cow) m.parts.add(SuperHead.part("system_b-cow", "cow", s + 4096, 2048));
         if (lumen) {
-            Lp.Partition bl = part("lumen_blobs_a", "default", s, 8192); bl.attributes = 0; m.parts.add(bl); s += 8192;
-            Lp.Partition gp = part("lumen_gapps_addon_a", "default", s, 4096); gp.attributes = 0; m.parts.add(gp); s += 4096;
+            Lp.Partition bl = SuperHead.part("lumen_blobs_a", "default", s, 8192); bl.attributes = 0; m.parts.add(bl); s += 8192;
+            Lp.Partition gp = SuperHead.part("lumen_gapps_addon_a", "default", s, 4096); gp.attributes = 0; m.parts.add(gp); s += 4096;
         }
         String[][] g = {{"default", "0"}, {"group_oem_a", Long.toString(400 * MIB)}, {"group_oem_b", Long.toString(400 * MIB)}};
         for (String[] x : g) { Lp.Group gr = new Lp.Group(); gr.name = x[0]; gr.maxSize = Long.parseLong(x[1]); m.groups.add(gr); }
@@ -146,22 +143,6 @@ final class Scenario {
         b.firstLogicalSector = 2048; b.alignment = 1048576; b.size = SUPER; b.name = "super";
         m.bdevs.add(b);
         return m;
-    }
-
-    /** geometry twice + every metadata copy = md */
-    static byte[] buildHead(Lp.Metadata md, int slots, int max, int block) throws Exception {
-        byte[] g = new byte[Lp.GEOM_SIZE];
-        Bin.put32le(g, 0, Lp.GEOMETRY_MAGIC); Bin.put32le(g, 4, Lp.GEOM_SIZE);
-        Bin.put32le(g, 40, max); Bin.put32le(g, 44, slots); Bin.put32le(g, 48, block);
-        System.arraycopy(Bin.sha256(g), 0, g, 8, 32);
-        Lp.Geometry geo = new Lp.Geometry();
-        geo.maxSize = max; geo.slotCount = slots; geo.blockSize = block;
-        byte[] head = new byte[(int) Lp.metadataAreaBytes(geo)];
-        System.arraycopy(g, 0, head, Lp.RESERVED, g.length);
-        System.arraycopy(g, 0, head, Lp.RESERVED + Lp.GEOMETRY_SIZE, g.length);
-        byte[] blob = Lp.serialize(md);
-        for (int s = 0; s < slots; s++) for (long off : Lp.slotOffsets(geo, s)) System.arraycopy(blob, 0, head, (int) off, blob.length);
-        return head;
     }
 
     void put(String rel, byte[] data) throws IOException {
@@ -180,10 +161,10 @@ final class Scenario {
         for (Lp.Partition q : table.parts) for (Lp.Extent e : q.extents) end = Math.max(end, e.targetData + e.numSectors);
         long s = (end + 2047) / 2048 * 2048;
         List<Lp.Partition> added = new ArrayList<>();
-        for (String n : names) { Lp.Partition c = part(n, "cow", s, 2048); c.attributes = 0; added.add(c); s += 2048; }
+        for (String n : names) { Lp.Partition c = SuperHead.part(n, "cow", s, 2048); c.attributes = 0; added.add(c); s += 2048; }
         table.parts.addAll(added);
         if (table.groups.stream().noneMatch(g -> g.name.equals("cow"))) { Lp.Group gr = new Lp.Group(); gr.name = "cow"; table.groups.add(gr); }
-        head = buildHead(table, 3, 65536, 4096);
+        head = SuperHead.of(table, 3, 65536, 4096);
         try (RandomAccessFile r = new RandomAccessFile(d.f(d.byName("super")), "rw")) {
             r.seek(0);
             r.write(head);
@@ -252,7 +233,7 @@ final class Scenario {
 
     void build() throws Exception {
         Lp.Metadata md = table(model, lumen, false);
-        head = buildHead(md, 3, 65536, 4096);
+        head = SuperHead.of(md, 3, 65536, 4096);
         table = md;
         // what init.rc makes on every boot of Android 11 and later (mkdir /metadata/ota, /metadata/ota/snapshots)
         d.f("/metadata/ota/snapshots").mkdirs();
@@ -363,7 +344,7 @@ final class Scenario {
             // whose apex_payload.img is ext4 (the real Z9X 6.15.58 file: ext4 at offset 4096): a real ext4 image of the
             // APEX tree made by mke2fs, which the engine reads in-process (Ext4); no fake mount knows it, so a loop
             // mount of it fails here (live Z9X 2026-11-11: the loop mount was what failed in the trial)
-            byte[] apex = apexZip(vndk, Mkfs.apexPayload(apexDir), false);
+            byte[] apex = apexZip(vndk, ApexPayload.apexPayload(apexDir), false);
             Files.write(new File(sysDir, "system/apex/com.android.vndk.current.apex").toPath(), apex);
         } else {
             // the stock HB (Android 13, ro.apex.updatable unset): FLATTENED APEXes, the VNDK one in the folder of its

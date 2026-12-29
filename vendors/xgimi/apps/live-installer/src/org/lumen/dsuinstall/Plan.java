@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwPlan;
 import org.lumen.fwcopy.FwSet;
 

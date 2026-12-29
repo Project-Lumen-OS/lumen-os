@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.lumen.areas.Bin;
+
 /**
  * A minimal erofs writer for the Google services add-on partition (lumen_gapps_addon_t): no compression, compact inodes,
  * FLAT_PLAIN data (as mkfs.erofs writes it with -E noinline_data, --all-root,

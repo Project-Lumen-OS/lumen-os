@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Where a file lies on its ext4 partition, read from the partition itself. The file system has to be held ({@link Device#hold}), else the disk may not know it yet. */
-final class SpareFile {
+/** Where a file lies on its ext4 partition, read from the partition itself. The file system has to be held or unmounted, else the disk may not know it yet. */
+public final class SpareFile {
+    /** the file with a system on the partition that the maker hardly uses, seen from the root of that partition */
+    public static final String IMAGE = "/lumen/system.img";
+
     private SpareFile() {}
 
     /** the pieces of the partition that hold the {@code size} bytes of the file at this path of the file system, in their order */
-    static List<Sectors> places(Blk partition, String path, long size) throws IOException {
+    public static List<Sectors> places(Blk partition, String path, long size) throws IOException {
         Ext4 fs = Ext4.open(Ext4.of(partition), 0, partition.size());
         Ext4.Inode at = fs.root();
         for (String name : path.substring(1).split("/")) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ import java.util.Map;
  * LP metadata (liblp metadata_format.h v10.x) of super: geometry + per-slot tables in its first MiB. The same
  * tables as those of the first prototype, which reproduced all six metadata copies of the HB and
  * X50 stock super byte for byte; LpTest holds this class to its answers, RealStockTest to the same bytes.
- * {@link LpPlan} says what the new table of the inactive slot is.
+ * What the new table of a slot is say LpPlan of the installer and {@link SpareTable}.
  */
 public final class Lp {
     private Lp() {}
@@ -22,7 +22,7 @@ public final class Lp {
     /** LP_PARTITION_ATTR_*: NONE, READONLY, and UPDATED (written by an update into its target slot) */
     public static final int ATTR_NONE = 0, ATTR_READONLY = 1, ATTR_UPDATED = 4;
     public static final long HEADER_FLAG_VIRTUAL_AB = 1;
-    static final int GEOM_SIZE = 52, HDR_V10_0 = 128;
+    public static final int GEOM_SIZE = 52, HDR_V10_0 = 128;
     /** the four tables behind a header, in this order: partitions, extents, groups, block devices */
     private static final int PARTS = 0, EXTENTS = 1, GROUPS = 2, DEVICES = 3;
     /** the bytes of an entry of each */
@@ -43,11 +43,11 @@ public final class Lp {
         public Extent(long n, int type, long data, int src) { numSectors = n; targetType = type; targetData = data; targetSource = src; }
 
         /** this piece of super as it is */
-        static Extent linear(Sectors s) { return new Extent(s.count(), 0, s.start(), 0); }
+        public static Extent linear(Sectors s) { return new Extent(s.count(), 0, s.start(), 0); }
 
-        Extent copy() { return new Extent(numSectors, targetType, targetData, targetSource); }
+        public Extent copy() { return new Extent(numSectors, targetType, targetData, targetSource); }
 
-        Sectors sectors() { return new Sectors(targetData, numSectors); }
+        public Sectors sectors() { return new Sectors(targetData, numSectors); }
     }
 
     public static final class Partition {
@@ -62,7 +62,7 @@ public final class Lp {
         }
 
         /** its pieces of super, as device-mapper is told them */
-        List<Sectors> sectors() { return extents.stream().map(Extent::sectors).toList(); }
+        public List<Sectors> sectors() { return extents.stream().map(Extent::sectors).toList(); }
     }
 
     public static final class Group {
@@ -71,7 +71,7 @@ public final class Lp {
         public long maxSize;
 
         /** the same group under this name */
-        Group as(String other) {
+        public Group as(String other) {
             Group g = new Group();
             g.name = other; g.flags = flags; g.maxSize = maxSize;
             return g;
@@ -98,7 +98,7 @@ public final class Lp {
             return null;
         }
 
-        Group group(String name) {
+        public Group group(String name) {
             for (Group g : groups) if (g.name.equals(name)) return g;
             return null;
         }
@@ -210,7 +210,7 @@ public final class Lp {
     }
 
     /** a metadata copy, or null when it does not parse (an empty or never-written copy) */
-    static Metadata slotOrNull(byte[] head, int slot, boolean backup) {
+    public static Metadata slotOrNull(byte[] head, int slot, boolean backup) {
         try {
             return readSlot(head, slot, backup);
         } catch (LpException e) {

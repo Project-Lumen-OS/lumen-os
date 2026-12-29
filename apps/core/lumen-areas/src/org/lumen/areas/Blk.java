@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 import java.io.Closeable;
 import java.io.File;

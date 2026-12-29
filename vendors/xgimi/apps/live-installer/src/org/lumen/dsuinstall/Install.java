@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwPlan;
 import org.lumen.fwcopy.FwResult;
 import org.lumen.fwcopy.Mode;

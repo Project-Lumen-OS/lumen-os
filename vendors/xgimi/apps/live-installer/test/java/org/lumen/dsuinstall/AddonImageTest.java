@@ -19,6 +19,7 @@ import java.util.zip.CRC32C;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
 
 /**
  * The image of Google services, read as the stock kernels read the superblock of an erofs (fs/erofs/super.c of ACK android11-5.4,

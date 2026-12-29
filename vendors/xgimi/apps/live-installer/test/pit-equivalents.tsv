@@ -3,16 +3,16 @@
 # proof. ./gradlew :live-installer:pitCheck: every survivor must be a row here, and every row must still be a survivor.
 class	method	line	index	description	reason
 InstallLock	lambda$beat$0	105	7	Replaced long division with multiplication	the reader only asks whether the value is a new one, and nanoseconds times a million are as new as milliseconds
-LpPlan$Maker	place	174	53	removed call to java/util/Map::clear	the second try puts the same names in the same order over the first ones, or it fails and there is no plan
-LpPlan$Maker	place	186	136	replaced return value with Collections.emptyList for org/lumen/dsuinstall/LpPlan$Maker::place	only the last look at the plan reads it, and the new places are gaps between these same extents, so it finds nothing with either list
-LpSpace	taken	43	21	changed conditional boundary	the table of a slot behind the last one is refused by slotOffsets, and a table that cannot be read names nothing
-LpSpace	piece	72	21	changed conditional boundary	a gap of no sectors adds no bytes, is never the largest, and no new partition is of no sectors
-Misc	decode	132	122	Replaced bitwise AND with OR	the second byte only gives bits 8 to 15, and the number of slots and the tries of the recovery are bits 0 to 5
-Misc	decode	132	124	Replaced Shift Left with Shift Right	a byte moved right by 8 is 0, and bits 8 to 15 are not used
-Misc$Slot	hashCode	58	6	Replaced integer multiplication with division	equal slots still have equal numbers, which is all that a hash code promises
-Misc$Slot	hashCode	58	10	Replaced integer multiplication with division	equal slots still have equal numbers
-Misc$Slot	hashCode	58	11	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	58	15	Replaced integer multiplication with division	equal slots still have equal numbers
-Misc$Slot	hashCode	58	16	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	58	19	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	58	20	replaced int return with 0 for org/lumen/dsuinstall/Misc$Slot::hashCode	equal slots still have equal numbers
+LpPlan$Maker	place	177	53	removed call to java/util/Map::clear	the second try puts the same names in the same order over the first ones, or it fails and there is no plan
+LpPlan$Maker	place	189	136	replaced return value with Collections.emptyList for org/lumen/dsuinstall/LpPlan$Maker::place	only the last look at the plan reads it, and the new places are gaps between these same extents, so it finds nothing with either list
+LpSpace	taken	46	21	changed conditional boundary	the table of a slot behind the last one is refused by slotOffsets, and a table that cannot be read names nothing
+LpSpace	piece	75	21	changed conditional boundary	a gap of no sectors adds no bytes, is never the largest, and no new partition is of no sectors
+Misc	decode	135	122	Replaced bitwise AND with OR	the second byte only gives bits 8 to 15, and the number of slots and the tries of the recovery are bits 0 to 5
+Misc	decode	135	124	Replaced Shift Left with Shift Right	a byte moved right by 8 is 0, and bits 8 to 15 are not used
+Misc$Slot	hashCode	61	6	Replaced integer multiplication with division	equal slots still have equal numbers, which is all that a hash code promises
+Misc$Slot	hashCode	61	10	Replaced integer multiplication with division	equal slots still have equal numbers
+Misc$Slot	hashCode	61	11	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	61	15	Replaced integer multiplication with division	equal slots still have equal numbers
+Misc$Slot	hashCode	61	16	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	61	19	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	61	20	replaced int return with 0 for org/lumen/dsuinstall/Misc$Slot::hashCode	equal slots still have equal numbers

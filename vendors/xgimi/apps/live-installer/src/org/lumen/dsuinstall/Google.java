@@ -11,6 +11,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+import org.lumen.areas.Bin;
+
 /**
  * "Google services: yes or no" of the install from a trial (request 2026-11-11).
  *

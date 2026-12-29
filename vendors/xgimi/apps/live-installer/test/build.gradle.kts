@@ -16,8 +16,9 @@ plugins {
 
 lumen.app("LumenDsuInstall", "g0111")
 
-// the server that redirects, of the tests of lumen-download
-sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/support")); include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java") } }
+// the server that redirects, of the tests of lumen-download, and the made-up super and file systems of lumen-areas
+sourceSets.test { java { srcDirs(listOf("lumen-download", "lumen-areas").map { lumen.core(it).resolve("test/support") })
+    include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java", "org/lumen/areas/Mkfs.java", "org/lumen/areas/SuperHead.java") } }
 
 tasks.test {
     maxHeapSize = "1g"
@@ -42,8 +43,8 @@ tasks.named<Test>("robolectricTest") {
 // answer about the copy and the lock. Only the tests that ask them directly, for a whole install takes a second
 pitest {
     val guards = listOf("WriteGuard", "Writer", "Misc*", "Lp*", "Revisions*", "FwConsent", "InstallLock*")
-    val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock")
-    targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet()
+    val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock", "Spare")
+    targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet() + "org.lumen.areas.Lp*"
     targetTests = tests.map { "org.lumen.dsuinstall.${it}Test" }.toSet()
 }
 

@@ -17,6 +17,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Ext4;
+import org.lumen.areas.Lp;
 
 /**
  * The readers against files of real projectors. XGIMI's files are never in the tree, so each test runs only for somebody who has them and

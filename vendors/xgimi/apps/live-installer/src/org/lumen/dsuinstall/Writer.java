@@ -8,6 +8,11 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /** Every write: real -> write, sync, read back and compare; dry -> one WOULD line. The guard checks both first. */
 final class Writer {
     /** the device through which a new partition is read once more, by the new table */

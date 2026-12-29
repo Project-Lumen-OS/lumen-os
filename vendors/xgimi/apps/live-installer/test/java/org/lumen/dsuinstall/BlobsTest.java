@@ -14,6 +14,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
 
 /** The files that an image takes from the stock slot: the allow-lists of the images and what they accept. */
 @ExtendWith(FreshFolder.class)

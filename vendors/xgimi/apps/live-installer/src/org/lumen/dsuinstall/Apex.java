@@ -13,6 +13,9 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Ext4;
+
 /**
  * Just enough of the APEX container to reach a file of a STOCK APEX while that APEX is not active (Lumen runs, its
  * own APEXes are mounted under /apex): the zip's apex_manifest.pb gives the APEX name (the stock VNDK APEX is the

@@ -10,6 +10,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+
 /**
  * What the kernel inside an Android boot image is, read only ({@link SlotSet}): its banner split into the release, who
  * built it with which compiler, and the build stamp; the sha256 of its embedded config (CONFIG_IKCONFIG); the sha256

@@ -2,6 +2,8 @@
 # the app, and the shared lumen-snapshot module (the stock update state, one reading with Lumen Installer).
 app       LumenDsuInstall
 module    lumen-snapshot
+# the table of super, ext4 and the file beside the stock of a projector with one half (apps/core/lumen-areas, shared with its updates)
+module    lumen-areas
 # the XGIMI firmware set and its copy from the running slot (vendors/xgimi/modules/lumen-fwcopy, shared with the updater)
 module    lumen-fwcopy
 # the Lumen icon set (apps/core/lumen-icons): the check marks of the details

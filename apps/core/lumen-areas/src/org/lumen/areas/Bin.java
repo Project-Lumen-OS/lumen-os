@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 import java.io.File;
 import java.io.IOException;
@@ -74,7 +74,7 @@ public final class Bin {
     public static byte[] sha256(byte[] b) { return sha256(b, 0, b.length); }
 
     /** both, one after the other */
-    static byte[] join(byte[] a, byte[] b) {
+    public static byte[] join(byte[] a, byte[] b) {
         byte[] r = Arrays.copyOf(a, a.length + b.length);
         System.arraycopy(b, 0, r, a.length, b.length);
         return r;
@@ -103,7 +103,7 @@ public final class Bin {
         return hex(d.digest());
     }
 
-    static String sha256Of(File f) throws IOException {
+    public static String sha256Of(File f) throws IOException {
         MessageDigest d = sha256();
         try (InputStream in = Files.newInputStream(f.toPath())) {
             byte[] buf = new byte[1 << 16];
@@ -113,5 +113,5 @@ public final class Bin {
     }
 
     /** bytes in MiB, rounded up */
-    static long mib(long b) { return (b + (1 << 20) - 1) >> 20; }
+    public static long mib(long b) { return (b + (1 << 20) - 1) >> 20; }
 }

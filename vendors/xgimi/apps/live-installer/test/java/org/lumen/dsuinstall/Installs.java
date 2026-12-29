@@ -15,6 +15,9 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwModel;
 import org.lumen.fwcopy.PostWrite;
 import org.lumen.privacy.Choice;

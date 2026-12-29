@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 import java.io.File;
 import java.io.IOException;
@@ -26,7 +26,7 @@ import java.util.Map;
  */
 public final class Ext4 {
     public static final int S_IFMT = 0xF000, S_IFREG = 0x8000, S_IFDIR = 0x4000, S_IFLNK = 0xA000;
-    static final int MAGIC = 0xEF53;
+    public static final int MAGIC = 0xEF53;
     static final long INCOMPAT_COMPRESSION = 0x1, INCOMPAT_FILETYPE = 0x2, INCOMPAT_RECOVER = 0x4,
             INCOMPAT_JOURNAL_DEV = 0x8, INCOMPAT_META_BG = 0x10, INCOMPAT_EXTENTS = 0x40, INCOMPAT_64BIT = 0x80,
             INCOMPAT_MMP = 0x100, INCOMPAT_FLEX_BG = 0x200, INCOMPAT_EA_INODE = 0x400, INCOMPAT_DIRDATA = 0x1000,
@@ -178,7 +178,7 @@ public final class Ext4 {
     }
 
     /** Runs {logical block, physical block, count, 1 = unwritten} of an inode, sorted as stored. */
-    List<long[]> runs(Inode in) throws IOException {
+    public List<long[]> runs(Inode in) throws IOException {
         if ((in.flags & FL_INLINE_DATA) != 0) throw new IOException("ext4: inode " + in.ino + " keeps its data inline (not supported)");
         if ((in.flags & FL_ENCRYPT) != 0) throw new IOException("ext4: inode " + in.ino + " is encrypted");
         List<long[]> out = new ArrayList<>();

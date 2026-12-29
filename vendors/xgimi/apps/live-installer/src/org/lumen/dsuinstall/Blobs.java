@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
+import org.lumen.areas.Bin;
+
 /**
  * lumen_blobs: the user's own MediaTek / XGIMI files a public Lumen image binds at boot (release/ota/image/lumen_blobs.sh).
  * The stock system is not running here, so they are read from the STOCK slot's partitions, mounted read-only, and every file

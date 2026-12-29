@@ -16,6 +16,13 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SpareFile;
+import org.lumen.areas.SpareTable;
+import org.lumen.areas.SuperHead;
 import org.lumen.privacy.Choice;
 
 /** The installation beside the stock of a projector with one half. Nothing takes such a projector back, so every moment of it has to leave a system that starts. */
@@ -245,14 +252,14 @@ final class SpareTest {
             if (what == 0) m.parts.remove(0);
             else if (what == 1) m.parts.get(0).extents.clear();
             else m.bdevs.add(m.bdevs.get(0));
-            byte[] head = Scenario.buildHead(m, 2, 65536, 4096);
+            byte[] head = SuperHead.of(m, 2, 65536, 4096);
             sup = s.disk("super");
             System.arraycopy(head, 0, sup, 0, head.length);
             s.disk("super", sup);
             assertThat(refusal(s)).isEqualTo("super: " + (what == 2 ? "expected one block device (super), found 2" : "the stock has no system in its table"));
         }
         s = play6();
-        byte[] head = Scenario.buildHead(OneHalf.table(), 1, 65536, 4096);
+        byte[] head = SuperHead.of(OneHalf.table(), 1, 65536, 4096);
         sup = s.disk("super");
         System.arraycopy(head, 0, sup, 0, head.length);
         s.disk("super", sup);
@@ -290,9 +297,33 @@ final class SpareTest {
         assertThrows(Engine.Failure.class, () -> g.allowFile("/metadata/lumen/system.img"));
     }
 
+    /** The one file outside of the trial's own data goes to its place alone, and the report says so. */
+    @Test
+    void theFileOfTheImage() throws Exception {
+        OneHalf s = play6();
+        Plan p = new Engine(s.d, null).check();
+        List<String> said = new ArrayList<>();
+        Engine.Listener l = new Engine.Listener() {
+            @Override public void step(String id, int n, int total) {}
+
+            @Override public void progress(long done, long total) {}
+
+            @Override public void line(String text) { said.add(text); }
+        };
+        String sum = Bin.hex(Bin.sha256(s.image));
+        for (boolean real : new boolean[] {false, true}) {
+            Writer w = new Writer(s.d, l, real, new WriteGuard(s.d, p));
+            assertThrows(Engine.Failure.class, () -> w.intoFile("/metadata/gsi/other", p.sourcePath, p.sourceBytes, sum));
+            w.intoFile(p.spare.path(), p.sourcePath, p.sourceBytes, sum);
+            assertThat(s.d.exists(p.spare.path())).isEqualTo(real);
+        }
+        assertThat(said).containsExactly("WOULD: write 5 MiB to /metadata/lumen/system.img", "written: /metadata/lumen/system.img (5 MiB)").inOrder();
+        assertThat(s.d.exists("/metadata/gsi/other")).isFalse();
+    }
+
     @Test
     void theTable() throws Exception {
-        byte[] head = Scenario.buildHead(OneHalf.table(), 2, 65536, 4096);
+        byte[] head = SuperHead.of(OneHalf.table(), 2, 65536, 4096);
         List<Sectors> at = List.of(new Sectors(8192, 16), new Sectors(2048, 8));
         Lp.Metadata m = Lp.parse(SpareTable.of(head, "cache", 1 << 24, at, 24 * 512), 0, SpareTable.of(head, "cache", 1 << 24, at, 24 * 512).length);
         List<String> said = new ArrayList<>();
@@ -313,8 +344,8 @@ final class SpareTest {
         s.put("/metadata/lumen/system.img", b);
         s.d.hold("/metadata", true);
         try (Blk raw = s.d.open(s.d.byName("cache"), false)) {
-            assertThat(assertThrows(IOException.class, () -> SpareFile.places(raw, Spare.FILE, b.length)).getMessage()).contains("a hole at block 1");
-            assertThat(assertThrows(IOException.class, () -> SpareFile.places(raw, Spare.FILE, 4096)).getMessage()).contains("12288 bytes on the disk, not 4096");
+            assertThat(assertThrows(IOException.class, () -> SpareFile.places(raw, SpareFile.IMAGE, b.length)).getMessage()).contains("a hole at block 1");
+            assertThat(assertThrows(IOException.class, () -> SpareFile.places(raw, SpareFile.IMAGE, 4096)).getMessage()).contains("12288 bytes on the disk, not 4096");
             assertThat(assertThrows(IOException.class, () -> SpareFile.places(raw, "/lumen/none", 4096)).getMessage()).contains("no /lumen/none");
             assertThrows(IOException.class, () -> SpareFile.places(raw, "/lumen", 4096));
         }
