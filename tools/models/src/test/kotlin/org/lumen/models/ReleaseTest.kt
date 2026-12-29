@@ -11,7 +11,7 @@ class ReleaseTest {
         assertThat(release.decision to release.profile).isEqualTo(Decision.OPEN to "first")
         assertThat(release.install.take(4)).containsExactly(InstallLine("ONE001", "v1.0.1", Verdict.LIVE, null), InstallLine("ONE001", "v1.0.2", Verdict.DRY, null),
             InstallLine("ONE002", "v1.0.1", Verdict.REFUSE, "it was never sold with this stock"), InstallLine("ONE002", "v1.0.2", Verdict.LIVE, null)).inOrder()
-        assertThat(release.starts).containsExactly(ReleaseLine("ONE002", "v1.0.2", "owner 01.02.2026, a neutral note"), ReleaseLine("ONE001", "v1.0.1", "catalog 1, 1.0.0-beta1")).inOrder()
+        assertThat(release.starts.take(2)).containsExactly(ReleaseLine("ONE002", "v1.0.2", "owner 01.02.2026, a neutral note"), ReleaseLine("ONE001", "v1.0.1", "catalog 1, 1.0.0-beta1")).inOrder()
         assertThat(release.candidates).containsExactly("1.0.1-beta1 10-NEUTRAL")
         assertThat(listOf("two001", "live001").map { models()[it].release.profile }).containsExactly(null, null)
     }

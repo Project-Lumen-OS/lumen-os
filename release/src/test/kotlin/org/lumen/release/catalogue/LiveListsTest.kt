@@ -26,6 +26,8 @@ class LiveListsTest {
     /** What the releases say now. */
     private var rows = all.rows.take(3)
     private var answers = true
+    private var opened = emptyMap<String, List<String>>()
+    private var gone = emptyList<String>()
     private val asked = mutableListOf<Long>()
     private val said = mutableListOf<String>()
     private val names = listOf("catalog-v3.json", "catalog-v2.json", "catalog.json")
@@ -42,7 +44,7 @@ class LiveListsTest {
         asked += serial
         if (!answers) throw Waits("the signature")
         for (name in files) Files.write(place.resolve("$name.sig"), sign(Files.readAllBytes(place.resolve(name))))
-    }, said::add).run(now, really) { serial -> Catalogue(serial, rows, all.makers) }
+    }, said::add).run(now, really, opened, gone) { serial -> Catalogue(serial, rows, all.makers) }
 
     private fun serials() = names.map { readJsonObject(played.of("index").files.getValue(it)).number("serial") }
     private fun uploads() = played.changes.filter { it.startsWith("upload ") }.map { it.removePrefix("upload index/") }
@@ -62,6 +64,24 @@ class LiveListsTest {
         assertThat(uploads()).isEqualTo(names.flatMap { listOf("$it.sig", it) })
         assertThat(serials()).isEqualTo(listOf(1000L, 1000L, 1000L))
         assertThat(run(2000)).isFalse()
+    }
+
+    /** 29 December 2026: a new rule of the list took both MIRA and the AURA 3 Max out of it, and only the eye of a person saw that in the dry run. */
+    @Test fun `what is open and can be started today does not leave the lists by itself`() {
+        val row = rows.first()
+        val stocks = row.builds.flatMap { it.stocks }.distinct()
+        opened = mapOf(row.code to stocks)
+        rows = rows.drop(1)
+        assertThat(refusal { run() }).contains("${row.code} ${stocks.joinToString(" ")}. Nothing was signed or written")
+        assertThat(asked).isEmpty()
+        assertThat(played.changes).isEmpty()
+        gone = listOf(row.code)
+        assertThat(run(really = false)).isTrue()
+        gone = emptyList()
+        // The owner has closed it: that is a decision, and nobody has to say it twice.
+        opened = emptyMap()
+        assertThat(run()).isTrue()
+        assertThat(said).contains("catalog-v3.json: ${row.code}: is gone")
     }
 
     @Test fun `a serial never goes back`() {
