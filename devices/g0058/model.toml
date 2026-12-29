@@ -92,8 +92,8 @@ layout = 'single'
 # df of a unit: 2756224 KiB free on cache, where Lumen OS goes beside the stock, and 64 MiB of it stay free
 super_room = '2755264512'
 # the partition table of the G0080 is the same, sector for sector (partitions.txt of a unit), and the G0066 has the official package of the G0058
-# the stock has a folder of settings for each model code, and Lumen OS Live asks whether that of the unit is there
-config_check = 'yes'
+# No config_check: the start of this model runs in a room of its own (route jump), and in the one of Lumen OS Live 1.0.18 the folder of settings is not there, so the app refused every projector
+# of this model. The name of the product and the version of the stock say the same: a stock without settings for a code is refused by its version below
 'refused_G0058_v1.1.10_en' = 'This G0058 runs XGIMI firmware 1.1.10, which is made for another model. First put back its own XGIMI firmware: 1.8.127 if it has the AIC Wi-Fi chip or a serial number with XHF or ever ran 1.8, and 1.7.116 only if it has the MediaTek chip and never ran 1.8. The install guide of the Play 6 has both files. Nothing was changed.'
 'refused_G0058_v1.1.10_ru' = 'На этом G0058 стоит прошивка XGIMI 1.1.10 от другой модели. Сначала верните родную прошивку XGIMI: 1.8.127, если у него чип Wi-Fi AIC, серийный номер с XHF или на нём уже была 1.8, а 1.7.116, только если чип MediaTek и версии 1.8 не было. Оба файла есть в инструкции по установке на Play 6. Ничего не изменилось.'
 'refused_G0066_v1.1.10_en' = 'This G0066 runs XGIMI firmware 1.1.10, which is made for another model. First put back its own XGIMI firmware 1.7.116. Nothing was changed.'
