@@ -24,7 +24,7 @@ All of it is in `src/org/lumen/projector`, with the folders that the other adapt
 | `eye`, `power` | the card over the cover of the eye protection, the sleep, the light that goes off, and what the vendor is told before a power off (`ModelMenu.haltStop`: only where the stock of the model was read) |
 | `dream` | the light during a screensaver. The rest of the screensaver is shared |
 | `ak`, `setup`, `diag`, `sys` | one class each, what the shared auto keystone screen, Lumen Setup, the row Diagnostics and the 120 Hz of the menus ask of this family |
-| `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound |
+| `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound, the fans |
 | `parts/<part>` | what only some models have, a folder for each: its row, its calls, its screen |
 
 A class called `Mt9681...` answers something that every projector app has, so it has brothers such as `GmpfZoom` and `Play6Zoom`. The others are only here.
