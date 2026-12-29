@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import androidx.test.platform.app.InstrumentationRegistry;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
@@ -39,6 +40,7 @@ public class NamedResources extends ShadowResources {
     public static void use(Class<?> r) {
         TEXTS.clear();
         PICTURES.clear();
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false);      // the windows, as getBoolean says it to the views
         try {
             for (Class<?> type : r.getClasses()) {
                 if (type.getSimpleName().equals("styleable")) continue;     // places in a list, and no ids
