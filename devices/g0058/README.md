@@ -1,0 +1,38 @@
+# XGIMI Play 6 and its sisters (G0058, G0066, G0080)
+
+One image serves three model codes. XGIMI builds one vendor partition for all of them, with a folder of settings for each code, and the
+vendor's own service reads the folder of the projector. What was compared, and in which file, is in `stock/`, one table for each version.
+
+| | G0058 Play 6 | G0066 Play 6e | G0080, sold as Play 6 with the word for speed |
+|---|---|---|---|
+| stock | v1.7.116, and v1.8.127 on the newer batch | v1.7.116, the same official file as the G0058 | v1.1.10, a line of its own |
+| vendor interface | `play6-v1.7.116` | `play6-v1.7.116` | `play6-v1.1.67` |
+| battery | yes | no: no page, no tile and no power saving in the menu | yes |
+| amplifier tables, focus self test | its own | those of the G0058 | its own, read by the vendor |
+| Wi-Fi and Bluetooth | MediaTek. The newer batch has a module of AIC (USB 368b:8d90), which only v1.8.127 drives | MediaTek modules in its stock | MT7663 on the unit that was read |
+| menu of the stock | `dayao` | the same file | `dayaospeed`: no other row that Lumen has |
+| name on the restore stick | `XGIMI_DRAGONHEALTHY_XN03C.bin` | `XGIMI_DRAGONHEALTHY_XN03D.bin` | `XGIMI_DRAGONHEALTHY_XN03C01.bin` |
+| Lumen OS Live | v1.7.116 was started | not started yet | not started yet |
+| installation for good | v1.7.116 | closed until it was started once | closed until it was started once |
+
+The boot image has the same ramdisk everywhere, the three kernels are the same code ([lumen_kexec](../../vendors/xgimi/kernel/lumen_kexec/README.md)),
+and the partition tables of the G0058 and the G0080 are the same, sector for sector. The system of the stock is larger on the G0080 (`size_system`), the vendor smaller.
+
+A pair of a code and a stock of a sister is refused in `model.toml`: its settings are missing there, or nobody has sold it so.
+
+## The first start on a code that nobody has started
+
+Lumen OS Live starts the trial by a jump and writes to no partition of the stock but its data and `cache`. A restart, or the power cable pulled out for 30 seconds, brings the stock back.
+If the picture stays black for three minutes, that is the way out. After it the installation for good can be opened, by one word in `install` of `model.toml`. What to look at:
+
+1. The light, the fans and the focus. The projector must not switch off within two minutes: the vendor's service then has not taken the watchdog.
+2. Wi-Fi and Bluetooth, the remote of the projector, and on v1.8.127 which chip the unit has.
+3. Sound of the speaker at a low volume, a film from the network, HDMI.
+4. On the G0066: no battery in the menu. On the others: the battery and its charge.
+5. Sleep and wake, then a restart back to the stock.
+
+## Not known
+
+* The size of the stock system of v1.8.127, which an update into super needs.
+* A G0066 on v1.8.127: XGIMI has no file of it for this code.
+* Whether the image calls itself by the name of a sister. Bluetooth and the network show "XGIMI Play 6" on all three until the user gives another name.
