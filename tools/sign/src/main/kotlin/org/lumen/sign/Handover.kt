@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.sign
 
+import java.io.IOException
+import java.io.UncheckedIOException
 import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -133,7 +135,7 @@ class Handover(private val place: Path) {
         return question
     }
 
-    /** Lays the files [names] of [source] down as a question. One that is there already stays as it is. One that is older than 30 days is taken away when a new one comes, answered or not. */
+    /** Lays the files [names] of [source] down as a question. One that is there already stays as it is. One that is older than a week is taken away when a new one comes, answered or not. */
     fun ask(kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: Collection<String>): Question {
         need(Files.isDirectory(place)) { "there is no folder $place for the questions to the signing computer" }
         val question = Question(kind, model, version, certificate, names.associateWith { FileFact.of(source.resolve(it)) })
@@ -145,8 +147,7 @@ class Handover(private val place: Path) {
                 for (name in question.files.keys) draft.resolve("ask").resolve(name).let { to -> Files.createDirectories(to.parent); Files.copy(source.resolve(name), to) }
                 requireWhole(draft.resolve("ask"), question.files)
                 draft.resolve(JOB).writeWhole(question.text)
-                // The person who brings the answer has the group of the folder, and no runner has it.
-                Files.setPosixFilePermissions(draft, PosixFilePermissions.fromString("rwxrwxr-x"))
+                open(draft)
                 // Two stocks of one model ask the same, and the other computer may be faster.
                 try { Files.move(draft, folder, ATOMIC_MOVE) } catch (failure: FileSystemException) { need(Files.isDirectory(folder)) { "$folder cannot be written: ${failure.reason}" } }
             } finally { draft.wipe() }
@@ -155,11 +156,21 @@ class Handover(private val place: Path) {
         return question
     }
 
+    /**
+     * Whoever carries the questions is another person than the one who asks, with the group of the folder, and a job writes for itself alone (umask 077 of step.sh). So all of a question is there to be read, and
+     * its folder to be written into. Nothing in it is secret: what is asked goes out.
+     */
+    private fun open(draft: Path) {
+        Files.walk(draft).use { it.toList() }.forEach { Files.setPosixFilePermissions(it, PosixFilePermissions.fromString(if (Files.isDirectory(it)) "rwxrwxr-x" else "rw-r--r--")) }
+    }
+
     private fun tidy() {
         val old = Instant.now() - KEEP
-        for (name in place.entries().filter(NAME::matches)) place.resolve(name).let { if (Files.isRegularFile(it.resolve(JOB)) && Files.getLastModifiedTime(it.resolve(JOB)).toInstant() < old) it.wipe() }
-        // The table may be of another account of the build computer, which then takes it away itself.
-        for (name in place.entries().filter(Asked.FILE::matches)) place.resolve(name).let { if (Files.getLastModifiedTime(it).toInstant() < old) try { Files.delete(it) } catch (_: FileSystemException) { } }
+        fun past(file: Path) = Files.isRegularFile(file) && Files.getLastModifiedTime(file).toInstant() < old
+        // What another account of the build computer has laid there it takes away itself.
+        fun Path.away() = try { wipe() } catch (_: IOException) { } catch (_: UncheckedIOException) { }
+        for (name in place.entries().filter(NAME::matches)) place.resolve(name).let { if (past(it.resolve(JOB))) it.away() }
+        for (name in place.entries().filter(Asked.FILE::matches)) place.resolve(name).let { if (past(it)) it.away() }
     }
 
     /** That exactly the files of the question lie there, each with its digest. */
@@ -201,7 +212,8 @@ class Handover(private val place: Path) {
         private const val REFUSES = "lumen-sign-refused"
         private const val ANSWERED = "lumen-sign-answer"
         private val NAME = Regex("(${QuestionKind.entries.joinToString("|") { it.word }})-[A-Za-z0-9.-]+-[0-9a-f]{16}")
-        private val KEEP = Duration.ofDays(30)
+        /** A model has 170 MB of files in a question and as many in the answer. Whoever builds the same again after that asks again. */
+        private val KEEP = Duration.ofDays(7)
 
         private fun requireWhole(folder: Path, files: Map<String, FileFact>) {
             val there = if (Files.isDirectory(folder)) folder.names().toSet() else emptySet()

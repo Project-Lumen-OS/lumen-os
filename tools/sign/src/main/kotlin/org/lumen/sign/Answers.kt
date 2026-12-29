@@ -29,6 +29,7 @@ internal class Answers(private val place: Handover, private val root: Path, priv
     /** Answers the questions with these [names], or all. With [check] it stops before the first signature. [far] brings what lies on another computer. True if nothing was refused. */
     fun answer(names: List<String>, check: Boolean, far: FarPlace? = null): Boolean {
         val there = far?.questions() ?: place.questions()
+        for ((name, why) in far?.unread.orEmpty()) if (names.isEmpty() || name in names) out.println("UNREAD   $name: $why")
         (names - there.toSet()).let { need(it.isEmpty()) { "there is no question ${it.joinToString(" ")}" } }
         var (answered, wrong) = 0 to 0
         fun attempt(name: String, block: () -> Unit) { try { block() } catch (failure: Exception) {
