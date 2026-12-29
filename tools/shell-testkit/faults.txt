@@ -73,7 +73,7 @@ core not restarted
 -  content query --uri content://org.lumen.core/info > /dev/null 2>&1
 +:
 no restart
--    setprop sys.powerctl reboot,lumen-core-rescue
+-    setprop sys.powerctl "reboot,${w:+$w,}lumen-core-rescue"
 +:
 restart every time
 -*) again=1 ;;
