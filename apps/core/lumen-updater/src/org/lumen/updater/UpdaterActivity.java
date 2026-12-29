@@ -3,7 +3,6 @@ package org.lumen.updater;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.PowerManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -11,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 import org.json.JSONException;
+import org.lumen.system.Reboot;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -276,8 +276,7 @@ public final class UpdaterActivity extends Activity {
     }
 
     private void reboot() {
-        PowerManager pm = getSystemService(PowerManager.class);
-        pm.reboot(Ota.REBOOT_REASON);
+        Reboot.now(this, Ota.REBOOT_REASON);
     }
 
     /** "Restart and reinstall with VERSION" (LiveNext): the request for the stock system, then the restart only after

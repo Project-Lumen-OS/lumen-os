@@ -81,7 +81,8 @@ rollback() {   # PACKAGE VERSION_CODE REASON
   if [ "$again" = 0 ]; then
     log "restart after the rollback of $1 $2"
     sync
-    setprop sys.powerctl reboot,lumen-core-rescue
+    w=$(getprop ro.lumen.restart_word)   # what the boot loader wants in front of a reason, empty on most projectors
+    setprop sys.powerctl "reboot,${w:+$w,}lumen-core-rescue"
     return 0
   fi
   content query --uri content://org.lumen.core/info > /dev/null 2>&1

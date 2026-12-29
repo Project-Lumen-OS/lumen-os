@@ -16,8 +16,8 @@
 #                          sys.lumen.ota.hal; on an update slot (once per boot) it confirms a marked slot or rolls
 #                          back after more than max_attempts attempts. An unknown answer never causes a reboot
 #   lumen_ota.sh verifier  'exec_start update_verifier' at zygote-start: skipped while pending or rollback
-#   lumen_ota.sh watch     background while pending: system_server started start_count_max times, or no
-#                          boot_completed within deadline s -> roll back
+#   lumen_ota.sh watch     background while pending, on a projector with one half from init on: zygote or system_server
+#                          started start_count_max times, or no boot_completed within deadline s -> roll back
 #   lumen_ota.sh health    background at boot_completed + health_delay s: report a marked slot; mark a healthy
 #                          unmarked slot (read back); roll back an unhealthy unmarked one
 #   lumen_ota.sh mark      background on request (updater "Keep this version"): the health gate at once
@@ -64,7 +64,9 @@
 # (lamp is optional; ns must be ro.lumen, the namespace count and verifier use without the conf.)
 #
 # Properties read: ro.boot.slot_suffix, ro.lumen.ota.gate (kill switch), ro.lumen.build_id,
-# ro.lumen.ota.test_fail (rollback drill), sys.boot_completed, sys.system_server.start_count, init.svc.<health>.
+# ro.lumen.ota.test_fail (rollback drill), ro.lumen.restart_word (the word with which the reason of a restart has to begin
+# on this boot loader, empty on most), sys.boot_completed, sys.system_server.start_count, init.svc_debug_pid.zygote,
+# init.svc.<health>.
 # Properties published (read by org.lumen.updater and org.lumen.projector):
 #   sys.lumen.slot                    current slot suffix (_a/_b)
 #   sys.lumen.ota                     none | pending | marked | merging | unhealthy | rollback | rolledback
@@ -119,6 +121,8 @@ ota_slot() {  # 0 = this boot runs an update target slot (marked or not)
 gate_off() { [ "$(getprop ro.lumen.ota.gate)" = "0" ]; }
 
 firstword() { fw=; read -r fw _ 2>/dev/null < "$1"; echo "$fw"; }
+
+restart() { rw=$(getprop ro.lumen.restart_word); setprop sys.powerctl "reboot,${rw:+$rw,}$1"; }  # reason
 
 setwhy() { setprop sys.lumen.ota.why "$(printf '%.90s' "$1")"; }
 
@@ -200,7 +204,7 @@ rollback() {  # reason -> 0: the other slot is active and the reboot is requeste
   put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
   mirror
   setprop sys.lumen.ota rollback
-  setprop sys.powerctl "reboot,lumen-ota-rollback"
+  restart lumen-ota-rollback
   return 0
 }
 
@@ -354,7 +358,7 @@ count)
     fi
     if [ "$(getprop sys.lumen.half.state)" = back ]; then
       # 'early' of the version that did not start has put this one back, maybe before that one had ever seen $D
-      [ -n "$tgt" ] || { tgt=$other; how="too many starts that did not complete"; }
+      [ -n "$tgt" ] || { tgt=$other; how="it did not complete its start"; }
     fi
     if [ -n "$tgt" ] && [ -n "$cur" ] && [ "$tgt" != "$cur" ]; then
       # the update slot is not the one running: we (or the bootloader's retry counter) went back
@@ -435,30 +439,39 @@ decide)
 watch)
   . "$R/system/etc/lumen/lumen_ota_hal.sh"
   if ! load_conf; then say "watch: $CONF: $CONF_WHY (nothing watched)"; exit 0; fi
-  t=0; sct=
+  unjudged() {  # 0 = a new version that nothing has judged yet. On one half the watch begins at init, before 'count' says pending
+    case "$(getprop sys.lumen.ota)" in pending) ;; '') [ "$(getprop sys.lumen.half.state)" = try ] ;; *) return 1 ;; esac
+  }
+  back() { rollback "$1" || return 1; [ "$HK" != areas ] || area_hard 60; exit 0; }
+  t=0; sct=; zp=; zn=0
   while [ $t -lt $DEADLINE ]; do
     [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-    case "$(getprop sys.lumen.ota)" in pending) ;; *) exit 0 ;; esac
+    unjudged || exit 0
+    # a crash loop: init restarts zygote and system_server while boot never completes. This comes before
+    # lumen_escape's 8 starts, which waits for the gate while it can still act. system_server counts its starts by
+    # itself, so one that dies before its code runs (a broken services.jar) is never in that number. Zygote ends with
+    # every system_server, and init gives each new one another pid
+    z=$(getprop init.svc_debug_pid.zygote)
+    [ -z "$z" ] || [ "$z" = "$zp" ] || { zp=$z; zn=$((zn + 1)); }
     if [ -z "$sct" ]; then
-      # a crash loop: init restarts zygote and system_server while boot never completes. This comes before
-      # lumen_escape's 8 starts, which waits for the gate while it can still act
       sc=$(getprop sys.system_server.start_count)
       case "$sc" in
         ''|*[!0-9]*) ;;
-        *) if [ ${#sc} -gt 4 ] || [ "$sc" -ge "$START_MAX" ]; then
-             sct=1
-             rollback "system_server restarted ($sc starts)" && exit 0
-           fi ;;
+        *) if [ ${#sc} -gt 4 ] || [ "$sc" -ge "$START_MAX" ]; then sct="system_server restarted ($sc starts)"; fi ;;
       esac
+      [ -n "$sct" ] || [ "$zn" -lt "$START_MAX" ] || sct="zygote restarted ($zn starts)"
+      [ -z "$sct" ] || back "$sct"
     fi
     sleep 10; t=$((t + 10))
   done
   [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-  [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
-  rollback "no boot_completed within ${DEADLINE}s" && exit 0
+  unjudged || exit 0
+  back "no boot_completed within ${DEADLINE}s"
+  # one half: no bootloader counts tries there, so a restart would only cut off a start that may still complete
+  [ "$HK" != areas ] || { say "$cur goes on without a way back (lumen_escape decides)"; exit 0; }
   # stuck and no way back: restart, so the bootloader's tries (and lumen_escape) see a failed start
-  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (reboot,lumen-ota-stuck)"
-  setprop sys.powerctl "reboot,lumen-ota-stuck"
+  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (lumen-ota-stuck)"
+  restart lumen-ota-stuck
   ;;
 health|mark)
   [ "$(getprop sys.lumen.ota)" = pending ] || exit 0

@@ -34,8 +34,14 @@ class OneHalfTest {
             unit.program("blockdev") { done }
             unit.write("/proc/sysrq-trigger", "")
             properties += mapOf("ro.lumen.ota.gate" to "1", "ro.gsid.image_running" to "0", "init.svc.zygote" to "running", "init.svc.surfaceflinger" to "running", "init.svc.gmpf_main" to "running",
-                "sys.system_server.start_count" to "1", "sys.lumen.blobs" to "ok")
+                "init.svc_debug_pid.zygote" to "300", "sys.lumen.blobs" to "ok")
+            properties += Tree.text("devices/g0058/image/product_prop.txt").lines().filter { it.startsWith("ro.lumen.restart_word=") }.associate { it.substringBefore('=') to it.substringAfter('=') }
         }
+
+        /** Zygote ends again and again, each time after [seconds]. Init says `restarting` and keeps the pid of the last one until the next. */
+        fun zygoteDies(seconds: Int, times: Int = 60) = (1..times).forEach { n -> unit.later(n * seconds.toDouble()) { properties["init.svc_debug_pid.zygote"] = "${300 + n}" } }
+        val seconds get() = unit.clock
+        val starts get() = init.starts
 
         operator fun get(name: String) = properties[name].orEmpty()
         val restart get() = this["sys.powerctl"]
@@ -47,7 +53,7 @@ class OneHalfTest {
 
         /** A start up to the end of the action [until], or to the restart that the gate asks for. */
         fun boot(until: String = "post-fs-data") {
-            properties.keys.removeIf { it.startsWith("sys.lumen.") && it != "sys.lumen.blobs" || it == "sys.boot_completed" || it == "sys.powerctl" }
+            properties.keys.removeIf { it.startsWith("sys.lumen.") && it != "sys.lumen.blobs" || it == "sys.system_server.start_count" || it == "sys.boot_completed" || it == "sys.powerctl" }
             changed.clear()
             disk.boot()
             init = Init(listOf("lumen_ota", "lumen_escape", "lumen_areas").map { Rc(unit.read("/system/etc/init/$it.rc")) }, properties, ::serve)
@@ -121,7 +127,7 @@ class OneHalfTest {
                 assertWithMessage("start $n until $until").that(listOf(runs, restart, note)).containsExactly("next", "", "try $n").inOrder()
             }
             boot(until)
-            assertThat(restart).isEqualTo("reboot,lumen-ota-rollback")
+            assertThat(restart).isEqualTo(BACK)
             assertThat(disk.starts()).isEqualTo(before)
             assertWithMessage("should init not restart").that(unit.read("/proc/sysrq-trigger")).isEqualTo("b\n")
             boot()
@@ -141,15 +147,102 @@ class OneHalfTest {
         boot()
         properties["init.svc.gmpf_main"] = "restarting"
         complete()
-        assertThat(restart).isEqualTo("reboot,lumen-ota-rollback")
+        assertThat(restart).isEqualTo(BACK)
         properties["init.svc.gmpf_main"] = "running"
         boot()
         assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
     }
 
     @Test fun `a start that hangs is taken back by the watch`() {
-        on { boot(); update("two"); boot(); gate("watch"); assertThat(restart).isEqualTo("reboot,lumen-ota-rollback"); boot(); assertThat(runs).isEqualTo("one") }
+        on {
+            boot(); update("two"); boot()
+            val begun = seconds
+            gate("watch")
+            assertThat(restart).isEqualTo(BACK)
+            assertWithMessage("150 s, and the minute in which init should have restarted").that(seconds - begun).isEqualTo(210.0)
+            assertThat(unit.read("/proc/sysrq-trigger")).isEqualTo("b\n")
+            boot()
+            assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+        }
         on { boot(); update("two"); boot(); properties["sys.system_server.start_count"] = "4"; gate("watch"); boot(); assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder() }
+    }
+
+    /** On 29 December 2026 a Play 6 got a version with a broken services.jar. Its system_server never counts a start, and nobody at the projector sees more than a dark picture. */
+    @Test fun `a system_server that dies before it runs is taken back within a minute`() {
+        for (later in listOf(5, 8, 14)) on {
+            boot(); update("two"); boot()
+            assertThat(this["sys.system_server.start_count"]).isEmpty()
+            val begun = seconds
+            zygoteDies(later)
+            gate("watch")
+            assertThat(restart).isEqualTo(BACK)
+            assertWithMessage("one death every $later s").that(seconds - begun - 60).isAtMost(60.0)
+            assertThat(log).contains("ROLLBACK (zygote restarted (4 starts)): slot _a -> _b")
+            boot()
+            assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+        }
+    }
+
+    /** Init stands in post-fs-data, where odsign compiles or a command hangs: there is no /data, and nobody has said `pending`. */
+    @Test fun `the watch goes from init on`() = on {
+        boot(); update("two"); boot("init")
+        assertThat(starts).contains("lumen_ota_watch")
+        assertThat(ota).isEmpty()
+        gate("watch")
+        assertThat(restart).isEqualTo(BACK)
+        boot()
+        assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+    }
+
+    @Test fun `the watch leaves a good version alone`() {
+        // nothing is on trial
+        on { boot(); val begun = seconds; gate("watch"); assertThat(seconds).isEqualTo(begun); assertThat(restart).isEmpty() }
+        // slow, and zygote had to begin anew twice
+        on {
+            boot(); update("two"); boot()
+            zygoteDies(20, times = 2)
+            unit.later(140.0) { properties["sys.boot_completed"] = "1" }
+            gate("watch")
+            assertThat(restart).isEmpty()
+            complete()
+            assertThat(listOf(ota, note)).containsExactly("marked", "kept 0").inOrder()
+            val begun = seconds
+            properties -= "sys.boot_completed"
+            gate("watch")
+            assertWithMessage("it is judged").that(seconds).isEqualTo(begun)
+        }
+    }
+
+    /** The boot loader of the Play 6 starts again after an empty reason and after one that begins with `shell`, and switches the projector off after any other one. */
+    @Test fun `every restart has the word that the boot loader knows`() = on {
+        assertThat(BACK).startsWith("reboot,shell,")
+        boot(); update("two"); boot()
+        // no way back: the last step of the model
+        val sup = disk.partition("super")
+        for (at in Lp.slotOffsets(Lp.geometry(sup), 1)) sup[at.toInt() + 60] = (sup[at.toInt() + 60] + 1).toByte()
+        disk.partition("super", sup)
+        gate("watch")
+        assertWithMessage("the start may still complete").that(restart).isEmpty()
+        gate("escape")
+        assertThat(restart).isEqualTo("reboot,shell,lumen-ota-stuck")
+    }
+
+    /** The factory reset ends hard, so it leaves the word for the boot loader itself, and nothing behind the request changes. */
+    @Test fun `a factory reset comes up again by itself`() {
+        val command = Tree.text("devices/g0058/image/lumen_reset.rc").substringAfter("/system/bin/sh -c \"").substringBeforeLast('"').replace("\\\n", "").replace("$$", "$")
+        fun ends(request: String): Pair<String, Boolean> = Unit().use { it.run {
+            val misc = ByteArray(TwoAreas.MIB) { at -> if (at < 2048) 0 else 7 }.also { request.encodeToByteArray().copyInto(it) }
+            disk.partition("misc", misc)
+            val user = unit.write("/dev/block/by-name/userdata", "x".repeat(8192))
+            unit.run(unit.write("/reset.sh", command.replace("/dev/block/by-name", "${unit.root}/dev/block/by-name").replace("/proc/sysrq-trigger", "${unit.root}/proc/sysrq-trigger")))
+            val now = disk.partition("misc")
+            if (request.isNotEmpty()) assertThat(unit.read("/proc/sysrq-trigger")).isEqualTo("b\n")
+            assertThat(now.drop(2048)).isEqualTo(misc.drop(2048))
+            now.copyOf(2048).decodeToString().trimEnd('\u0000') to (user.toFile().readBytes()[0] == 0.toByte())
+        } }
+        assertThat(ends("boot-recovery" + "\u0000".repeat(51) + "recovery\n--wipe_data\n")).isEqualTo("boot-poweron" to true)
+        assertThat(ends("boot-recovery" + "\u0000".repeat(51) + "recovery\n--prompt_and_wipe_data\n")).isEqualTo("boot-poweron" to false)
+        assertThat(ends("")).isEqualTo("" to false)
     }
 
     /** The power goes while the table is put back, at any byte of it: a whole system starts, and in the end it is the one before. */
@@ -226,5 +319,8 @@ class OneHalfTest {
         quiet { disk.partition("super", ByteArray(TwoAreas.SUPER)) }
     }
 
-    private companion object { const val IMAGE = "release/ota/image" }
+    private companion object {
+        const val IMAGE = "release/ota/image"
+        const val BACK = "reboot,shell,lumen-ota-rollback"
+    }
 }

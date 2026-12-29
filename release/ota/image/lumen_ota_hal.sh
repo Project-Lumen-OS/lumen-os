@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The boot HAL of a projector with two system halves, and what stands in for it on one with a single half, for lumen_ota.sh and lumen_ota_escape.sh
 # (/system/etc/lumen/lumen_ota_hal.sh, never started by itself): the settings of the model out of ota_gate.conf, the three routes, and one interface for them.
-# It needs R, CONF, cur, curn and say() of lumen_ota.sh. Nothing here reboots or decides: an answer that is not understood is "unknown" for the caller.
+# It needs R, CONF, cur, curn, say() and restart() of lumen_ota.sh. Nothing here reboots or decides: an answer that is not understood is "unknown" for the caller.
 
 HAL=android.hardware.boot.IBootControl/default
 HAL_TIMEOUT=2          # s per boot HAL / bootctl call
@@ -268,6 +268,10 @@ area_back() {
   area_starts; [ "$AS" = old ]
 }
 
+# Init that hangs in a step of its own does not hear the request for a restart. The table is right by then, so the start may end hard. An init that does restart
+# ends this script long before.
+area_hard() { sleep "$1"; echo b 2>/dev/null > "$R/proc/sysrq-trigger"; }  # seconds
+
 # 'early': init waits for it, and nothing of Android runs yet. Without a note there is nothing to do but to say where the system lies.
 areas_early() {
   area_geometry && area_place || return 0
@@ -280,9 +284,8 @@ areas_early() {
         if area_back; then
           say "$NN starts of the new version did not complete: the one before is back"
           sync
-          setprop sys.powerctl "reboot,lumen-ota-rollback"
-          sleep 20
-          echo b 2>/dev/null > "$R/proc/sysrq-trigger"   # init did not restart
+          restart lumen-ota-rollback
+          area_hard 20
           return 0
         fi
         say "$NN starts of the new version did not complete, and there is no way back"

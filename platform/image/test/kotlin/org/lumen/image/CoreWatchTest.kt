@@ -101,6 +101,14 @@ class CoreWatchTest {
         assertThat(log.last()).contains("restart after the rollback of $CORE 130")
     }
 
+    /** The boot loader of some projectors switches them off after a reason that it does not know. */
+    @Test fun theRestartHasTheWordOfTheBootLoader() {
+        unit.properties["ro.lumen.restart_word"] = "shell"
+        updated(CORE, 130)
+        watch()
+        assertThat(unit.properties["sys.powerctl"]).isEqualTo("reboot,shell,lumen-core-rescue")
+    }
+
     @Test fun aVersionThatWasRefusedBeforeGetsNoSecondRestart() {
         updated(CORE, 130)
         unit.properties["persist.lumen.core.refused"] = "12 130"

@@ -256,6 +256,27 @@ class UpdateGateTest {
         assertThat(started to ota).isEqualTo("_a" to "rolledback")
     }
 
+    /** With a broken services.jar it dies before it counts anything, but zygote ends with it, and init gives the next one another pid. */
+    @OnBothWays fun aSystemServerThatNeverRunsIsTakenBackAtOnce(family: Family) = on(family) {
+        updateToB()
+        boot()
+        properties -= "sys.system_server.start_count"
+        for (n in 0..60) unit.later(5.0 * n) { properties["init.svc_debug_pid.zygote"] = "${300 + n}" }
+        gate("watch")
+        assertTakenBack()
+        assertThat(sleeps.sum()).isAtMost(40)
+        assertThat(state("rolledback")).endsWith(" _b zygote restarted (4 starts)")
+    }
+
+    @OnBothWays fun aZygoteThatStaysIsOneStart(family: Family) = on(family) {
+        updateToB()
+        boot()
+        properties["init.svc_debug_pid.zygote"] = "300"
+        completesAfter(400)
+        gate("watch")
+        assertNoRestart()
+    }
+
     @OnBothWays fun theBootloaderTakesAHalfThatNeverComesToInitBack(family: Family) = on(family) {
         updateToB()
         repeat(2) { boot(); assertNoRestart() }

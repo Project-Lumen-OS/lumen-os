@@ -11,6 +11,8 @@ ro.lumen.ota.gate=1
 ro.lumen.ota.device=play6
 ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-nogms.json
 ro.lumen.ota.spare=cache
+# The reason of a restart has to begin with this word, or the projector switches off (README.md, "A restart")
+ro.lumen.restart_word=shell
 
 # GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
 # implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it

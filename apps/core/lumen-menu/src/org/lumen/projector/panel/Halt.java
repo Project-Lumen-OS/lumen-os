@@ -5,6 +5,8 @@ import android.content.Context;
 import android.os.PowerManager;
 import android.util.Log;
 
+import org.lumen.system.Reboot;
+
 /**
  * The real power off and restart of every Lumen projector: Android's ShutdownThread with the system menu's reason
  * (sys.powerctl "shutdown,userrequested" / "reboot,userrequested"), the call of Android TV Settings' Shutdown
@@ -29,6 +31,6 @@ public final class Halt {
     /** Android's restart; {@code why} names the caller in the log. */
     public static void restart(Context c, String why) {
         Log.i(TAG, "restart: Android reboot, userrequested (" + why + ")");
-        c.getSystemService(PowerManager.class).reboot(PowerManager.SHUTDOWN_USER_REQUESTED);
+        Reboot.now(c, PowerManager.SHUTDOWN_USER_REQUESTED);
     }
 }
