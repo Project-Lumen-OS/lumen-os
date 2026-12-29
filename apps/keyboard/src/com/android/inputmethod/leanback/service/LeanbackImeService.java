@@ -27,6 +27,7 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.text.TextUtils;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -350,7 +351,9 @@ public class LeanbackImeService extends InputMethodService {
         switch (type) {
             case LeanbackKeyboardController.InputListener.ENTRY_TYPE_BACKSPACE:
                 clearSuggestionsDelayed();
-                ic.deleteSurroundingText(1, 0);
+                // Lumen: a marked text goes as a whole. deleteSurroundingText leaves it out and takes what is before it
+                if (TextUtils.isEmpty(ic.getSelectedText(0))) ic.deleteSurroundingText(1, 0);
+                else ic.commitText("", 1);
                 mEnterSpaceBeforeCommitting = false;
                 break;
             case LeanbackKeyboardController.InputListener.ENTRY_TYPE_LEFT:

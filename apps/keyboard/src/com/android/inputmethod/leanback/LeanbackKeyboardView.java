@@ -43,6 +43,7 @@ import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import org.lumen.keyboard.SpaceBar;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -202,8 +203,8 @@ public class LeanbackKeyboardView extends FrameLayout {
     }
 
     /**
-     * Lumen: the language key shows the code of the language (EN, RU), the space bar its own name when more than
-     * one language is on.
+     * Lumen: the language key shows the code of the language (EN, RU), the space bar the sign of a space with the
+     * name of the language in it when more than one is on.
      */
     public void setLanguage(String label, String name, boolean many) {
         mLangLabel = label == null ? "" : label;
@@ -266,8 +267,7 @@ public class LeanbackKeyboardView extends FrameLayout {
         } else if (key.codes[0] == ASCII_SPACE && mLangMany && !mLangName.isEmpty()) {
             paint.setTextSize(mModeChangeTextSize);
             paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD_LABEL));
-            canvas.drawText(mLangName, key.width / 2f,
-                    key.height / 2f + (paint.getTextSize() - paint.descent()) / 2, paint);
+            SpaceBar.draw(canvas, key.width, key.height, mLangName, paint);
         } else if (key.icon != null) {
             if (key.codes[0] == Keyboard.KEYCODE_SHIFT) {
                 switch (mShiftState) {
