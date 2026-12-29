@@ -184,10 +184,10 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
                 if (!has(rc, "^on post-fs-data") || !has(rc, "^on property:sys\\.boot_completed=1 && property:sys\\.lumen\\.ota=pending")) add("gate: /$GATE_RC does not count the starts or does not wait for the end of the start")
             }
             val script = tree.text(GATE)
-            if (script == null) add("gate: no /$GATE") else if (!has(script, "mark-boot-successful|mark_ok") || "reboot,lumen-ota-rollback" !in script) add("gate: /$GATE does not keep a good start or does not go back from a bad one")
+            if (script == null) add("gate: no /$GATE") else if (!has(script, "mark-boot-successful|mark_ok") || "restart lumen-ota-rollback" !in script) add("gate: /$GATE does not keep a good start or does not go back from a bad one")
             for (part in parts.findAll(script.orEmpty()).map { it.groupValues[1] }.distinct()) if (tree.text(part) == null) add("gate: no /$part, which /$GATE reads")
-            // on a projector with one half nobody else counts a start that ends before the data are there, or knows which system was before
-            if (model.engine == OtaEngine.TWO_AREAS && (!has(inits[EARLY_RC], "^on init\\n[ \\t]+exec .* /$GATE early$") || !has(tree.text(GATE_CONF), "^hal=areas$"))) add("gate: /$EARLY_RC does not count at init, or /$GATE_CONF is not for the tables of super (hal=areas)")
+            // on a projector with one half nobody else counts a start that ends before the data are there, ends one that hangs there, or knows which system was before
+            if (model.engine == OtaEngine.TWO_AREAS && (!has(inits[EARLY_RC], "^on init\\n[ \\t]+exec .* /$GATE early\\n[ \\t]+start lumen_ota_watch$") || !has(tree.text(GATE_CONF), "^hal=areas$"))) add("gate: /$EARLY_RC does not count and watch from init on, or /$GATE_CONF is not for the tables of super (hal=areas)")
             // the first start after an installation for good has no other way back
             if (!has(inits[ESCAPE_RC], "^on post-fs-data\\n(?:[ \\t]+.*\\n)*?[ \\t]+start lumen_escape$") || tree.text(ESCAPE) == null) add("gate: nobody watches a start that never completes: no /$ESCAPE_RC that starts /$ESCAPE")
             if (Regex("^last=(?:fastbootd|restart)$", RegexOption.MULTILINE).findAll(tree.text(GATE_CONF).orEmpty()).count() != 1) add("gate: /$GATE_CONF does not say what ends a start that never completes (last=)")

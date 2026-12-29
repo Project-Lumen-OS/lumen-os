@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The way out of a start that never completes, `lumen_ota.sh escape` (/system/etc/lumen/lumen_ota_escape.sh, never started by itself): back to the stock
-# system in the other half, or the last step of the model. It needs lumen_ota_hal.sh, and R, D, CONF, cur, curn, other, othern, say(), put() and
+# system in the other half, or the last step of the model. It needs lumen_ota_hal.sh, and R, D, CONF, cur, curn, other, othern, say(), put(), restart() and
 # avb_flags() of lumen_ota.sh.
 
 RESTARTS_MAX=3         # restarts in a row of last=restart
@@ -163,6 +163,6 @@ last_step() {  # last= of ota_gate.conf, read alone: another line that is broken
   n=$((n + 1))
   if ! put "$D/restarts" "$n $cur"; then say "escape: $D/restarts cannot be written: no restart"; return; fi
   sync
-  say "escape: this start of $cur never completed: restart $n of $RESTARTS_MAX (reboot,lumen-ota-stuck)"
-  setprop sys.powerctl reboot,lumen-ota-stuck
+  say "escape: this start of $cur never completed: restart $n of $RESTARTS_MAX (lumen-ota-stuck)"
+  restart lumen-ota-stuck
 }
