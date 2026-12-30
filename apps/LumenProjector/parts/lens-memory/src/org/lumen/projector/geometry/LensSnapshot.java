@@ -391,6 +391,7 @@ public final class LensSnapshot {
             for (Axis axis : Axis.values()) {
                 int a = axis.ordinal();
                 if (at[a] == want[a]) continue;
+                if (sent[a] && Math.abs(at[a]) >= SHARE_TELLS && Integer.signum(at[a]) == -Integer.signum(aims[a])) return false;     // it went the other way: no aim of ours is right here
                 if (sent[a]) aims[a] = corrected(aims[a], at[a], want[a]);
                 else if (aims[a] == NONE) aims[a] = want[a] * SHARE_HALLS;
                 sent[a] = true;

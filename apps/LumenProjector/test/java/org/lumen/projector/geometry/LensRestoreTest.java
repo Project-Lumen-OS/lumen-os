@@ -366,6 +366,29 @@ public final class LensRestoreTest {
         }
     }
 
+    /** A unit whose sides are the other way round than on those that were read: after one aim the vendor has it, and the lens is not driven on to its end. */
+    @Test
+    void aLensThatGoesTheOtherWayGetsOneAim() throws Exception {
+        vendor.noHalls = true;
+        vendor.pace = 0;
+        int none = LensSnapshot.NONE;
+        vendor.ends = new int[] {-1300, -1300, 1300, 1300};
+        for (int share : new int[] {5, 40, -40}) {
+            vendor.stands(6, 1, 0, 0);
+            sent.clear();
+            assertThat(at(none, none, share, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+            assertWithMessage("" + share).that(aims()).isEqualTo(1);
+        }
+        vendor.ends = new int[] {1300, 1300, -1300, -1300};
+        vendor.stands(6, 1, 0, 0);
+        sent.clear();
+        assertThat(at(none, none, 0, 40).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(aims()).isEqualTo(1);
+        vendor.ends = new int[] {1300, 1300, 1300, 1300};
+        vendor.stands(6, 1, 0, 0);
+        assertWithMessage("so near to the middle a side says nothing").that(at(-60, 0, 3, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+    }
+
     /** What it keeps of a restore are the aims that came there: of the axis that went, and nothing when they were known. */
     @Test
     void onlyNewAimsAreKept() throws Exception {
