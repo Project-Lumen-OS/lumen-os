@@ -44,18 +44,21 @@ internal class WorkflowTest : Ground() {
                 check(job.minutes in 1..350)
                 val checkout = job.steps.singleOrNull { "${it["uses"]}".startsWith("actions/checkout@") }?.get("with") as Map<*, *>?
                 if (checkout == null) {
-                    // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept.
+                    // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept. A stage takes the
+                    // commit that GitHub itself says about the called file, and never the repository of its caller.
                     val own = job.steps.filter { it["name"] in listOf("Only a commit of main", "Get the sources") }.map { it["name"] to (it["env"] as Map<*, *>)["REVISION"] }
-                    same(own, listOf(if (job.name == "plan") "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}" else "Get the sources" to "\${{ needs.plan.outputs.revision }}"))
+                    same(own, listOf(when (job.name) {
+                        "plan" -> "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}"
+                        "stage" -> "Get the sources" to "\${{ job.workflow_sha }}"
+                        else -> "Get the sources" to "\${{ needs.plan.outputs.revision }}"
+                    }))
+                    if (workflow == stage) same((job.steps.single { it["name"] == "Get the sources" }["env"] as Map<*, *>)["REPOSITORY"], "\${{ job.workflow_repository }}")
                     continue
                 }
                 same(checkout["persist-credentials"], "false")
-                // The buttons take their own commit, a called workflow never the repository of its caller.
-                val from = checkout["repository"] to checkout["ref"]
-                same(from, when (job.name) {
-                    "ask", "offers", "report", "next", in behind -> null to null
-                    else -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
-                })
+                // The buttons take their own commit.
+                check(job.name in behind + listOf("ask", "offers", "report", "next")) { "${job.name} is on a computer of the project and asks an action for its sources" }
+                same(checkout["repository"] to checkout["ref"], null to null)
             }
             // One secret, and only in a job behind an environment. The steps that have it start one script and nothing of Gradle, and beside them the job only hangs out what that script gives it.
             for (job in workflow.jobs) {
@@ -108,7 +111,7 @@ internal class WorkflowTest : Ground() {
         // A stage asks who has pressed the button before its one task, and an old commit brings no old rules with it.
         stage.jobs.single().steps.let { steps ->
             val names = steps.map { it["name"] }
-            val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
+            val order = listOf("Only the main form, and only once", "Get the sources", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
             check(-1 !in order && order == order.sorted()) { "$order" }
             same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageAsk"))
             // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.

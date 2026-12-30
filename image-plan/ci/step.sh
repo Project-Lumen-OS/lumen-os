@@ -10,7 +10,7 @@
 #   LUMEN_SHARED_CACHE      the same for all computers. Only a step with LUMEN_SHARED_CACHE_PUSH=yes writes there
 #   LUMEN_WORKERS           how many tasks at a time, 2 without it
 #   LUMEN_OFFLINE=yes       no network and no shared cache
-# A stage of a release gets none of the kept things, see below.
+# A stage of a release gets none of the kept things. It has some of its own, see below.
 set -euo pipefail
 umask 077
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
@@ -28,6 +28,9 @@ if [[ -n ${LUMEN_STAGE:-} || ${call[0]} == :image-plan:imageStage* ]]; then
   if [[ -n ${GITHUB_ACTIONS:-} ]]; then unset LUMEN_GRADLE_HOME; fi
   # The steps of one stage share it: only the programs of its one commit write there, and the runner takes it away with the job.
   GRADLE_USER_HOME=$RUNNER_TEMP/stage-gradle-${GITHUB_RUN_ID:-0}
+  # Only the first stage of a commit does all of that. What it has downloaded, compared and compiled lies in a folder that this account alone can open and whose name is that commit, see seed.sh, and the
+  # next stages of the same commit begin with it: with the same three parts of a home that every other job gets, and the results of the tasks. Without such a folder each stage is a first one.
+  if own=$(./image-plan/ci/seed.sh own); then export LUMEN_SEED=$own LUMEN_SHARED_CACHE=$own/results LUMEN_SHARED_CACHE_PUSH=yes; fi
 fi
 mkdir -p -- "$HOME" "$GRADLE_USER_HOME"
 ./image-plan/ci/seed.sh give
@@ -38,4 +41,7 @@ if [[ ${LUMEN_OFFLINE:-} == yes ]]; then options+=(--offline); fi
 options+=(--init-script image-plan/ci/shared.init.gradle.kts)
 gradle="${LUMEN_GRADLE_HOME:+$LUMEN_GRADLE_HOME/bin/gradle}"
 start=("${gradle:-./gradlew}" "${options[@]}" "${call[@]}")
-exec "${start[@]}"
+if [[ -z ${own:-} || ${call[0]} != :image-plan:imageStage ]]; then exec "${start[@]}"; fi
+# Behind the gate all programs of a stage are there, everything before has ended well, and nothing of a release has begun. So this is what the next stages begin with.
+"${start[@]}"
+./image-plan/ci/seed.sh keep || echo "nothing was kept, so the next stage downloads and compiles for itself"

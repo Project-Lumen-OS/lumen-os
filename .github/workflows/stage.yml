@@ -44,15 +44,29 @@ jobs:
           test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "::error::this run is not started again: Re-run failed jobs of the run of release makes a new one"; exit 1; }
           [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ && $LUMEN_APPROVAL =~ ^[0-9]{1,19}$ ]]
           echo "run=${IMAGES%%.*}" >> "$GITHUB_OUTPUT"
-      # The programs of this commit judge the images, and not those of the older commit that they were made from.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-          fetch-depth: 0
-          submodules: false
-          lfs: false
+      # The programs of this commit judge the images, and not those of the older commit that they were made from. The history that an earlier stage has kept (seed.sh) does not come over the internet again.
+      # It is one file, and not the folder .git of that stage: a checkout believes the name under which an object lies in such a folder. Here git works the digest of every object out anew while it unpacks the
+      # file, and asks whether one is missing. So the commit proves each source, whatever is in the file, and a damaged one gives nothing. GitHub is asked for `main` of today every time.
+      - name: Get the sources
+        shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          REVISION: ${{ job.workflow_sha }}
+        run: |
+          [[ $REVISION =~ ^[0-9a-f]{40}$ && -z $(ls -A) ]] || { echo "::error::a stage needs one full commit and an empty folder"; exit 1; }
+          git -c init.defaultBranch=main init --quiet .
+          # The same question as in seed.sh, which is not here yet: only this account can open the folder.
+          all=$(dirname -- "${LUMEN_RELEASES:-/nowhere/releases}") kept=
+          if [[ -O $all && $(stat --format=%a -- "$all") == 700 && $(realpath -- "$all") == "$all" && ! -L $all/programs ]]; then kept=$(ls -t "$all"/programs/*/sources-*.bundle 2> /dev/null | head -n 1 || true); fi
+          [[ -z $kept ]] || git fetch --quiet "$kept" refs/remotes/origin/main:refs/kept/main || echo "the kept history is of no use, all of it comes from GitHub"
+          git remote add origin "https://github.com/$REPOSITORY"
+          for try in 1 2 3; do
+            if git fetch --quiet --tags origin +refs/heads/main:refs/remotes/origin/main; then break; fi
+            [[ $try -lt 3 ]] || { echo "::error::GitHub does not give the sources"; exit 1; }
+            sleep "${LUMEN_POLL:-10}"
+          done
+          git merge-base --is-ancestor "$REVISION" refs/remotes/origin/main || { echo "::error::$REVISION is not on main"; exit 1; }
+          git checkout --quiet --detach "$REVISION"
       - name: Ask GitHub which run made the images
         id: made
         shell: bash
