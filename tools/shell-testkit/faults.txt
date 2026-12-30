@@ -2598,19 +2598,19 @@ file: a shutdown touches every projector
 
 == release/ota/image/lumen_gapps_rights.sh
 
-folder: a good start counts on
+file: a good start counts on
 -  rm -f "$STATE/count"
 -
 
-folder: taken away while it is wanted
+file: taken away while it is wanted
 -    *) if [ -e "$STATE/unwanted" ]; then
 +    *) if true; then
 
-folder: every app that is updated goes
+file: every app that is updated goes
 -  for (o in ours) if (length(path) >= length(o) && substr(path, length(path) - length(o) + 1) == o) { print name; next }
 +  print name
 
-folder: told as gone while it is there
+file: told as gone while it is there
 -      if pk uninstall "$p" > /dev/null; then
 +      pk uninstall "$p" > /dev/null; if true; then
 
