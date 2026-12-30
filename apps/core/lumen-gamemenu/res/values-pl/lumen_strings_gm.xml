@@ -72,6 +72,7 @@
     <string name="lumen_gm_so_value">Dostosuj</string>
     <string name="lumen_gm_so_move">▲▼ Dostosuj położenie</string>
     <string name="lumen_gm_so_reset">Przytrzymaj OK, aby zresetować</string>
+    <string name="lumen_gm_so">Przesunięcie obrazu</string>
     <string name="lumen_gm_rule_so_ratio">Przesunięcie obrazu działa tylko w proporcjach 21:9 lub 32:9</string>
     <string name="lumen_gm_need_source">Podłącz źródło sygnału i spróbuj ponownie</string>
     <string name="lumen_gm_need_game_mode">Włącz tryb gry i spróbuj ponownie</string>

@@ -170,12 +170,18 @@ final class MenuStyle {
         android.graphics.drawable.Drawable d = res == 0 ? null : ctx.getDrawable(res);
         if (d == null) return;
         d = d.mutate();
-        d.setTint(tint);
         d.setLayoutDirection(mirrored ? android.view.View.LAYOUT_DIRECTION_RTL : android.view.View.LAYOUT_DIRECTION_LTR);
+        icon(c, d, cx, cy, size, tint);
+    }
+
+    /** {@code d}, which nobody else draws, in one colour with its middle at {@code cx}, {@code cy}. */
+    static void icon(Canvas c, android.graphics.drawable.Drawable d, float cx, float cy, float size, int tint) {
+        d.setTint(tint);
         int s = Math.round(size), left = Math.round(cx - s / 2f), top = Math.round(cy - s / 2f);
         d.setBounds(left, top, left + s, top + s);
         d.draw(c);
     }
+
 
     private static final Paint MASK = new Paint(Paint.ANTI_ALIAS_FLAG);
     static {

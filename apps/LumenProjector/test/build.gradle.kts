@@ -63,7 +63,7 @@ lumen.file(*listOf("aidl-gmpf/src/org/lumen/projector/panel/AidlStock", "aidl-gm
     "play6-hidl/src/org/lumen/projector/power/LampLevel", "play6-hidl/src/org/lumen/projector/power/LevelLoan").map { "vendors/xgimi/hal/$it.java" }.toTypedArray(),
     "apps/LumenProjector/parts/activity-host/src/org/lumen/projector/ui/LayerSet.java")
 // the plain classes of a part that this model has not
-lumen.file(*listOf("LensMemory", "LensMemoryHal", "LensRecall", "LensSnapshot").map { "apps/LumenProjector/parts/lens-memory/src/org/lumen/projector/geometry/$it.java" }.toTypedArray())
+lumen.file(*listOf("LensMemory", "LensMemoryHal", "LensRecall", "LensSnapshot", "ShareAxis").map { "apps/LumenProjector/parts/lens-memory/src/org/lumen/projector/geometry/$it.java" }.toTypedArray())
 
 val manifests = lumen.manifests()
 

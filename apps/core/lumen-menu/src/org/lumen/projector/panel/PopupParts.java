@@ -37,6 +37,13 @@ final class PopupParts {
             setFocusable(false);
         }
 
+        /** An icon that is no resource of this app, in place of that of {@link #set}; null changes nothing. */
+        void own(Drawable d) {
+            if (d == null) return;
+            icon = d;
+            invalidate();
+        }
+
         void set(int iconRes, CharSequence titleText, CharSequence valueText, CharSequence crumbText) {
             icon = iconRes == 0 ? null : getContext().getDrawable(iconRes);
             if (icon != null) icon = icon.mutate();
