@@ -72,6 +72,7 @@
     <string name="lumen_gm_so_value">조정</string>
     <string name="lumen_gm_so_move">▲▼ 위치 조정</string>
     <string name="lumen_gm_so_reset">OK를 길게 눌러 초기화</string>
+    <string name="lumen_gm_so">화면 이동</string>
     <string name="lumen_gm_rule_so_ratio">화면 이동은 21:9 또는 32:9 화면비에서만 됩니다</string>
     <string name="lumen_gm_need_source">신호 소스를 연결한 후 다시 시도하세요</string>
     <string name="lumen_gm_need_game_mode">게임 모드를 켠 후 다시 시도하세요</string>

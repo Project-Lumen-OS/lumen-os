@@ -72,6 +72,7 @@
     <string name="lumen_gm_so_value">Реттеу</string>
     <string name="lumen_gm_so_move">▲▼ Орнын реттеу</string>
     <string name="lumen_gm_so_reset">Қалпына келтіру үшін OK басып тұрыңыз</string>
+    <string name="lumen_gm_so">Экранды жылжыту</string>
     <string name="lumen_gm_rule_so_ratio">Экранды жылжыту тек 21:9 не 32:9 пішімінде жұмыс істейді</string>
     <string name="lumen_gm_need_source">Сигнал көзін қосып, қайталап көріңіз</string>
     <string name="lumen_gm_need_game_mode">Ойын режимін қосып, қайталап көріңіз</string>
