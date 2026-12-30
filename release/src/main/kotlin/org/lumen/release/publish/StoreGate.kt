@@ -67,10 +67,10 @@ class StoreGate(private val root: Path, private val store: String = "https://api
         return if (bytes == null || signature == null || !certificate.signed(sha256(bytes), signature)) null else readJson(bytes) as? JsonObject
     }
 
-    /** The bytes at [address], null for a 404. Any other answer says nothing about the catalog. The server counts the questions of a client, so there is a pause before each. */
-    private fun fetch(address: String): ByteArray? {
+    /** The bytes at [address], null for a 404. Any other answer says nothing about the catalog. The server counts the questions of a client, so there is a pause before each, also when several models ask. */
+    private fun fetch(address: String): ByteArray? = synchronized(Companion) {
         web.rest(1)
-        return web.again(4, { it }, { Refused("$address cannot be read, so nothing is known about the Store: $it") }) { web.get("$address?t=${System.nanoTime()}") }
+        web.again(4, { it }, { Refused("$address cannot be read, so nothing is known about the Store: $it") }) { web.get("$address?t=${System.nanoTime()}") }
     }
 
     private enum class Catalog(val format: Int, val preinstalled: Boolean) {

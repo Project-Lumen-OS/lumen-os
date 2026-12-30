@@ -210,7 +210,7 @@ The report of the images ends with their word, `<run>.<40 signs of a digest>`: t
 | a stage in the middle of a publication | it is tried three times. Its programs go on behind the last step that they have finished. Each release comes before its channel, so no installed system is offered a file that is not there |
 | the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it |
 
-These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)).
+These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)). Inside of a stage up to three models are on their way at the same time, and a group of [wave.tsv](../tools/release/wave.tsv) still goes out behind the one before it ([what goes side by side](../tools/release/README.md#several-models-at-a-time)).
 
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 

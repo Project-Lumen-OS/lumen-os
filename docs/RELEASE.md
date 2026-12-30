@@ -17,7 +17,7 @@ The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)
 
 ## From the signed images to the publication
 
-One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, and goes on from there when it is started again. Every step is described in [tools/release/README.md](../tools/release/README.md).
+One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, with up to three of them on their way at the same time, and goes on from there when it is started again. Every step is described in [tools/release/README.md](../tools/release/README.md).
 
 ```sh
 ./gradlew doctor -Prelease=true                                  # what this computer lacks for a release

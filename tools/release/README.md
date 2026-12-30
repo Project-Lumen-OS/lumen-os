@@ -41,6 +41,18 @@ GH_TOKEN=... ./gradlew releasePublish -Pwork=DIR
 GH_TOKEN=... ./gradlew liveCatalogue -Pwork=DIR2 -Phandover=DIR -Preally=true      # after each group, because people with Lumen OS Live see a beta only through it
 ```
 
+### Several models at a time
+
+Up to three models are on their way at the same time (`LANES` in [Queue.kt](../../release/src/main/kotlin/org/lumen/release/publish/Queue.kt)). Each has a folder and logs of its own, and the lines of the queue name their model. One that stops or waits holds none of the others, and stands in the report as before. Not everything goes side by side:
+
+* **The order of the groups.** `release`, `channel` and `stable` of a group begin when all models of the groups before it have come as far as they get. Inside of a group the models that are uploaded at the same time have no order.
+* **The channels.** `channel` and `stable` are done for one model after the other. The release of a model always comes before its channel, and the lists of Lumen OS Live come last, as a stage or a call of their own.
+* **`unsigned`** is done for one model after the other too. `delta_generator` takes every core by itself: one payload takes 30 s, two at once 57 s.
+* **The disk.** `-PfreeGib` is what all of them together leave free. A model that finds no room only because of the others waits for them.
+* **Lumen Store** gets one question at a time, with the same pause before each.
+
+Every upload is one request behind the other for its model, so GitHub sees three at a time at most. It lets one account write 80 times in a minute and 500 times in an hour, and a model needs about eight.
+
 Five rules stop a publication, in the dry run and again before every upload:
 
 * **The source.** The commit of the image is on `main` of this repository, because the tag is put on it.
