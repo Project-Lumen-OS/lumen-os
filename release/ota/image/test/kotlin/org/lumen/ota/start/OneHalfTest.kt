@@ -338,9 +338,9 @@ class OneHalfTest {
         val back = disk.partition("super")
         val (first, second) = Lp.slotOffsets(Lp.geometry(sup), 0).map { it.toInt() }
         fun half(of: ByteArray, copy: Int, bytes: Int) = of.also { back.copyInto(it, copy, copy, copy + bytes) }
-        val cuts = listOf(0, 100, 700, 65536).map { half(sup.clone(), second, it) } + listOf(100, 700, 65536).map { half(half(sup.clone(), second, 65536), first, it) }
+        val cuts = listOf(0, 100, 700, 65536).map { it to 0 } + listOf(100, 700, 65536).map { 65536 to it }
         for ((n, cut) in cuts.withIndex()) {
-            disk.partition("super", cut)
+            disk.partition("super", half(half(sup.clone(), second, cut.first), first, cut.second))
             disk.partition("misc", misc)
             if (n == 0) data = ByteArray(8192) { 7 }
             var starts = 0

@@ -134,21 +134,26 @@ final class GoogleFolder {
         open(path);
     }
 
-    /** a file whose folders are there, each open to everybody: through the overlay the apps see these rights as those of the system */
+    /** a file whose folders are there, for everybody to read: through the overlay the apps see these rights as those of the system */
     private File fresh(String path) throws IOException {
         File f = d.file(path), folder = f.getParentFile();
         if (!folder.isDirectory()) {
             if (!folder.mkdirs()) throw new IOException("cannot create " + folder);
             File top = d.file("/data");
-            for (File up = folder; up != null && !up.equals(top); up = up.getParentFile()) {
-                up.setReadable(true, false);
-                up.setExecutable(true, false);
-            }
+            for (File up = folder; up != null && !up.equals(top); up = up.getParentFile()) open(up, true);
         }
         return f;
     }
 
-    private void open(String path) { d.file(path).setReadable(true, false); }
+    private void open(String path) { open(d.file(path), false); }
+
+    /** 0755 for a folder and 0644 for a file, whatever the umask of the service is */
+    private static void open(File f, boolean folder) {
+        f.setWritable(false, false);
+        f.setWritable(true, true);
+        f.setReadable(true, false);
+        f.setExecutable(folder, false);
+    }
 
     private void delete(String path) throws IOException {
         Path at = d.file(path).toPath();

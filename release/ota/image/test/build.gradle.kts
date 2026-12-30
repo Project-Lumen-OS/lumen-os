@@ -9,3 +9,6 @@ dependencies {
 }
 
 scripts.reads("release/ota/image", "devices", "vendors", "image-plan/layer/plans")
+
+// up to eight cases at once, and each projector with one half has 41 MB of partitions that a case copies
+tasks.test { maxHeapSize = "1g" }
