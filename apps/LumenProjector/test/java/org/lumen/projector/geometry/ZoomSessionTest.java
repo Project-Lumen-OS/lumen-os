@@ -4,6 +4,8 @@ package org.lumen.projector.geometry;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -392,6 +394,13 @@ public final class ZoomSessionTest {
         opened(true, Kind.LENS);
         session.reset();
         assertThat(sent()).containsExactly("release null", "reset", "pause 500", "sizes", "look").inOrder();
+    }
+
+    /** A vendor without a call for the place alone: its screen gets the reset that there is, and waits as long for it. */
+    @Test public void withoutACallOfItsOwnThePlaceIsResetWithTheRest() throws Exception {
+        ZoomIo plain = (ZoomIo) Proxy.newProxyInstance(ZoomIo.class.getClassLoader(), new Class<?>[] {ZoomIo.class},
+                (p, m, args) -> m.getName().equals("reset") ? (Object) 700L : InvocationHandler.invokeDefault(p, m, args));
+        assertThat(plain.home()).isEqualTo(700L);
     }
 
     @Test public void keysDuringTheResetAreDropped() {
