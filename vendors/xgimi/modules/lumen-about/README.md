@@ -91,8 +91,8 @@ H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live
 ## Back to the XGIMI system
 
 `XgimiSystemActivity`: model code, XGIMI firmware, the exact file name the stick needs and, when the catalog knows
-it, the official XGIMI file for this model and firmware (version and size in bytes) with its QR code; else the QR
-code of the install guide's Back to stock section (Russian for ru, uk, be, kk). It only shows facts, nothing on the
+it, the official XGIMI file for this model and firmware (version and size in bytes). The QR code is always the restore page of
+lumen-os.net at this model (Russian for ru, uk, be, kk), which has the file and every step, the empty `factory.txt` too. It only shows facts, nothing on the
 projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS itself never switches back.
 
 - File name: `UpdateBinName` of `/mnt/vendor/xgimiconfig/<model>/system.ini` (what the stock boot loader looks for),

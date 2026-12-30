@@ -4,7 +4,8 @@ package org.lumen.about;
 /**
  * What Back to the XGIMI system shows for this unit: the stick file name (the unit's own config first, else the
  * catalog's), the official file when the catalog knows it for this model and firmware, and the address the QR code
- * opens: that file, else the guide's Back to stock section. A catalog file whose name is not the name this unit's
+ * opens: the guide at this model. It has the same file and all that a stick needs beside it. The boot loader of
+ * the Play 6 can refuse a file that is older than the projector, as long as no empty factory.txt lies with it. A catalog file whose name is not the name this unit's
  * boot loader looks for is never offered.
  */
 public final class WayBack {
@@ -25,6 +26,6 @@ public final class WayBack {
         String file = f.usbFile.isEmpty() && catalog != null ? catalog.usbFile(f.model) : f.usbFile;
         OfficialFile o = catalog == null ? null : catalog.file(f.model, f.firmware);
         if (o != null && !o.name.equals(file)) o = null;
-        return new WayBack(f.model, f.firmwareShown(), file, o, o != null ? o.url : Guide.backToStock(language, f.model));
+        return new WayBack(f.model, f.firmwareShown(), file, o, Guide.backToStock(language, f.model));
     }
 }
