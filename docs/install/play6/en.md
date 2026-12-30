@@ -11,15 +11,15 @@ from the projector itself, with the Lumen OS Live app. You need no computer and 
 |---|---|---|---|
 | Play 6 | G0058 | V1.7.116 or V1.8.127 | V1.7.116 |
 | Play 6e | G0066 | V1.7.116 | not yet |
-| Play 6 Speed | G0080 | V1.1.10 | V1.1.10, with a Lumen OS newer than 1.0.11-beta1 |
+| Play 6 Speed | G0080 | V1.1.10 | not yet |
 
 What has been tried so far:
 
 - **Play 6 with V1.7.116:** Lumen OS Live, the permanent install and updates, all on one projector.
-- **Play 6 Speed with V1.1.10:** Lumen OS Live runs on the projector of a tester. The permanent install is open there, but nobody has done it yet, and nobody has tried the recovery stick
-  on this model. Everything that we compared says that both work. Still, have the [stick](#stock) ready and checked before you press **Install**.
+- **Play 6 Speed with V1.1.10:** Lumen OS Live runs on the projector of a tester. The permanent install opens as soon as somebody has brought the XGIMI system back with the [recovery stick](#stock) on this model.
+  Everything that we compared says that the stick works, but nobody has tried it there yet. If you have a Play 6 Speed and want to be the first, please write to us.
 - **Play 6e, and Play 6 with V1.8.127:** nobody has started Lumen OS there yet, so you can only try it in Lumen OS Live. If you do, please write how it went: the remote, Wi-Fi, the sound, and whether the
-  projector stays on for ten minutes. After one good try the permanent install can be opened for everybody.
+  projector stays on for ten minutes. After one good try, and one with the recovery stick, the permanent install can be opened for everybody.
 
 <a name="play6-need"></a><a name="play6-choose"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-one-pass"></a><a name="play6-gsf"></a><a name="play6-changes"></a>
 
@@ -51,21 +51,22 @@ If the check says that the XGIMI system has an update or a reset waiting, restar
 memory. This was tested on a computer and not on a projector yet. It cannot help if Lumen OS breaks in the very first moment. Then use the stick.
 
 **What you must never do.** Do not open the recovery menu of XGIMI and do not wipe data or cache there while Lumen OS is installed: Lumen OS lies in that place, and afterwards only the stick helps. To erase everything, use the
-factory reset in the settings of Lumen OS.
+factory reset in the settings of Lumen OS. This reset was tested on a computer and not on a projector yet, so have the stick ready for it too.
 
 ### Google services
 
 Lumen OS comes without Google. A Lumen OS newer than 1.0.11-beta1 can add the Play Store and your Google account after the install, if you want them:
 
 1. Open Settings > Device Preferences > About > **Google services** and press **Add**.
-2. Lumen OS downloads about 220 MB from the official page of the MindTheGapps project, checks every file and unpacks it. You can go on using the projector.
+2. Lumen OS downloads about 220 MB from the official page of the MindTheGapps project. Leave the page open until then. If you go back, the download stops, and the next time it goes on from there. Then Lumen OS checks
+   every file and unpacks it.
 3. Press **Restart**. After the restart open the Play Store and sign in.
 
 To remove them, open the same page, press **Remove** and restart. The Google apps go with their data. Everything else stays.
 
 - This is new and nobody has tried it on a projector yet. We do not know yet whether Google accepts the sign-in there, and how much slower the projector gets. It has little memory.
 - An update of Lumen OS keeps the Google services. A factory reset removes them, and you can add them again.
-- If the projector does not start properly with them, it should turn them off by itself, and the page says so.
+- If the projector does not start properly with them, it should turn them off by itself. The page then says why, and you can add them again or remove them there.
 - In Lumen OS Live they cannot be added.
 
 <a name="updates"></a>
