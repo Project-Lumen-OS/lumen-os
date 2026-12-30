@@ -112,6 +112,16 @@ final class AboutTest {
         eq(facts("G0082", "v6.15.62", null).usbFile, "", "read: an unreadable config gives no stick name");
     }
 
+    /** The row is there only where the user can choose: on an installed system that keeps them in a folder. */
+    @Test void theGoogleServices() {
+        for (String word : new String[] {"mounted:6", "none", "off", "bad:missing", ""}) {
+            AboutRow r = AboutRows.google(props("ro.lumen.gapps.place", "data", "ro.gsid.image_running", "0", "sys.lumen.gapps", word), AboutTest::text);
+            eq(rowsText(List.of(r)), "lumen_google_services|Google services|" + (word.equals("mounted:6") ? "On" : "Off") + "|true\n", "Google services: " + word);
+        }
+        eq(AboutRows.google(props("sys.lumen.gapps", "mounted:6"), AboutTest::text), null, "Google services: a partition of the installation");
+        eq(AboutRows.google(props("ro.lumen.gapps.place", "data", "ro.gsid.image_running", "1"), AboutTest::text), null, "Google services: a trial");
+    }
+
     private static String text(RowText t) {
         switch (t) {
             case MODEL_CODE: return "Model code";
@@ -134,6 +144,9 @@ final class AboutTest {
             case PROJECTOR_HOURS: return "Projector hours";
             case LIGHT_HOURS: return "Light source hours";
             case HOURS: return "%1$sh";
+            case GOOGLE: return "Google services";
+            case GOOGLE_ON: return "On";
+            case GOOGLE_OFF: return "Off";
             default: throw new IllegalArgumentException();
         }
     }

@@ -589,8 +589,106 @@ class GappsAddonTest {
         assertThat(unit.has(OWN)).isFalse()
     }
 
+    // ---- in a folder on the data partition, on a projector with one half: the installed system adds and removes them itself
+
+    private fun half(half: String, state: String = "", build: String = BUILD) = arrayOf("ro.lumen.gapps.place" to "data", "sys.lumen.half" to half, "sys.lumen.half.state" to state, "ro.lumen.build_id" to build)
+    private val count get() = unit.read("$STATE/count").trimEnd()
+
+    /** What the installer app unpacks (GoogleFolder), and a start of such a projector. */
+    private fun inAFolder() {
+        partition = unit.file("/data/lumen").createDirectories().resolve("gapps").also { partition.moveTo(it) }
+        partition.resolve("lost+found").deleteExisting()
+        properties("", *half("_b"))
+    }
+
+    @Test fun aFolderOnTheDataIsReadTheSameWay() {
+        inAFolder()
+        assertThat(boot()).isEqualTo("ok")
+        assertThat(listOf("zip", "fs").map { this["sys.lumen.gapps_addon.$it"] }).containsExactly(zip, "folder").inOrder()
+        assertThat(this["ro.com.google.gmsversion"]).isEqualTo("14_test")
+        val lower = listOf("$ETC/gapps/sysconfig") + listOf("product", "system_ext/priv-app", "system_ext/etc/permissions", "system/app", "system/etc/permissions").map { "/data/lumen/gapps/$it" }
+        assertThat(mounts.map { it.at.short() to it.options.replace("${unit.root}", "") }).containsExactlyElementsIn(TARGETS.zip(lower) { at, from -> at to "ro,lowerdir=$from:$at" }).inOrder()
+        assertThat(unit.calls("blockdev")).isEmpty()
+        assertThat(unit.lines("$STATE/log.txt").single()).contains(" _b $BUILD start 1 update 0: ok: ${files.size} files (folder)")
+        assertThat(unit.has("/metadata/lumen_gapps_addon") || unit.has("/mnt/lumen_gapps_addon")).isFalse()
+        assertThat(start("check").said).isEqualTo("ok: ${files.size} files of $zipName (folder)\n")
+    }
+
+    @ParameterizedTest @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) fun aFolderThatIsNotExactlyTheZip(which: Int) {
+        val (said, change) = wrong.entries.elementAt(which)
+        inAFolder()
+        partition.resolve("lost+found").createDirectories()
+        change()
+        assertBad(said.substringBefore(':'), said)
+        assertWithMessage("what comes of a start without them is not their fault").that(unit.has("$STATE/count")).isFalse()
+    }
+
+    @Test fun nobodyHasAFolderByItself() {
+        partition.toFile().deleteRecursively()
+        properties("", *half("_b"))
+        assertThat(boot()).isEqualTo("none")
+        assertThat(unit.has("/data")).isFalse()
+        // an image without the word never looks there
+        unit.folder("/data/lumen/gapps")
+        properties("")
+        assertThat(boot()).isEqualTo("none")
+        assertThat(mounts).isEmpty()
+    }
+
+    @Test fun aFolderThatTheUserHasSwitchedOff() {
+        inAFolder()
+        unit.write("$STATE/unwanted", "by the user\n")
+        assertThat(boot()).isEqualTo("none")
+        assertThat(mounts).isEmpty()
+        assertThat(unit.has("$STATE/count")).isFalse()
+        assertThat(manifest.exists()).isTrue()
+    }
+
+    /** Nobody else counts there. A start that is complete ends the count (GappsRightsTest). */
+    @Test fun theThirdStartWithAFolderInARowIsOneWithoutIt() {
+        inAFolder()
+        for (n in 1..2) {
+            assertThat(again("", *half("_b"))).isEqualTo("ok")
+            assertThat(count).isEqualTo("$n _b")
+        }
+        assertThat(again("", *half("_b"))).isEqualTo("off")
+        assertThat(unit.read("$STATE/off").trimEnd()).isEqualTo("3 _b $BUILD")
+        assertThat(unit.has("$STATE/count")).isFalse()
+        assertThat(again("", *half("_b"))).isEqualTo("off")
+        assertWithMessage("a new version tries again").that(again("", *half("_a", build = "the next one"))).isEqualTo("ok")
+        assertThat(count).isEqualTo("1 _a")
+        assertWithMessage("the version before has a count of its own").that(again("", *half("_b", build = "another one"))).isEqualTo("ok")
+        assertThat(count).isEqualTo("1 _b")
+    }
+
+    @Test fun anUpdateOnTrialKeepsItsFolderUntilTheGateHasJudged() {
+        inAFolder()
+        for (n in 1..4) assertThat(again("", *half("_b", "try"))).isEqualTo("ok")
+        assertThat(unit.has("$STATE/off")).isFalse()
+        unit.write("/data/misc/lumen_ota/no_rollback", "_b there is no way back\n")
+        assertThat(again("", *half("_b", "try"))).isEqualTo("off")
+    }
+
+    @Test fun aSlowFolderIsTriedAgain() {
+        inAFolder()
+        slow("find", 400)
+        assertThat(boot()).isEqualTo("bad:slow")
+        assertThat(mounts).isEmpty()
+        assertThat(unit.has("$STATE/count")).isFalse()
+        unit.before = { _, _ -> }
+        assertThat(again("", *half("_b"))).isEqualTo("ok")
+    }
+
+    @Test fun aCountThatCannotBeWritten() {
+        inAFolder()
+        unit.write(STATE, "a file in the way\n")
+        assertThat(boot()).isEqualTo("bad:count")
+        assertThat(mounts).isEmpty()
+    }
+
     private companion object {
         const val IMAGE = "release/ota/image"
+        const val STATE = "/data/lumen/gapps_state"
         const val ETC = "/system/etc/lumen"
         const val NAME = "lumen_gapps_addon_b"
         const val MOUNTED = "/mnt/lumen_gapps_addon"

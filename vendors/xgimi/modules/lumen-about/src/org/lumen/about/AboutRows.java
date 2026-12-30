@@ -18,7 +18,7 @@ public final class AboutRows {
             KEY_ANDROID = "lumen_android", KEY_KERNEL = "lumen_kernel", KEY_BOOT_LOADER = "lumen_boot_loader",
             KEY_GMUI = "lumen_gmui", KEY_PLATFORM = "lumen_platform", KEY_DLP = "lumen_dlp_controller",
             KEY_FPGA = "lumen_fpga", KEY_REMOTE = "lumen_remote", KEY_WIFI = "lumen_wifi", KEY_BACK = "lumen_back_to_xgimi",
-            KEY_PROJECTOR_HOURS = "lumen_projector_hours", KEY_LIGHT_HOURS = "lumen_light_hours";
+            KEY_PROJECTOR_HOURS = "lumen_projector_hours", KEY_LIGHT_HOURS = "lumen_light_hours", KEY_GOOGLE = "lumen_google_services";
 
     private AboutRows() {}
 
@@ -45,6 +45,16 @@ public final class AboutRows {
                 : String.format(texts.apply(RowText.BACK_SUMMARY_FILE), f.usbFile);
         rows.add(new AboutRow(KEY_BACK, texts.apply(RowText.BACK), back, true));
         return rows;
+    }
+
+    /**
+     * The row that opens the page of the Google services, null where there is nothing to choose: only an installed system that keeps them in a folder
+     * (ro.lumen.gapps.place=data, release/ota/image/lumen_gapps_addon.sh) can add and remove them. props gives a property, "" when unset.
+     */
+    public static AboutRow google(Function<String, String> props, Function<RowText, String> texts) {
+        if (!"data".equals(props.apply("ro.lumen.gapps.place")) || "1".equals(props.apply("ro.gsid.image_running"))) return null;
+        boolean on = props.apply("sys.lumen.gapps").startsWith("mounted:");
+        return new AboutRow(KEY_GOOGLE, texts.apply(RowText.GOOGLE), texts.apply(on ? RowText.GOOGLE_ON : RowText.GOOGLE_OFF), true);
     }
 
     /**

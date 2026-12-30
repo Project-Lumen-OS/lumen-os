@@ -32,7 +32,8 @@ tasks.test {
     lumen.fileProperty(this, "installer.recorded", lumen.moduleDir.resolve("test/recorded"))
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.path)
     lumen.readsTree(this, "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
-        "release/ota/image/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt")
+        "release/ota/image/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt",
+        "release/ota/image/gapps_allow_arm32_lean.txt")
     for (stock in listOf("LF_SUPER_HEADS", "LF_SLOT_PARTS", "LF_KERNELS", "LF_STOCK_VNDK_APEX"))
         inputs.property(stock, providers.environmentVariable(stock).orElse(""))
 }

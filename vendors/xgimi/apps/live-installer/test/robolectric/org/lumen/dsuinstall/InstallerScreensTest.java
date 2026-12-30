@@ -106,6 +106,16 @@ public final class InstallerScreensTest {
             a.googleOn = false;
             a.showIntro();
         });
+        all.put("welcome, Google later", a -> {
+            a.offer = later();
+            a.googleOn = false;
+            a.showIntro();
+        });
+        all.put("ready, Google later", a -> {
+            a.offer = later();
+            a.report = READY;
+            a.showChecked(true);
+        });
         all.put("download failed", a -> a.downloadFailed(Fetch.NET + ": x"));
         all.put("no space for the download", a -> a.downloadFailed(Fetch.SPACE + CheckText.needs(800L << 20, 90L << 20)));
         all.put("does not fit with the Google services", a -> {
@@ -136,6 +146,129 @@ public final class InstallerScreensTest {
     }
 
     private static PillButton details(Installer a) { return page(a).findViewWithTag("details"); }
+
+    private static Google.Offer later() {
+        Google.Zip z = new Google.Zip();
+        z.name = "later.zip";
+        z.size = 1;
+        z.sha256 = "ab";
+        return new Google.Offer(GoogleKind.LATER, false, z, "");
+    }
+
+    /** the page of an installed system that runs with this word of its reader, and what the next start will have */
+    private static GoogleActivity google(String now, String next) {
+        ShadowSystemProperties.override("ro.gsid.image_running", "0");
+        SystemProperties.set(GoogleMain.NOW, now);
+        SystemProperties.set(GoogleMain.NEXT, next);
+        SystemProperties.set(GoogleMain.STATE, "");
+        GoogleActivity a = open(GoogleActivity.class);
+        a.offer = later();
+        a.show();
+        idle();
+        return a;
+    }
+
+    private static void press(Activity a, String text) {
+        for (TextView v : Legible.texts(page(a))) {
+            if (text.contentEquals(v.getText())) {
+                v.performClick();
+                idle();
+                return;
+            }
+        }
+        throw new AssertionError("no button " + text);
+    }
+
+    private static void pass(int seconds) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds)); }
+
+    @Test
+    public void thePageOfTheGoogleServicesInEveryLanguage() throws Exception {
+        List<String> faults = new ArrayList<>();
+        for (String language : InstallerTextsTest.languages()) {
+            speak(language);
+            for (String[] c : new String[][] {{"none", ""}, {"mounted:6", ""}, {"bad:missing", ""}, {"off", ""}, {"none", "on"}, {"mounted:6", "off"}}) look(faults, language + " " + c[0] + " " + c[1], page(google(c[0], c[1])));
+            GoogleActivity a = google("none", "");
+            for (String why : new String[] {GoogleMain.FAILED, Fetch.BAD, Fetch.NET + ": x", Fetch.SPACE + CheckText.needs(425L << 20, 90L << 20)}) {
+                a.failed(why);
+                idle();
+                look(faults, language + " " + why, page(a));
+            }
+            a.ask("on");
+            idle();
+            look(faults, language + " at work", page(a));
+        }
+        assertWithMessage(String.join("\n", faults)).that(faults).isEmpty();
+    }
+
+    /** Nobody gets them without a yes: the page asks the root side only when somebody presses the button, and what it has done begins with a restart. */
+    @Test
+    public void theUserAddsTheGoogleServicesAndRemovesThem() throws Exception {
+        Map<String, String> t = speak("en");
+        GoogleActivity a = google("none", "");
+        pass(60);
+        assertThat(a.screen).isEqualTo("off");
+        assertThat(SystemProperties.get(GoogleMain.REQUEST, "")).isEmpty();
+        press(a, t.get("google_page_add"));
+        assertThat(SystemProperties.get(GoogleMain.REQUEST, "")).isEqualTo("on");
+        SystemProperties.set(GoogleMain.STATE, GoogleMain.WORKING);
+        SystemProperties.set("init.svc.lumen_gapps_on", "running");
+        pass(120);
+        assertThat(a.screen).isEqualTo("working");
+        SystemProperties.set(GoogleMain.NEXT, "on");
+        SystemProperties.set(GoogleMain.STATE, GoogleMain.DONE);
+        pass(1);
+        assertThat(a.screen).isEqualTo("next on");
+        // the next start has them
+        GoogleActivity b = google("mounted:6", "");
+        assertThat(b.screen).isEqualTo("on");
+        SystemProperties.set(GoogleMain.REQUEST, "");
+        press(b, t.get("google_page_remove"));
+        assertWithMessage("a question first").that(SystemProperties.get(GoogleMain.REQUEST, "")).isEmpty();
+        assertThat(ask()).isNotNull();
+        ShadowDialog.getLatestDialog().dismiss();
+    }
+
+    /** The root side finds no package, so the page loads it. One that is there and is not taken is thrown away. */
+    @Test
+    public void thePageLoadsThePackageWhenThereIsNone() throws Exception {
+        speak("en");
+        GoogleActivity a = google("none", "");
+        a.ask("on");
+        SystemProperties.set(GoogleMain.STATE, GoogleMain.MISSING);
+        pass(1);
+        assertThat(a.screen).isEqualTo("download");
+        assertThat(a.download).isNotNull();
+        a.onDestroy();
+        assertThat(a.download).isNull();
+        GoogleActivity b = google("none", "");
+        File folder = Fetch.folder(b.getFilesDir());
+        folder.mkdirs();
+        java.nio.file.Files.write(new File(folder, "later.zip").toPath(), new byte[1]);
+        java.nio.file.Files.write(new File(folder, "later.zip.sha256").toPath(), "ab".getBytes("US-ASCII"));
+        b.ask("on");
+        SystemProperties.set(GoogleMain.STATE, GoogleMain.MISSING);
+        pass(1);
+        assertThat(b.screen).isEqualTo("failed");
+        assertThat(new File(folder, "later.zip").exists()).isFalse();
+    }
+
+    /** A root side that was killed says nothing any more: the page does not wait for ever. In a trial, and on a projector without a folder, there is nothing to press. */
+    @Test
+    public void thePageDoesNotWaitForEver() throws Exception {
+        speak("en");
+        GoogleActivity a = google("none", "");
+        SystemProperties.set("init.svc.lumen_gapps_on", "stopped");
+        a.ask("on");
+        pass(60);
+        assertThat(a.screen).isEqualTo("failed");
+        ShadowSystemProperties.override("ro.gsid.image_running", "1");
+        a.show();
+        assertThat(a.screen).isEqualTo("elsewhere");
+        ShadowSystemProperties.override("ro.gsid.image_running", "0");
+        a.offer = Google.Offer.none("x");
+        a.show();
+        assertThat(a.screen).isEqualTo("elsewhere");
+    }
 
     @Test
     public void everyScreenCanBeReadInEveryLanguage() throws Exception {

@@ -21,6 +21,7 @@ stock rows. Without the provider (an image without this module) the page stays a
 | FPGA | 160T, firmware 1.3.5.8 | `extFPGAType` of the same dlp.ini, named by its comments (`E_FPGA_DEV_TYPE_*`), none for type NONE; the firmware from the projector HAL (below) |
 | Remote | B940D, firmware 1.0.3 | `persist.xgimi.rc.version` (XGIMI's Bluetooth service stores the remote paired last: model, then `_V` and its firmware) |
 | Wi-Fi | MT7920, firmware 20260205002547 | `vendor.wlan.firmware.version` (the MediaTek Wi-Fi firmware: chip and build stamp) |
+| Google services | On or Off | `sys.lumen.gapps`, what the reader of the add-on has set at the start. The row is there only on an installed system with `ro.lumen.gapps.place=data` (the Play 6), whose user adds and removes them there: it opens the page of the image's installer app (`GoogleServicesActivity`) |
 | Back to the XGIMI system | the stick file name, else "With the XGIMI recovery USB stick" | opens the screen below |
 
 The same rows (`AboutRows.versions`, model data none, all in `FirmwareParts` and `LightEngine`) make the card Firmware

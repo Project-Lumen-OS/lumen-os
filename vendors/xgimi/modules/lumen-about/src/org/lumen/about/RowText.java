@@ -32,6 +32,10 @@ public enum RowText {
     LIGHT_HOURS,
     /** an amount of hours: one placeholder, the number with one decimal */
     HOURS,
+    /** the row of the Google services, and what it says of them */
+    GOOGLE,
+    GOOGLE_ON,
+    GOOGLE_OFF,
     BACK,
     /** the Back row's summary when the stick file name is known: one placeholder, the name */
     BACK_SUMMARY_FILE,

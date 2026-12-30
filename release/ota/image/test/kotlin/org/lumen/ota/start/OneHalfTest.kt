@@ -368,6 +368,35 @@ class OneHalfTest {
         on { installed(); properties["ro.lumen.tostock"] = "0"; boot(); gate("escape"); assertThat(listOf(restart, note)).containsExactly("", "first 1").inOrder() }
     }
 
+    // ---- a start with the Google services that a user has added (GappsAddonTest: their reader counts such starts)
+
+    /** Whoever sees that it hangs turns them off and restarts once. Without them a version that has started before is left alone, as ever. */
+    @Test fun `a start that hangs with Google services goes on without them`() = on {
+        boot()
+        properties["ro.lumen.build_id"] = "build 1"
+        unit.write("$GOOGLE/count", "1 _b\n")
+        val (sup, misc) = listOf("super", "misc").map(disk::partition)
+        gate("escape")
+        assertThat(listOf(restart, unit.read("$GOOGLE/off").trimEnd(), "${unit.has("$GOOGLE/count")}")).containsExactly("reboot,shell,lumen-ota-stuck", "1 _b build 1", "false").inOrder()
+        boot()
+        gate("escape")
+        assertThat(restart).isEmpty()
+        assertThat(disk.partition("super").contentEquals(sup) && disk.partition("misc").contentEquals(misc)).isTrue()
+    }
+
+    /** The gate judges a new version first, and the one before has its Google services as it had them. */
+    @Test fun `a new version that does not start with Google services is taken back with them`() = on {
+        boot()
+        update("two")
+        boot()
+        unit.write("$GOOGLE/count", "1 _a\n")
+        gate("watch")
+        assertThat(restart).isEqualTo(BACK)
+        assertThat(unit.has("$GOOGLE/off")).isFalse()
+        boot()
+        assertThat(listOf(runs, ota)).containsExactly("one", "rolledback").inOrder()
+    }
+
     /** The power goes while the table is put back, at any byte of it: a whole system starts, and in the end it is the one before. */
     @Test fun `a way back that is cut off goes on`() = on {
         boot()
@@ -445,5 +474,6 @@ class OneHalfTest {
     private companion object {
         const val IMAGE = "release/ota/image"
         const val BACK = "reboot,shell,lumen-ota-rollback"
+        const val GOOGLE = "/data/lumen/gapps_state"
     }
 }

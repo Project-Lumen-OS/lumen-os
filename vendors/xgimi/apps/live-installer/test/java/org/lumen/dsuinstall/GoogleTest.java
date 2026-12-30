@@ -80,6 +80,22 @@ final class GoogleTest {
         }
     }
 
+    /** A projector with one half keeps them in a folder of the installed system: a trial asks nothing, takes no yes and says where they are. */
+    @Test
+    void anImageThatAddsThemLater() throws Exception {
+        String lean = new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/gapps_allow_arm32_lean.txt").toPath()), StandardCharsets.UTF_8);
+        for (String gapps : new String[] {"", "none", "ok"}) {
+            Google.Offer o = Google.offer("0", gapps, lean, true, Google.IN_DATA);
+            assertThat(o.kind).isEqualTo(GoogleKind.LATER);
+            assertThat(o.defaultOn || o.canChoose() || Google.shown(o, true)).isFalse();
+            assertThat(Google.decide(o, "").refusal == null && !Google.decide(o, "").on).isTrue();
+            assertThat(Google.decide(o, "on").refusal).contains("only once it is installed");
+            assertThat(o.zip.files).hasSize(17);
+        }
+        assertThat(Google.offer("0", "", null, true, Google.IN_DATA).kind).isEqualTo(GoogleKind.NONE);
+        assertThat(Google.offer("0", "", lean, true, "").kind).isEqualTo(GoogleKind.ADDON);
+    }
+
     /** an unknown choice word is refused, never guessed */
     @Test
     void anUnknownWordIsRefused() throws Exception {
