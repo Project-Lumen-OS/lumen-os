@@ -15,6 +15,7 @@ public class FieldView extends View {
 
     public FieldView(Context c) {
         super(c);
+        setLayerType(LAYER_TYPE_HARDWARE, null);     // drawn once: two gradients over the whole screen, and the window is drawn anew with every step of the focus
     }
 
     @Override

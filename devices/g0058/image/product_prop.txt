@@ -45,6 +45,12 @@ ro.build.characteristics=tv
 # background dexopt (idle + AC): one thread on the vendor's background CPU (cpuset background = 3)
 dalvik.vm.background-dex2oat-threads=1
 dalvik.vm.background-dex2oat-cpu-set=3
+# An app that is installed is only checked. Compiled at once, Kinopoisk took the four processors for 32 s and 276 MB of memory, and for more than 50 s, 21 of them
+# spent waiting for memory, while another app was open: the projector stood still. The check alone takes 4 s and 95 MB (with its result of before at hand). Its starts then need 3 s more of processor time,
+# until the daily compiling (bg-dexopt, one thread) has had its turn, for which five minutes of the screensaver are enough here
+# (config_jobSchedulerInactivityIdleThreshold in overlays/framework). Measured on 2026-12-30.
+pm.dexopt.install=verify
+pm.dexopt.install-bulk=verify
 # SurfaceFlinger prepares 99 shaders before it shows its first picture, 8 s on this GPU. The picture of the start came
 # that much later, and the system waited 3.4 s for its display. Without it a start is ready 4 s earlier (29.9 s, then 26.2
 # and 25.8): the pictures of Lumen OS need ten of these shaders, each made when the first one asks for it (2026-12-29)

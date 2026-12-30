@@ -81,6 +81,15 @@ Measured on 29 December 2026 on 1.0.11-beta1 installed for good, four Cortex-A73
 Not the cause: compiled apps. Home, Files and Settings start as fast without their compiled code as with it (330 to 510 ms, and the medians differ less than one start from the next), so the other models, whose images have none, lose nothing by that. Memory at rest is not short (520 MB free), and nothing
 of ours is busy at rest but the log with 1 to 2 % of a core. The vendor's `gmpf_main` takes a third of a core for its sensors.
 
+With Google services, on 30 December 2026:
+
+| | what was measured | what was done |
+|---|---|---|
+| Kinopoisk is compiled when it is installed | 32 s on four processors with 276 MB, 67 s on one with the same memory. While another app was open more than 50 s, 21 of them without any progress of somebody who waited for memory | `pm.dexopt.install=verify` on this model: 4 s and 95 MB. The compiling comes when the projector is idle, after five minutes of its screensaver |
+| four cold starts of Kinopoisk, only checked and compiled | 1.4 to 2.9 s and 0.6 to 1.9 s to the first picture, 8.2 and 4.9 s of processor time in the first six seconds | so it is compiled later and not never |
+| the same of YouTube | 1.3 to 1.9 s and 1.2 to 1.3 s, 3.6 and 2.1 s of processor time | |
+| a frame of Home while the focus moves, median and nine of ten | 61 to 65 ms and 69 to 73 ms, the same with the Google processes stopped. 36 ms of it are the GPU | the art behind the shelf was painted with every frame. It lies in a layer now (`BackdropView`), and so do the fields of the search page and of the first setup |
+
 Whether another model prepares its shaders for so long says `adb logcat -d | grep "Shader cache generated"` right after a start, and `WaitForDisplay took to complete` beside it. In the logs of a Z9X, an X50 Ultra and a Z9X HB the display was there after 32 to 100 ms.
 
 ### The Z9X beside the RS30 Pro Flagship
