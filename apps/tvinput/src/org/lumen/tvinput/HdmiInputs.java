@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.hardware.hdmi.HdmiPortInfo;
-import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
@@ -17,6 +16,7 @@ import android.os.PowerManager;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.lumen.hdmiports.InputLink;
 import org.lumen.system.ProjectorApp;
 import org.lumen.ui.TvFocus;
 
@@ -217,8 +217,7 @@ final class HdmiInputs {
 
     /** Explicit intent for our viewer, with the same URI the Google TV launcher uses. */
     static Intent viewerIntent(Context c, String inputId, String reason) {
-        Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
+        Intent i = InputLink.view(inputId);
         i.setClass(c, PassthroughActivity.class);
         i.putExtra(EXTRA_REASON, reason);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.hdmiports.InputLink;
 import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
 import org.lumen.home.data.InputSource;
@@ -42,7 +43,7 @@ public final class Launch {
                     return true;
                 }
                 case Card.INPUT: {
-                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(k.intent)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    Intent i = InputLink.view(Uri.parse(k.intent)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     if (InputSource.TVINPUT_PKG.equals(k.pkg)) i.setPackage(InputSource.TVINPUT_PKG);
                     if (!Parental.guard(c, ParentalRules.INPUT_PREFIX + k.id, i)) start(c, i, "input " + k.id);
                     return true;
