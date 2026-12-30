@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Installer Lumen OS définitivement</string>
     <string name="intro">Vous êtes dans Lumen OS Live. Votre système XGIMI est toujours là et n’a pas changé. Vous pouvez ici installer Lumen OS définitivement. Cela prend environ 10 minutes.</string>
-    <string name="google_title">Services Google</string>
     <string name="google_sub_on">Play Store, YouTube et votre compte Google. Ajoute environ 400 Mo.</string>
     <string name="google_sub_off">Aucune application Google ni compte Google. Vous pouvez changer cela ici avant l’installation.</string>
     <string name="google_yes">Oui</string>

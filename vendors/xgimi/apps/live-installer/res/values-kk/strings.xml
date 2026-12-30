@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Lumen OS-ті біржола орнату</string>
     <string name="intro">Сіз қазір Lumen OS Live ішіндесіз. XGIMI жүйесі орнында тұр, өзгерген жоқ. Мұнда Lumen OS-ті біржола орнатуға болады. Бұл шамамен 10 минут алады.</string>
-    <string name="google_title">Google қызметтері</string>
     <string name="google_sub_on">Play Market, YouTube және Google аккаунтыңыз. Қосымша шамамен 400 МБ алады.</string>
     <string name="google_sub_off">Google қолданбаларынсыз және аккаунтынсыз. Мұны орнатуға дейін осы жерде өзгертуге болады.</string>
     <string name="google_yes">Иә</string>

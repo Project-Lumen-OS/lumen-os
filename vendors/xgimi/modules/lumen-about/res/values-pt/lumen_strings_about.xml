@@ -17,7 +17,6 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">Horas de utilização do projetor</string>
     <string name="lumen_about_light_hours">Horas da fonte de luz</string>
-    <string name="lumen_about_google">Serviços do Google</string>
     <string name="lumen_about_hours">%1$s h</string>
     <string name="lumen_about_back">Voltar ao sistema da XGIMI</string>
     <string name="lumen_about_back_summary_file">Arquivo para o pendrive: %1$s</string>

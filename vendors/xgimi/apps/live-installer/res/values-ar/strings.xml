@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">تثبيت Lumen OS بشكل دائم</string>
     <string name="intro">أنت الآن في Lumen OS Live. ما زال نظام XGIMI في مكانه ولم يتغير. يمكنك هنا تثبيت Lumen OS بشكل دائم. يستغرق ذلك نحو 10 دقائق.</string>
-    <string name="google_title">خدمات Google</string>
     <string name="google_sub_on">متجر Play وYouTube وحسابك على Google. تضيف نحو 400 ميغابايت.</string>
     <string name="google_sub_off">بلا تطبيقات Google وبلا حساب Google. يمكنك تغيير ذلك هنا قبل التثبيت.</string>
     <string name="google_yes">نعم</string>

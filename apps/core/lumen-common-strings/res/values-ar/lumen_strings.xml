@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">قيمة غاما</string>
     <string name="lumen_gemini_voice">صوت Gemini</string>
     <string name="lumen_general">عام</string>
+    <string name="lumen_google_services">خدمات Google</string>
     <string name="lumen_green">أخضر</string>
     <string name="lumen_green_gain">كسب الأخضر</string>
     <string name="lumen_green_offset">إزاحة الأخضر</string>

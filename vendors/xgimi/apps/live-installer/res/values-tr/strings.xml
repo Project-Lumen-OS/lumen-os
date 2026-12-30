@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Lumen OS’i kalıcı olarak yükle</string>
     <string name="intro">Lumen OS Live içindesiniz. XGIMI sisteminiz yerinde duruyor ve değişmedi. Buradan Lumen OS’i kalıcı olarak yükleyebilirsiniz. Yaklaşık 10 dakika sürer.</string>
-    <string name="google_title">Google hizmetleri</string>
     <string name="google_sub_on">Play Store, YouTube ve Google hesabınız. Yaklaşık 400 MB ekler.</string>
     <string name="google_sub_off">Google uygulamaları ve Google hesabı yok. Yüklemeden önce bunu buradan değiştirebilirsiniz.</string>
     <string name="google_yes">Evet</string>

@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Lumen OS を本体にインストール</string>
     <string name="intro">現在 Lumen OS Live を使用しています。XGIMI システムはそのまま残っており、変更されていません。ここから Lumen OS を本体にインストールできます。所要時間は約 10 分です。</string>
-    <string name="google_title">Google サービス</string>
     <string name="google_sub_on">Play ストア、YouTube、Google アカウント。約 400 MB 増えます。</string>
     <string name="google_sub_off">Google アプリと Google アカウントは入りません。インストール前ならここで変更できます。</string>
     <string name="google_yes">はい</string>

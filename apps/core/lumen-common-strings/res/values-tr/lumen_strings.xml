@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">Gama değeri</string>
     <string name="lumen_gemini_voice">Gemini sesi</string>
     <string name="lumen_general">Genel</string>
+    <string name="lumen_google_services">Google hizmetleri</string>
     <string name="lumen_green">Yeşil</string>
     <string name="lumen_green_gain">Yeşil kazancı</string>
     <string name="lumen_green_offset">Yeşil ofseti</string>

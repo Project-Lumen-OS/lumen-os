@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">Wartość gamma</string>
     <string name="lumen_gemini_voice">Głos Gemini</string>
     <string name="lumen_general">Ogólne</string>
+    <string name="lumen_google_services">Usługi Google</string>
     <string name="lumen_green">Zielony</string>
     <string name="lumen_green_gain">Wzmocnienie zieleni</string>
     <string name="lumen_green_offset">Przesunięcie zieleni</string>

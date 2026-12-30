@@ -17,7 +17,6 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">Проектордың жұмыс сағаттары</string>
     <string name="lumen_about_light_hours">Жарық көзінің жұмыс сағаттары</string>
-    <string name="lumen_about_google">Google қызметтері</string>
     <string name="lumen_about_hours">%1$s сағ</string>
     <string name="lumen_about_back">XGIMI жүйесіне оралу</string>
     <string name="lumen_about_back_summary_file">Флешкаға арналған файл: %1$s</string>

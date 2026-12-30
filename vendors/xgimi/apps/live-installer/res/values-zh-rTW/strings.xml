@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">永久安裝 Lumen OS</string>
     <string name="intro">你正在使用 Lumen OS Live。XGIMI 系統仍在原處，沒有任何變更。你可以在這裡永久安裝 Lumen OS，大約需要 10 分鐘。</string>
-    <string name="google_title">Google 服務</string>
     <string name="google_sub_on">Play 商店、YouTube 和你的 Google 帳戶。約增加 400 MB。</string>
     <string name="google_sub_off">沒有 Google 應用程式和 Google 帳戶。安裝前可以在這裡變更。</string>
     <string name="google_yes">是</string>

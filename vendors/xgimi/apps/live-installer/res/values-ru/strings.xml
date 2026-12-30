@@ -4,7 +4,6 @@
 
     <!-- welcome -->
     <string name="intro">Вы сейчас в Lumen OS Live. Система XGIMI на месте и не изменилась. Здесь можно установить Lumen OS насовсем. Это займёт около 10 минут.</string>
-    <string name="google_title">Сервисы Google</string>
     <string name="google_sub_on">Play Маркет, YouTube и ваш аккаунт Google. Займёт ещё около 400 МБ.</string>
     <string name="google_sub_off">Без приложений и аккаунта Google. Это можно поменять здесь до установки.</string>
     <string name="google_yes">Да</string>

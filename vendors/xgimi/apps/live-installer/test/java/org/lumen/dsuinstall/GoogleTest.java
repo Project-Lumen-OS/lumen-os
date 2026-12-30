@@ -125,7 +125,7 @@ final class GoogleTest {
     @Test
     void theListOfTheHb() throws Exception {
         File f = new File(System.getProperty("lumen.root"), "release/ota/image/gapps_allow_arm32.txt");
-        Google.Offer o = Google.offer("0", "", new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8), true);
+        Google.Offer o = Google.offer("0", "", new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8), true, "");
         assertWithMessage("kind " + o.why).that(o.kind).isEqualTo(GoogleKind.ADDON);
         assertWithMessage("zip sha256").that(o.zip.sha256).isEqualTo("b8d81621106d045cb85bb7e540cb9a09eacd883fa5f1b24a67e7181d687a9623");
         assertWithMessage("official URL " + o.zip.url).that(o.zip.url.startsWith("https://github.com/MindTheGapps/")).isTrue();
