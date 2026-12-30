@@ -257,41 +257,64 @@ public final class LensRestoreTest {
     }
 
     // ------------------------------------------------------------------ a firmware that does not say the halls
-    /** Two units that were read: the ends of a TITAN Noir Max and of a Dangbei S9, in halls from the middle. */
-    private static final int[] TITAN = {1068, 1208, 1579, 1772}, S9 = {1632, 1603, 1635, 1551};
+    /** The motor of the vendor stops so many halls before its aim. */
+    private static final int SHORT = 10;
+
+    /**
+     * Units as they were read: the ends of a TITAN Noir Max and of a Dangbei S9 in halls from the middle, and the hall of that middle on each axis. The third one has the
+     * middle farthest from hall 0 of all, a T10.
+     */
+    private void unit(int kind) {
+        vendor.noHalls = true;
+        vendor.pace = 0;
+        vendor.shortBy = SHORT;
+        vendor.ends = new int[][] {{1068, 1208, 1579, 1772}, {1632, 1603, 1475, 1711}, {1690, 772, 1520, 900}}[kind];
+        vendor.middleH = new int[] {0, -15, 456}[kind];
+        vendor.middleV = new int[] {0, -160, 289}[kind];
+    }
 
     private long aims() { return sent.stream().filter(c -> c.startsWith("shiftAim")).count(); }
 
-    /** "The restore without autofocus always focuses": the service of these firmwares answers two broken characters in place of the halls. */
+    private long aims(LensSnapshot.Axis axis) { return sent.stream().filter(c -> c.startsWith("shiftAim[" + axis)).count(); }
+
+    /** A lens at these shares, as near as halls can say it. */
+    private void standsAt(int shareH, int shareV) {
+        int[] e = vendor.ends;
+        vendor.stands(6, 1, vendor.middleH + shareH * (shareH < 0 ? e[0] : e[1]) / 100, vendor.middleV + shareV * (shareV < 0 ? e[2] : e[3]) / 100);
+    }
+
+    /**
+     * "The restore without autofocus always focuses": the service of these firmwares answers two broken characters in place of the halls. From the middle and from both
+     * ends to every seventh place and to those next to the middle and the ends, which are the hard ones.
+     */
     @Test
     void whereTheHallsCannotBeReadTheSharesBringTheLensThere() throws Exception {
-        vendor.noHalls = true;
-        int[][] stored = {{-459, -580}, {900, 1300}, {0, -1500}, {-40, 60}, {1100, -20}}, from = {{0, 0}, {-900, 1400}, {700, -1200}};
-        for (int[] ends : new int[][] {TITAN, S9}) {
-            vendor.ends = ends;
-            for (int[] p : stored) {
-                for (int[] s : from) {
-                    String way = Arrays.toString(s) + " to " + Arrays.toString(p) + " of " + Arrays.toString(ends);
-                    saved(6, 1, p[0], p[1]);
-                    assertWithMessage(way).that(memory.kept(ID)).isTrue();
-                    vendor.stands(6, 1, s[0], s[1]);
-                    assertWithMessage(way).that(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-                    isAt(way, 6, 1, p[0], p[1]);
-                    assertWithMessage(way).that(sent).doesNotContain(VENDORS);
-                    sent.clear();
-                    vendor.stands(6, 1, s[0], s[1]);
-                    assertWithMessage(way).that(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-                    assertWithMessage(way + ": the second time it knows the aims").that(aims()).isAtMost(2);
-                    isAt(way, 6, 1, p[0], p[1]);
-                }
+        List<Integer> places = new ArrayList<>(List.of(-99, -98, -97, -96, -5, -3, -2, -1, 1, 2, 3, 5, 96, 97, 98, 99));
+        for (int p = -100; p <= 100; p += 7) places.add(p);
+        for (int kind = 0; kind < 3; kind++) {
+            unit(kind);
+            for (int place : places) for (int from : new int[] {0, -100, 100}) {
+                String way = "unit " + kind + " from " + from + " to " + place;
+                standsAt(place, -place);
+                int h = vendor.hallH, v = vendor.hallV;
+                saved(6, 1, h, v);
+                standsAt(from, from);
+                assertWithMessage(way).that(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+                assertWithMessage(way).that(sent).doesNotContain(VENDORS);
+                assertWithMessage(way).that(Math.max(aims(LensSnapshot.Axis.H), aims(LensSnapshot.Axis.V))).isAtMost(LensSnapshot.SHARE_ROUNDS);
+                isAt(way, 6, 1, h, v);
+                sent.clear();
+                standsAt(from, from);
+                assertWithMessage(way).that(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+                assertWithMessage(way + ": the second time it knows the halls").that(Math.max(aims(LensSnapshot.Axis.H), aims(LensSnapshot.Axis.V))).isAtMost(1);
+                isAt(way, 6, 1, h, v);
             }
         }
     }
 
     @Test
     void aPositionOfTheVendorAloneIsLearnedByItsSharesToo() throws Exception {
-        vendor.noHalls = true;
-        vendor.ends = TITAN;
+        unit(0);
         ofTheVendorAlone();
         memory.noAutofocus(ID, true);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
@@ -308,36 +331,35 @@ public final class LensRestoreTest {
     /** An axis that is there is left alone, and a lens that does not follow gets no more than its aims and then the vendor. */
     @Test
     void bySharesTooTheVendorBringsWhatDoesNotArrive() throws Exception {
-        vendor.noHalls = true;
-        vendor.ends = S9;
+        unit(1);
         saved(6, 1, -300, 1200);
         vendor.stands(6, 1, -300, 0);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(sent.stream().filter(c -> c.startsWith("shiftAim[H")).count()).isEqualTo(0);
-        vendor.shortBy = 400;
-        vendor.pace = 0;
+        assertThat(aims(LensSnapshot.Axis.H)).isEqualTo(0);
+        vendor.shortBy = 3_000;
         vendor.stands(6, 1, -300, -900);
         sent.clear();
         vendor.now = 0;
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
-        assertThat(aims()).isAtMost(LensSnapshot.SHARE_ROUNDS);
-        assertThat(vendor.now).isAtMost(LensSnapshot.SHARE_ROUNDS * (LensSnapshot.SHARE_STILL_MS + LensSnapshot.POLL_MS));
+        assertThat(aims()).isEqualTo(LensSnapshot.SHARE_ROUNDS);
+        assertThat(vendor.now).isEqualTo(LensSnapshot.SHARE_ROUNDS * LensSnapshot.SHARE_STILL_MS);
         assertThat(count(VENDORS)).isEqualTo(1);
-        vendor.shortBy = 0;
+        vendor.shortBy = SHORT;
         vendor.stands(6, 1, -300, -900);
-        vendor.ends = null;                                             // and it falls silent on the way
+        vendor.ends = null;                                             // and it falls silent
         sent.clear();
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
         assertThat(aims()).isEqualTo(0);
     }
 
+    private static LensSnapshot at(int hallH, int hallV, int shareH, int shareV) { return new LensSnapshot(6, 1, 0, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null, shareH, shareV); }
+
     @Test
     void aRefusedAimAndANoOfTheEyesEndTheRestoreByTheShares() throws Exception {
-        LensSnapshot there = new LensSnapshot(6, 1, 0, LensSnapshot.NONE, LensSnapshot.NONE, LensSnapshot.NONE, LensSnapshot.NONE, null, 20, 30);
-        vendor.noHalls = true;
-        vendor.ends = S9;
+        LensSnapshot there = at(LensSnapshot.NONE, LensSnapshot.NONE, 20, 30);
+        unit(0);
         vendor.stands(6, 1, 0, 0);
-        vendor.refused.add(aim(LensSnapshot.Axis.H, 20 * LensSnapshot.SHARE_HALLS));
+        vendor.refused.add(aim(LensSnapshot.Axis.H, 20 * ShareAxis.HALLS + SHORT));
         assertThat(there.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
         assertThat(aims()).isEqualTo(1);
         vendor.refused.clear();
@@ -347,15 +369,12 @@ public final class LensRestoreTest {
         assertThat(there.learned()).isNull();
     }
 
-    private static LensSnapshot at(int hallH, int hallV, int shareH, int shareV) { return new LensSnapshot(6, 1, 0, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null, shareH, shareV); }
-
     /** A lens that does not follow the corrections: a hundredth beside its place is there, and two are not. */
     @Test
     void aHundredthBesideItIsThereAndTwoAreNot() throws Exception {
-        vendor.noHalls = true;
+        unit(0);
         vendor.ends = new int[] {1000, 1000, 1000, 1000};
-        vendor.pace = 0;
-        vendor.shortBy = 200;
+        vendor.shortBy = 3_000;
         for (LensSnapshot there : new LensSnapshot[] {at(300, 0, 30, 0), at(0, 300, 0, 30)}) {
             boolean h = there.shareH != 0;
             vendor.stands(6, 1, h ? 290 : 0, h ? 0 : 290);
@@ -366,55 +385,45 @@ public final class LensRestoreTest {
         }
     }
 
-    /** A unit whose sides are the other way round than on those that were read: after one aim the vendor has it, and the lens is not driven on to its end. */
+    /** A unit whose sides are the other way round than on those that were read: the vendor has it soon, and the lens is not driven on to its end. */
     @Test
-    void aLensThatGoesTheOtherWayGetsOneAim() throws Exception {
-        vendor.noHalls = true;
-        vendor.pace = 0;
-        int none = LensSnapshot.NONE;
-        vendor.ends = new int[] {-1300, -1300, 1300, 1300};
-        for (int share : new int[] {5, 40, -40}) {
+    void aLensThatGoesTheOtherWayGetsNoMoreAims() throws Exception {
+        unit(0);
+        vendor.turned = true;
+        for (int[] c : new int[][] {{-40, 1}, {40, 1}, {-20, 2}, {20, 2}, {4, 2}}) {
             vendor.stands(6, 1, 0, 0);
             sent.clear();
-            assertThat(at(none, none, share, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
-            assertWithMessage("" + share).that(aims()).isEqualTo(1);
+            assertThat(at(LensSnapshot.NONE, LensSnapshot.NONE, c[0], 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+            assertWithMessage("" + c[0]).that(aims()).isEqualTo(c[1]);
         }
-        vendor.ends = new int[] {1300, 1300, -1300, -1300};
-        vendor.stands(6, 1, 0, 0);
-        sent.clear();
-        assertThat(at(none, none, 0, 40).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
-        assertThat(aims()).isEqualTo(1);
-        vendor.ends = new int[] {1300, 1300, 1300, 1300};
-        vendor.stands(6, 1, 0, 0);
-        assertWithMessage("so near to the middle a side says nothing").that(at(-50, 0, 3, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
     }
 
-    /** What it keeps of a restore are the aims that came there: of the axis that went, and nothing when they were known. */
+    /** What it keeps of a restore are the halls that came there: of the axis that went, and nothing when they were known. */
     @Test
-    void onlyNewAimsAreKept() throws Exception {
-        vendor.noHalls = true;
+    void onlyNewHallsAreKept() throws Exception {
+        unit(0);
         vendor.ends = new int[] {1300, 1300, 1300, 1300};
-        vendor.pace = 0;
         int none = LensSnapshot.NONE;
-        int[][] cases = {{20, 0, 260, none}, {0, 20, none, 260}};
-        for (int[] c : cases) {
+        for (int[] c : new int[][] {{20, 0, 260, none}, {0, 20, none, 260}}) {
             vendor.stands(6, 1, 0, 0);
             LensSnapshot first = at(none, none, c[0], c[1]);
             assertThat(first.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
             assertThat(first.learned().encode()).isEqualTo(at(c[2], c[3], c[0], c[1]).encode());
-            vendor.stands(6, 1, 0, 0);
-            LensSnapshot again = LensSnapshot.decode(first.learned().encode());
-            assertThat(again.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
-            assertThat(again.learned()).isNull();
+            for (int from : new int[] {0, 1300}) {
+                vendor.stands(6, 1, c[0] == 0 ? 0 : from, c[1] == 0 ? 0 : from);
+                LensSnapshot again = LensSnapshot.decode(first.learned().encode());
+                assertThat(again.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+                assertWithMessage("from below and from above to the same hall").that(vendor.hallH + vendor.hallV).isEqualTo(260);
+                assertThat(again.learned()).isNull();
+            }
         }
     }
 
     /** One rest for each aim and no longer, and half a minute for a lens that is still on its way. */
     @Test
     void theWaitByTheSharesEndsWithTheLens() throws Exception {
-        vendor.noHalls = true;
+        unit(0);
         vendor.ends = new int[] {1300, 1300, 1300, 1300};
-        vendor.pace = 0;
         vendor.stands(6, 1, 0, 0);
         assertThat(at(LensSnapshot.NONE, LensSnapshot.NONE, 20, 30).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
         assertThat(vendor.now).isEqualTo(LensSnapshot.SHARE_STILL_MS);
@@ -423,18 +432,6 @@ public final class LensRestoreTest {
         vendor.stands(6, 1, 1300, 0);
         assertThat(at(LensSnapshot.NONE, LensSnapshot.NONE, -100, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
         assertThat(vendor.now).isEqualTo(LensSnapshot.WAIT_MS);
-    }
-
-    /** By what the axis has shown, and by the usual number where it has shown too little or went the other way. No aim leaves the range of the vendor. */
-    @Test
-    void aCorrectionGoesByWhatTheAxisHasShown() {
-        assertThat(LensSnapshot.corrected(-559, -52, -43)).isEqualTo(-462);
-        assertThat(LensSnapshot.corrected(520, 32, 40)).isEqualTo(650);
-        assertThat(LensSnapshot.corrected(40, 4, 6)).isEqualTo(66);
-        assertThat(LensSnapshot.corrected(75, 5, 6)).isEqualTo(90);
-        assertThat(LensSnapshot.corrected(-65, 7, -5)).isEqualTo(-221);
-        assertThat(LensSnapshot.corrected(4900, 10, 100)).isEqualTo(LensSnapshot.HALL_MAX);
-        assertThat(LensSnapshot.corrected(-4900, -10, -100)).isEqualTo(LensSnapshot.HALL_MIN);
     }
 
     // ------------------------------------------------------------------ what cannot be finished

@@ -36,8 +36,11 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
     public boolean zoomStands, cornersMove;
     /** The halls cannot be read. */
     public boolean noHalls;
-    /** What the vendor says of them then: the halls from the middle to the lower and the higher end of each axis. Null = nothing. */
+    /** What the vendor says of them then: the halls from the middle to the lower and the higher end of each axis, where the motor stops. Null = nothing, and no end. */
     public int[] ends;
+    /** The hall of the middle of each axis, whose share is 0, and the shares of the horizontal axis with the other sign. */
+    public int middleH, middleV;
+    public boolean turned;
     private int aimH = NOWHERE, aimV = NOWHERE, shake;
 
     public String list = "{\"count\":0,\"memories\":[]}", status;
@@ -72,7 +75,7 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
             case "shiftHalls": return halls();
             case "shiftShares":
                 halls();                                                 // time passes with this read too
-                return ends == null ? null : new int[] {share(hallH, ends[0], ends[1]), share(hallV, ends[2], ends[3])};
+                return ends == null ? null : new int[] {(turned ? -1 : 1) * share(hallH - middleH, ends[0], ends[1]), share(hallV - middleV, ends[2], ends[3])};
             case "irisLevel": return iris;
             case "lightLevel": return light;
             case "lightTakes": return (int) args[0] >= LIGHT_MIN && (int) args[0] <= LIGHT_MAX;
@@ -124,8 +127,8 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
     private String halls() {
         if (late > 0) late--;
         else {
-            hallH = run(hallH, aimH);
-            hallV = run(hallV, aimV);
+            hallH = run(hallH, aimH, middleH, 0);
+            hallV = run(hallV, aimV, middleV, 2);
         }
         shake = jitter - shake;
         return noHalls ? "" : "Hor hall " + (hallH + shake) + ", step 3600; ver hall " + (hallV + shake) + ", step 850";
@@ -133,10 +136,10 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
 
     private static int share(int hall, int lower, int higher) { return Math.max(-100, Math.min(100, Math.round(100f * hall / (hall < 0 ? lower : higher)))); }
 
-    private int run(int at, int aim) {
+    private int run(int at, int aim, int middle, int end) {
         if (aim == NOWHERE) return at;
-        int far = Math.max(0, Math.abs(aim - at) - shortBy);
-        return at + Integer.signum(aim - at) * (pace == 0 ? far : Math.min(pace, far));
+        int far = Math.max(0, Math.abs(aim - at) - shortBy), to = at + Integer.signum(aim - at) * (pace == 0 ? far : Math.min(pace, far));
+        return ends == null ? to : Math.max(middle - ends[end], Math.min(middle + ends[end + 1], to));
     }
 
     /** Somebody else moves the lens. */

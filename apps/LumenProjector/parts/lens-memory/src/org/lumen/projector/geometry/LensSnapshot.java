@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  *
  * <p>Some firmwares do not say the halls: their service hands out the text of a string that is gone (TITAN v1.3.38 and v1.3.44, "getTiltShiftCurPositionInfo() -> " and two broken characters).
  * They say all the same how far each axis stands from its middle, in hundredths of its travel ({@link Lens#shiftShares}). A copy of such a unit keeps these, and the
- * restore aims, reads where the axis came to rest and corrects the aim ({@link #SHARE_ROUNDS}): how many halls a hundredth has is another number on each unit and side.
+ * restore aims, reads where the axis came to rest and corrects the aim ({@link ShareAxis}): how many halls a hundredth has, and where the middle is, differs from unit to unit.
  */
 public final class LensSnapshot {
     /** A value that was not read (a unit without an iris, a read that failed): restore leaves it. */
@@ -60,13 +60,9 @@ public final class LensSnapshot {
     /** No zoom walk is longer (the widest vendor range: optical 0..200). */
     public static final int MAX_STEPS = 400;
     /** A restore by the shares: so many aims, the first one and its corrections. Behind the last one an axis is there within a hundredth. */
-    public static final int SHARE_ROUNDS = 5;
-    /** Halls for a hundredth of the travel as long as nobody has seen this unit move: the ends of the units that were read lie 1068 to 1772 halls from the middle. */
-    public static final int SHARE_HALLS = 13;
+    public static final int SHARE_ROUNDS = 6;
     /** Both shares unchanged for this long: the lens stands. It starts up to a second after its call, and at its slowest goes a hundredth in 0.3 s. */
     public static final long SHARE_STILL_MS = 2_000;
-    /** Below this share an aim says too little about the halls of a hundredth. */
-    private static final int SHARE_TELLS = 5;
     /** The text format of one position (the store), its first word: by the halls, and by the shares. */
     public static final String FORMAT = "s1", SHARES = "s2";
 
@@ -133,12 +129,12 @@ public final class LensSnapshot {
     }
 
     public final int optical, digital, limit, hallH, hallV, iris, light;
-    /** Both NONE in a copy that was read by the halls. In one that was read by the shares the halls are the aims that came there, NONE until the first restore. */
+    /** Both NONE in a copy that was read by the halls. In one that was read by the shares the halls are where the aims came to rest there, NONE until the first restore. */
     public final int shareH, shareV;
     /** x, y of the four corners, null when the corners were not read in the four-point mode. */
     private final int[] corners;
 
-    /** After a restore by the shares: this copy with the aims that came there, so that the next one needs no correction. */
+    /** After a restore by the shares: this copy with the halls that came there, so that the next one needs no correction. */
     private LensSnapshot learned;
 
     public LensSnapshot(int optical, int digital, int limit, int hallH, int hallV, int iris, int light, int[] corners) {
@@ -381,34 +377,25 @@ public final class LensSnapshot {
     }
 
     /**
-     * Both axes to their stored shares: the aim that came there before, or one by {@link #SHARE_HALLS}, then a correction by what the axis showed at its rest. An axis
-     * that is there gets nothing. True when both stand at their share, or within one hundredth of it behind the last correction.
+     * Both axes to their stored shares: an aim, and a correction by what the axis showed at its rest ({@link ShareAxis}). An axis that is there gets nothing. True when both
+     * stand at their share, or within one hundredth of it behind the last correction.
      */
     private boolean byShares(Lens h, Clock clock, BooleanSupplier may) throws Exception {
-        int[] want = {shareH, shareV}, aims = {hallH, hallV}, at = h.shiftShares();
-        boolean[] sent = new boolean[2];
+        int[] want = {shareH, shareV}, at = h.shiftShares();
+        ShareAxis[] axes = {new ShareAxis(shareH, hallH), new ShareAxis(shareV, hallV)};
         for (int round = 0; at != null && round < SHARE_ROUNDS && !Arrays.equals(at, want); round++) {
             for (Axis axis : Axis.values()) {
                 int a = axis.ordinal();
                 if (at[a] == want[a]) continue;
-                if (sent[a] && Math.abs(at[a]) >= SHARE_TELLS && Integer.signum(at[a]) == -Integer.signum(aims[a])) return false;     // it went the other way: no aim of ours is right here
-                if (sent[a]) aims[a] = corrected(aims[a], at[a], want[a]);
-                else if (aims[a] == NONE) aims[a] = want[a] * SHARE_HALLS;
-                sent[a] = true;
-                if (!may.getAsBoolean() || !h.shiftAim(axis, aims[a])) return false;
+                int aim = axes[a].aim(at[a]);
+                if (aim == NONE || !may.getAsBoolean() || !h.shiftAim(axis, aim)) return false;
             }
             at = rested(h, clock);
         }
         if (at == null || Math.abs(at[0] - want[0]) > 1 || Math.abs(at[1] - want[1]) > 1) return false;
-        if (aims[0] != hallH || aims[1] != hallV) learned = new LensSnapshot(optical, digital, limit, aims[0], aims[1], iris, light, corners, shareH, shareV);
+        int nowH = axes[0].hall(), nowV = axes[1].hall();
+        if (nowH != hallH || nowV != hallV) learned = new LensSnapshot(optical, digital, limit, nowH, nowV, iris, light, corners, shareH, shareV);
         return true;
-    }
-
-    /** The next aim, after {@code aim} brought the axis to the share {@code at}: as many halls for a hundredth as it has shown. */
-    static int corrected(int aim, int at, int want) {
-        double halls = Math.abs(at) >= SHARE_TELLS && Integer.signum(aim) == Integer.signum(at) ? (double) aim / at : SHARE_HALLS;
-        long next = aim + Math.round((want - at) * halls);
-        return (int) Math.max(HALL_MIN, Math.min(HALL_MAX, next));
     }
 
     /** The shares once they stay as they are for {@link #SHARE_STILL_MS}. Null when the lens is still on its way after {@link #WAIT_MS}, or a read says nothing. */
