@@ -208,6 +208,7 @@ public final class LensMemory {
             LensSnapshot copy = own ? copy(id) : null;
             if (copy != null) {
                 LensSnapshot.Outcome o = copy.restore(lens, clock, may);
+                if (copy.learned() != null) store.put(SNAP + id, copy.learned().encode());
                 if (o == LensSnapshot.Outcome.DONE) return Recall.DONE;
                 if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;
             }

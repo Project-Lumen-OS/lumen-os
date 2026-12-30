@@ -383,6 +383,16 @@ public final class Mt9681ZoomTest {
         assertThat(zoom.look().says).isEqualTo(Says.UNKNOWN);
     }
 
+    @Test public void theResetOfThePlaceAloneForgetsTheArrowToo() throws Exception {
+        opened();
+        vendor.refused.add("shiftMove[3]");
+        zoom.press(Way.LEFT, false);
+        assertThat(zoom.look().says).isEqualTo(Says.REFUSED);
+        zoom.release(Way.LEFT);
+        zoom.home();
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
+    }
+
     @Test public void aSmallStepThatIsRefusedIsSaidToo() throws Exception {
         opened();
         zoom.look();

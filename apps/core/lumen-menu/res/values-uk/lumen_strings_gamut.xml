@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">AI-контраст, динамічний чорний, локальний і динамічний контраст будуть однаковими всюди: у SDR і HDR, у всіх режимах і на всіх входах.</string>
     <string name="lumen_m_anti_rbe_mode">Режим придушення веселки</string>
     <string name="lumen_m_anti_rbe_enhanced">Покращений</string>
-    <string name="lumen_m_zoom_move">Зсув зображення</string>
+    <string name="lumen_m_optical_zoom_and_shift">Оптичний зум і зсув</string>
+    <string name="lumen_m_zoom_move">Цифровий зсув</string>
     <string name="lumen_m_lens_shift">Зсув об\'єктива</string>
     <string name="lumen_m_move_hint">Стрілки зсувають зображення. За краєм повертається проєктор.</string>
 </resources>

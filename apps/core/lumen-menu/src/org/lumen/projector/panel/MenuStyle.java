@@ -105,23 +105,26 @@ final class MenuStyle {
      */
     static final class Icon {
         private final android.view.View owner;
-        private final int res;
+        private final java.util.function.Supplier<android.graphics.drawable.Drawable> source;
         private android.graphics.drawable.Drawable d;
         private boolean started;
 
-        Icon(android.view.View owner, int res) {
+        Icon(android.view.View owner, int res) { this(owner, () -> owner.getContext().getDrawable(res)); }
+
+        /** {@code source} gives a fresh copy each time, null = none. */
+        Icon(android.view.View owner, java.util.function.Supplier<android.graphics.drawable.Drawable> source) {
             this.owner = owner;
-            this.res = res;
+            this.source = source;
             d = load();
         }
 
         private android.graphics.drawable.Drawable load() {
             android.graphics.drawable.Drawable x = null;
             try {
-                x = owner.getContext().getDrawable(res);
+                x = source.get();
                 if (x != null) x = x.mutate();
             } catch (Throwable t) {
-                Log.w(TAG, "icon " + res + ": " + t);
+                Log.w(TAG, "icon: " + t);
             }
             if (x != null) x.setCallback(owner);
             return x;

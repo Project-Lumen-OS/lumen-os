@@ -104,7 +104,7 @@ final class AllSettingsOrder {
         @Override public CharSequence title(String sec, FeatureId f) {
             FullPageRows r = stock.get(sec);
             CharSequence t = r == null ? null : r.title(f);
-            return t != null ? t : menu.s(f.title);
+            return t != null ? t : menu.s(menu.profile.title(f));
         }
 
         @Override public FullLayout layout() { return full; }

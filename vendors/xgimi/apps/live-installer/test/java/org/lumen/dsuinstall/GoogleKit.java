@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
@@ -40,13 +41,20 @@ final class GoogleKit {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         try (ZipOutputStream z = new ZipOutputStream(bo)) {
             for (Map.Entry<String, byte[]> e : files.entrySet()) {
-                z.putNextEntry(new ZipEntry("system/" + e.getKey()));
+                z.putNextEntry(entry("system/" + e.getKey()));
                 z.write(e.getValue());
                 z.closeEntry();
             }
-            if (extra != null) { z.putNextEntry(new ZipEntry(extra)); z.write(1); z.closeEntry(); }
+            if (extra != null) { z.putNextEntry(entry(extra)); z.write(1); z.closeEntry(); }
         }
         return bo.toByteArray();
+    }
+
+    /** Of one day: a package that is made twice has the same bytes, also when a second of the clock went by between. */
+    private static ZipEntry entry(String name) {
+        ZipEntry e = new ZipEntry(name);
+        e.setTimeLocal(LocalDateTime.of(2026, 1, 1, 0, 0));
+        return e;
     }
 
     static String allow(byte[] zip, Map<String, byte[]> files, String url) {

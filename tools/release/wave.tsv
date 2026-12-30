@@ -12,11 +12,11 @@
 #             same word stands in `candidates` of devices/<model>/model.toml. releaseAfter writes both behind a wave (releaseCheck prints
 #             what is missing there). open: a person holds the model back, and the button leaves it out until another word stands here
 # model	last	day	next	way	group	decision
-g0111	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	1	open
-g0100	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	2	open
-h0061	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
-h0062	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
-h0063	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
+g0111	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	1	press
+g0100	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	2	press
+h0061	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	press
+h0062	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	press
+h0063	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	press
 g0087	1.0.10-beta18	2026-12-29	1.0.10-beta19	ota	3	press
 g0063	1.0.10-beta18	2026-12-29	1.0.10-beta19	ota	3	press
 g0067	1.0.10-beta18	2026-12-29	1.0.10-beta19	ota	3	press

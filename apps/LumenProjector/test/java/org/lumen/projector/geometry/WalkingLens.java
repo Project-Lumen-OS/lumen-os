@@ -36,6 +36,8 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
     public boolean zoomStands, cornersMove;
     /** The halls cannot be read. */
     public boolean noHalls;
+    /** What the vendor says of them then: the halls from the middle to the lower and the higher end of each axis. Null = nothing. */
+    public int[] ends;
     private int aimH = NOWHERE, aimV = NOWHERE, shake;
 
     public String list = "{\"count\":0,\"memories\":[]}", status;
@@ -68,6 +70,9 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
             case "zoomStep": return new int[] {0, optical, digital};
             case "zoomLimitStep": return new int[] {0, limit};
             case "shiftHalls": return halls();
+            case "shiftShares":
+                halls();                                                 // time passes with this read too
+                return ends == null ? null : new int[] {share(hallH, ends[0], ends[1]), share(hallV, ends[2], ends[3])};
             case "irisLevel": return iris;
             case "lightLevel": return light;
             case "lightTakes": return (int) args[0] >= LIGHT_MIN && (int) args[0] <= LIGHT_MAX;
@@ -125,6 +130,8 @@ final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
         shake = jitter - shake;
         return noHalls ? "" : "Hor hall " + (hallH + shake) + ", step 3600; ver hall " + (hallV + shake) + ", step 850";
     }
+
+    private static int share(int hall, int lower, int higher) { return Math.max(-100, Math.min(100, Math.round(100f * hall / (hall < 0 ? lower : higher)))); }
 
     private int run(int at, int aim) {
         if (aim == NOWHERE) return at;

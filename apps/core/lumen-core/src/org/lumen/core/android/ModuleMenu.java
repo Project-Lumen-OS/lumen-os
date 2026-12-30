@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -240,6 +241,20 @@ final class ModuleMenu {
         @Override public CharSequence title(String key) {
             ModuleRows.Row r = sPlan.row(key);
             return r == null ? null : text(app, ModuleRows.Row.pkgOf(key), r.title);
+        }
+
+        /** The drawable {@code row_ID} of the module, for the row ID. */
+        @Override public Drawable icon(String key) {
+            ModuleRows.Row r = sPlan.row(key);
+            if (r == null) return null;
+            String pkg = ModuleRows.Row.pkgOf(key);
+            try {
+                Resources res = app.getPackageManager().getResourcesForApplication(pkg);
+                int id = res.getIdentifier("row_" + r.id, "drawable", pkg);
+                return id == 0 ? null : res.getDrawable(id, null);
+            } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
+                return null;
+            }
         }
 
         @Override public AddOnRows.Value value(Context c, String key) {

@@ -9,7 +9,7 @@ import org.lumen.projector.Hal;
 public final class GmpfHalt {
     private GmpfHalt() {}
 
-    public static void install(Context app) { VendorHalt.install(app, GmpfHalt::halt); }
+    public static void install(Context app) { VendorHalt.install(app, GmpfHalt::halt, true); }
 
     private static void halt(boolean restart, VendorHalt.Answer answer) {
         Runnable nobody = () -> answer.done("the vendor is not connected");

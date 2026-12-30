@@ -59,7 +59,7 @@ public enum FeatureId {
     /** restore the full picture (corners reset) */
     KEYSTONE_RESTORE("keystone.restore", FeatureKind.ACTION, R.string.lumen_m_kst_restore),
     /** zoom screen (small Zoom tile + keystone row with its summary) */
-    ZOOM("zoom", FeatureKind.SCREEN, R.string.lumen_m_panel_optical_zoom, tile(R.string.lumen_qpd_zoom), icon(R.drawable.lumen_qpd_ic_zoom)),
+    ZOOM("zoom", FeatureKind.SCREEN, R.string.lumen_m_optical_zoom_and_shift, tile(R.string.lumen_qpd_zoom), icon(R.drawable.lumen_qpd_ic_zoom)),
     /** Autofocus now */
     FOCUS_AF_NOW("focus.af_now", FeatureKind.ACTION, R.string.lumen_m_panel_af_now, Trait.CLOSE_FIRST, icon(R.drawable.lumen_ic_focus)),
     /** manual focus */

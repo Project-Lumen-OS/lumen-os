@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">AI-контраст, динамический чёрный, локальный и динамический контраст будут одинаковыми везде: в SDR и HDR, во всех режимах и на всех входах.</string>
     <string name="lumen_m_anti_rbe_mode">Режим подавления радуги</string>
     <string name="lumen_m_anti_rbe_enhanced">Улучшенный</string>
-    <string name="lumen_m_zoom_move">Сдвиг изображения</string>
+    <string name="lumen_m_optical_zoom_and_shift">Оптический зум и сдвиг</string>
+    <string name="lumen_m_zoom_move">Цифровой сдвиг</string>
     <string name="lumen_m_lens_shift">Сдвиг объектива</string>
     <string name="lumen_m_move_hint">Стрелки сдвигают изображение. За краем поворачивается проектор.</string>
 </resources>

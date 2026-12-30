@@ -193,6 +193,7 @@ final class QuickCard {
 
     private CardTile tile(String id, CardTile.Kind kind) {
         CardTile t = new CardTile(app, id, kind, icon(id), title(id), () -> MenuController.safe("tile " + id, () -> menu.window.onTile(id)));
+        if (AddOnRows.isKey(id) && AddOnRows.icon(id) != null) t.setIcon(() -> AddOnRows.icon(id));
         if (FeatureId.KEYSTONE_AK_NOW.id.equals(id)) t.setValue(menu.s(R.string.lumen_qpd_autocorrect_value));
         FeatureId f = FeatureId.of(id);
         if (f == FeatureId.EYE && eyeHasModes()) t.setOnLongOk(() -> MenuController.safe("eye popup", () -> menu.window.openPopup(id)));

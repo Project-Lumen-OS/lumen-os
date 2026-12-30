@@ -114,9 +114,14 @@ final class CardTile extends View {
         setOutlineAmbientShadowColor(MenuStyle.SHADOW_ACCENT);
     }
 
-    void setIcon(int res) {
+    void setIcon(int res) { setIcon(new MenuStyle.Icon(this, res)); }
+
+    /** One that is no resource of this app (a module's): {@code source} gives a fresh copy each time. */
+    void setIcon(java.util.function.Supplier<Drawable> source) { setIcon(new MenuStyle.Icon(this, source)); }
+
+    private void setIcon(MenuStyle.Icon i) {
         if (icon != null) icon.release();
-        icon = new MenuStyle.Icon(this, res);
+        icon = i;
         if (isFocused()) startIcon();
         requestLayout();
         invalidate();

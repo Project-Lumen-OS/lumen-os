@@ -186,8 +186,10 @@ public final class Mt9681Modules implements ProjectorModules {
             SleepSource.setVendorPrepare(VendorSleep::beforeSleep);
             VendorSleep.onStart(app);
         }));
-        // and its stop before a power off and a restart, on a model whose stock was read
-        s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt); }));
+        // and its stop before a power off, on a model whose stock was read. Not before a restart, although the stock sends it there too: it switches the USB hub off
+        // (Msrv_Usb_Control::GoToShutdown of libxgimi), and we are later than the stock, so the kernel stops the USB controllers right behind it. On an X50 Ultra two of three
+        // such restarts fell in xhci_mtk_shutdown_tv, and the boot loader keeps the projector off after a kernel panic. None of eight had before the stop was there
+        s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt, false); }));
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));

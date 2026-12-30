@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">AI 對比、動態黑階、局部對比度和動態對比度在所有地方都保持一致：SDR 和 HDR、所有影像模式、所有輸入源。</string>
     <string name="lumen_m_anti_rbe_mode">彩虹效應抑制模式</string>
     <string name="lumen_m_anti_rbe_enhanced">增強</string>
-    <string name="lumen_m_zoom_move">畫面位移</string>
+    <string name="lumen_m_optical_zoom_and_shift">光學變焦與位移</string>
+    <string name="lumen_m_zoom_move">數位位移</string>
     <string name="lumen_m_lens_shift">鏡頭位移</string>
     <string name="lumen_m_move_hint">方向鍵移動畫面，到達邊緣後投影機會轉動。</string>
 </resources>

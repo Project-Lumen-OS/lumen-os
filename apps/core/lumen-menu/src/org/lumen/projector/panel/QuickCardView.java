@@ -6,7 +6,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.text.TextPaint;
+import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.view.ViewGroup;
@@ -350,6 +352,8 @@ final class QuickCardView extends ViewGroup {
     static final class Clock extends View {
         private final TextPaint time, date, line, head, sub;
         private CharSequence focusLine, heading, subline;
+        /** Since when (uptime ms) a name that is too long runs. */
+        private long lineSince;
 
         Clock(Context c) {
             super(c);
@@ -362,6 +366,7 @@ final class QuickCardView extends ViewGroup {
         }
 
         void setLine(CharSequence t) {
+            if (!TextUtils.equals(focusLine, t)) lineSince = SystemClock.uptimeMillis() + MenuLayout.FOCUS_MS + 20;
             focusLine = t;
             invalidate();
         }
@@ -406,7 +411,12 @@ final class QuickCardView extends ViewGroup {
             CharSequence under = focusLine != null ? focusLine : d;
             TextPaint p = focusLine != null ? line : date;
             float base = Math.min(getHeight() - p.descent(), dateBase);
-            MenuStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, 0f, Ui.pxf(ctx, MenuLayout.FADE));
+            float tw = p.measureText(under, 0, under.length()), dx = 0f;
+            if (focusLine != null && MenuLayout.needsMarquee(tw, getWidth())) {          // as the name of a wide tile
+                dx = MenuLayout.marqueeAt(tw, getWidth(), SystemClock.uptimeMillis() - lineSince, Ui.scale(ctx));
+                postInvalidateOnAnimation();
+            }
+            MenuStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, dx, Ui.pxf(ctx, MenuLayout.FADE));
         }
     }
 }

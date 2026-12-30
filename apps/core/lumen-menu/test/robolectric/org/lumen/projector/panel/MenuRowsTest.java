@@ -7,6 +7,8 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -62,6 +64,7 @@ public final class MenuRowsTest {
     /** What the module's rows hold in Core, and the presses that came there. */
     private String speed = "slow";
     private final List<String> pressed = new ArrayList<>();
+    private final List<Drawable> icons = new ArrayList<>();
 
     @Before
     public void setUp() throws Exception {
@@ -90,6 +93,12 @@ public final class MenuRowsTest {
                         new AddOnRows.Item(SLIDER, ItemKind.CHOICE, MenuSpec.PICTURE, true, false));
             }
             @Override public CharSequence title(String key) { return key.endsWith("/switched_off") ? null : key; }
+            @Override public Drawable icon(String key) {
+                if (!MODULE.equals(key)) return null;
+                Drawable d = new ColorDrawable(0xFF102030);
+                icons.add(d);
+                return d;
+            }
             @Override public AddOnRows.Value value(Context c, String key) { return speed == null ? null : new AddOnRows.Value(null, speed); }
             @Override public boolean press(Context c, String key) {
                 if (speed == null) return false;
@@ -277,6 +286,16 @@ public final class MenuRowsTest {
         }
 
         @Override public void addRows(Context c, Page page) { if (!removed) page.add(slider); }
+    }
+
+    /** A module that brings an icon for its row has it on the tile, and one without has the icon of the row's section. */
+    @Test
+    public void aModuleMayBringTheIconOfItsTile() {
+        menu(MODULE, SLIDER);
+        CardTile own = tile(MODULE), other = tile(SLIDER);
+        assertThat(icons).isNotEmpty();
+        assertThat(own.verifyDrawable(icons.get(icons.size() - 1))).isTrue();
+        for (Drawable d : icons) assertThat(other.verifyDrawable(d)).isFalse();
     }
 
     /** Core has the value and takes the press; the row on the page is asked for nothing. Only a slider needs it for its strip. */

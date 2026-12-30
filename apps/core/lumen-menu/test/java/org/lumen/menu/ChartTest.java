@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.projector.R;
 
 /**
  * The focus chart and the edge frame as data (FocusChart, EdgeFrame) against what was measured in the pictures of the stock (cp01_focus_bk,
@@ -110,6 +112,18 @@ final class ChartTest {
         assertWithMessage("profiles with manual focus read (" + models + ")").that(models >= 20).isTrue();
         // the geometry screens' test chart: the model's focus chart, the full one without a profile
         assertWithMessage("geometry chart without a profile: full").that(FocusChart.geometry(null)).isEqualTo(FocusChart.FULL);
+    }
+
+    /** The row of the zoom names the shift too, as the stocks do, but on the one lens whose screen has no page that moves the picture. */
+    @Test void theRowOfTheZoomSaysWhetherItsScreenMovesThePicture() {
+        for (Model x : Model.all()) if (x.menu.has(FeatureId.ZOOM)) assertWithMessage(x.code).that(x.menu.title(FeatureId.ZOOM))
+                .isEqualTo(x.code.equals("g0130") ? R.string.lumen_m_panel_optical_zoom : R.string.lumen_m_optical_zoom_and_shift);
+        assertThat(Model.all().stream().filter(x -> x.menu.has(FeatureId.ZOOM)).map(x -> x.code).toList()).containsAtLeast("g0111", "g0153", "g0130", "g0082");
+        for (FeatureId f : FeatureId.values()) if (f != FeatureId.ZOOM) assertThat(Model.all().iterator().next().menu.title(f)).isEqualTo(f.title);
+        String profile = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"zoom\": {\"shift\": \"none\"}}, "
+                + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+        assertThat(MenuProfile.parse(profile).problems()).isEmpty();
+        assertThat(MenuProfile.parse(profile.replace("\"none\"}}", "\"lens\"}}")).ok()).isFalse();
     }
 
     @Test void okOnAGeometryScreenIsAPressOrAHold() {

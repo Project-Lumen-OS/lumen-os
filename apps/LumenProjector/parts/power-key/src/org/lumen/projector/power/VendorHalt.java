@@ -41,12 +41,16 @@ public final class VendorHalt {
 
     private VendorHalt() {}
 
-    public static void install(Context app, Vendor vendor) {
+    /** {@code restarts}: the vendor is told of a restart too, and not only of a power off. */
+    public static void install(Context app, Vendor vendor, boolean restarts) {
         IntentFilter f = new IntentFilter(Intent.ACTION_SHUTDOWN);
         f.setPriority(IntentFilter.SYSTEM_LOW_PRIORITY);
         app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
-                if (i != null && Intent.ACTION_SHUTDOWN.equals(i.getAction())) tell(vendor, SystemProperties.get(REQUESTED, "").startsWith("1"));
+                if (i == null || !Intent.ACTION_SHUTDOWN.equals(i.getAction())) return;
+                boolean restart = SystemProperties.get(REQUESTED, "").startsWith("1");
+                if (restart && !restarts) Log.i(TAG, "restart: the vendor's stop is for a power off alone here");
+                else tell(vendor, restart);
             }
         }, f, null, SafeHandler.newThread("lumen-vendorhalt"), Context.RECEIVER_EXPORTED);
     }
