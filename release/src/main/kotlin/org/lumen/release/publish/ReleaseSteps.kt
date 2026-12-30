@@ -224,7 +224,7 @@ internal class Release(private val root: Path, private val given: Given, private
             val store = place.resolve(images).resolve(StoreMade.PLACE)
             if (StoreStage.isOne(place.resolve(images))) {
                 val desk = desk(hub(token))
-                val step = StoreStage(desk, store, root.resolve(handover)) { set -> StoreReaders(Git(root), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
+                val step = StoreStage(desk, store, root.resolve(handover)) { set -> StoreReaders(Git(root), Git(Path.of(given.need("programs").single())), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
                 lines += try { when (stage) { Stage.TAKE -> step.take(); Stage.RELEASE -> step.release(); else -> throw Refused("a press for the Store has no stage $word") } } catch (unsigned: Unsigned) { lines += "${unsigned.message?.substringAfter(": ")} wait for their signature"; throw unsigned }
             } else if (stage == Stage.LIVE_CATALOGUE) {
                 // The owner has pressed for these models. What is out for another one may wait for his word, so its row stays as it is.

@@ -58,7 +58,8 @@ jobs:
           # The same question as in seed.sh, which is not here yet: only this account can open the folder.
           all=$(dirname -- "${LUMEN_RELEASES:-/nowhere/releases}") kept=
           if [[ -O $all && $(stat --format=%a -- "$all") == 700 && $(realpath -- "$all") == "$all" && ! -L $all/programs ]]; then kept=$(ls -t "$all"/programs/*/sources-*.bundle 2> /dev/null | head -n 1 || true); fi
-          [[ -z $kept ]] || git fetch --quiet "$kept" refs/remotes/origin/main:refs/kept/main || echo "the kept history is of no use, all of it comes from GitHub"
+          # One that is damaged goes, and this stage writes its own behind its gate.
+          [[ -z $kept ]] || git fetch --quiet "$kept" refs/remotes/origin/main:refs/kept/main || { echo "the kept history is of no use, all of it comes from GitHub"; rm -f -- "$kept"; }
           git remote add origin "https://github.com/$REPOSITORY"
           for try in 1 2 3; do
             if git fetch --quiet --tags origin +refs/heads/main:refs/remotes/origin/main; then break; fi
@@ -151,6 +152,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/bases.sh ota-tools
       - name: Let the stage in if the owner has pressed the button for it
+        id: gate
         shell: bash
         env:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
@@ -158,6 +160,17 @@ jobs:
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
           LUMEN_STORE_CORES: ${{ steps.made.outputs.cores }}
         run: ./image-plan/ci/step.sh :image-plan:imageStage
+      # Only a stage that had to download and compile for itself has kept something here (seed.sh). GitHub holds the word of it from now on, as this name, and before.sh asks for it in every later stage of this
+      # commit: whatever changes in that folder behind this step is taken by none of them. Without the word they do the same work again, and nothing of the release needs it, so a fault here stops nothing.
+      - name: Hang out the word of what is kept for the next stages
+        if: steps.gate.outputs.kept
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: programs-${{ steps.gate.outputs.kept }}
+          path: ${{ runner.temp }}/programs.sha256
+          if-no-files-found: error
+          retention-days: 90
       - name: Do the stage
         id: do
         shell: bash

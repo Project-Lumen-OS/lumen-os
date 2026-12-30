@@ -46,7 +46,8 @@ class StoreReadersTest {
         if (listed) list(format)
         git("add", "--all"); git("commit", "-q", "-m", "x")
     }
-    private fun readers() = StoreReaders(Git(dir.resolve("tree")), Files.createDirectories(dir.resolve("work")), StoreLab.MODULE)
+    /** [programs] is the checkout whose programs run, and `tree` the one of main. */
+    private fun readers(programs: String = "tree") = StoreReaders(Git(dir.resolve("tree")), Git(dir.resolve(programs)), Files.createDirectories(dir.resolve("work")), StoreLab.MODULE)
 
     @Test fun `each Store is asked about its own list`() {
         Files.createDirectories(dir.resolve("tree")); git("init", "-q")
@@ -73,7 +74,7 @@ class StoreReadersTest {
         val main = git("rev-parse", "HEAD").trim()
         store(4, "x", listed = false, starts = "try { new java.io.File(\"$ran\").createNewFile(); } catch (java.io.IOException e) { }")
         git("tag", "x-9.9.9"); git("checkout", "-q", main)
-        assertThat(assertThrows<Refused> { readers().wrong(lab.live) }).hasMessageThat().contains("the Store of x-9.9.9 is not in apps/store/readers.tsv, and nothing of it was started")
+        assertThat(assertThrows<Refused> { readers().wrong(lab.live) }).hasMessageThat().contains("the Store of x-9.9.9 is not in apps/store/readers.tsv of the commit whose programs run here, and nothing of it was started")
         assertThat(Files.exists(ran)).isFalse()
         git("tag", "-d", "x-9.9.9")
         // The same with a class that the known one needs.
@@ -81,6 +82,23 @@ class StoreReadersTest {
         git("add", "--all"); git("commit", "-q", "-m", "x"); git("tag", "x-9.9.9"); git("checkout", "-q", main)
         assertThat(assertThrows<Refused> { readers().wrong(lab.live) }).hasMessageThat().contains("the Store of x-9.9.9 does not compile here with the sources that apps/store/readers.tsv has")
         assertThat(Files.exists(ran)).isFalse()
+    }
+
+    /** A row that main has got later is not enough: this account keeps something for the next stage, and the owner has looked at one commit of the programs. */
+    @Test fun `nothing runs that the commit of the programs does not list`() {
+        Files.createDirectories(dir.resolve("tree")); git("init", "-q")
+        store(3, "no such word"); git("tag", "x50-1.0.10-beta34")
+        store(4, "Cooling fan 2"); git("tag", "x50-1.0.10-beta35")
+        git("worktree", "add", "-q", "--detach", "$dir/programs", "HEAD")
+        assertThat(readers("programs").wrong(lab.live)).isEmpty()
+        val ran = dir.resolve("ran")
+        store(4, "no such word", starts = "try { new java.io.File(\"$ran\").createNewFile(); } catch (java.io.IOException e) { }")
+        assertThat(assertThrows<Refused> { readers("programs").wrong(lab.live) }).hasMessageThat().contains("the Store of HEAD is not in apps/store/readers.tsv of the commit whose programs run here")
+        assertThat(Files.exists(ran)).isFalse()
+        // The owner takes the commit with the row.
+        git("-C", "$dir/programs", "checkout", "-q", "--detach", git("rev-parse", "HEAD").trim())
+        assertThat(readers("programs").wrong(lab.live)).isEmpty()
+        assertThat(Files.exists(ran)).isTrue()
     }
 
     /** Every release is made of a commit of main, and main has a green check. So as long as this is green, the class of each release that comes is in the list before its tag is there. */

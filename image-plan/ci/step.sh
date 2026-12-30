@@ -26,11 +26,12 @@ if [[ -n ${LUMEN_STAGE:-} || ${call[0]} == :image-plan:imageStage* ]]; then
   # So Gradle comes from its address and is compared with distributionSha256Sum, the libraries are compared one by one, and everything is compiled anew.
   unset LUMEN_SEED LUMEN_SHARED_CACHE LUMEN_SHARED_CACHE_PUSH LUMEN_BUILD_CACHE LUMEN_GRADLE_USER_HOME
   if [[ -n ${GITHUB_ACTIONS:-} ]]; then unset LUMEN_GRADLE_HOME; fi
-  # The steps of one stage share it: only the programs of its one commit write there, and the runner takes it away with the job.
+  # The steps of one stage share it: only the programs of its one commit write there, and the runner takes it away with the job. The results of its tasks lie there too.
   GRADLE_USER_HOME=$RUNNER_TEMP/stage-gradle-${GITHUB_RUN_ID:-0}
-  # Only the first stage of a commit does all of that. What it has downloaded, compared and compiled lies in a folder that this account alone can open and whose name is that commit, see seed.sh, and the
-  # next stages of the same commit begin with it: with the same three parts of a home that every other job gets, and the results of the tasks. Without such a folder each stage is a first one.
-  if own=$(./image-plan/ci/seed.sh own); then export LUMEN_SEED=$own LUMEN_SHARED_CACHE=$own/results LUMEN_SHARED_CACHE_PUSH=yes; fi
+  export LUMEN_BUILD_CACHE=$GRADLE_USER_HOME/results
+  # Only the first stage of a commit does all of that. What it has downloaded, compared and compiled lies in a folder of this account, see seed.sh, and the next stages of the same commit begin with it: with
+  # the same parts of a home that every other job gets, and the results of the tasks. But only if GitHub has the word of these very files (LUMEN_KEPT, see before.sh). Else a stage is a first one.
+  if own=$(./image-plan/ci/seed.sh own); then export LUMEN_SEED=$own LUMEN_KEPT=${LUMEN_KEPT:-none}; fi
 fi
 mkdir -p -- "$HOME" "$GRADLE_USER_HOME"
 ./image-plan/ci/seed.sh give
@@ -42,7 +43,8 @@ options+=(--init-script image-plan/ci/shared.init.gradle.kts)
 gradle="${LUMEN_GRADLE_HOME:+$LUMEN_GRADLE_HOME/bin/gradle}"
 start=("${gradle:-./gradlew}" "${options[@]}" "${call[@]}")
 if [[ -z ${own:-} || ${call[0]} != :image-plan:imageStage ]]; then exec "${start[@]}"; fi
-# Behind the gate all programs of a stage are there, everything before has ended well, and nothing of a release has begun. So this is what the next stages begin with.
+# Behind the gate all programs of a stage are there, everything before has ended well, and nothing of a release has begun. So this is what the next stages begin with. Until here all of it was in the home of
+# this stage alone, and stage.yml hangs its word out before the next step.
 "${start[@]}"
 # The process that has built lives a moment longer than the call, and writes its last files then.
 ended() { for _ in {1..100}; do pgrep --euid "$EUID" --full "$GRADLE_USER_HOME/.*GradleDaemon" > /dev/null || return 0; sleep 0.1; done; return 1; }

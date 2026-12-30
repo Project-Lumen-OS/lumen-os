@@ -87,7 +87,11 @@ release("releaseOffersCheck", "models sources to report work wait", "The same, a
 // Two steps that the workflows start, see image-plan/ci.
 release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow"; onTables() }
 release("releaseReport", "kind word models ends to store storeVersion", "Write the report of a run of the button release into -Pto, and the drafts of its announcements in both languages. Sends nothing.") { group = "image workflow" }
-release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has pressed the button for.") { group = "image workflow"; onTables() }
+release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has pressed the button for.") {
+    group = "image workflow"
+    onTables()
+    words.add("programs=$rootDir") // what may run there is written in the commit of the programs, and not in that of the tables
+}
 
 // What Lumen Store brings beside the images, by the same button with the kind store (docs/CI.md).
 release("storeAsk", "lumenModules", "Check the form of a press for Lumen Store before anything is built, and write it as the form of the private repository.") { group = "image workflow" }

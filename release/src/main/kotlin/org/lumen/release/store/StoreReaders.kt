@@ -17,9 +17,10 @@ import org.lumen.release.need
  * Every Lumen Store that is out reads a list with its own class, and refuses the whole list for one value that it does not know. So the lists are given to all of them before anybody signs them: to the class
  * Catalog out of each release tag, once for each content that it has had, and to the one of this tree. The class says itself which of the two lists its Store loads.
  *
- * These classes run here, on the computer that publishes, and a tag needs no pull request. So a tag only says which of them are out: nothing is compiled whose digest is not in [LIST] of this tree, which is of main.
+ * These classes run here, on the computer that publishes, and a tag needs no pull request. So a tag only says which of them are out: nothing is compiled whose digest is not in [LIST] of [programs], the checkout
+ * of the commit whose programs do this. In a stage of a release that is the one that the owner has looked at, and [git] has the tables of main. A Store with a new class waits until he has taken a commit with its row.
  */
-internal class StoreReaders(private val git: Git, private val work: Path, private val key: String) {
+internal class StoreReaders(private val git: Git, private val programs: Git, private val work: Path, private val key: String) {
     /** [name] is a tag that has this class. */
     private class Reader(val name: String, val format: Int, val parse: (String) -> Unit)
     /** One source: the digest that git gives it, and its place below the folder of its sources. */
@@ -27,7 +28,7 @@ internal class StoreReaders(private val git: Git, private val work: Path, privat
 
     /** The sources that may run here. For a Catalog the format of the list that it reads. */
     private val listed: Map<Source, Int?> by lazy {
-        (git.file("HEAD", LIST) ?: throw Refused("there is no $LIST")).lines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
+        (programs.file("HEAD", LIST) ?: throw Refused("there is no $LIST")).lines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
             val row = ROW.matchEntire(line) ?: throw Refused("$LIST has a damaged row: $line")
             Source(row.groupValues[2], row.groupValues[3]) to row.groupValues[1].toIntOrNull()
         }
@@ -39,7 +40,7 @@ internal class StoreReaders(private val git: Git, private val work: Path, privat
         for (tag in tags + "HEAD") {
             val all = sources(tag)
             val catalog = all.firstOrNull { it.file == CATALOG } ?: continue
-            val format = listed[catalog] ?: throw Refused("the Store of $tag is not in $LIST, and nothing of it was started. A Store that is out has a row there. If this is no release, take the tag away")
+            val format = listed[catalog] ?: throw Refused("the Store of $tag is not in $LIST of the commit whose programs run here, and nothing of it was started. A Store that is out has a row there. If main has the row, stage.yml of the private repository needs a newer commit first (docs/CI.md). If this is no release, take the tag away")
             if (format >= OLDEST) known.putIfAbsent(all.filter(listed::containsKey).toSet(), tag to format)
         }
         need(known.values.map { it.second }.toSet() == setOf(3, 4)) { "the release tags have no Store for each of the two lists. They come with git fetch --tags" }
@@ -66,7 +67,7 @@ internal class StoreReaders(private val git: Git, private val work: Path, privat
             val files = getStandardFileManager(null, null, null)
             getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-implicit:class", "-d", "$to", "-classpath", "$gson", "-sourcepath", "$from"), null, files.getJavaFileObjects(from.resolve(CATALOG))).call()
         }
-        if (!good) throw Refused("the Store of $tag does not compile here with the sources that $LIST has: ${"$faults".take(600)}")
+        if (!good) throw Refused("the Store of $tag does not compile here with the sources that $LIST has in the commit whose programs run here: ${"$faults".take(600)}")
         val type = URLClassLoader(arrayOf(to.toUri().toURL(), gson.toUri().toURL()), ClassLoader.getPlatformClassLoader()).loadClass("org.lumen.store.Catalog")
         need(type.getField("FORMAT").getInt(null) == format) { "the Store of $tag reads another list than v$format, which $LIST says" }
         val parse = type.getMethod("parse", String::class.java, String::class.java)

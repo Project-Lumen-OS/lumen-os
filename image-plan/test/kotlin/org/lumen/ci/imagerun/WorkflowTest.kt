@@ -111,11 +111,18 @@ internal class WorkflowTest : Ground() {
         // A stage asks who has pressed the button before its one task, and an old commit brings no old rules with it.
         stage.jobs.single().steps.let { steps ->
             val names = steps.map { it["name"] }
-            val order = listOf("Only the main form, and only once", "Get the sources", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
+            val order = listOf("Only the main form, and only once", "Get the sources", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Hang out the word of what is kept for the next stages", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
             check(-1 !in order && order == order.sorted()) { "$order" }
             same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageAsk"))
             // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
             same(steps.single { it["name"] == "Do the stage" }["if"], null)
+            // What the next stages begin with has its word at GitHub before anything of a release starts, under the name for which before.sh asks. A stage that could not hang it out goes on.
+            same(names.indexOf("Do the stage"), names.indexOf("Hang out the word of what is kept for the next stages") + 1)
+            same(steps.filter { it["id"] == "gate" }.map { it["name"] }, listOf("Let the stage in if the owner has pressed the button for it"))
+            steps.single { it["name"] == "Hang out the word of what is kept for the next stages" }.let { step ->
+                same(listOf(step["if"], step["continue-on-error"], (step["with"] as Map<*, *>)["name"], (step["with"] as Map<*, *>)["path"]), listOf("steps.gate.outputs.kept", "true", "programs-\${{ steps.gate.outputs.kept }}", "\${{ runner.temp }}/programs.sha256"))
+            }
+            check("artifacts?name=programs-\$word&" in Files.readString(module.resolve("ci/before.sh")) && "/programs.sha256" in Files.readString(module.resolve("ci/seed.sh"))) { "a stage asks for another name than an earlier one has hung out" }
         }
         // The order of a real release: an image is packed with its signed files, and they are asked for before it is made.
         image.jobs.single { it.name == "image" }.steps.mapNotNull { it["run"] as? String }.let { runs ->
