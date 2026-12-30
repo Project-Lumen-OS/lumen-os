@@ -1,0 +1,53 @@
+Lumen OS: the check of a USB stick no longer holds up the main thread of the system.
+
+MountServiceIdler, the nightly care for the storage, starts and stops as a job, and jobs come on the main thread of
+system_server. It called IVold.runIdleMaint and IVold.abortIdleMaint there. Both need the one lock of vold, which vold
+keeps for a whole mount, the check of the file system included: up to 45 s for a slow stick. On a Z9X HB the main thread
+stood there for more than 8 s beside the check of an exFAT stick (system_server_anr, "No response to onStopJob"). The
+handler of StorageManagerService asks vold now. It is the thread that waits for the mount anyway, its two messages for
+this were there without a sender, and it keeps the order of the calls. A stop takes back a start that still waits, and
+the callback of vold plans the next night as before. Every model.
+
+--- a/frameworks/base/services/core/java/com/android/server/MountServiceIdler.java
++++ b/frameworks/base/services/core/java/com/android/server/MountServiceIdler.java
+@@ -73,7 +73,7 @@
+             synchronized (mFinishCallback) {
+                 mStarted = true;
+             }
+-            ms.runIdleMaint(mFinishCallback);
++            ms.postRunIdleMaint(mFinishCallback);
+         }
+         return ms != null;
+     }
+@@ -85,7 +85,7 @@
+         // the callback from the mount service.
+         StorageManagerService ms = StorageManagerService.sSelf;
+         if (ms != null) {
+-            ms.abortIdleMaint(mFinishCallback);
++            ms.postAbortIdleMaint(mFinishCallback);
+             synchronized (mFinishCallback) {
+                 mStarted = false;
+             }
+--- a/frameworks/base/services/core/java/com/android/server/StorageManagerService.java
++++ b/frameworks/base/services/core/java/com/android/server/StorageManagerService.java
+@@ -2727,6 +2727,20 @@
+         abortIdleMaint(null);
+     }
+ 
++    /**
++     * Lumen OS: the start and the stop of the idle job, which come on the main thread of the system. vold answers nobody
++     * while it checks a stick, for up to 45 s, so the thread that mounts, and waits for that check anyway, asks it.
++     */
++    void postRunIdleMaint(Runnable callback) {
++        mHandler.obtainMessage(H_RUN_IDLE_MAINT, callback).sendToTarget();
++    }
++
++    /** A start that still waits is taken back: somebody uses the device again. vold calls back in any case. */
++    void postAbortIdleMaint(Runnable callback) {
++        mHandler.removeMessages(H_RUN_IDLE_MAINT, callback);
++        mHandler.obtainMessage(H_ABORT_IDLE_MAINT, callback).sendToTarget();
++    }
++
+     private boolean prepareSmartIdleMaint() {
+         /**
+          * We can choose whether going with a new storage smart idle maintenance job

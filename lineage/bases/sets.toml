@@ -7,6 +7,7 @@
 #   wifi              Wi-Fi Direct with a supplicant that has the calls of version 2 and says 3 (docs/casting/WIFI_P2P_HAL.md).
 #                     Nothing changes for a supplicant of version 1 and for a HIDL one
 #   activitymanager   a provider that an app may not have for all users is left out and does not stop the system
+#   storage           the nightly care for the storage asks vold on another thread, so a slow stick does not hold up the system
 #   audio             two changes of the volume behavior of an output at once follow one another
 #   bt                a hardware error of the controller restarts Bluetooth, its start waits for the HAL and the controller,
 #                     a device without a name can be paired, and the remote control of headphones works while a phone may play to
@@ -32,5 +33,5 @@
 # dsu is in no set: nothing needs it as long as Lumen OS Live starts from the stock system (lineage/patches/dsu/README.md).
 
 [sets]
-every = 'tvinput codec2 hdmi wifi activitymanager audio bt settings settings-fixes intentresolver packageinstaller adb inputreader sf'
+every = 'tvinput codec2 hdmi wifi activitymanager storage audio bt settings settings-fixes intentresolver packageinstaller adb inputreader sf'
 play6 = 'kernel-compat input bt-sbc48k'
