@@ -211,7 +211,7 @@ if [ "$MODE" = boot ]; then
     [ "$s" = "$cur" ] || rn=0
     rn=$((rn + 1)) s=$cur
     mkdir -p "$STATE" 2>/dev/null
-    echo "$rn $cur" 2>/dev/null > "$COUNT" || fail bad:count "cannot write $COUNT"
+    echo "$rn $cur" | dd of="$COUNT" conv=fsync 2>/dev/null || fail bad:count "cannot write $COUNT"   # on the disk at once: the power may go in this very start
   fi
   if [ "$s" = "$cur" ] && [ "$rn" -ge 3 ]; then
     if ota_waits; then
