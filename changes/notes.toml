@@ -197,6 +197,7 @@ ru = "Автотрапеция, коррекция по четырём угла�
 [[note]]
 id = "module-tiles"
 day = "2026-12-30"
+for = "all"
 from = "module-tiles-1230.md"
 en = "Quick menu: a module from Lumen Store can have an icon of its own there, and a long name of a round button now runs under the clock instead of being cut off."
 ru = "Быстрое меню: у модуля из Lumen Store теперь может быть свой значок, а длинное название круглой кнопки прокручивается под часами и не обрезается."
