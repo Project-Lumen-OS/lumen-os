@@ -93,6 +93,14 @@ public final class Mt9681LensTest {
     }
 
     @Test
+    void theSharesAreTheTwoReadsOfTheLensShiftPage() throws Exception {
+        answers.put("shiftPosition", "0.43,0.00");
+        assertThat(lens.shiftShares()).isEqualTo(new int[] {-43, -43});
+        answers.put("shiftPosition", "");
+        assertThat(lens.shiftShares()).isNull();
+    }
+
+    @Test
     void theLevelsOfTheLightAreThoseOfTheMenu() {
         for (int level = -1; level <= 12; level++) assertWithMessage("" + level).that(lens.lightTakes(level)).isEqualTo(level >= 1 && level <= 10);
     }

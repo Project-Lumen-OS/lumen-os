@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
+import java.util.Arrays;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
@@ -30,6 +31,10 @@ import java.util.regex.Pattern;
  * each step read back before the next. The shift aims, the iris, the light and the corners are whole moves per call
  * (the vendor's own recall sends each once). SetOpticalZoomStep refuses a step below the vendor's limit step while the
  * lens is shifted past its border (isZoomOutShiftLimit), so a zoom that stopped there walks again after the shift.
+ *
+ * <p>Some firmwares do not say the halls: their service hands out the text of a string that is gone (TITAN v1.3.38 and v1.3.44, "getTiltShiftCurPositionInfo() -> " and two broken characters).
+ * They say all the same how far each axis stands from its middle, in hundredths of its travel ({@link Lens#shiftShares}). A copy of such a unit keeps these, and the
+ * restore aims, reads where the axis came to rest and corrects the aim ({@link #SHARE_ROUNDS}): how many halls a hundredth has is another number on each unit and side.
  */
 public final class LensSnapshot {
     /** A value that was not read (a unit without an iris, a read that failed): restore leaves it. */
@@ -54,8 +59,16 @@ public final class LensSnapshot {
     public static final long STEP_WAIT_MS = 3_000;
     /** No zoom walk is longer (the widest vendor range: optical 0..200). */
     public static final int MAX_STEPS = 400;
-    /** The text format of one position (the store), its first word. */
-    public static final String FORMAT = "s1";
+    /** A restore by the shares: so many aims, the first one and its corrections. Behind the last one an axis is there within a hundredth. */
+    public static final int SHARE_ROUNDS = 5;
+    /** Halls for a hundredth of the travel as long as nobody has seen this unit move: the ends of the units that were read lie 1068 to 1772 halls from the middle. */
+    public static final int SHARE_HALLS = 13;
+    /** Both shares unchanged for this long: the lens stands. It starts up to a second after its call, and at its slowest goes a hundredth in 0.3 s. */
+    public static final long SHARE_STILL_MS = 2_000;
+    /** Below this share an aim says too little about the halls of a hundredth. */
+    private static final int SHARE_TELLS = 5;
+    /** The text format of one position (the store), its first word: by the halls, and by the shares. */
+    public static final String FORMAT = "s1", SHARES = "s2";
 
     private static final Pattern HALLS = Pattern.compile(
             "Hor hall (-?\\d+), step (-?\\d+); ver hall (-?\\d+), step (-?\\d+)");
@@ -92,6 +105,12 @@ public final class LensSnapshot {
         /** Both shift axes' hall values and steps in the vendor's text (see {@link #halls}). */
         String shiftHalls() throws Exception;
 
+        /**
+         * How far each shift axis stands from its middle, in hundredths of its travel, below 0 towards the lower halls (see {@link #shares}). Null when the vendor
+         * says nothing usable. Asked where the halls cannot be read.
+         */
+        int[] shiftShares() throws Exception;
+
         /** One shift axis runs to a hall value; false = refused. */
         boolean shiftAim(Axis axis, int hall) throws Exception;
 
@@ -114,10 +133,19 @@ public final class LensSnapshot {
     }
 
     public final int optical, digital, limit, hallH, hallV, iris, light;
+    /** Both NONE in a copy that was read by the halls. In one that was read by the shares the halls are the aims that came there, NONE until the first restore. */
+    public final int shareH, shareV;
     /** x, y of the four corners, null when the corners were not read in the four-point mode. */
     private final int[] corners;
 
+    /** After a restore by the shares: this copy with the aims that came there, so that the next one needs no correction. */
+    private LensSnapshot learned;
+
     public LensSnapshot(int optical, int digital, int limit, int hallH, int hallV, int iris, int light, int[] corners) {
+        this(optical, digital, limit, hallH, hallV, iris, light, corners, NONE, NONE);
+    }
+
+    public LensSnapshot(int optical, int digital, int limit, int hallH, int hallV, int iris, int light, int[] corners, int shareH, int shareV) {
         this.optical = optical;
         this.digital = digital;
         this.limit = limit;
@@ -126,11 +154,16 @@ public final class LensSnapshot {
         this.iris = iris;
         this.light = light;
         this.corners = corners == null || corners.length != 8 ? null : corners.clone();
+        this.shareH = shareH;
+        this.shareV = shareV;
     }
+
+    /** What a restore found out about this position, null = nothing new. */
+    public LensSnapshot learned() { return learned; }
 
     /** The copy knows where the zoom and both shift axes stood: without one of them the picture would come back in part. */
     public boolean whole() {
-        return optical != NONE && hallH != NONE && hallV != NONE;
+        return optical != NONE && (shareH != NONE && shareV != NONE || hallH != NONE && hallV != NONE);
     }
 
     /** The sleeps of the waits (a real sleep on the device, a clock in the tests). */
@@ -156,12 +189,14 @@ public final class LensSnapshot {
      */
     public static LensSnapshot read(Lens h) {
         int[] zoom = answer(h::zoomStep), limit = answer(h::zoomLimitStep), halls = answer(() -> halls(h.shiftHalls()));
+        int[] shares = halls == null ? answer(h::shiftShares) : null;
         Integer iris = answer(h::irisLevel), light = answer(h::lightLevel);
         int[] corners = answer(h::corners);
         boolean zoomed = zoom != null && zoom.length >= 3 && zoom[OPTICAL] != NONE;
-        if (!zoomed && halls == null) return null;
+        if (!zoomed && halls == null && shares == null) return null;
         return new LensSnapshot(zoomed ? zoom[OPTICAL] : NONE, zoomed ? zoom[DIGITAL] : NONE, limit != null && limit.length >= 2 ? limit[1] : NONE,
-                halls == null ? NONE : halls[0], halls == null ? NONE : halls[1], iris == null ? NONE : iris, light == null ? NONE : light, corners);
+                halls == null ? NONE : halls[0], halls == null ? NONE : halls[1], iris == null ? NONE : iris, light == null ? NONE : light, corners,
+                shares == null ? NONE : shares[0], shares == null ? NONE : shares[1]);
     }
 
     /** Null when the vendor does not say it: the rest is still read. */
@@ -181,6 +216,24 @@ public final class LensSnapshot {
         int h = Integer.parseInt(m.group(1)), v = Integer.parseInt(m.group(3));
         if (h < HALL_MIN || h > HALL_MAX || v < HALL_MIN || v > HALL_MAX) return null;
         return new int[] {h, v};
+    }
+
+    /**
+     * The vendor's two reads of the lens shift page, horizontal and vertical: each "a,b", how far the axis stands towards its lower and towards its higher halls, 0 to 1.
+     * Null when one of them is not that.
+     */
+    public static int[] shares(String horizontal, String vertical) {
+        Integer h = share(horizontal), v = share(vertical);
+        return h == null || v == null ? null : new int[] {h, v};
+    }
+
+    private static final Pattern SHARE = Pattern.compile("-?([01]\\.\\d+),-?([01]\\.\\d+)");
+
+    private static Integer share(String text) {
+        Matcher m = SHARE.matcher(text == null ? "" : text.trim());
+        if (!m.matches()) return null;
+        int lower = Math.min(100, Math.round(100 * Float.parseFloat(m.group(1)))), higher = Math.min(100, Math.round(100 * Float.parseFloat(m.group(2))));
+        return higher > 0 ? higher : -lower;
     }
 
     // ------------------------------------------------------------------ restore (OK on a position, the API's recall)
@@ -298,6 +351,7 @@ public final class LensSnapshot {
     private boolean shift(Lens h, Clock clock, BooleanSupplier may) throws InterruptedException {
         boolean ok = true;
         try {
+            if (shareH != NONE) return byShares(h, clock, may);
             int[] at = halls(h.shiftHalls());
             boolean moveH = at == null || Math.abs(at[0] - hallH) > HALL_NEAR;
             boolean moveV = at == null || Math.abs(at[1] - hallV) > HALL_NEAR;
@@ -326,6 +380,50 @@ public final class LensSnapshot {
         return ok;
     }
 
+    /**
+     * Both axes to their stored shares: the aim that came there before, or one by {@link #SHARE_HALLS}, then a correction by what the axis showed at its rest. An axis
+     * that is there gets nothing. True when both stand at their share, or within one hundredth of it behind the last correction.
+     */
+    private boolean byShares(Lens h, Clock clock, BooleanSupplier may) throws Exception {
+        int[] want = {shareH, shareV}, aims = {hallH, hallV}, at = h.shiftShares();
+        boolean[] sent = new boolean[2];
+        for (int round = 0; at != null && round < SHARE_ROUNDS && !Arrays.equals(at, want); round++) {
+            for (Axis axis : Axis.values()) {
+                int a = axis.ordinal();
+                if (at[a] == want[a]) continue;
+                if (sent[a]) aims[a] = corrected(aims[a], at[a], want[a]);
+                else if (aims[a] == NONE) aims[a] = want[a] * SHARE_HALLS;
+                sent[a] = true;
+                if (!may.getAsBoolean() || !h.shiftAim(axis, aims[a])) return false;
+            }
+            at = rested(h, clock);
+        }
+        if (at == null || Math.abs(at[0] - want[0]) > 1 || Math.abs(at[1] - want[1]) > 1) return false;
+        if (aims[0] != hallH || aims[1] != hallV) learned = new LensSnapshot(optical, digital, limit, aims[0], aims[1], iris, light, corners, shareH, shareV);
+        return true;
+    }
+
+    /** The next aim, after {@code aim} brought the axis to the share {@code at}: as many halls for a hundredth as it has shown. */
+    static int corrected(int aim, int at, int want) {
+        double halls = Math.abs(at) >= SHARE_TELLS && Integer.signum(aim) == Integer.signum(at) ? (double) aim / at : SHARE_HALLS;
+        long next = aim + Math.round((want - at) * halls);
+        return (int) Math.max(HALL_MIN, Math.min(HALL_MAX, next));
+    }
+
+    /** The shares once they stay as they are for {@link #SHARE_STILL_MS}. Null when the lens is still on its way after {@link #WAIT_MS}, or a read says nothing. */
+    private static int[] rested(Lens h, Clock clock) throws Exception {
+        long end = clock.now() + WAIT_MS, still = clock.now() + SHARE_STILL_MS;
+        int[] last = h.shiftShares();
+        while (last != null && clock.now() < still) {
+            if (clock.now() >= end) return null;
+            clock.sleep(POLL_MS);
+            int[] now = h.shiftShares();
+            if (!Arrays.equals(now, last)) still = clock.now() + SHARE_STILL_MS;
+            last = now;
+        }
+        return last;
+    }
+
     /** The four corners back (four-point mode only). */
     private boolean corners(Lens h) {
         try {
@@ -338,11 +436,13 @@ public final class LensSnapshot {
     // ------------------------------------------------------------------ the stored text (the store)
 
     public String encode() {
-        StringBuilder b = new StringBuilder(FORMAT);
+        boolean byShares = shareH != NONE && shareV != NONE;
+        StringBuilder b = new StringBuilder(byShares ? SHARES : FORMAT);
         for (int v : new int[] {optical, digital, limit, hallH, hallV, iris, light}) b.append(';').append(word(v));
         b.append(';');
         if (corners == null) b.append('-');
         else for (int i = 0; i < 8; i++) b.append(i > 0 ? "," : "").append(corners[i]);
+        if (byShares) b.append(';').append(shareH).append(';').append(shareV);
         return b.toString();
     }
 
@@ -350,8 +450,11 @@ public final class LensSnapshot {
     public static LensSnapshot decode(String text) {
         if (text == null) return null;
         String[] p = text.split(";", -1);
-        if (p.length != 9 || !FORMAT.equals(p[0])) return null;
+        boolean byShares = SHARES.equals(p[0]);
+        if (!byShares && !FORMAT.equals(p[0]) || p.length != (byShares ? 11 : 9)) return null;
         try {
+            int[] share = {byShares ? Integer.parseInt(p[9]) : NONE, byShares ? Integer.parseInt(p[10]) : NONE};
+            if (byShares && (Math.abs(share[0]) > 100 || Math.abs(share[1]) > 100)) return null;
             int[] v = new int[7];
             for (int i = 0; i < 7; i++) v[i] = value(p[i + 1]);
             int[] c = null;
@@ -363,7 +466,7 @@ public final class LensSnapshot {
             }
             if ((v[3] != NONE && (v[3] < HALL_MIN || v[3] > HALL_MAX))
                     || (v[4] != NONE && (v[4] < HALL_MIN || v[4] > HALL_MAX))) return null;
-            return new LensSnapshot(v[0], v[1], v[2], v[3], v[4], v[5], v[6], c);
+            return new LensSnapshot(v[0], v[1], v[2], v[3], v[4], v[5], v[6], c, share[0], share[1]);
         } catch (NumberFormatException e) {
             return null;
         }

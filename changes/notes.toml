@@ -195,6 +195,24 @@ en = "Auto keystone, the four corners, picture rotation and digital zoom should 
 ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
+id = "lens-recall-shares"
+day = "2026-12-30"
+for = "x50 titan g0155 g0169 g0171"
+from = "x50-lens-recall-1230.md"
+en = "Lens memory: a position with \"restore without autofocus\" should come back without the autofocus again. Positions that you saved before focus once more, and then no longer. The lens may correct its place once or twice at the first return. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Память объектива: позиция с «восстанавливать без автофокуса» снова должна возвращаться без автофокуса. Сохранённые раньше позиции сфокусируются ещё один раз, а потом уже нет. При первом возврате объектив может один-два раза поправить своё место. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["Lens memory without autofocus, repaired. Not tried yet.", "Память объектива без автофокуса исправлена. Не проверено."]
+
+[[note]]
+id = "restart-stays-off"
+day = "2026-12-30"
+for = "x50 dangbei"
+from = "x50-lens-recall-1230.md"
+en = "A restart should no longer leave the projector switched off. It happened on an X50 Ultra after \"Restart now\" in Lumen Store."
+ru = "После перезагрузки проектор больше не должен оставаться выключенным. Так случилось на X50 Ultra после «Перезагрузить сейчас» в Lumen Store."
+short = ["A restart no longer switches the projector off.", "Перезагрузка больше не выключает проектор."]
+
+[[note]]
 id = "zoom-ok-page"
 day = "2026-12-30"
 for = "z9x rs20 t10 x50 titan rs30 dangbei"

@@ -44,6 +44,8 @@ final class Mt9681Lens implements LensSnapshot.Lens {
 
     @Override public String shiftHalls() throws Exception { return h.shiftHalls(); }
 
+    @Override public int[] shiftShares() throws Exception { return LensSnapshot.shares(h.shiftPosition(0), h.shiftPosition(1)); }
+
     @Override public boolean shiftAim(LensSnapshot.Axis axis, int hall) throws Exception {
         return h.shiftAim(axis == LensSnapshot.Axis.H ? ZoomHal.SHIFT_AIM_H : ZoomHal.SHIFT_AIM_V, hall);
     }

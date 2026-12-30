@@ -259,9 +259,32 @@ public final class LensMemoryTest {
         LensSnapshot ends = new LensSnapshot(0, 0, 0, -5000, 5000, 20, 1, null), others = new LensSnapshot(0, 0, 0, 5000, -5000, 20, 1, null),
                 noShift = new LensSnapshot(4, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, 20, 1, null);
         for (LensSnapshot s : new LensSnapshot[] {all, some, ends, others, noShift}) assertThat(LensSnapshot.decode(s.encode()).encode()).isEqualTo(s.encode());
-        for (String other : new String[] {null, "", "s2;1;2;3;4;5;6;7;-", "s1;1;2;3", "s1;x;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;1,2", "s1;1;2;3;9999;5;6;7;-", "s1;1;2;3;-9999;5;6;7;-",
+        for (String other : new String[] {null, "", "s2;1;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;-;10;20", "s2;1;2;3;4;5;6;7;-;101;0", "s2;1;2;3;4;5;6;7;-;0;-101", "s2;1;2;3;4;5;6;7;-;x;0", "s1;1;2;3", "s1;x;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;1,2", "s1;1;2;3;9999;5;6;7;-", "s1;1;2;3;-9999;5;6;7;-",
                 "s1;1;2;3;4;9999;6;7;-", "s1;1;2;3;4;-9999;6;7;-"}) {
             assertWithMessage(other).that(LensSnapshot.decode(other)).isNull();
+        }
+    }
+
+    @Test
+    void aCopyByTheSharesIsReadBackAsItWasWritten() {
+        LensSnapshot first = new LensSnapshot(12, 3, 0, LensSnapshot.NONE, LensSnapshot.NONE, 55, 6, null, -43, 100), then = new LensSnapshot(12, 3, 0, -462, 1772, 55, 6, null, -100, 0);
+        assertThat(first.encode()).isEqualTo("s2;12;3;0;-;-;55;6;-;-43;100");
+        assertThat(then.encode()).isEqualTo("s2;12;3;0;-462;1772;55;6;-;-100;0");
+        for (LensSnapshot s : new LensSnapshot[] {first, then}) {
+            assertThat(LensSnapshot.decode(s.encode()).encode()).isEqualTo(s.encode());
+            assertThat(s.whole()).isTrue();
+        }
+        assertThat(new LensSnapshot(LensSnapshot.NONE, 0, 0, 1, 1, 55, 6, null, 1, 1).whole()).isFalse();
+    }
+
+    @Test
+    void theSharesAreReadOutOfTheTwoAnswersOfTheVendor() {
+        assertThat(LensSnapshot.shares("0.43,0.00", "0.00,0.37")).isEqualTo(new int[] {-43, 37});
+        assertThat(LensSnapshot.shares("0.00,0.00", "1.00,0.00")).isEqualTo(new int[] {0, -100});
+        assertThat(LensSnapshot.shares(" -0.08,0.00 ", "0.00,1.02")).isEqualTo(new int[] {-8, 100});
+        for (String none : new String[] {null, "", "\ufffd\ufffd", "0.43", "0.43,0.00,1", "37,0"}) {
+            assertWithMessage(none).that(LensSnapshot.shares(none, "0.00,0.00")).isNull();
+            assertWithMessage(none).that(LensSnapshot.shares("0.00,0.00", none)).isNull();
         }
     }
 
