@@ -93,6 +93,11 @@ internal class StoreDesk(val root: Path, val models: Models, val env: Map<String
         if (wrong is Refused || wrong is IllegalArgumentException) page("### Lumen images: $refused\n${wrong.message}\n")
         throw wrong
     }
+    /** Puts a question about the form of this run and the commit that it names, and says a refusal on the page of the run. A stage has no form: what it goes on with was asked before it was made. */
+    fun asked(question: (raw: String, commit: String) -> Unit) {
+        val raw = env["LUMEN_IMAGE_FORM"]?.takeIf { it.isNotBlank() } ?: return
+        try { question(raw, env["LUMEN_COMMIT"]?.ifBlank { null } ?: env["LUMEN_REVISION"] ?: "HEAD") } catch (wrong: Refused) { page("### Lumen images: not started\n${wrong.message}\n"); throw wrong }
+    }
     /** The plan of this press, which the job plan has made, with its SHA-256. */
     fun plan(): Pair<StorePlan, String> {
         val sha256 = env["LUMEN_IMAGE_PLAN"].orEmpty()

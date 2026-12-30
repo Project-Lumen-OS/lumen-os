@@ -149,6 +149,8 @@ A job depends only on the commit, the plan and the artifacts before it. So **Re-
 
 For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main` and `thorough` for it, and which versions of each model are out (`releaseKnown`). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
 
+A beta has to have something new to say to the users of each of its models. The button asks [notes.toml](../changes/notes.toml) about it in its first minutes and names the models to press again with. Behind a release nothing is new for its models, and `guards` does not mind.
+
 ## Signatures
 
 An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a trial, a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`, so no job waits on a runner. A question is named by its content, so the same files are never asked twice. The stages of a release ask in the same way.

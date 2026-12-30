@@ -146,11 +146,8 @@ internal class StoreAfter(private val desk: StoreDesk) {
  * the change behind that press. An image that is made before that could have another Lumen Core under the same number. Android would go on with the one of the Store, and nobody would be told.
  */
 internal class StoreCodes(private val desk: StoreDesk) {
-    /** Refuses the form of this run if the tables of its commit do not know what the Store has for its projectors. A stage has no form: what it goes on with was asked before it was made. */
-    fun ask() {
-        val raw = desk.env["LUMEN_IMAGE_FORM"]?.takeIf { it.isNotBlank() } ?: return
-        try { check(raw, desk.env["LUMEN_COMMIT"]?.ifBlank { null } ?: desk.env["LUMEN_REVISION"] ?: "HEAD") } catch (wrong: Refused) { desk.page("### Lumen images: not started\n${wrong.message}\n"); throw wrong }
-    }
+    /** Refuses the form of this run if the tables of its commit do not know what the Store has for its projectors. */
+    fun ask() = desk.asked(::check)
 
     internal fun check(raw: String, commit: String) {
         val registry = Registry.load(desk.root.resolve("image-plan"))
