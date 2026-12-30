@@ -1,5 +1,0 @@
-- Update screen (every projector with updates): Pause and Cancel work at once, also when the server does not answer. Before, it could take up to 45 seconds, and files of the cancelled update could stay.
-- An update no longer stands still for ever when the update service of the system stops in the middle of an install: the screen says that it did not work and offers to try again.
-- A check that ends late no longer brings back "Downloading" when the download was paused, cancelled or finished meanwhile.
-- A USB stick with only half an update on it no longer takes away an update that is downloaded already.
-- Checked by tests, not yet on a projector.

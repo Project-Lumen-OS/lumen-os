@@ -67,7 +67,7 @@ internal object Signer {
             val desk = Desk(call, words.single(), work)
             val pages = HashMap<String, JsonElement?>()
             quiet(work.resolve("line-broken")) {
-                Watch(desk.place, Proof({ path -> pages.getOrPut(path) { publicPage(path) } }), work.resolve("notes")).look(desk.far) { names, approved, refused -> desk.answers(approved, refused).answer(names, false, desk.far) }
+                Watch(desk.place, Proof({ path -> pages.getOrPut(path) { publicPage(path) } }, bytes = ::publicBytes, platform = desk::platform), work.resolve("notes")).look(desk.far) { names, approved, refused -> desk.answers(approved, refused).answer(names, false, desk.far) }
             }
         }
     }
@@ -82,17 +82,21 @@ internal object Signer {
         val far = if (isFar(handover)) FarPlace(handover, work!!) else null
         private val root = far?.here ?: Path.of(handover).toAbsolutePath().normalize()
         val place: Handover
-        private val orders by lazy {
-            val tools = Tools(System.getenv("BUILD_TOOLS")?.let(Path::of) ?: user.resolve("tools/build-tools-36.0.0"), home.resolve("apex-tools"))
-            OrderSigner(keys, tools, home.resolve("module-keys"), Finished(Files.createDirectories(user.resolve(".cache/lumen/signer"))).also { it.tidy() })
-        }
+        private val tools by lazy { Tools(System.getenv("BUILD_TOOLS")?.let(Path::of) ?: user.resolve("tools/build-tools-36.0.0"), home.resolve("apex-tools")) }
+        private val finished by lazy { Finished(Files.createDirectories(user.resolve(".cache/lumen/signer"))).also { it.tidy() } }
+        private val orders by lazy { OrderSigner(keys, tools, home.resolve("module-keys"), finished) }
+        private val packages by lazy { PackageSigner(tools, finished) }
 
         init {
             need(Files.isDirectory(root)) { "there is no folder $root" }
             place = Handover(root)
         }
 
-        fun answers(approved: (Question, Path) -> Unit = { _, _ -> }, refused: (String, String) -> Unit = { _, _ -> }) = Answers(place, root, keys, { folder, model, check -> orders.sign(folder, model, check) }, System.out, approved, refused)
+        fun answers(approved: (Question, Path) -> Unit = { _, _ -> }, refused: (String, String) -> Unit = { _, _ -> }) =
+            Answers(place, root, keys, { folder, model, check -> orders.sign(folder, model, check) }, System.out, approved, refused, { file, key, check -> packages.fresh(file, key, check) })
+
+        /** The certificate that signs the packages of a model, null for one that this computer has no key for. */
+        fun platform(model: String): String? = StoreKeys.packed.places(model).single().let { keys.resolve("$it${Key.CERTIFICATE}") }.takeIf { Files.isRegularFile(it) }?.let { certificate(it).sha256 }
     }
 
     /** One of these programs works in the folder [work] at a time. A look that comes meanwhile is left out, the next one is a minute away. */

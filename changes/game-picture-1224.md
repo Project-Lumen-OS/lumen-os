@@ -1,3 +1,0 @@
-- X50, TITAN, RS30, MIRA and AURA: after a game on HDMI the picture mode row no longer goes on saying Game on Home and in apps, and every picture mode can be chosen there again. Values that Copy into Game had stored are no longer written into the picture mode of Home.
-- The same projectors: with game mode on, dynamic contrast, AI contrast and dynamic black can be switched also when AI or Performance was the picture mode before the game.
-- The same projectors: a game picture style no longer switches dynamic contrast on behind the menu. XGIMI's firmware puts its own dynamic contrast on with every start of the game mode and with every style that Lumen sends again, while the row went on saying Off. The switch of the user is sent after both now.

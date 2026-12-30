@@ -59,6 +59,9 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         Planned(plan, env.getValue("LUMEN_IMAGE_PLAN"))
     }
 
+    /** The plan of a press for Lumen Store, null for one of images. */
+    private val ofStore by lazy { handover.resolve("plan/plan.tsv").takeIf(StorePlan::isOne)?.let { StorePlan.read(it, env["LUMEN_IMAGE_PLAN"]) }?.also { need(it.run.copy(attempt = run.attempt) == run, "the plan is from another run or other sources") } }
+
     private fun option(name: String) = options[name]?.takeIf { it.isNotBlank() } ?: refuse("-P$name is needed")
     private fun image(model: String) = planned.plan.images.singleOrNull { it.model == model } ?: refuse("this image is not in the plan")
     /** The images of this job, one row of [ImagePlan.batches]. */
@@ -70,6 +73,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private val results: Path get() = work.resolve("images")
     /** There is one job for what all images of a start share. */
     private val sharedHolder by lazy { "${run.id}.shared" }
+    /** And one for what a press for Lumen Store brings. */
+    private val storeHolder by lazy { "${run.id}.store" }
     private val runner by lazy {
         val id = env["LUMEN_IMAGE_RUNNER"]?.takeIf { it.matches(NeutralInputs.RUNNER) } ?: refuse("LUMEN_IMAGE_RUNNER of this runner is not set")
         inputs.pool.singleOrNull { it.id == id } ?: refuse("this runner is not in pool.tsv")
@@ -97,8 +102,10 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             HostRoom(state, runner).giveBack(sharedHolder)
             say("IMAGE ROOM of the shared part given back")
         }
+        "imageStoreRoom" -> room(storeHolder, "what Lumen Store brings", listOf(SHARED_DEMAND)).let { say("IMAGE ROOM taken for the Store") }
+        "imageStoreRoomBack" -> HostRoom(state, runner).giveBack(storeHolder).let { say("IMAGE ROOM of the Store given back") }
         "imageCheck" -> check()
-        "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Button.STAGES } ?: "stage") { stage() }
+        "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Button.STAGES } ?: "stage") { if (ofStore == null) stage() else storeStage(ofStore!!) }
         "imageStageAsk" -> stageAsk()
         else -> refuse("no such job")
     }
@@ -306,7 +313,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val releases = Path.of(env.getValue("LUMEN_RELEASES"))
         val place = releases.resolve(env.getValue("IMAGES"))
         val waits = Files.deleteIfExists(releases.resolve("waits-$stage"))
-        val images = Files.list(place.resolve("images")).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
+        // A press for Lumen Store has no images.
+        val images = Files.list(place.resolve("images").takeIf(Files::isDirectory) ?: place.resolve("${StoreMade.PLACE}/files")).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
         say("STAGE $stage ${if (waits) "waits" else "done"}: ${Files.readString(place.resolve(ReleaseRoom.MODELS)).trim().replace(Regex("[\\t\\n]"), " ")}, images ${images.joinToString(" ")}")
         Files.writeString(work.resolve("stage.md"), if (waits) "* waits for the signature\n" else "* done\n")
         if (waits) { Files.writeString(work.resolve("stage.waits"), digest("neutral").let { "sums-neutral-${it.take(16)}\t$it\n" }); refuse("this stage waits for a signature") }
@@ -343,10 +351,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val who = Approval(env).by(stage, planned.plan, accepted)
         val images = readAccepted(planned, accepted)
         today()
-        need(stage == Button.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
-            "publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
-        val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
-            .resolve(Approval.word(planned.plan.run.id, accepted))
+        val place = placeOf(stage, planned.plan.run)
         // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
         for (image in planned.plan.images) rules.wave[image.model]?.let { (way) -> need(way in image.ways, "${image.model} goes out as ${way.word} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.word }}") }
         if (stage == Button.TAKE) {
@@ -358,12 +363,50 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         return listOf("pressed by $who", "${images.size} images") + RulesBehind.said(env, module.parent)
     }
 
+    /** The folder of this press on the computer that publishes, if that one has all that the [stage] needs. */
+    private fun placeOf(stage: String, made: Run): Path {
+        need(stage == Button.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
+            "publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
+        return Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
+            .resolve(Approval.word(made.id, accepted))
+    }
+
+    /** The gate of a stage for Lumen Store. It asks the same about the press, and lays down what the job `store` has made, by the digests of its table. Whether the lists are right is asked behind it. */
+    private fun storeStage(plan: StorePlan): List<String> {
+        val stage = stageName()
+        need(stage == Button.TAKE || stage == "release", "a press for the Store ends with the stage release")
+        need(run.attempt == 1, "this run is not started again, the button of the public repository makes a new one for each try")
+        val who = Approval(env).by(stage, plan.run, plan.approval, plan.form, accepted)
+        val made = StoreMade.read(accepted, env.getValue("LUMEN_IMAGE_PLAN"))
+        val place = placeOf(stage, plan.run)
+        val files = place.resolve(StoreMade.PLACE)
+        if (stage == Button.TAKE) {
+            for ((name, seen) in made.files) files.resolve("files").resolve(name).let { to ->
+                Files.createDirectories(to.parent)
+                if (!Files.exists(to, NOFOLLOW_LINKS) || look(to) != seen) copyOwn(name, seen, to)
+            }
+            for (gone in ReleaseRoom.tidy(place, emptySet(), ended())) say("IMAGE STAGE the work of $gone is gone")
+            Files.copy(handover.resolve("plan/plan.tsv"), files.resolve("plan.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            // The digest comes from GitHub, see made.sh. Which packages it has to name is asked where the platform key is asked for.
+            val cores = env["LUMEN_STORE_CORES"].orEmpty()
+            if (cores.isEmpty()) Files.deleteIfExists(files.resolve(StoreMade.CORES)) else handover.resolve("cores/${StoreMade.CORES}").let { table ->
+                need(look(table).sha256 == cores, "the table of the Lumen Cores is not the one of the job core")
+                Files.copy(table, files.resolve(StoreMade.CORES), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+            Files.writeString(place.resolve(ReleaseRoom.MODELS), plan.models.joinToString("") { "$it\t${plan.version}\n" })
+        } else need(Files.isRegularFile(files.resolve("plan.tsv"), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about this press on this computer")
+        Files.writeString(place.resolve(ReleaseRoom.PRESS), "${env.getValue("LUMEN_APPROVAL")}\n")
+        say("IMAGE STAGE $stage of the Store pressed by $who")
+        return listOf("pressed by $who", "${plan.words.joinToString(" ")} for ${plan.models.joinToString(" ")}, version ${plan.version}") + RulesBehind.said(env, module.parent)
+    }
+
     /** The presses with work on this computer whose runs have ended, as approval.sh has asked GitHub. */
     private fun ended(): Set<Long> = Path.of(env.getValue("LUMEN_APPROVAL_PLACE")).resolve("ended").takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().mapNotNull(String::toLongOrNull).toSet()
 
     /** A stage that only lacks signatures says for which questions, see release.sh. The button starts it again when the computer with the keys has answered. */
     private fun stageAsk() {
-        val asked = Asked(env.getValue("LUMEN_APPROVAL").toLong(), planned.plan.run.revision, Approval.word(planned.plan.run.id, accepted), stageName(), Questions.read(listOf(work.resolve("stage.waits"))))
+        val made = ofStore?.run ?: planned.plan.run
+        val asked = Asked(env.getValue("LUMEN_APPROVAL").toLong(), made.revision, Approval.word(made.id, accepted), stageName(), Questions.read(listOf(work.resolve("stage.waits"))))
         val said = "\n${Questions(env).lay(asked)}\n"
         for (page in listOf("summary.md", "public.md")) Files.writeString(work.resolve(page), said, java.nio.file.StandardOpenOption.APPEND)
         say("IMAGE ASKED ${asked.questions.size} questions as ${asked.name}")
@@ -384,7 +427,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         say("IMAGE STAGE ${images.size} images are the accepted ones")
     }
 
-    /** Copies the image of [name] out of the store and compares the copy. In the store other accounts write, so a file there could be another one a moment after it was compared. */
+    /** Copies the file of [name] out of the store and compares the copy. In the store other accounts write, so a file there could be another one a moment after it was compared. */
     private fun copyOwn(name: String, seen: Seen, to: Path) {
         val store = ImageStore.of(env) ?: refuse("LUMEN_IMAGE_STORE of this runner is not set")
         need(Files.exists(store.file(seen.sha256), NOFOLLOW_LINKS), "the image of $name is not in the store any more, make it again")

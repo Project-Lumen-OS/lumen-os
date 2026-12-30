@@ -1,1 +1,0 @@
-- X50 Ultra, X50 Ultra Max and every TITAN: Screen shift on the keystone page, as in the stock settings. The arrows move the picture inside the panel, without the lens. The RS30 has it since its first beta, where the stand turns the projector past the edge. Checked by tests, not yet on a projector.

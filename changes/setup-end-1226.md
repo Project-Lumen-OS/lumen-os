@@ -1,5 +1,0 @@
-- Every projector: the first setup ends only when its result is saved. If the home screen cannot be switched, it says so and offers to try again or to go on. Checked by tests, not yet on a projector.
-- Every projector: a power cut at the very end of the first setup no longer leaves the remote half working. The setup goes on at the next start. Checked by tests, not yet on a projector.
-- X50 Ultra, TITAN and RS 30: the menu no longer opens other screens over the first setup, as on the other projectors. Checked by tests, not yet on a projector.
-- Every projector: the same for a power cut a moment later, when the setup is already written down as over: the rest is done at the next start, and the home screen stays as the user has it. Checked by tests, not yet on a projector.
-- Every projector: a moment in which Android does not say which home screen the user has chosen no longer counts as no choice, so nothing is written over it. Checked by tests, not yet on a projector.

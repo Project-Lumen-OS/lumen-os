@@ -18,6 +18,7 @@ import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.approval.Pressed
 
 /** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
@@ -95,6 +96,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         return ran
     }
 
+    /** The names of the jobs of each run that makes something, as GitHub would list them. */
+    private val named = mutableMapOf<Long, Set<String>>()
     /** The runs of the stages that ended well, by the title that GitHub would give them. */
     private val stages = mutableListOf<String>()
     fun word(images: Long) = artifacts("$images").resolve("accepted/accepted.tsv").let { if (Files.exists(it)) Approval.word("${RUN + images}", it) else "${RUN + images}.${"0".repeat(40)}" }
@@ -145,6 +148,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             val rows = job.matrix?.let { rowsOf(com.google.gson.JsonParser.parseString(Expression.fill(it, Scope(scope)))) } ?: listOf(JsonObject())
             need(rows.isNotEmpty(), "job ${job.name} has an empty matrix")
             val title = job.title?.let { Expression.fill(it, Scope(scope)) }
+            if (!button && stage == null && title != null) named[number] = named[number].orEmpty() + title
             val labels = Expression.fill(job.runsOn, Scope(scope)).let { if (it.startsWith("[")) com.google.gson.JsonParser.parseString(it).asJsonArray.map { label -> label.asString } else listOf(it) }
             // Whatever a button starts is on a runner of GitHub, and nothing else is there.
             need(button == ("self-hosted" !in labels), "job ${job.name} is on a wrong kind of runner: $labels")
@@ -242,6 +246,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 "Only a commit of main" to { step -> checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) },
                 "Get the sources" to { step -> need(filled(step["env"])["REVISION"] == revision, "the sources of something else"); checkOut(checkout) },
                 "Ask the public repository who has pressed the button" to { _ -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}" },
+                "Ask GitHub which run made the images" to { step -> steps[step["id"] as String] = mapOf("cores" to named[given.getValue("images").substringBefore('.').toLong() - RUN].orEmpty().mapNotNull { Regex("store ([0-9a-f]{64})").matchEntire(it)?.groupValues?.get(1) }.singleOrNull().orEmpty()) },
                 "Ask whether the stages before were done" to { _ -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images") },
                 "Lay the tables of main beside the programs" to { _ -> later["LUMEN_TABLES"] = "$checkout" },
                 "Get a runner of GitHub ready" to { _ -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1") },
@@ -303,7 +308,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                         if (step == Button.IMAGES) word = Regex("`([0-9]+\\.[0-9a-f]{40})`").find(page)?.groupValues?.get(1).orEmpty()
                         break
                     }
-                    val asked = Regex("asked-[0-9a-f]{64}").find(page)?.value
+                    val asked = Regex("asked-[0-9a-f]{64}").find(page)?.value.takeUnless { step == Button.IMAGES && ImageForm.fields(form)["kind"] == Pressed.STORE }
                     if (asked != null && shown.add(asked)) { Files.writeString(kept.resolve("asked.md"), page); return mapOf("asked" to asked) }
                     need(asked == null, "the computer with the keys does not answer $asked")
                     need(++failed < 3 && !Regex("(?m)^### Lumen images: (not started|[a-z-]+ refused)").containsMatchIn(page), "the run on the computers of the project ended with failure")
@@ -379,7 +384,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         val OWNER = APPROVERS.first()
         private const val PRESSED = 9_700_000L
         /** These steps ask git or GitHub, and here is neither. */
-        private val ASK_GITHUB = setOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project",
+        private val ASK_GITHUB = setOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Get the base of the project",
             "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything", "Wait until main has asked everything")
 
         /** The title of a press for the images of [plan]. */
@@ -401,7 +406,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val COMMON = "lumen-infra-common"
         private const val RUN = 9000L
         private const val STAGES = 9_500_000L
-        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "SIGNATURE_")
+        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "STORE ", "SIGNATURE_")
 
         /**
          * Answers every question in [place], or those with these [names], with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. The jobs of a

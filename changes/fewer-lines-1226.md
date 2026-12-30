@@ -1,2 +1,0 @@
-- Every projector: lines of text in the menu that only repeated the name of their row, or said what everybody knows, are gone: under Turn off DBLE in 3D and Allow lowering brightness at F5.5 and F7, at the end of the parental controls and under the search of the menu editor. The text under Same contrast & DBLE everywhere is shorter.
-- Z9X, RS 20 and T10: the paragraph about the power key at the end of General is gone.

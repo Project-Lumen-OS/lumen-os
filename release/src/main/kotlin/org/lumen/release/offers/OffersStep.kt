@@ -12,21 +12,23 @@ import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
 import org.lumen.release.publish.GitHub
 import org.lumen.release.publish.Given
+import org.lumen.release.store.StoreOffers
 
 /**
  * The tasks `releaseOffers` and `releaseOffersCheck`: what users really get now, see [OffersCheck]. If it has to be right, it is asked again for the minutes of -Pwait, because GitHub shows an
  * old copy of a file for a while. Whoever asks without a token may put sixty questions to GitHub in an hour, so there is more time in between.
  */
-internal class OffersStep(private val root: Path, private val models: Models, private val given: Given, private val token: Boolean, private val hub: (String) -> GitHub, private val say: (String) -> Unit) {
+internal class OffersStep(private val root: Path, private val models: Models, private val given: Given, private val token: Boolean, private val hub: (String) -> GitHub, private val store: () -> StoreOffers, private val say: (String) -> Unit) {
     fun run(red: Boolean) {
-        val sources = given.list("sources").map(Source::of).toSet().ifEmpty { Source.entries.toSet() }
+        val sources = given.list("sources").map(Source::of).toSet().ifEmpty { OffersCheck.OF_IMAGES }
         val only = given.list("models").map { models[it].id }.toSet()
         val memory = Files.createDirectories(given["work"]?.let(root::resolve) ?: root.resolve("release/build/offers")).resolve("images.json")
         val until = Instant.now().plus(Duration.ofMinutes(given["wait"]?.let { it.toLongOrNull() ?: throw Refused("-Pwait=$it is no number of minutes") } ?: 0))
         val rest = Duration.ofMinutes(if (token) 2 else 10)
         var answers: List<Answer>
         while (true) {
-            answers = OffersCheck(root, models, PublicOutside(hub(REPOSITORY), hub(LiveLists.REPOSITORY), memory)).answers(sources, only)
+            answers = (if (sources == setOf(Source.STORE)) emptyList() else OffersCheck(root, models, PublicOutside(hub(REPOSITORY), hub(LiveLists.REPOSITORY), memory)).answers(sources, only)) +
+                if (Source.STORE in sources) store().answers(only) else emptyList()
             val wrong = answers.count { it.state == State.WRONG }
             if (!red || wrong == 0 || Instant.now().plus(rest) > until) break
             say("$wrong answers are not right yet, asking again in ${rest.toMinutes()} minutes")

@@ -12,15 +12,20 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse.BodyHandlers
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.cert.X509Certificate
 import java.time.Duration
 import java.time.Instant
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.approval.NotApproved
+import org.lumen.imageplan.approval.Pressed
 import org.lumen.imageplan.approval.PublicRun
+import org.lumen.imageplan.approval.StorePress
 import org.lumen.imageplan.packsign.SignOrder
 import org.lumen.imageplan.items
 import org.lumen.imageplan.readJson
+import org.lumen.imageplan.storelist.StoreSets
+import org.lumen.imageplan.storelist.StoreUnread
 import org.lumen.imageplan.textOrNull
 import org.lumen.models.Mark
 import org.lumen.models.ReleaseVersion
@@ -43,6 +48,15 @@ internal fun publicPage(path: String): JsonElement? {
     }
 }
 
+/** The bytes at an [address] as everybody gets them, behind every redirect. Null if there is nothing. */
+internal fun publicBytes(address: String): ByteArray? {
+    val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build()
+    val request = HttpRequest.newBuilder(URI(address)).header("User-Agent", "lumen-signer").header("Cache-Control", "no-cache").timeout(Duration.ofSeconds(60)).GET().build()
+    val place = URI(address).host
+    val answer = try { client.send(request, BodyHandlers.ofByteArray()) } catch (broken: IOException) { throw NotYet("$place does not answer: $broken") }
+    return when (answer.statusCode()) { 200 -> answer.body(); 404 -> null; else -> throw NotYet("$place answers with ${answer.statusCode()}") }
+}
+
 /**
  * Whether the owner has pressed the button for the questions of a table [Asked]. Nothing in the folder of the questions says that, whoever wrote it. GitHub does, and everybody can read it there:
  *
@@ -50,18 +64,20 @@ internal fun publicPage(path: String): JsonElement? {
  *  2. it is release.yml of the public repository, started by hand on a commit of main, and its job for these images is at work,
  *  3. the owner has pressed it, and nobody else has started it again,
  *  4. the commit of the images is on main, `check` has asked it everything there, and `thorough` too unless it is a trial, which goes nowhere,
- *  5. the questions are those of this stage, about models and a kind of version that the form of the run has, and an order names the same commit.
+ *  5. the questions are those of this stage, about models and a kind of version that the form of the run has, and an order names the same commit. Those of a press for Lumen Store are asked by [StoreProof].
  *
  * Two things it does not prove. Who sat at the keyboard: whoever is logged in to GitHub as the owner can press. And that the files are what this commit gives: the build computer says so, and only another
  * one that makes the same could deny it. So a build computer that somebody has broken into gets what it likes signed, for the models of a press and as long as that is at work.
  */
-internal class Proof(private val ask: (String) -> JsonElement?, private val now: () -> Instant = Instant::now, private val groups: Groups = Groups.packed) {
+internal class Proof(private val ask: (String) -> JsonElement?, private val now: () -> Instant = Instant::now, private val groups: Groups = Groups.packed, private val bytes: (String) -> ByteArray? = { error("nobody asks $it") },
+    private val store: StoreKeys = StoreKeys.packed, private val modules: X509Certificate = StoreKeys.certificate, private val platform: (String) -> String? = { null }) {
     /** What the press was for, for [requireOwn]. */
-    class Approved(val table: Asked, val by: String, private val models: Set<String>, private val kind: String) {
+    class Approved(val table: Asked, val by: String, private val models: Set<String>, private val kind: String, private val store: StoreProof? = null) {
         /** That a [question] is one of those that such a run asks. [asked] are its files. */
         fun requireOwn(question: Question, asked: Path) {
             need(table.questions[question.name] == question.sha256) { "the run does not ask it" }
-            need(question.kind in KINDS.getValue(table.stage)) { "a question of the kind ${question.kind.word} does not belong to the stage ${table.stage}" }
+            need(question.kind in (if (store == null) KINDS.getValue(table.stage) else StoreProof.KINDS[table.stage].orEmpty())) { "a question of the kind ${question.kind.word} does not belong to the stage ${table.stage}${if (store == null) "" else " of a press for the Store"}" }
+            if (store != null) return store.requireOwn(question, asked)
             if (question.kind == QuestionKind.CATALOGUE) return
             need(question.model in models) { "${question.model} is no model of the form" }
             need(kindOf(question.version) == kind) { "${question.version} is no version of a $kind" }
@@ -83,6 +99,10 @@ internal class Proof(private val ask: (String) -> JsonElement?, private val now:
             val public = PublicRun(table.approval, said, ask("$run/jobs?filter=latest&per_page=100") ?: nothing, way(commit) ?: nothing, now())
             public.form to public.pressed(Button.jobs(table.stage, table.commit, table.images))
         } catch (refused: NotApproved) { throw Refused("run ${table.approval}: ${refused.message}") }
+        if (form.kind == Pressed.STORE) {
+            requireChecked(table.commit, thorough = true)
+            return Approved(table, by, groups.of(form.models), form.kind, store(table, form))
+        }
         need(form.kind != TRIAL || table.stage == Button.IMAGES) { "run ${table.approval} is a trial, which goes nowhere and has no stage ${table.stage}" }
         requireChecked(table.commit, thorough = form.kind != TRIAL)
         return Approved(table, by, groups.of(form.models), form.kind)
@@ -92,6 +112,17 @@ internal class Proof(private val ask: (String) -> JsonElement?, private val now:
     private fun way(commit: String): JsonElement? = ask("compare/$commit...refs/heads/main?per_page=1")
     private fun onMain(commit: String): Boolean = (way(commit) as? JsonObject).let { way ->
         way?.get("status").textOrNull() in setOf("ahead", "identical") && (way?.get("merge_base_commit") as? JsonObject)?.get("sha").textOrNull() == commit
+    }
+
+    /** What the commit has under the words of the form. The lists that are out are got now, if somebody asks for the signature of new ones: without an answer the whole table waits. */
+    private fun store(table: Asked, form: Pressed): StoreProof {
+        fun text(repository: String, commit: String, file: String) = bytes("https://raw.githubusercontent.com/$repository/$commit/$file")?.decodeToString()
+        val press = try { StorePress.of(form.store.toList(), groups.of(form.models), form.version == StorePress.BACK, { text(Button.PUBLIC, table.commit, it) }) { commit, file -> text(StoreProof.MODULES_REPOSITORY, commit, file) } } catch (wrong: IllegalArgumentException) { throw Refused("${wrong.message}") }
+        val sets = StoreSets(modules) { bytes(it) }
+        // An upload that broke off leaves its name there, and nothing behind it.
+        val names = rows(ask("releases/tags/${StoreSets.TAG}"), "assets").filter { it["state"].textOrNull() == "uploaded" }.mapNotNull { it["name"].textOrNull() }
+        val before = if (table.questions.keys.none { it.startsWith("${QuestionKind.STORE.word}-") }) null else try { sets.newest(names) } catch (unread: StoreUnread) { throw NotYet("${unread.message}") }
+        return StoreProof(press, before, sets, names, store.module, platform)
     }
 
     /** That the commit of the images is on main, and that check.yml has ended well for it there, for whatever goes out [thorough] too, the same as checked.sh asks. */

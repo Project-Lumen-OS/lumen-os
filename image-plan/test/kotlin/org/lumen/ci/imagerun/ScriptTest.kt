@@ -20,6 +20,7 @@ private fun Ground.fakeCurl(root: Path): Path {
         case ${'$'}address in
           */actions/runs/1) answer pressed ;;
           */actions/runs/9001) answer made ;;
+          */actions/runs/9001/jobs*) if [[ -e ${'$'}FAKE/named ]]; then answer named; else echo '{"jobs":[{"name":"images / image (1, g0111)"}]}'; fi ;;
           */actions/runs/7) answer run ;;
           */actions/runs/70[0-9]) if [[ -e ${'$'}FAKE/older-${'$'}{address##*/} ]]; then answer "older-${'$'}{address##*/}"; else exit 22; fi ;;
           */actions/runs/7/jobs*) answer jobs ;;
@@ -74,7 +75,12 @@ internal class ScriptTest : Ground() {
         val call = mapOf("path" to "${ImageCaller.PUBLIC}/$JOBS@main", "sha" to REVISION, "ref" to "refs/heads/main")
         val made = mapOf("id" to 9001, "repository" to own, "head_repository" to own, "path" to ".github/workflows/image.yml", "event" to "workflow_dispatch", "head_branch" to "main", "status" to "completed", "conclusion" to "success", "referenced_workflows" to listOf(call))
         fun json(value: Any) = com.google.gson.Gson().toJson(value)
-        ask(mapOf("made" to json(made)), emptyMap(), "made.sh").let { (exit, text, _) -> check(exit == 0) { text } }
+        ask(mapOf("made" to json(made)), emptyMap(), "made.sh").let { (exit, text, here) -> check(exit == 0) { text }; same(Files.readString(here.resolve("output")), "cores=\n") }
+        // The digest of the Lumen Cores is what GitHub calls the job behind them, and nothing that a later job could have written.
+        fun named(vararg jobs: String) = ask(mapOf("made" to json(made), "named" to json(mapOf("jobs" to jobs.map { mapOf("name" to it) }))), emptyMap(), "made.sh")
+        named("images / plan", "images / core", "images / store ${sha(5)}").let { (exit, text, here) -> check(exit == 0) { text }; same(Files.readString(here.resolve("output")), "cores=${sha(5)}\n") }
+        for (other in listOf("images / store", "images / store ", "images / image ${sha(5)}", "images / store ${sha(5)}0", "images / my store${sha(5)}")) same(Files.readString(named("images / plan", other).third.resolve("output")), "cores=\n")
+        check(named("images / store ${sha(5)}", "store ${sha(6)}").first != 0) { "two jobs say what the Lumen Cores are" }
         for ((name, value, reason) in listOf<Triple<String, Any, String>>(Triple("id", 9002, "another run"), Triple("repository", mapOf("full_name" to "a/b"), "another repository"), Triple("path", ".github/workflows/other.yml", "another workflow than image.yml"),
             Triple("event", "push", "no start by hand"), Triple("head_branch", "other", "not from main"), Triple("conclusion", "failure", "did not end well"), Triple("status", "in_progress", "did not end well"),
             Triple("referenced_workflows", emptyList<Any>(), "did not call image.yml"), Triple("referenced_workflows", listOf(call + ("ref" to "refs/heads/other")), "did not call image.yml"),
@@ -181,7 +187,7 @@ internal class ScriptTest : Ground() {
         val (asked, word) = "asked-${"ab".repeat(32)}" to "42.${"cd".repeat(20)}"
         /** One job on a runner of GitHub, whose script is called as often as it has something to say. [tries] has the end and the report of each run over there. */
         class Job(private val tries: List<Pair<String, String>>, private val environment: String = "lumen-build", private val token: String = neutral, actor: String = "${LocalRunner.OWNER.id}", again: String = actor, private val images: String = "", found: String? = null, refuse: Boolean = false,
-                  called: String = """[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/heads/main"}]""") {
+                  called: String = """[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/heads/main"}]""", private val start: String = """{"models":"g0111"}""") {
             private val here = Files.createDirectory(root.resolve("run-${number++}"))
             fun file(name: String): Path = here.resolve(name)
             fun read(name: String) = file(name).let { if (Files.exists(it)) Files.readString(it) else "" }
@@ -197,7 +203,7 @@ internal class ScriptTest : Ground() {
             fun go(vararg steps: String): Int {
                 Files.deleteIfExists(file("output"))
                 val (exit, said) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "GITHUB_OUTPUT" to "${file("output")}", "LUMEN_INFRA_TOKEN" to token,
-                    "LUMEN_START" to """{"models":"g0111"}""", "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
+                    "LUMEN_START" to start, "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
                 check(listOf(said, read("page"), read("asked"), read("data"), read("lumen/made")).none { neutral in it }) { "the token is in a command line or on a page" }
                 text = said
                 return exit
@@ -234,6 +240,10 @@ internal class ScriptTest : Ground() {
             Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
                 check(foreign.go("images", "take") == 1 && "has not called image.yml of the branch main" in foreign.text && foreign.read("output").isEmpty() && asked !in foreign.read("page") && foreign.count("dispatches") == 1) { foreign.text }
             }
+        // The run that builds what goes into Lumen Store starts the build of another repository. A question in its report is hung out nowhere, or that code would get the platform key by asking for it. Its stage asks.
+        val store = """{"models":"g0111","kind":"store","store":"core"}"""
+        Job(List(3) { "failure" to "waits, asked as `$asked`" }, start = store).let { foreign -> check(foreign.go("images", "take") == 1 && foreign.read("output").isEmpty() && !Files.exists(foreign.file("lumen/asked.md"))) { foreign.text } }
+        Job(listOf("success" to "`$word`", "failure" to "waits, asked as `$asked`"), start = store).let { own -> check(own.go("images", "take") == 0 && own.read("output") == "asked=$asked\n") { own.text } }
         // Images that somebody names are not made.
         Job(listOf("success" to "* g0111 1.0.10-beta4: done"), images = word).let { named -> check(named.go("images", "take") == 0 && named.count("image.yml") == 0 && named.count("stage.yml/dispatches") == 1) { named.text } }
         // A stage that fails is tried three times. A refusal gets the same answer each time, so it is asked once.
@@ -314,19 +324,26 @@ internal class ScriptTest : Ground() {
             return Triple(exit, said, place.resolve("page").let { if (Files.exists(it)) Files.readString(it) else "" })
         }
         val first = Files.createDirectory(root.resolve("first"))
-        git(first, "git -c init.defaultBranch=main init --quiet . && mkdir -p tools/release devices/g0111 changes docs/install .github/workflows && for f in tools/release/wave.tsv devices/g0111/model.toml changes/a.md CHANGELOG-next.md README.md docs/install/ru.md " +
+        git(first, "git -c init.defaultBranch=main init --quiet . && mkdir -p tools/release devices/g0111 changes docs/install .github/workflows image-plan/published apps/core/lumen-module-api vendors/x/hal/y vendors/x/lines/z/app && " +
+            "printf '<manifest\\n    android:versionCode=\"6\"\\n    android:versionName=\"0.6\">\\n' > vendors/x/hal/y/AndroidManifest.xml && printf 'version   4 1.3\\nbase x\\n' > vendors/x/lines/z/app/LumenProjector.layers && for f in image-plan/published/codes.tsv apps/core/lumen-module-api/published.tsv tools/release/wave.tsv devices/g0111/model.toml changes/a.md CHANGELOG-next.md README.md docs/install/ru.md " +
             ".github/workflows/release.yml build.gradle.kts; do echo one > \$f; done && git add --all && git commit --quiet -m one && git push --quiet https://github.com/${ImageCaller.PUBLIC}.git HEAD:refs/heads/main")
         val main = git(hub, "git rev-parse main")
         val good = "for f in tools/release/wave.tsv devices/g0111/model.toml CHANGELOG-next.md README.md docs/install/ru.md; do echo two > \$f; done; rm changes/a.md"
         job(good).let { (exit, said, page) -> check(exit == 0 && "/compare/main...after-release-77?expand=1" in page) { said } }
         same(git(hub, "git log --format='%an %ae' main..after-release-77; git diff --name-only main after-release-77 | wc -l; git show after-release-77:tools/release/wave.tsv").lines().map { it.trim() }, listOf("somebody 9+somebody@users.noreply.github.com", "6", "two"))
         check(job(good).first == 0) { "the same job again" }
+        // Behind a press for the Store it is what is out there, and the version of Lumen Core.
+        val store = "for f in image-plan/published/codes.tsv apps/core/lumen-module-api/published.tsv; do echo two > \$f; done; sed -i 's/\"6\"/\"7\"/; s/0\\.6/0.7/' vendors/x/hal/y/AndroidManifest.xml; sed -i 's/4 1.3/5 1.4/' vendors/x/lines/z/app/LumenProjector.layers"
+        job(store, "80").let { (exit, said, page) -> check(exit == 0 && "/compare/main...after-release-80?expand=1" in page) { said } }
+        same(git(hub, "git diff --name-only main after-release-80 | wc -l").trim(), "4")
+        for (other in listOf("echo '<x/>' >> vendors/x/hal/y/AndroidManifest.xml", "echo 'base evil' >> vendors/x/lines/z/app/LumenProjector.layers", "sed -i 's/0.7\\\">/0.7\\\" android:debuggable=\\\"true\\\">/' vendors/x/hal/y/AndroidManifest.xml"))
+            job("$store; $other", "81").let { (exit, said, _) -> check(exit == 1 && "touches more than the version of Lumen Core" in said) { "$other: $exit $said" } }
         // Nothing to change is no fault.
         job("true", "78").let { (exit, said, page) -> check(exit == 0 && "nothing to change" in page) { said } }
         // Whatever else is in the change stops all of it.
         for (other in listOf("echo two > .github/workflows/release.yml", "echo two > build.gradle.kts", "echo x > tools/release/other.sh", "echo x > 'changes/a b.md'", "chmod +x README.md", "rm README.md; ln -s /etc/passwd README.md", "mkdir -p devices/g0111/x; echo x > devices/g0111/x/model.toml"))
             job("$good; $other", "79").let { (exit, said, page) -> check(exit == 1 && "touches more than its tables" in said && page.isEmpty()) { "$other: $exit $said" } }
-        same(git(hub, "git for-each-ref --format='%(refname)'").lines().toSet() to git(hub, "git rev-parse main"), setOf("refs/heads/main", "refs/heads/after-release-77") to main)
+        same(git(hub, "git for-each-ref --format='%(refname)'").lines().toSet() to git(hub, "git rev-parse main"), setOf("refs/heads/main", "refs/heads/after-release-77", "refs/heads/after-release-80") to main)
     }
 
     /** The lines of image.yml that bring the sources, with a GitHub that is a folder here: only a commit of main gets in, and only `plan` asks GitHub. */

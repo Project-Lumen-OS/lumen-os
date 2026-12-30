@@ -1,3 +1,0 @@
-- Search in Lumen Home (every projector) finds an app right after it was installed, and no longer shows one that was removed. Before, it kept the list of its first start until the projector restarted. Fast typing no longer waits for the answers to the letters before.
-- Child mode (projectors with parental controls): the search shows only the apps that the parent has picked, and "Watch" on a film and "Search in" ask for the password like a tile does.
-- Checked by tests, not yet on a projector.

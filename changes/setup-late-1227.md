@@ -1,2 +1,0 @@
-- Every projector: the first setup asks the projector app again until it answers. On the very first start that app can be a few seconds late, and until now the wizard then left out the picture step and Alice for good. Checked by tests, not yet on a projector.
-- Every projector: when no server knows the place at once, the first setup asks for the time zone up to three times more, 20 seconds apart. Until now one failure left the time zone as it was. Not yet on a projector.

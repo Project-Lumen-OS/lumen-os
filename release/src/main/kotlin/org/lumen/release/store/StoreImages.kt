@@ -5,26 +5,21 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.BiFunction
+import org.lumen.imageplan.approval.CoreTable
+import org.lumen.imageplan.storelist.StoreSeen
 import org.lumen.models.Mark
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.VersionCode
 import org.lumen.release.Git
 
-/** One image that is out: the [version] of [model], and what its own Lumen Core answers and may do. */
-internal data class StoreImage(val model: String, val version: ReleaseVersion, val coreApi: Int, val recipe: String, val asks: Set<String>, val commit: String) {
+/** One image that is out: the [version] of [model], and what its own Lumen Core answers and may do. [coreCode] is the version code of that Core, null if its tree does not say it. */
+internal data class StoreImage(val model: String, val version: ReleaseVersion, val coreApi: Int, val recipe: String, val asks: Set<String>, val commit: String, val coreCode: Int? = null) {
     val code: Int get() = requireNotNull(VersionCode.ORDERED.inside(version)) { "$version has no version code" }
 }
 
 /** What Lumen Core needs of an image beside its permissions, a row of core_needs.tsv. */
 internal data class CoreNeed(val recipe: String, val commit: String, val why: String)
-
-/** apps/store/core_permissions.tsv as one tree has it: the recipe of each model, and what the Core of each recipe asks for. */
-internal class CoreTable(text: String) {
-    private val rows = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-    val recipes: Map<String, String> = rows.filter { it[0] == "family" }.flatMap { row -> row.drop(2).map { it to row[1] } }.toMap()
-    fun asks(recipe: String): Set<String> = rows.filter { it[0] == "perm" && it[1] == recipe }.mapTo(sortedSetOf()) { it[2] }
-}
 
 /** Where the past of the repository is asked. */
 internal interface Past {
@@ -45,6 +40,7 @@ internal class StoreImages(private val models: Models, private val past: Past) {
     /** The releases with a Lumen Core, by model and version. */
     val out: List<StoreImage> by lazy {
         val trees = HashMap<String, Pair<CoreTable, Int>?>()
+        val files = HashMap<Pair<String, String>, String?>()
         val slugs = models.all.flatMap { model -> model.slugs.map { it to model.id } }.toMap()
         past.tags().mapNotNull { tag ->
             val slug = slugs.keys.filter { tag.startsWith("$it-") }.maxByOrNull { it.length } ?: return@mapNotNull null
@@ -53,7 +49,7 @@ internal class StoreImages(private val models: Models, private val past: Past) {
             val (table, level) = trees.getOrPut(commit) { tree(commit) } ?: return@mapNotNull null
             val model = slugs.getValue(slug)
             val recipe = table.recipes[model] ?: return@mapNotNull null
-            StoreImage(model, version, level, recipe, table.asks(recipe), commit)
+            StoreImage(model, version, level, recipe, table.asks(recipe), commit, CoreVersion.of(models[model]) { file -> files.getOrPut(commit to file) { past.file(commit, file) } }?.code)
         }.distinctBy { it.model to it.version }.sortedWith(compareBy({ it.model }, { it.version }))
     }
 
@@ -63,16 +59,20 @@ internal class StoreImages(private val models: Models, private val past: Past) {
         return CoreTable(table) to level
     }
 
-    /** Why the Core of [now] cannot go to [image], empty when it can. Android gives the update of a system app no permission that the one of the image did not ask for. */
-    fun against(image: StoreImage, now: CoreTable, needs: List<CoreNeed>): List<String> {
+    /**
+     * Why the Core of [now] with the version [code] cannot go to [image], empty when it can. Android gives the update of a system app no permission that the one of the image did not ask for, and the Store offers no
+     * Core whose version code is not above the one of the image.
+     */
+    fun against(image: StoreImage, now: CoreTable, needs: List<CoreNeed>, code: Int?): List<String> {
         val recipe = now.recipes[image.model] ?: return listOf("no Core of today for ${image.model}")
         if (recipe != image.recipe) return listOf("the Core of the image is ${image.recipe}, the one of today $recipe")
         return (now.asks(recipe) - image.asks).map { it.removePrefix("android.permission.") } +
-            needs.filter { it.recipe == recipe && !past.has(image.commit, it.commit) }.map { it.why }
+            needs.filter { it.recipe == recipe && !past.has(image.commit, it.commit) }.map { it.why } +
+            listOfNotNull(if (code == null || image.coreCode == null) "nobody can read the version of ${if (code == null) "the Core of today" else "its own Core"}" else "its own Core has the version code ${image.coreCode}, and the one of today $code".takeIf { code <= image.coreCode })
     }
 
     companion object {
-        const val TABLE = "apps/store/core_permissions.tsv"
+        const val TABLE = CoreTable.FILE
         const val NEEDS = "apps/store/core_needs.tsv"
         const val PROTOCOL = "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java"
 
@@ -97,31 +97,49 @@ internal class StoreImages(private val models: Models, private val past: Past) {
 class StoreImagesStep : BiFunction<File, List<String>, List<String>> {
     override fun apply(root: File, words: List<String>): List<String> {
         val tree = root.toPath()
-        val images = StoreImages(Models.of(tree), GitPast(tree))
-        val now = CoreTable(Files.readString(tree.resolve(StoreImages.TABLE)))
-        val needs = StoreImages.needs(Files.readString(tree.resolve(StoreImages.NEEDS)))
-        val level = StoreImages.level(Files.readString(tree.resolve(StoreImages.PROTOCOL)))
-        if (images.out.isEmpty()) return listOf("no release with a Lumen Core among the tags. They come with git fetch --tags")
-        val table = StringBuilder("# The images that are out, by ./gradlew :release:storeImages of lumen-os. core: whether the Lumen Core of today, level $level, can go there through the Store.\n")
-            .append("# A row with `next` is the release that comes after the last one. Its image has this Core itself.\n# model\tversion\tcode\tcore_api\trecipe\tcore\n")
-        for ((model, all) in images.out.groupBy { it.model }) {
-            val why = all.associateWith { images.against(it, now, needs) }
-            for ((image, against) in why) table.append(listOf(model, image.version, image.code, image.coreApi, image.recipe, if (against.isEmpty()) "yes" else "no").joinToString("\t", postfix = "\n"))
-            // the one that comes next has the Core of this tree itself
-            val next = StoreImages.after(all.last().version)
-            table.append(listOf(model, next, VersionCode.ORDERED.inside(next), level, now.recipes[model] ?: "-", "next").joinToString("\t", postfix = "\n"))
-            // an image in between may lack something again: only what has held since then counts
-            val first = all.takeLastWhile { why.getValue(it).isEmpty() }.firstOrNull()
-            println(if (first != null) "$model\t${first.version}\t${first.code}"
-                else "$model\t$next\t${VersionCode.ORDERED.inside(next)}\tnot out yet. ${all.last().version} lacks: ${why.getValue(all.last()).joinToString(", ")}")
-        }
-        words.firstOrNull { it.isNotBlank() }?.let { Files.writeString(Path.of(it), table) }
+        val table = StoreTableOfImages(Models.of(tree), GitPast(tree), Models.reader(tree))
+        if (table.rows.isEmpty()) return listOf("no release with a Lumen Core among the tags. They come with git fetch --tags")
+        for ((model, since) in table.since) println(if (since.image != null) "$model\t${since.image.version}\t${since.image.code}" else "$model\t${since.next}\t${VersionCode.ORDERED.inside(since.next)}\tnot out yet. ${since.last.version} lacks: ${since.against.joinToString(", ")}")
+        words.firstOrNull { it.isNotBlank() }?.let { Files.writeString(Path.of(it), table.text) }
         return emptyList()
     }
 }
 
+/** From which [image] on every one that is out can take the Core of today, null if the [last] one cannot, for the reasons [against]. [next] is the release that comes. */
+internal class Since(val image: StoreImage?, val last: StoreImage, val next: ReleaseVersion, val against: List<String>)
+
+/** The table of the images that are out, asked about the Core of the tree that [now] reads. */
+internal class StoreTableOfImages(models: Models, past: Past, now: (String) -> String?) {
+    private val images = StoreImages(models, past)
+    private val table = CoreTable(checkNotNull(now(StoreImages.TABLE)))
+    private val needs = StoreImages.needs(checkNotNull(now(StoreImages.NEEDS)))
+    val level = StoreImages.level(checkNotNull(now(StoreImages.PROTOCOL)))
+    /** The images of each model with a Core, and why each of them cannot take the one of today. */
+    val rows: Map<String, Map<StoreImage, List<String>>> = images.out.groupBy { it.model }.mapValues { (model, all) -> CoreVersion.of(models[model], now)?.code.let { code -> all.associateWith { images.against(it, table, needs, code) } } }
+    private val codes = rows.keys.associateWith { CoreVersion.of(models[it], now)?.code ?: 0 }
+    // an image in between may lack something again: only what has held since then counts
+    val since: Map<String, Since> = rows.mapValues { (_, why) -> why.keys.last().let { last -> Since(why.entries.toList().takeLastWhile { it.value.isEmpty() }.firstOrNull()?.key, last, StoreImages.after(last.version), why.getValue(last)) } }
+
+    val text: String = buildString {
+        append("# The images that are out, by ./gradlew :release:storeImages of lumen-os. core: whether the Lumen Core of today, level $level, can go there through the Store.\n")
+        append("# A row with `next` is the release that comes after the last one. Its image has this Core itself.\n# model\tversion\tcode\tcore_api\trecipe\tcore\tcore_code\n")
+        fun row(vararg cells: Any) = append(cells.joinToString("\t", postfix = "\n"))
+        for ((model, why) in rows) {
+            for ((image, against) in why) row(model, image.version, image.code, image.coreApi, image.recipe, if (against.isEmpty()) "yes" else "no", image.coreCode ?: 0)
+            // the one that comes next has the Core of this tree itself
+            val next = since.getValue(model).next
+            row(model, next, VersionCode.ORDERED.inside(next) ?: 0, level, table.recipes[model] ?: "-", "next", codes.getValue(model))
+        }
+    }
+
+    companion object {
+        /** The images in such a [text] that are out. */
+        fun seen(text: String): List<StoreSeen> = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.filter { it[5] != "next" }.map { StoreSeen(it[0], it[2].toLong(), it[3].toLong()) }
+    }
+}
+
 /** The repository of this checkout. */
-private class GitPast(root: Path) : Past {
+internal class GitPast(root: Path) : Past {
     private val git = Git(root)
 
     override fun tags() = git.run("tag").decodeToString().lines().filter { it.isNotBlank() }

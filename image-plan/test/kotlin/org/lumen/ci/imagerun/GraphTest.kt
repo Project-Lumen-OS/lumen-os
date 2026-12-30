@@ -39,7 +39,7 @@ internal class GraphTest : Ground() {
         own.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
         own.said("IMAGE CHECK PASS images=2 published=nothing")
         check(own.log.count { "IMAGE COMMON " in it } == 2) // one record for each ABI
-        same(own.results.filterValues { it == "skipped" }.keys, setOf("ask", "lumen"))
+        same(own.results.filterValues { it == "skipped" }.keys, setOf("ask", "lumen", "core", "store"))
         // A package that is made in another way than in the common part is found where the image was made.
         val other = LocalRunner(source, place("graph-other"), stub, null, 2, REHEARSED) { job, artifacts ->
             if (job == "common") artifacts.resolve("common/common-arm64.tsv").let { Files.writeString(it, Files.readString(it).replace(Regex("(package\t\\S+\t)[0-9a-f]{8}")) { row -> row.groupValues[1] + "00000000" }) }

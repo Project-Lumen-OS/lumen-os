@@ -1,5 +1,0 @@
-- Files (every projector): a network folder that does not answer no longer holds up everything else. You can go to another drive or folder at once, before this Files showed "Loading" for up to 20 seconds and more. The size of a very large folder in Details is counted beside the rest and ends when you close the card.
-- Files: Cancel while Files connects to a server really cancels. Before, the server was saved and opened all the same when it answered later.
-- Files, the player inside of it: a film goes on where it was after HOME or after the projector slept. Before, it began at the start. A film that you had paused stays paused.
-- Files, photos: holding an arrow no longer reads every photo on the way.
-- Checked by tests, not yet on a projector.

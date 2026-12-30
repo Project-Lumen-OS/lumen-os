@@ -1,7 +1,0 @@
-- Every projector: the power key or the gear right after the start no longer ends in an error message of Android. The projector app starts its parts one by one now. A gear pressed meanwhile opens the menu as soon as it can, and a power key pressed meanwhile does nothing, as in the stock while its start picture runs.
-- Every projector: an app that crashes as it starts left an empty screen, and the next key took Lumen Home down with it. Now Lumen brings the home screen back within a few seconds and says "The app did not start".
-- Every projector: Lumen Home no longer crashes at the end of a screensaver with a clock (Gallery, Photos, Living sky).
-- Every projector: the menu no longer crashes when a page closes within a moment of a step on a slider that the projector refuses.
-- Every projector with HDMI: keys and pages of the HDMI screen no longer wait while the HDMI-CEC of the projector is busy.
-- X50, TITAN, RS30, MIRA and AURA: the projector goes to sleep at once, also while a module of the Store changes the light at that moment.
-- Checked by tests, not yet on a projector.

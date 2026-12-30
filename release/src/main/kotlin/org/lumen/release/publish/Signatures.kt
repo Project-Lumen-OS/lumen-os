@@ -89,7 +89,7 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
 }
 
 /** Asks for [names] of [source] and gives [take] the folder with the answer, which is gone afterwards. It lies in [beside], so that its files can be moved from there. */
-private fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, beside: Path = source, take: (Path) -> Unit) {
+internal fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, beside: Path = source, take: (Path) -> Unit) {
     val handover = Handover(place)
     val question = handover.ask(kind, model, version, certificate, source, names)
     handover.refusal(question)?.let { throw Refused("the computer with the keys has refused ${question.name}: $it") }

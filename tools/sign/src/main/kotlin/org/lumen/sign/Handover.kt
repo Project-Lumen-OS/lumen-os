@@ -21,13 +21,15 @@ enum class QuestionKind {
     /** payload.hash and metadata.hash of an update package: the signature of each digest. */ DIGESTS,
     /** SHA256SUMS and the channel files of a release: the signature of each file. */ SUMS,
     /** The file of a stable channel: its signature. */ STABLE,
-    /** The lists of Lumen OS Live: the signature of each. */ CATALOGUE;
+    /** The lists of Lumen OS Live: the signature of each. */ CATALOGUE,
+    /** Packages of Lumen Store, `<id>-<code>.apk` or for a Lumen Core `<id>-<code>-<model>.apk`: the signed package. */ PACKAGES,
+    /** The two lists of Lumen Store, or v4 alone if v3 stays as it is: the signature of each. */ STORE;
 
     val word = name.lowercase()
 }
 
 /**
- * One question. [model] is its name in the registry, "live" for a catalogue, and [version] that of the release, the serial of a catalogue. [certificate] is the SHA-256 of the certificate whose key has
+ * One question. [model] is its name in the registry, "live" for a catalogue, "modules" for what has the key of the modules, and [version] that of the release, the serial of a catalogue. [certificate] is the SHA-256 of the certificate whose key has
  * to sign, null for [QuestionKind.FILES], whose order names all of them. The name ends with the first 16 signs of the digest of the question: the same question has the same folder whoever asks it
  * again, and a file that has changed is another question.
  */
@@ -92,7 +94,7 @@ class Question(val kind: QuestionKind, val model: String, val version: String, v
  *     signer-seen               when the computer with the keys has looked here by itself, see [Watch]
  *
  *     job.tsv      lumen-sign-job  1
- *                  kind         files, digests, sums, stable or catalogue
+ *                  kind         files, digests, sums, stable, catalogue, packages or store
  *                  model, version, certificate, "-" for files
  *                  file         path  sha256  size, one line for each file, sorted
  *                  END          the number of files

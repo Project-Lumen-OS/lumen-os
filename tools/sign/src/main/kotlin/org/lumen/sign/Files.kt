@@ -18,6 +18,9 @@ internal class LineBroken(message: String) : Refused(message)
 
 internal inline fun need(good: Boolean, why: () -> String) { if (!good) throw Refused(why()) }
 
+/** What is refused about [what] says its name. */
+internal inline fun <T> naming(what: String, block: () -> T): T = try { block() } catch (refused: IllegalArgumentException) { throw Refused("$what: ${refused.message}") }
+
 /** What a table says about a file. */
 data class FileFact(val sha256: String, val size: Long) {
     companion object {

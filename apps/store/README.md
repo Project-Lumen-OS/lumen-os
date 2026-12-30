@@ -16,4 +16,6 @@ Installs and updates the modules of Lumen Core, the apps of Lumen and Lumen Core
 | `Card`, `Shelf`, `Actions`, `Steps`, `ShelfFocus` | what the screens say and offer and where the focus goes, plain Java |
 | `StoreActivity`, `ShowcaseView`, `DetailView`, `CardView`, `PassportView` | what is drawn. They ask the classes above and decide nothing |
 
+How a module, a new Lumen Core or a step back comes into the catalog: [docs/CI.md](../../docs/CI.md#the-store).
+
 `./gradlew :store:check` has the rules, the catalog and an installation from the catalog to the installer.

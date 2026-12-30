@@ -1,1 +1,0 @@
-- Lumen AirPlay (Store): the code that a new phone or computer has to enter is safer, and a broken request from the network no longer stops the receiver. The right code was refused now and then, about once in 128 times, that is over too. Checked by tests, not yet on a projector.

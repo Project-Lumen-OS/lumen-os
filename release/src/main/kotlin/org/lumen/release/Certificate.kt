@@ -20,10 +20,10 @@ fun ByteArray.hex(): String = HexFormat.of().formatHex(this)
 
 /** A public certificate, a PEM file. It says whether its key has signed something: RSA with PKCS #1 v1.5 over a SHA-256, as every signature of a release is. */
 class Certificate(val file: Path) {
-    private val certificate = Files.newInputStream(file).use { CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate }
-    private val key = certificate.publicKey as? RSAPublicKey ?: throw Refused("$file has no RSA key")
+    val x509 = Files.newInputStream(file).use { CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate }
+    private val key = x509.publicKey as? RSAPublicKey ?: throw Refused("$file has no RSA key")
     /** The SHA-256 of the certificate, by which the computer with the keys finds the key. */
-    val sha256: String = sha256(certificate.encoded).hex()
+    val sha256: String = sha256(x509.encoded).hex()
 
     /** The signature opened by the key has to be exactly the block that this digest makes, down to the last byte. */
     fun signed(digest: ByteArray, signature: ByteArray): Boolean {

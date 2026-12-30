@@ -1,1 +1,0 @@
-- XGIMI Play 6 (G0058): Picture on every input. The values of the mode Custom go from the input on screen to the others, once or always, and Undo copy brings the old ones back. Checked by tests, not yet on a projector.

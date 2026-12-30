@@ -13,7 +13,7 @@ name: stage
         required: true
         type: string
       stage:
-        description: take, release, ota or live-catalogue
+        description: take, release, ota or live-catalogue. A press for Lumen Store has the first two
         required: true
         type: string
       approval:
@@ -54,6 +54,7 @@ jobs:
           submodules: false
           lfs: false
       - name: Ask GitHub which run made the images
+        id: made
         shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -70,6 +71,14 @@ jobs:
           github-token: ${{ github.token }}
           name: accepted
           path: ${{ runner.temp }}/handover/accepted
+      # Only a press for Lumen Store with a Lumen Core has it, and the digest of it comes from GitHub.
+      - if: steps.made.outputs.cores
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ steps.form.outputs.run }}
+          github-token: ${{ github.token }}
+          name: cores
+          path: ${{ runner.temp }}/handover/cores
       - name: Read which images they are
         id: take
         shell: bash
@@ -79,6 +88,7 @@ jobs:
           revision=$(field revision) run=$(field run) number=$(field number)
           [[ $revision =~ ^[0-9a-f]{40}$ && $number =~ ^[1-9][0-9]{0,9}$ && $run == "${IMAGES%%.*}" ]] || { echo "::error::the plan is not the one of this run"; exit 1; }
           {
+            echo "store=$(head -n 1 "$plan" | grep -x storeplan-v1 || true)"
             echo "revision=$revision"
             echo "run=$run.$number"
             echo "plan=$(sha256sum "$plan" | cut -d ' ' -f 1)"
@@ -121,7 +131,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
       - name: Get the programs of an update package
-        if: inputs.stage != 'live-catalogue'
+        if: ${{ inputs.stage != 'live-catalogue' && !steps.take.outputs.store }}
         shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -132,6 +142,7 @@ jobs:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
           LUMEN_IMAGE_RUN: ${{ steps.take.outputs.run }}
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
+          LUMEN_STORE_CORES: ${{ steps.made.outputs.cores }}
         run: ./image-plan/ci/step.sh :image-plan:imageStage
       - name: Do the stage
         id: do

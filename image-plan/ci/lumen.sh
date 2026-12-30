@@ -117,6 +117,8 @@ for step in "$@"; do
     begin; follow
     [[ $end != success ]] || break
     asked=$(grep -oE 'asked-[0-9a-f]{64}' "$kept/public.md" | tail -n 1) || asked=
+    # For Lumen Store the step images builds another repository, whose code could write such a line into the report and lay a question of its own down. There only the stage take asks.
+    if [[ $step == images && $(jq --raw-output '.kind // empty' <<< "${LUMEN_START:-null}") == store ]]; then asked=; fi
     if [[ -n $asked ]]; then
       touch "$kept/waits"
       [[ $asked != "$(cat "$kept/asked" 2> /dev/null)" ]] || continue
