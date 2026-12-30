@@ -677,7 +677,8 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
 A module declares its own rows in `assets/lumen_module/rows.tsv` (`ModuleRows` of lumen-module-api has the grammar).
 Where a row stands is the module's `assets/lumen_module/places.tsv` (`beside ID ANCHOR...`): Core reads it with the rows
 (ModuleScan, ModuleRows.parse(rows, places)) and registers each group of rows at its place (ModuleMenuPlan.byPlace,
-MenuController.addExtension with the anchors); no protocol level, an older Core never opens the file. A module with a
+MenuController.addExtension with the anchors); no protocol level, an older Core never opens the file. A drawable `row_ID`
+of the module is the icon of the row ID on the quick menu; without one, and on an older Core, it is that of the row's section. A module with a
 `run` row and a service for `org.lumen.module.action.RUN` guarded by `org.lumen.permission.MODULE_HOST` is bound by Core
 (`ModuleRuns`, every family) while that row is on and Android is awake: the module's process lives exactly that long, at
 the projector app's priority, without a notification. Core keeps the row's value; the family only hands over its light

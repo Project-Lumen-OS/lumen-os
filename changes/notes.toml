@@ -195,6 +195,14 @@ en = "Auto keystone, the four corners, picture rotation and digital zoom should 
 ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
+id = "module-tiles"
+day = "2026-12-30"
+from = "module-tiles-1230.md"
+en = "Quick menu: a module from Lumen Store can have an icon of its own there, and a long name of a round button now runs under the clock instead of being cut off."
+ru = "Быстрое меню: у модуля из Lumen Store теперь может быть свой значок, а длинное название круглой кнопки прокручивается под часами и не обрезается."
+short = ["Quick menu: long names run, modules have icons.", "Быстрое меню: длинные названия прокручиваются, у модулей свои значки."]
+
+[[note]]
 id = "lens-recall-shares"
 day = "2026-12-30"
 for = "x50 titan g0155 g0169 g0171"

@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -69,6 +70,9 @@ public final class AddOnRows {
         /** The row's title (the module's own text), null when the row is gone. */
         CharSequence title(String key);
 
+        /** The module's own icon of the row, a fresh copy, null when it has none: the row's section lends its icon. */
+        default Drawable icon(String key) { return null; }
+
         /** What its page shows for the row now, null when the row is gone. */
         Value value(Context c, String key);
 
@@ -115,6 +119,11 @@ public final class AddOnRows {
         Source s = source;
         CharSequence t = s == null ? null : s.title(key);
         return t == null ? "" : t;
+    }
+
+    static Drawable icon(String key) {
+        Source s = source;
+        return s == null ? null : s.icon(key);
     }
 
     static Value value(Context c, String key) {

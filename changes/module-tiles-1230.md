@@ -1,0 +1,2 @@
+- Quick menu, every model: a row of a Lumen Store module may bring an icon of its own. Until now it had the icon of its page, so Cooling fan looked like a second gear beside All settings.
+- Quick menu, every model: the name of a round button under the clock runs when it is too long, as on the wide tiles. Before, "Вентилятор охлаждения" faded out in the middle of the word.
