@@ -101,8 +101,8 @@ public interface ZoomHal extends GeometryHal {
     /** ProjectorFocusManager 104 setTiltShiftKstAlgInfo: stock ZoomMoveView.configZoomAndOpticalShift at open. */
     boolean shiftKstAlgInfo() throws Exception;
 
-    /** ProjectorFocusManager 112 getUitiltShiftSwithStatus(on): stock ZoomMoveView page change, on = the shift page. */
-    void shiftPage(boolean on) throws Exception;
+    /** ProjectorFocusManager 112 getUitiltShiftSwithStatus(on): stock ZoomMoveView page change, on = the shift page. False: this stock has no such flag, and nothing was sent. */
+    boolean shiftPage(boolean on) throws Exception;
 
     /**
      * ProjectorFocusManager 98 getTiltShiftMovePositionPercentage(0 horizontal | 1 vertical): where the lens shift

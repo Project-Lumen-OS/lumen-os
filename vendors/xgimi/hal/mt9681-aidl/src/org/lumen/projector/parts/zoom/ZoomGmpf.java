@@ -99,11 +99,13 @@ public class ZoomGmpf extends GeometryGmpf implements ZoomHal {
     }
 
     /** The flag sits at ProjectorFocusManager 112, or 107 on the firmware whose table has no lens memory before it. A stock that never sends it hears nothing. */
-    @Override public void shiftPage(boolean on) throws RemoteException {
+    @Override public boolean shiftPage(boolean on) throws RemoteException {
         String hash = guardedHash(GmpfIface.FOCUS);
         GmpfCall flag = GmpfFirmware.SHIFT_PAGE_107.on(hash) ? GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS_V125
                 : GmpfFirmware.SHIFT_PAGE.on(hash) ? GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS : null;
-        if (flag != null) call(flag, p -> p.writeBoolean(on), p -> null);
+        if (flag == null) return false;
+        call(flag, p -> p.writeBoolean(on), p -> null);
+        return true;
     }
 
     @Override public String shiftPosition(int orientation) throws RemoteException {

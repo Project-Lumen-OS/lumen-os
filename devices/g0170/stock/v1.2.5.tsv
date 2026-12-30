@@ -45,7 +45,7 @@ feature	support_human_detect_type	1	eye protection is one on / off switch
 feature	support_human_detect_source_type	4	eye protection by the multi-point ToF in the vendor (HumanDetect.ini SOURCE_MODE 4)
 feature	support_elder_color	true	senior colour row
 feature	support_optical_zoom	true	zoom row
-feature	support_pantilt_type	1	screen displacement with the pan-tilt head
+feature	support_pantilt_type	1	a stand that is moved by hand (FeatureUtils.getPantiltTypeElectric is 2 or 3)
 feature	support_dts_vx_effect	true	DTS Virtual:X sound enhancement
 feature	support_spdif	false	no optical output row
 feature	support_lan_rj45	false	no wired network

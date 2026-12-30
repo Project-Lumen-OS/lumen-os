@@ -26,7 +26,8 @@ import java.util.function.Consumer;
  * <p>Opening: 147(1), 104 setTiltShiftKstAlgInfo, 112(false), 93 zoomStart. As in the stock, each call stands alone: a lens shift call that
  * the vendor refuses does not keep the zoom shut. The first key of a page but OK and BACK: 185(true, 2) for the size, 185(true, 1) for the
  * lens; the page that goes takes it back. The page of the lens sends 112(true), the way back 94, 93, 112(false); the stock of the Dangbei
- * models has no 112.
+ * S9 has no 112 and sends 104 each time its page of the lens opens, and so does Lumen there. The vendor lays the compensation of the lens (105) on the corners that it
+ * read at 104, and 112(true) makes it read them anew: without either the corners from before a digital zoom would come back.
  *
  * <p>The dial: 97 the range, 98 the step, 63(12, 10) the limit positions and 190 where they stand, all read again around every press; 189
  * at the limit, 95 on the lens, 96 past its end. At the two ends nothing is sent, where the stock sends the next step all the same.
@@ -159,7 +160,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     @Override public Size page(boolean position, Size last) throws Exception {
         if (position) {
             tried("185(false, 2)", this::unprepare);
-            tried("112(true)", () -> h.shiftPage(true));
+            tried("112(true)", () -> { if (!h.shiftPage(true)) h.shiftKstAlgInfo(); });
             follow.open();
             return last;
         }

@@ -6,7 +6,7 @@
 # is a build of XGIMI's: the classes behind the rows here (KeyStoneManager, KeyStoneWind, ZoomStateView, TiltShiftLensViewModel, PtzViewModel,
 # BrightnessManager, ProjectionRepository, PictureRepository) send the calls that those of the G0171 send.
 # original_timing: its app sends setOutputTiming(6) with every original frame and never looks at real_cinema_mode, which its feature.xml has.
-# No pan_tilt: its stand is moved by hand (feature.xml support_pantilt_type 1; the stock calls 2 and 3 electric, FeatureUtils.getPantiltTypeElectric).
+# No pan_tilt: its stand is moved by hand (feature.xml support_pantilt_type 1; the stock calls 2 and 3 electric, FeatureUtils.getPantiltTypeElectric), and support_kst_translation 0 moves the picture in the panel alone.
 # halt_stop: PowerManagerService.shutdownOrRebootInternal of its services.jar sends goToSleep(1, 0) and (1, 1) before a restart, (0, 0) and (0, 1)
 # before a power off, as that of the X50.
 G0153	traits	dolby_modes original_frame original_timing halt_stop

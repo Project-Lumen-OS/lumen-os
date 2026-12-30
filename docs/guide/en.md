@@ -80,8 +80,9 @@ choose and move the tiles.
 If the picture is bigger than the screen or not straight, you do not have to move the projector:
 
 1. "Keystone > Fit to screen now": the projector finds the screen frame and fits the picture.
-2. "Keystone > Optical zoom": the lens makes the picture smaller or bigger without losing sharpness. OK on the remote
-   switches between Size and Position: there the arrows move the picture, and on projectors with a lens shift the lens itself.
+2. "Keystone > Optical zoom": the lens makes the picture smaller or bigger without losing sharpness. Where Size and Position
+   stand at the top, OK switches between them: on Position the arrows move the picture, and on projectors with a lens shift the lens itself.
+   The Dangbei S9 Ultra Max also has the lens shift as a row of its own, "Keystone > Lens shift".
 3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted.
 4. "Keystone > Manual keystone": each corner on its own.
 

@@ -124,7 +124,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
     }
 
     /**
-     * The family picture rows, the HDMI aspect ratio, the RS30's screen displacement and head only where ModelMenu names
+     * The family picture rows, the HDMI aspect ratio, the screen displacement and the head only where ModelMenu names
      * the feature (ModelMenu.extras): on any other model these calls are refused here, before any transact, whoever asks.
      */
     protected static void extraGuard(FeatureId f, String what) {

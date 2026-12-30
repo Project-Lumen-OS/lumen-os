@@ -66,5 +66,5 @@ public final class PanTiltPart implements Mt9681Part {
         return ZoomPanel.open(app, MenuHost.host(app), Mover.VENDOR, KIND, back);
     }
 
-    @Override public List<OwedCalls.Close> owed() { return head() ? PanTiltMove.owed(new PanTiltGmpf()) : List.of(); }
+    @Override public List<OwedCalls.Close> owed() { return PanTiltMove.owed(head() ? new PanTiltGmpf() : null); }
 }

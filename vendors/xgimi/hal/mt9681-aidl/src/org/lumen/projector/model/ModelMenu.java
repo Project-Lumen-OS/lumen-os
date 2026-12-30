@@ -307,7 +307,7 @@ public final class ModelMenu {
     /** Its stock sends the timing step with the original frame, whatever the unit's feature says ({@link RealCinema}). */
     public boolean originalTiming() { return traits.contains("original_timing"); }
 
-    /** It stands on a pan-tilt head with motors (stock support_pantilt_type 2, or 3 for up and down alone; 1 is a stand that is moved by hand). Without the trait nothing is ever sent to a head. */
+    /** It stands on a pan-tilt head with motors (stock support_kst_translation 2, and support_pantilt_type 2, or 3 for up and down alone; 1 is a stand that is moved by hand). Without the trait nothing is ever sent to a head. */
     public boolean panTilt() { return traits.contains("pan_tilt"); }
 
     public boolean afTips() { return traits.contains("af_tips"); }

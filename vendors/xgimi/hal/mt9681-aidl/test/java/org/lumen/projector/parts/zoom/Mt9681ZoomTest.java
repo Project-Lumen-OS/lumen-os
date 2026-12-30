@@ -296,6 +296,14 @@ public final class Mt9681ZoomTest {
                 "zoomFinish[]", "zoomStart[]", "shiftPage[false]", "kstPrepare[true, 2]").inOrder();
     }
 
+    /** The Dangbei S9 has no flag for the page. The vendor would lay the compensation of the lens on the corners from before the digital zoom. */
+    @Test public void withoutTheFlagTheVendorReadsTheCornersAnewAsThePageTurns() throws Exception {
+        vendor.refused.add("shiftPage[true]");
+        Size s = opened();
+        zoom.page(true, s);
+        assertThat(vendor.sent).containsExactly("shiftPage[true]", "shiftKstAlgInfo[]").inOrder();
+    }
+
     @Test public void aHeldArrowRunsTheLensUntilItIsUp() throws Exception {
         opened();
         zoom.press(Way.UP, false);

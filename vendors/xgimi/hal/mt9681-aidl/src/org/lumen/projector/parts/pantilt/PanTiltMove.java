@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * The stock screen displacement (move_only) with its pan-tilt head where there is one ({@link PanTiltShift}), plain Java over {@link PanTiltHal}: newsettings
  * v1.1.42 keystone/view/zoommove/displacement/PtzViewModel (init, onKey, setArrowTint, close) as a projector on a head with motors runs it
- * (support_pantilt_type 2, or 3 for up and down alone). A DPAD key DOWN (and each repeat)
+ * (support_kst_translation 2 = supportPtzDisplace, support_pantilt_type 2, or 3 for up and down alone). A DPAD key DOWN (and each repeat)
  * first asks translationKst(d, true); when the picture can move it moves one step (translationKst(d, false)); at its
  * edge the head turns that way, once per hold. Every DPAD key UP stops the head (8 after up / down, 5 after left /
  * right), as stock. Lumen on top: the axis that still turns gets its stop too when another arrow is released, and the head
@@ -25,8 +25,8 @@ import java.util.List;
  * As the stock's OnlyDisplacementView the page sends setKstPrepare(true, 1) before the translationKst of its first key that is not OK or BACK, and
  * setKstPrepare(false, 1) at its end if it did. Without it the picture does not move.
  * The X50 and the TITAN (support_pantilt_type 0) and the RS30 and the Dangbei S9 (1, a stand that is moved by hand) have the same page without
- * such a head: the same calls, but nothing for the head. Their stock sends its turns and stops there too, to nobody: in a report of an S9
- * 38 of them left its angle where it was.
+ * such a head: the same calls, but nothing for the head. The feature.xml of the S9 has support_kst_translation 0, the shift in the panel alone, so its stock sends nothing
+ * there. Lumen did until 1.0.10-beta6, and in a report of an S9 38 turns left its angle where it was.
  */
 public final class PanTiltMove {
     /** What of the projector turns past the edge of the panel. */
@@ -52,9 +52,13 @@ public final class PanTiltMove {
     /** Stock !isFirst: setKstPrepare(true, 1) went out at the first key of this page. */
     private boolean prepared;
 
-    /** What a dead process can still owe of this page: the stops of the head. */
+    /**
+     * What a dead process can still owe of this page: the stops of the head. Null = there is none, and what an earlier version of the app owes is paid with nothing:
+     * it told stands that are moved by hand to turn.
+     */
     public static List<OwedCalls.Close> owed(PanTiltHal head) {
         return Collections.singletonList(new OwedCalls.Close(GeometryOwed.HEAD, () -> {
+            if (head == null) return;
             head.headMove(PanTiltHal.HEAD_STOP_PAN);
             head.headMove(PanTiltHal.HEAD_STOP_TILT);
         }));

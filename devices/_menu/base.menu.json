@@ -160,7 +160,7 @@
     "picture.hdr_auto picture.style": "no HDR switch and no picture style in the stock settings (image_mode_hdr, color_style_*), which the Play 6 has",
     "zoom.digital": "no page with a digital zoom alone in the stock settings (zoom_and_displacement), which the Play 6 has in place of a zoom motor",
     "zoom.move": "no page of its own for moving the picture in the stock settings (move_only)",
-    "zoom.shift": "no page of its own for the lens shift in the stock settings (optics_move), which the Dangbei models have: where the lens moves it is the second page of the screen Zoom",
+    "zoom.shift": "no page of its own for the lens shift in the stock settings (optics_move), which the Dangbei S9 Ultra Max has: where the lens moves it is the second page of the screen Zoom",
     "zoom.memory": "no list of lens positions in the stock settings (lens_memory)",
     "keystone.angle_h keystone.angle_v": "no level angles in the stock settings (angle_monitor)",
     "keystone.on_move": "no auto keystone after a move in the stock settings (displacement_autoKeystone_v5): the same switch is the real-time keystone there (keystone.realtime)",
