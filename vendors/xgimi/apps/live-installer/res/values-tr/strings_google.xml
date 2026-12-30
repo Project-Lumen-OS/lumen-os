@@ -6,7 +6,10 @@
     <string name="google_page_remove">Kaldır</string>
     <string name="google_page_off">Bu projektörde Google hizmetleri yok. Play Store’u ve Google hesabınızı ekleyebilirsiniz. Lumen OS bunun için yaklaşık 220 MB indirir. Bu projektörün belleği az, bunlarla daha yavaş çalışabilir.</string>
     <string name="google_page_on">Google hizmetleri açık. İstediğiniz zaman kaldırabilirsiniz.</string>
-    <string name="google_page_broken">Google hizmetleri kapalı, çünkü projektör onlarla düzgün başlamadı veya dosyaları hasarlı. Yeniden ekleyebilirsiniz.</string>
+    <string name="google_page_broken">Google hizmetleri kapalı, çünkü dosyaları hasarlı veya Lumen OS’un başka bir sürümüne ait. Yeniden ekleyebilir veya kaldırabilirsiniz.</string>
+    <string name="google_page_no_start">Google hizmetleri kapalı, çünkü projektör onlarla açılışı tamamlayamadı. Yeniden ekleyebilir veya kaldırabilirsiniz.</string>
+    <string name="google_page_not_now">Google hizmetleri bu sefer başlamadı. Projektörü yeniden başlatın. Bunu tekrar görürseniz onları kaldırın, yeniden başlatın ve bir kez daha ekleyin.</string>
+    <string name="google_page_stay">Bu sayfayı açık bırakın. Geri dönerseniz indirme durur ve bir dahaki sefere kaldığı yerden devam eder.</string>
     <string name="google_page_working">Lumen OS, Google hizmetlerini hazırlıyor. Bu birkaç dakika sürebilir.</string>
     <string name="google_page_next_on">Google hizmetleri hazır. Bir sonraki yeniden başlatmadan sonra gelirler.</string>
     <string name="google_page_next_off">Bir sonraki yeniden başlatmadan sonra Google hizmetleri olmayacak.</string>

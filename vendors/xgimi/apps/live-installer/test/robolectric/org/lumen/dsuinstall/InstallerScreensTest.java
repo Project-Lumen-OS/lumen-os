@@ -186,7 +186,7 @@ public final class InstallerScreensTest {
         List<String> faults = new ArrayList<>();
         for (String language : InstallerTextsTest.languages()) {
             speak(language);
-            for (String[] c : new String[][] {{"none", ""}, {"mounted:6", ""}, {"bad:missing", ""}, {"off", ""}, {"none", "on"}, {"mounted:6", "off"}}) look(faults, language + " " + c[0] + " " + c[1], page(google(c[0], c[1])));
+            for (String[] c : new String[][] {{"none", ""}, {"mounted:6", ""}, {"bad:missing", ""}, {"off", ""}, {"bad:overlay", ""}, {"none", "on"}, {"mounted:6", "off"}}) look(faults, language + " " + c[0] + " " + c[1], page(google(c[0], c[1])));
             GoogleActivity a = google("none", "");
             for (String why : new String[] {GoogleMain.FAILED, Fetch.BAD, Fetch.NET + ": x", Fetch.SPACE + CheckText.needs(425L << 20, 90L << 20)}) {
                 a.failed(why);
@@ -196,6 +196,12 @@ public final class InstallerScreensTest {
             a.ask("on");
             idle();
             look(faults, language + " at work", page(a));
+            synchronized (Fetch.class) {
+                a.load();
+                idle();
+                look(faults, language + " download", page(a));
+                a.onDestroy();
+            }
         }
         assertWithMessage(String.join("\n", faults)).that(faults).isEmpty();
     }
@@ -228,6 +234,29 @@ public final class InstallerScreensTest {
         ShadowDialog.getLatestDialog().dismiss();
     }
 
+    /** Each word of the reader has a page that is true and that leads on: nobody is sent round in a circle, and what does not run can be removed as well. */
+    @Test
+    public void aStartWithoutThemSaysWhyAndWhatHelps() throws Exception {
+        Map<String, String> t = speak("en");
+        String[][] words = {{"off", "again", "google_page_no_start", "google_page_add"}, {"bad:size", "again", "google_page_broken", "google_page_add"}, {"bad:zip", "again", "google_page_broken", "google_page_add"},
+                {"bad:slow", "not now", "google_page_not_now", "btn_restart"}, {"bad:overlay", "not now", "google_page_not_now", "btn_restart"}, {"bad:mount", "not now", "google_page_not_now", "btn_restart"}};
+        for (String[] w : words) {
+            GoogleActivity a = google(w[0], "");
+            assertWithMessage(w[0]).that(a.screen).isEqualTo(w[1]);
+            List<String> said = new ArrayList<>();
+            for (TextView v : Legible.texts(page(a))) said.add("" + v.getText());
+            assertWithMessage(w[0]).that(said).containsAtLeast(t.get(w[2]), t.get(w[3]), t.get("google_page_remove"));
+            assertWithMessage(w[0]).that(said.contains(t.get("google_page_add"))).isEqualTo(w[1].equals("again"));
+            press(a, t.get("google_page_remove"));
+            assertThat(ask()).isNotNull();
+            ShadowDialog.getLatestDialog().dismiss();
+            // the root side has left its mark
+            assertThat(google(w[0], "off").screen).isEqualTo("next off");
+            assertThat(google(w[0], "on").screen).isEqualTo("next on");
+        }
+        assertThat(google("mounted:6", "on").screen).isEqualTo("on");
+    }
+
     /** The root side finds no package, so the page loads it. One that is there and is not taken is thrown away. */
     @Test
     public void thePageLoadsThePackageWhenThereIsNone() throws Exception {
@@ -254,7 +283,7 @@ public final class InstallerScreensTest {
         assertThat(new File(folder, "later.zip").exists()).isFalse();
     }
 
-    /** A root side that was killed says nothing any more: the page does not wait for ever. In a trial, and on a projector without a folder, there is nothing to press. */
+    /** A root side that was killed says nothing any more: the page does not wait for ever. In a trial, and on a projector that keeps none on its data, there is nothing to press. */
     @Test
     public void thePageDoesNotWaitForEver() throws Exception {
         speak("en");

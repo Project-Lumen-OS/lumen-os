@@ -6,7 +6,10 @@
     <string name="google_page_remove">移除</string>
     <string name="google_page_off">此投影仪上没有 Google 服务。您可以添加 Play 商店和您的 Google 账号。为此 Lumen OS 会下载约 220 MB。此投影仪的内存较小，添加后可能会变慢。</string>
     <string name="google_page_on">Google 服务已开启。您可以随时移除。</string>
-    <string name="google_page_broken">Google 服务已关闭，因为投影仪带着它们没有正常启动，或者文件已损坏。您可以重新添加。</string>
+    <string name="google_page_broken">Google 服务已关闭，因为文件已损坏，或属于另一个版本的 Lumen OS。您可以重新添加或移除它们。</string>
+    <string name="google_page_no_start">Google 服务已关闭，因为投影仪带着它们无法完成启动。您可以重新添加或移除它们。</string>
+    <string name="google_page_not_now">这次 Google 服务没有启动。请重启投影仪。如果再次看到此消息，请移除它们，重启后再添加一次。</string>
+    <string name="google_page_stay">请保持此页面打开。如果返回，下载会停止，下次会从中断处继续。</string>
     <string name="google_page_working">Lumen OS 正在准备 Google 服务，可能需要几分钟。</string>
     <string name="google_page_next_on">Google 服务已准备好，下次重启后即可使用。</string>
     <string name="google_page_next_off">下次重启后，Google 服务将不再存在。</string>

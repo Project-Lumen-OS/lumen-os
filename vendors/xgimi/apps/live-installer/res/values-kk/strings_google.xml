@@ -6,7 +6,10 @@
     <string name="google_page_remove">Жою</string>
     <string name="google_page_off">Бұл проекторда Google қызметтері жоқ. Play Market пен Google аккаунтыңызды қосуға болады. Ол үшін Lumen OS шамамен 220 МБ жүктеп алады. Бұл проектордың жады аз, олармен баяуырақ жұмыс істеуі мүмкін.</string>
     <string name="google_page_on">Google қызметтері қосулы. Оларды кез келген уақытта жоюға болады.</string>
-    <string name="google_page_broken">Google қызметтері өшірулі, себебі проектор олармен дұрыс іске қосылмады немесе олардың файлдары зақымдалған. Оларды қайтадан қосуға болады.</string>
+    <string name="google_page_broken">Google қызметтері өшірулі: олардың файлдары зақымдалған немесе Lumen OS жүйесінің басқа нұсқасына жатады. Оларды қайтадан қосуға немесе жоюға болады.</string>
+    <string name="google_page_no_start">Google қызметтері өшірулі: проектор олармен соңына дейін іске қосыла алмады. Оларды қайтадан қосуға немесе жоюға болады.</string>
+    <string name="google_page_not_now">Бұл жолы Google қызметтері іске қосылмады. Проекторды қайта қосыңыз. Осы хабарды тағы көрсеңіз, оларды жойып, проекторды қайта қосыңыз да, тағы бір рет қосыңыз.</string>
+    <string name="google_page_stay">Бұл бетті жаппаңыз. Шықсаңыз, жүктеу тоқтайды, ал келесі жолы сол жерден жалғасады.</string>
     <string name="google_page_working">Lumen OS Google қызметтерін дайындап жатыр. Бұл бірнеше минут алуы мүмкін.</string>
     <string name="google_page_next_on">Google қызметтері дайын. Олар келесі қайта қосудан кейін пайда болады.</string>
     <string name="google_page_next_off">Келесі қайта қосудан кейін Google қызметтері болмайды.</string>

@@ -6,7 +6,10 @@
     <string name="google_page_remove">Entfernen</string>
     <string name="google_page_off">Auf diesem Projektor sind keine Google-Dienste. Du kannst den Play Store und dein Google-Konto hinzufügen. Dafür lädt Lumen OS etwa 220 MB herunter. Dieser Projektor hat wenig Arbeitsspeicher und kann damit langsamer werden.</string>
     <string name="google_page_on">Die Google-Dienste sind an. Du kannst sie jederzeit wieder entfernen.</string>
-    <string name="google_page_broken">Die Google-Dienste sind aus, weil der Projektor mit ihnen nicht richtig gestartet ist oder ihre Dateien beschädigt sind. Du kannst sie noch einmal hinzufügen.</string>
+    <string name="google_page_broken">Die Google-Dienste sind aus, weil ihre Dateien beschädigt sind oder zu einer anderen Version von Lumen OS gehören. Du kannst sie noch einmal hinzufügen oder entfernen.</string>
+    <string name="google_page_no_start">Die Google-Dienste sind aus, weil der Projektor mit ihnen nicht bis zum Ende gestartet ist. Du kannst sie noch einmal hinzufügen oder entfernen.</string>
+    <string name="google_page_not_now">Die Google-Dienste sind diesmal nicht gestartet. Starte den Projektor neu. Wenn du das wieder siehst, entferne sie, starte neu und füge sie noch einmal hinzu.</string>
+    <string name="google_page_stay">Lass diese Seite offen. Wenn du zurückgehst, hält der Download an und geht beim nächsten Mal dort weiter.</string>
     <string name="google_page_working">Lumen OS bereitet die Google-Dienste vor. Das kann einige Minuten dauern.</string>
     <string name="google_page_next_on">Die Google-Dienste sind bereit. Nach dem nächsten Neustart sind sie da.</string>
     <string name="google_page_next_off">Nach dem nächsten Neustart sind die Google-Dienste weg.</string>

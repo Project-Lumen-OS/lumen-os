@@ -6,7 +6,10 @@
     <string name="google_page_remove">Прибрати</string>
     <string name="google_page_off">На цьому проєкторі немає сервісів Google. Можна додати Play Маркет і ваш обліковий запис Google. Для цього Lumen OS завантажить близько 220 МБ. Пам’яті в цього проєктора мало, з ними він може працювати повільніше.</string>
     <string name="google_page_on">Сервіси Google увімкнено. Прибрати їх можна будь-коли.</string>
-    <string name="google_page_broken">Сервіси Google вимкнено, бо з ними проєктор не запустився як слід або їхні файли пошкоджено. Їх можна додати знову.</string>
+    <string name="google_page_broken">Сервіси Google вимкнено: їхні файли пошкоджено або вони належать до іншої версії Lumen OS. Їх можна додати знову або прибрати.</string>
+    <string name="google_page_no_start">Сервіси Google вимкнено: з ними проєктор не зміг запуститися до кінця. Їх можна додати знову або прибрати.</string>
+    <string name="google_page_not_now">Цього разу сервіси Google не запустилися. Перезапустіть проєктор. Якщо побачите це знову, приберіть їх, перезапустіть проєктор і додайте ще раз.</string>
+    <string name="google_page_stay">Не закривайте цю сторінку. Якщо вийти, завантаження зупиниться, а наступного разу продовжиться з того самого місця.</string>
     <string name="google_page_working">Lumen OS готує сервіси Google. Це може тривати кілька хвилин.</string>
     <string name="google_page_next_on">Сервіси Google готові. Вони з’являться після наступного перезапуску.</string>
     <string name="google_page_next_off">Після наступного перезапуску сервісів Google не буде.</string>

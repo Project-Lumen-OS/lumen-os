@@ -6,7 +6,10 @@
     <string name="google_page_remove">Usuń</string>
     <string name="google_page_off">Na tym projektorze nie ma usług Google. Możesz dodać Sklep Play i swoje konto Google. Lumen OS pobierze w tym celu około 220 MB. Ten projektor ma mało pamięci i może z nimi działać wolniej.</string>
     <string name="google_page_on">Usługi Google są włączone. Możesz je usunąć w każdej chwili.</string>
-    <string name="google_page_broken">Usługi Google są wyłączone, bo projektor nie uruchomił się z nimi poprawnie albo ich pliki są uszkodzone. Możesz dodać je jeszcze raz.</string>
+    <string name="google_page_broken">Usługi Google są wyłączone, bo ich pliki są uszkodzone albo pochodzą z innej wersji Lumen OS. Możesz dodać je jeszcze raz lub usunąć.</string>
+    <string name="google_page_no_start">Usługi Google są wyłączone, bo projektor nie zdołał się z nimi do końca uruchomić. Możesz dodać je jeszcze raz lub usunąć.</string>
+    <string name="google_page_not_now">Tym razem usługi Google się nie uruchomiły. Uruchom projektor ponownie. Jeśli zobaczysz to znowu, usuń je, uruchom projektor ponownie i dodaj je jeszcze raz.</string>
+    <string name="google_page_stay">Zostaw tę stronę otwartą. Jeśli wrócisz, pobieranie się zatrzyma, a następnym razem ruszy od tego miejsca.</string>
     <string name="google_page_working">Lumen OS przygotowuje usługi Google. Może to potrwać kilka minut.</string>
     <string name="google_page_next_on">Usługi Google są gotowe. Pojawią się po następnym uruchomieniu.</string>
     <string name="google_page_next_off">Po następnym uruchomieniu usług Google już nie będzie.</string>

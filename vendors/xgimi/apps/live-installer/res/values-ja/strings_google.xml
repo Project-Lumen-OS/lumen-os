@@ -6,7 +6,10 @@
     <string name="google_page_remove">削除</string>
     <string name="google_page_off">このプロジェクターには Google サービスがありません。Play ストアと Google アカウントを追加できます。そのために Lumen OS が約 220 MB をダウンロードします。このプロジェクターはメモリが少ないため、追加すると動作が遅くなることがあります。</string>
     <string name="google_page_on">Google サービスはオンです。いつでも削除できます。</string>
-    <string name="google_page_broken">Google サービスはオフになっています。追加した状態で正しく起動しなかったか、ファイルが壊れています。もう一度追加できます。</string>
+    <string name="google_page_broken">Google サービスはオフになっています。ファイルが壊れているか、Lumen OS の別のバージョンのものです。もう一度追加するか、削除できます。</string>
+    <string name="google_page_no_start">Google サービスはオフになっています。追加した状態ではプロジェクターの起動が完了しませんでした。もう一度追加するか、削除できます。</string>
+    <string name="google_page_not_now">今回は Google サービスが起動しませんでした。プロジェクターを再起動してください。この表示がまた出たら、削除して再起動し、もう一度追加してください。</string>
+    <string name="google_page_stay">このページを開いたままにしてください。戻るとダウンロードが止まり、次回はその続きから始まります。</string>
     <string name="google_page_working">Lumen OS が Google サービスを準備しています。数分かかることがあります。</string>
     <string name="google_page_next_on">Google サービスの準備ができました。次の再起動のあとに使えます。</string>
     <string name="google_page_next_off">次の再起動のあと、Google サービスはなくなります。</string>

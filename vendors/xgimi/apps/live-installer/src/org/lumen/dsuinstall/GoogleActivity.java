@@ -13,12 +13,14 @@ import android.widget.TextView;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.AskDialog;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.io.File;
+import java.util.List;
 
 /**
- * Google services of an installed Lumen OS that keeps them in a folder ({@link GoogleKind#LATER}): Settings > About opens it through the projector app
+ * Google services of an installed Lumen OS that keeps them on its data ({@link GoogleKind#LATER}): Settings > About opens it through the projector app
  * (vendors/xgimi/modules/lumen-about). They are off until somebody adds them here. It downloads the package that the list of the image names and asks the root side ({@link GoogleMain}) for the rest,
  * and what it has asked for begins with the next restart.
  */
@@ -26,6 +28,8 @@ public final class GoogleActivity extends Activity {
     /** how often the root side is looked at, and for how long it may say nothing at all */
     private static final int TICK_MS = 500, SILENT_TICKS = 40;
     private static final String SERVICE = "init.svc.lumen_gapps_";
+    /** what the reader says of files that are not those of the list, which only another download puts right */
+    private static final List<String> FILES = List.of("bad:manifest", "bad:zip", "bad:path", "bad:missing", "bad:size", "bad:entry");
 
     final Handler h = new Handler(Looper.getMainLooper());
     InstallPage page;
@@ -61,18 +65,34 @@ public final class GoogleActivity extends Activity {
             page.buttons(page.button(R.string.btn_close, true, v -> finish()));
         } else if (GoogleMain.WORKING.equals(said(GoogleMain.STATE))) {
             follow();
-        } else if (!next.isEmpty() && on != next.equals("on")) {
+        } else if (next.equals("off") || next.equals("on") && !on) {
             restart(next.equals("on"));
         } else if (on) {
             screen("on", R.string.google_title);
             page.body(getString(R.string.google_page_on));
-            page.buttons(page.button(R.string.btn_close, true, v -> finish()), page.button(R.string.google_page_remove, false, v -> askToRemove()));
+            page.buttons(page.button(R.string.btn_close, true, v -> finish()), remove());
+        } else if (now.equals("off") || FILES.contains(now)) {
+            screen("again", R.string.google_title);
+            page.body(getString(now.equals("off") ? R.string.google_page_no_start : R.string.google_page_broken));
+            page.buttons(page.button(R.string.google_page_add, true, v -> ask("on")), remove(), close());
+        } else if (now.startsWith("bad:")) {
+            // the files are right as far as anybody knows, so to add them once more would change nothing
+            screen("not now", R.string.google_title);
+            page.body(getString(R.string.google_page_not_now));
+            page.buttons(restartButton(), remove(), close());
         } else {
             screen("off", R.string.google_title);
-            page.body(getString(now.startsWith("bad:") || now.equals("off") ? R.string.google_page_broken : R.string.google_page_off));
-            page.buttons(page.button(R.string.google_page_add, true, v -> ask("on")), page.button(R.string.btn_close, false, v -> finish()));
+            page.body(getString(R.string.google_page_off));
+            page.buttons(page.button(R.string.google_page_add, true, v -> ask("on")), close());
         }
     }
+
+    private PillButton remove() { return page.button(R.string.google_page_remove, false, v -> askToRemove()); }
+
+    private PillButton close() { return page.button(R.string.btn_close, false, v -> finish()); }
+
+    /** without a reason, so the boot loader of every projector starts it again */
+    private PillButton restartButton() { return page.button(R.string.btn_restart, true, v -> getSystemService(PowerManager.class).reboot(null)); }
 
     private void askToRemove() {
         Ask card = new Ask(this, LumenTheme.DARK);
@@ -122,7 +142,7 @@ public final class GoogleActivity extends Activity {
 
     void load() {
         screen("download", R.string.dl_title);
-        page.body(getString(R.string.dl_body));
+        page.body(getString(R.string.dl_body) + " " + getString(R.string.google_page_stay));
         bar = page.progress(page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD));
         under = Look.text(this, "", Look.LINE, Look.TEXT);
         page.add(under, page.margins(0, 0, 0, 0));
@@ -159,8 +179,7 @@ public final class GoogleActivity extends Activity {
     private void restart(boolean on) {
         screen(on ? "next on" : "next off", R.string.google_title);
         page.body(getString(on ? R.string.google_page_next_on : R.string.google_page_next_off));
-        // without a reason, so the boot loader of every projector starts it again
-        page.buttons(page.button(R.string.btn_restart, true, v -> getSystemService(PowerManager.class).reboot(null)), page.button(R.string.btn_not_now, false, v -> finish()));
+        page.buttons(restartButton(), page.button(R.string.btn_not_now, false, v -> finish()));
     }
 
     /** Another page begins. */

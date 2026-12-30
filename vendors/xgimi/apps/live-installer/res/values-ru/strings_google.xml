@@ -6,7 +6,10 @@
     <string name="google_page_remove">Убрать</string>
     <string name="google_page_off">На этом проекторе нет сервисов Google. Можно добавить Play Маркет и ваш аккаунт Google. Для этого Lumen OS скачает около 220 МБ. Памяти у этого проектора мало, с ними он может работать медленнее.</string>
     <string name="google_page_on">Сервисы Google включены. Убрать их можно в любой момент.</string>
-    <string name="google_page_broken">Сервисы Google выключены: с ними проектор не запустился как надо или их файлы повреждены. Их можно добавить снова.</string>
+    <string name="google_page_broken">Сервисы Google выключены: их файлы повреждены или относятся к другой версии Lumen OS. Их можно добавить снова или убрать.</string>
+    <string name="google_page_no_start">Сервисы Google выключены: с ними проектор не смог запуститься до конца. Их можно добавить снова или убрать.</string>
+    <string name="google_page_not_now">В этот раз сервисы Google не запустились. Перезапустите проектор. Если вы снова увидите это сообщение, уберите их, перезапустите проектор и добавьте ещё раз.</string>
+    <string name="google_page_stay">Не закрывайте эту страницу. Если выйти, загрузка остановится, а в следующий раз продолжится с того же места.</string>
     <string name="google_page_working">Lumen OS готовит сервисы Google. Это может занять несколько минут.</string>
     <string name="google_page_next_on">Сервисы Google готовы. Они появятся после следующего перезапуска.</string>
     <string name="google_page_next_off">После следующего перезапуска сервисов Google не будет.</string>

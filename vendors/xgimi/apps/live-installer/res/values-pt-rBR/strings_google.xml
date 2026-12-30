@@ -6,7 +6,10 @@
     <string name="google_page_remove">Remover</string>
     <string name="google_page_off">Este projetor não tem os serviços do Google. Você pode adicionar a Play Store e sua conta do Google. Para isso o Lumen OS baixa cerca de 220 MB. Este projetor tem pouca memória e pode ficar mais lento com eles.</string>
     <string name="google_page_on">Os serviços do Google estão ativados. Você pode removê-los quando quiser.</string>
-    <string name="google_page_broken">Os serviços do Google estão desativados, porque o projetor não iniciou direito com eles ou os arquivos deles estão danificados. Você pode adicioná-los de novo.</string>
+    <string name="google_page_broken">Os serviços do Google estão desativados, porque os arquivos deles estão danificados ou são de outra versão do Lumen OS. Você pode adicioná-los de novo ou removê-los.</string>
+    <string name="google_page_no_start">Os serviços do Google estão desativados, porque o projetor não conseguiu terminar de iniciar com eles. Você pode adicioná-los de novo ou removê-los.</string>
+    <string name="google_page_not_now">Desta vez os serviços do Google não iniciaram. Reinicie o projetor. Se você vir isso de novo, remova-os, reinicie e adicione-os mais uma vez.</string>
+    <string name="google_page_stay">Deixe esta página aberta. Se você voltar, o download para e na próxima vez continua de onde parou.</string>
     <string name="google_page_working">O Lumen OS está preparando os serviços do Google. Isso pode levar alguns minutos.</string>
     <string name="google_page_next_on">Os serviços do Google estão prontos. Eles aparecem depois da próxima reinicialização.</string>
     <string name="google_page_next_off">Os serviços do Google somem depois da próxima reinicialização.</string>

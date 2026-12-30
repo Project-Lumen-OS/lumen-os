@@ -6,7 +6,10 @@
     <string name="google_page_remove">Выдаліць</string>
     <string name="google_page_off">На гэтым праектары няма сэрвісаў Google. Можна дадаць Play Маркет і ваш акаўнт Google. Для гэтага Lumen OS спампуе каля 220 МБ. Памяці ў гэтага праектара мала, з імі ён можа працаваць павольней.</string>
     <string name="google_page_on">Сэрвісы Google уключаны. Іх можна выдаліць у любы момант.</string>
-    <string name="google_page_broken">Сэрвісы Google выключаны, бо з імі праектар не запусціўся як трэба або іх файлы пашкоджаны. Іх можна дадаць зноў.</string>
+    <string name="google_page_broken">Сэрвісы Google выключаны: іх файлы пашкоджаны або належаць да іншай версіі Lumen OS. Іх можна дадаць зноў або прыбраць.</string>
+    <string name="google_page_no_start">Сэрвісы Google выключаны: з імі праектар не змог запусціцца да канца. Іх можна дадаць зноў або прыбраць.</string>
+    <string name="google_page_not_now">Гэтым разам сэрвісы Google не запусціліся. Перазапусціце праектар. Калі ўбачыце гэта зноў, прыбярыце іх, перазапусціце праектар і дадайце яшчэ раз.</string>
+    <string name="google_page_stay">Не закрывайце гэту старонку. Калі выйсці, спампоўка спыніцца, а наступным разам працягнецца з таго ж месца.</string>
     <string name="google_page_working">Lumen OS рыхтуе сэрвісы Google. Гэта можа заняць некалькі хвілін.</string>
     <string name="google_page_next_on">Сэрвісы Google гатовы. Яны з’явяцца пасля наступнага перазапуску.</string>
     <string name="google_page_next_off">Пасля наступнага перазапуску сэрвісаў Google не будзе.</string>
