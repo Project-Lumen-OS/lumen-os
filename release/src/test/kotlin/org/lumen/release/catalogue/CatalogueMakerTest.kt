@@ -4,6 +4,7 @@ package org.lumen.release.catalogue
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
+import org.lumen.models.Model
 import org.lumen.models.Verdict
 import org.lumen.release.Checkout
 import org.lumen.release.Guides
@@ -34,6 +35,12 @@ class CatalogueMakerTest {
             "H0063 beta titanmax-1.0.10-beta16 lumen-os-titanmax-1.0.10-beta16-nogms-system.img TRIAL install clears v1.2.99,v1.2.54,v1.3.38")
         assertThat(day.said).containsAtLeast("G0082: a trial starts from the beta, and z9x-1.0.10 is for no stock", "G0118: z9x-hb-1.0.10-beta16 is an image for G0130 G0148", "G0114: there is no build, so it is not in the lists")
         for (list in LiveList.entries) AppRules.demand(made, list)
+    }
+
+    /** The next build takes them along, and with one that is too long nothing of its release would reach the app. */
+    @Test fun `the app takes the note that each model has today`() {
+        for (model in Checkout.models.all) for (key in model.keys(Model.CATALOG)) if (key.startsWith("note."))
+            assertWithMessage("${model.id} $key").that(model.need(Model.CATALOG, key).length in 1..AppRules.NOTE).isTrue()
     }
 
     @Test fun `a row says what the files of its model say`() {

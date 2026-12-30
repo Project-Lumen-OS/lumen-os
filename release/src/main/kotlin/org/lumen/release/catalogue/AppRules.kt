@@ -8,6 +8,8 @@ import org.lumen.release.stockOrder
 
 /** What the apps ask of a list (Catalog.java of Lumen OS Live). One row against these rules, and an app throws the whole list away. So no list goes to its signature before it passes here. */
 object AppRules {
+    /** The longest note of a model. */
+    const val NOTE = 400
     private val property = Regex("[a-z][a-z0-9_]*([.][a-z0-9_]+){1,8}")
     private val service = Regex("[a-z0-9_.-]{1,40}")
     /** No control character, and nothing of HTML. */
@@ -33,7 +35,7 @@ object AppRules {
             row(board.matches(row.board), "the board")
             row(row.stocks.isNotEmpty(), "a row without a stock")
             row(sound(row.system) && (!row.checksSettings || row.system.settings != null), "the stock system")
-            row(row.note.isEmpty() || "en" in row.note && row.note.all { (key, text) -> language.matches(key) && text.length in 1..400 }, "the note")
+            row(row.note.isEmpty() || "en" in row.note && row.note.all { (key, text) -> language.matches(key) && text.length in 1..NOTE }, "the note")
             row(row.certificates.size in 1..4, "the certificates")
             row(row.controller == null || name.matches(row.controller), "the controller")
             row(row.builds.isNotEmpty() && row.builds.distinctBy { it.beta }.size == row.builds.size, "the builds, one for each channel")

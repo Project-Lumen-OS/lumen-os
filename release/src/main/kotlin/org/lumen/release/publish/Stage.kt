@@ -15,7 +15,7 @@ enum class Stage(val until: Step?) {
     RELEASE(Step.RELEASE),
     /** The update channels, the stable channel of a version without a mark, and then the large files here are thrown away. */
     OTA(Step.CLEAN),
-    /** The lists of Lumen OS Live, made of what is out now. */
+    /** The rows of these models in the lists of Lumen OS Live, made of what is out now. All other rows stay as they are. */
     LIVE_CATALOGUE(null);
 
     val word = name.lowercase().replace('_', '-')
@@ -62,7 +62,12 @@ class Stages(private val wave: Wave, private val place: Path, private val commit
     }
 
     /** The models of these images with their versions. Each has to be the one that the table gives out next: one table decides, not two. */
-    private fun models(): Map<String, String> = Files.readAllLines(place.resolve("models.tsv")).associate { it.substringBefore('\t') to it.substringAfter('\t') }.onEach { (model, version) ->
+    private fun models(): Map<String, String> = versions(place).onEach { (model, version) ->
         need("${wave[model]?.next}" == version) { "the image of $model is $version, and ${Wave.FILE} gives out ${wave[model]?.next ?: "nothing"}" }
+    }
+
+    companion object {
+        /** The models in [place] with the versions of their images. */
+        fun versions(place: Path): Map<String, String> = Files.readAllLines(place.resolve("models.tsv")).filter { it.isNotBlank() }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
     }
 }
