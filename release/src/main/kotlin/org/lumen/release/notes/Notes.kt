@@ -91,7 +91,7 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         return Told(done, text.lines().filterNot { line -> LEFT.matchEntire(line)?.let { it.groupValues[1] in done } == true }.joinToString("\n"))
     }
 
-    /** What is wrong with the source as a whole. [changed] are the names of the files in changes/. */
+    /** What is wrong with the source as a whole. [changed] are the names of the files in changes/. A model with nothing new is none of it: that is how each one stands behind its release, see [News]. */
     fun problems(changed: Set<String>): List<String> {
         val told = notes.flatMap { it.from }.toSet()
         return wave.rows.map { it.model to families.values.sumOf { all -> all.count { one -> one == it.model } } }.filter { it.second != 1 }.map { (model, times) -> "[families]: $model is there $times times" } +
@@ -99,7 +99,6 @@ class Notes private constructor(private val models: Models, private val wave: Wa
             ((told + untold) - changed).sorted().map { "there is no changes/$it" } +
             (told intersect untold).sorted().map { "changes/$it is told and left out" } +
             wave.rows.filter { it.next.mark != Mark.BETA }.map { "${it.model}: ${it.next} is no beta, and nobody has written what the page of another release says" } +
-            wave.rows.filter { it.last != null && of(it).isEmpty() }.map { "${it.model}: nothing is new since ${it.last}" } +
             wave.rows.filter { it.way == Way.OTA }.flatMap { release -> updater(release).values.filter { it.length >= ROOM }.map { "${release.model}: the words for the updater have ${it.length} characters, and there is room for $ROOM" } }
     }
 

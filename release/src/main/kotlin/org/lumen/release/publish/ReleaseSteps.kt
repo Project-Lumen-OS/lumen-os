@@ -17,6 +17,7 @@ import org.lumen.models.TrialVersion
 import org.lumen.release.Certificate
 import org.lumen.release.Certificates
 import org.lumen.release.Git
+import org.lumen.release.Guides
 import org.lumen.release.NextRelease
 import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
@@ -27,6 +28,7 @@ import org.lumen.release.Wave
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
 import org.lumen.release.notes.Changes
+import org.lumen.release.notes.News
 import org.lumen.release.notes.Notes
 import org.lumen.release.offers.OffersStep
 import org.lumen.release.ota.OwnUpdates
@@ -250,7 +252,9 @@ internal class Release(private val root: Path, private val given: Given, private
         val (hub, table) = try { hub().let { it to knownReleases(it, tags) } } catch (failed: HubFailed) { if (token() == null) throw failed; hub(null).let { it to knownReleases(it, tags) } }
         Files.writeString(file, table)
         say("${table.lines().size - 2} versions are known")
-        StoreCodes(desk(hub)).ask()
+        val desk = desk(hub)
+        StoreCodes(desk).ask()
+        desk.asked(News(Registry.load(root.resolve("image-plan")), models, Guides.of(root), Git(root)::file)::check)
     }
 
     private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan")), hub.releases(), hub.tags()) }
