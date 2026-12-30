@@ -43,6 +43,8 @@ import org.lumen.ui.theme.Theme.Space;
  * New art comes with one plain cross fade on every model (800 ms, ease in and out): the new face fades in over the
  * old one, which stays opaque underneath, so the two pictures dissolve into each other without a dip to the field.
  * The Apps page lays the field over it ({@link #setVeil}).
+ * Each face is drawn once, into a layer of its own: the window is drawn anew for every step of the focus on the shelf, and the art with its scrims
+ * over the whole screen was most of that work.
  */
 public class BackdropView extends FrameLayout {
     /**
@@ -94,8 +96,7 @@ public class BackdropView extends FrameLayout {
         if (!animate || !Theme.animations()) {
             front.set(mode, sharp, blur, frameW, frameH, progress);
             front.setAlpha(1f);
-            back.setAlpha(0f);
-            back.set(ArtRule.NONE, null, null, 0, 0, -1);
+            back.rest();
             return;
         }
         back.set(mode, sharp, blur, frameW, frameH, progress);
@@ -107,19 +108,19 @@ public class BackdropView extends FrameLayout {
     /**
      * The page change: the new face fades in over the old one, which stays opaque underneath until the end (a true
      * cross dissolve, never both faces half transparent over the field). The standard curve, cubic-bezier(0.4, 0,
-     * 0.2, 1): a gentle start and a soft landing. One layer for the new face while it runs.
+     * 0.2, 1): a gentle start and a soft landing.
      */
     private void crossFade(Face out, Face in) {
         in.setAlpha(0f);
-        in.animate().alpha(1f).setDuration(Motion.HERO_FADE).setInterpolator(Curves.STANDARD).withLayer()
-                .withEndAction(() -> out.setAlpha(0f)).start();
+        in.animate().alpha(1f).setDuration(Motion.HERO_FADE).setInterpolator(Curves.STANDARD)
+                .withEndAction(out::rest).start();
     }
 
     /** A running change jumps to its end (a new page came first). */
     private void finishChange() {
         for (Face f : mFace) f.animate().cancel();
         mFace[mFront].setAlpha(1f);
-        mFace[1 - mFront].setAlpha(0f);
+        mFace[1 - mFront].rest();
     }
 
     /** Top of the sharp frame (design px): lower with the hero buttons, higher above a Continue row. */
@@ -213,7 +214,14 @@ public class BackdropView extends FrameLayout {
             mFrameW = fw;
             mFrameH = fh;
             mProgress = progress;
+            setLayerType(mMode == ArtRule.NONE ? LAYER_TYPE_NONE : LAYER_TYPE_HARDWARE, null);
             invalidate();
+        }
+
+        /** Out of sight: without its art and its layer, each as large as the screen. */
+        void rest() {
+            setAlpha(0f);
+            set(ArtRule.NONE, null, null, 0, 0, -1);
         }
 
         void setProgress(int p) {
