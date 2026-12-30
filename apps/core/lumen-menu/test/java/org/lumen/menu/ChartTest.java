@@ -119,7 +119,7 @@ final class ChartTest {
         for (Model x : Model.all()) if (x.menu.has(FeatureId.ZOOM)) assertWithMessage(x.code).that(x.menu.title(FeatureId.ZOOM))
                 .isEqualTo(x.code.equals("g0130") ? R.string.lumen_m_panel_optical_zoom : R.string.lumen_m_optical_zoom_and_shift);
         assertThat(Model.all().stream().filter(x -> x.menu.has(FeatureId.ZOOM)).map(x -> x.code).toList()).containsAtLeast("g0111", "g0153", "g0130", "g0082");
-        for (FeatureId f : FeatureId.values()) if (f != FeatureId.ZOOM) assertThat(Model.all().get(0).menu.title(f)).isEqualTo(f.title);
+        for (FeatureId f : FeatureId.values()) if (f != FeatureId.ZOOM) assertThat(Model.all().iterator().next().menu.title(f)).isEqualTo(f.title);
         String profile = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"zoom\": {\"shift\": \"none\"}}, "
                 + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         assertThat(MenuProfile.parse(profile).problems()).isEmpty();
