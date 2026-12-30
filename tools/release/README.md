@@ -51,7 +51,7 @@ Up to three models are on their way at the same time (`LANES` in [Queue.kt](../.
 * **The disk.** `-PfreeGib` is what all of them together leave free. A model that finds no room only because of the others waits for them.
 * **Lumen Store** gets one question at a time, with the same pause before each.
 
-Every upload is one request behind the other for its model, so GitHub sees three at a time at most. It lets one account write 80 times in a minute and 500 times in an hour, and a model needs about eight.
+A lane sends one request after the other, so GitHub sees three at a time at most. It lets an account write some [80 times in a minute and 500 times in an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits). The release of a model takes 7 of them and its channels 8, so a wave of all models stays below that, but not by much. Whoever wants more lanes counts this first.
 
 Five rules stop a publication, in the dry run and again before every upload:
 

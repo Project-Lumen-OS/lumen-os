@@ -180,8 +180,8 @@ class Queue(private val wave: Wave, private val factsOf: (NextRelease) -> Releas
     companion object {
         /**
          * How many models are on their way at a time. What takes long is `finish`, whose programs need one core each and hardly any memory, and the way of the files to GitHub and back. On a computer with 20
-         * threads three payloads were read back at once in 32 s, and one alone in 21 s: it was the disk that had no more. A lane reads the packages of an image one after the other into the 3 GB of memory
-         * that the build has (gradle.properties), and has up to three more files of the size of an image on the disk meanwhile. There are 16 GB of memory for the account and 16 GB free on the disk.
+         * threads three payloads were read back at once in 32 s, and one alone in 21 s: the disk had no more to give, so a fourth one would win little. The memory is not the limit. An image is read with less
+         * than 448 MB, Gradle among them, and the build has 3 GB (gradle.properties) of the 16 that the account may take. On the disk a lane has up to three more files of the size of an image for a while.
          */
         const val LANES = 3
     }
