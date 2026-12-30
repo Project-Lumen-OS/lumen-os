@@ -58,8 +58,8 @@ At the first look of a start (`Alive.bootCheck`, at the process start: the provi
 anything else in the process, also when it came back in the same start) an UP record of another start (kernel boot
 id) and no orderly reason in `sys.boot.reason.last` (else `sys.boot.reason`: `reboot,<why>`, `shutdown,<why>`,
 shutdown, bootloader, recovery, fastboot; not the hardware reasons longkey, undervoltage, powerloss, thermal, and
-not `reboot,<x>` that bootstat made of an unknown bootloader reason x) leave `files/report_stop`. The record is
-rewritten for this start right away, so there is at most one per start.
+not `reboot,<x>` that bootstat made of an unknown bootloader reason x) add a record to `files/report_stop`. The sign of life is
+rewritten for this start right away, so there is at most one per start. The newest five wait there for a report.
 
 **A pulled plug is no fault.** Two of three reports about a start were about one (136 of 213, 26 November to 26 December 2026). The kernel keeps its log in
 memory (pstore), and it outlives every warm start, so `lumen_logkeep.sh` (`lk_end`) looks at the next start how the one before it ended and writes a word for each kept
@@ -83,8 +83,11 @@ When a start finds the end of the one before with that clock (`Alive.clockOfImag
 A boot reason that names a panic or a watchdog is always a fault. The record names the start by its boot id, so a report about it takes the log of that very start
 (`BootLogs.ended`), also when the projector started and ended once more before anybody looked.
 
-The next scan takes the record (also while the switch is off, then it is dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
-life, also when the clock went back after the power cut. The report (kind `boot`) holds `unexpected_stop.txt` in
+The next scan reads the records (also while the switch is off, then they are dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
+life, also when the clock went back after the power cut. **What a report is about stays on the disk until the report lies in the queue** (`AutoReports.scan`): the
+records, the time of the last look at DropBox and the start whose boot reason was read. A projector that has frozen can do it again while the report is made, and
+then the next start makes it. That one waits only 30 s for the log helper, so a projector that freezes every few minutes gets its report out too. After three
+reports in a row that did not get to their end, all that they were about is given up. The report (kind `boot`) holds `unexpected_stop.txt` in
 plain English (last sign of life, time after that start, app in front, input, screensaver, boot reasons),
 the end of the kept log of that start with what the kernel had in memory (`boots/start-N/pstore`), `previous_boot/` (logcat -L filtered the automatic way,
 pstore console, /proc/last_kmsg; only when no other start lies between) and the SYSTEM_BOOT and SYSTEM_LAST_KMSG records since even
@@ -94,8 +97,9 @@ the end of the log that Android writes behind them).
 
 Never reported: a pulled plug, standby of any kind then the plug, an update restart, the user's restart or power off, an init
 reboot (`adb reboot`, the boot gates), a damaged or missing record. Known gaps: a freeze while already in standby
-is not reported (by design), and a freeze that was ended with the plug looks like the plug alone when Android and the kernel froze in the same moment or
-nothing kept their logs (`persist.lumen.logkeep=off`).
+is not reported (by design), and a freeze that was ended with the plug looks like the plug alone when Android and the kernel froze in the same moment, when
+only the picture froze and Android went on writing its log, or when nothing kept their logs (`persist.lumen.logkeep=off`). Without a log in memory
+that holds only where the projector forgets its clock: one with the right time after the plug is reported.
 
 ## What a report holds, what is removed
 
@@ -145,7 +149,7 @@ whole audio dump lists the apps that played sound and stays out). Without an ans
 (often its own lines only; summary.txt says which source it was; a run the time limit stops keeps what it read) and
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
 app's ("answered late" in summary.txt). An automatic report waits only 30 s while the screen is off: it is made in a job, Android holds a wake lock for that, and a projector that
-somebody has switched off is to sleep. The line `log helper:` of summary.txt says how long each step took, and which one was not done when the app stopped waiting.
+somebody has switched off is to sleep. It waits no longer either when the one before did not get to its end (`RootLogs.SHORT_TIMEOUT_MS`). The line `log helper:` of summary.txt says how long each step took, and which one was not done when the app stopped waiting.
 
 The root helpers that keep a log of their own give it to every report as it is (`ReportCollector.HELPER_LOGS`, 64 KiB
 at most): `helpers/lumen_edid.txt` = `/dev/lumen_edid/log.txt`, the EDID bridge of Core's `hdmi_audio` (`vendors/xgimi/image/lumen_edid.sh`, root:system 0640, 32 KiB at most, every request with its model, every refusal and

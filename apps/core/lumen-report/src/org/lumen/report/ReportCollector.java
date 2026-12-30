@@ -67,12 +67,15 @@ final class ReportCollector {
     private final String note;
     /** The unexpected stop among the incidents, or null. */
     private final Incident stop;
+    private final boolean again;
     private final ReportDraft r;
 
-    ReportCollector(Context c, File dir, ReportDraft.Progress progress, ReportKind kind, List<Incident> incidents, String note) {
+    /** {@code again}: an automatic report before this one did not get to its end, so this one does not wait long for anything. */
+    ReportCollector(Context c, File dir, ReportDraft.Progress progress, ReportKind kind, List<Incident> incidents, String note, boolean again) {
         this.c = c.getApplicationContext();
         this.kind = kind;
         this.note = note;
+        this.again = again;
         this.r = new ReportDraft(dir, !kind.automatic(), progress);
         this.incidents = incidents == null ? Collections.emptyList() : incidents;
         Incident s = null;
@@ -96,7 +99,7 @@ final class ReportCollector {
 
         r.step(ReportView.STEP_HELPER);
         PowerManager power = c.getSystemService(PowerManager.class);
-        boolean root = logs.ofThisStart(since, () -> power != null && !power.isInteractive());
+        boolean root = logs.ofThisStart(since, () -> again || power != null && !power.isInteractive());
         helperLogs(logs, new File("/"));
 
         if (r.manual) {

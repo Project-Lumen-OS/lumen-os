@@ -65,12 +65,12 @@ final class ReportFilesTest {
         long t;
         int cancelAfter = -1, sleeps;
 
-        /** From when on the screen is off. */
-        long dark = Long.MAX_VALUE;
+        /** From when on the report has less time. */
+        long hurry = Long.MAX_VALUE;
 
         @Override public long now() { return t; }
 
-        @Override public boolean dark() { return t >= dark; }
+        @Override public boolean hurry() { return t >= hurry; }
 
         /** A wait that never ends is a failure, not a hang: after 100000 polls the fake clock cancels. */
         @Override public boolean sleep(long ms) {
@@ -109,7 +109,7 @@ final class ReportFilesTest {
             FakeProps p = new FakeProps();
             p.v.put(RootLogs.PROP_SVC, "running");
             FakeClock c = new FakeClock();
-            c.dark = o[0];
+            c.hurry = o[0];
             assertThat(RootLogs.request(p, c, "r-1")).isEqualTo(RootLogs.Answer.TIMEOUT);
             assertThat(c.t).isEqualTo(o[1]);
         }

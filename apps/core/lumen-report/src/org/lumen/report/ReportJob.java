@@ -175,7 +175,7 @@ final class ReportJob {
             @Override public void onStep(int s, int n) { post(r, () -> { step = s; steps = n; notifyListeners(); }); }
             @Override public boolean isCanceled() { return r.canceled; }
             @Override public void setProcess(Process p) { r.process = p; }
-        }, ReportKind.MANUAL, null, words).collect();
+        }, ReportKind.MANUAL, null, words, false).collect();
     }
 
     /** The code of the server. */

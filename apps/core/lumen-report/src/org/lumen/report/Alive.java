@@ -5,7 +5,9 @@ import java.io.File;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
@@ -14,8 +16,8 @@ import java.util.TimeZone;
  * The sign of life of a running projector (files/report_alive, one line) and the rules around it. While the picture
  * is on the record says UP with a fresh time (AliveWatch, AliveState); every normal way out (screen off, standby,
  * shutdown, reboot) turns it CLEAN first. A start that finds an UP record of another start and no orderly reboot
- * reason follows an unexpected stop: a freeze and a pulled plug, a hard reset, a kernel panic. That start leaves the
- * record in files/report_stop for the next scan (AutoReports), and {@link StartEnd} tells a plug that somebody pulled from a fault. Plain Java.
+ * reason follows an unexpected stop: a freeze and a pulled plug, a hard reset, a kernel panic. That start adds the
+ * record to files/report_stop for the next scan (AutoReports), and {@link StartEnd} tells a plug that somebody pulled from a fault. Plain Java.
  *
  * Line: {@code v=1 state=up|clean why=<event> time=<wall ms> up=<ms since start> boot=<boot id> app=<component>
  * input=hdmi|app screensaver=0|1}.
@@ -36,6 +38,8 @@ final class Alive {
     /** Keys of the boot reason lines of a pending stop, in the order of the report. */
     static final String[] REASON_PROPS = {"sys.boot.reason.last", "sys.boot.reason", "ro.boot.bootreason",
             "persist.sys.boot.reason"};
+    /** So many stops wait for a report at most, the newest: the image keeps the logs of no more starts (KEEP_BOOTS in lumen_logkeep.sh). */
+    static final int MAX_STOPS = 5;
 
     final String state, why, boot, app;
     final long time, up;
@@ -135,7 +139,7 @@ final class Alive {
 
     /**
      * The first look of a start: an unexpected stop of the start before goes to {@code pending} (the record, the time with that of the {@code image},
-     * and the boot reasons), then {@code marker} gets a record of this start, so a second look in it (the app process
+     * and the boot reasons), behind those that no report tells of yet, then {@code marker} gets a record of this start, so a second look in it (the app process
      * started again) finds nothing. True when a stop was noticed. {@code reasons}: the values of REASON_PROPS.
      */
     static boolean bootCheck(File marker, File pending, String boot, long up, long now, long image, String... reasons) {
@@ -146,10 +150,19 @@ final class Alive {
             StringBuilder sb = new StringBuilder(prev.line()).append("\nfound=").append(now).append("\nfound_up=").append(up)
                     .append("\nimage=").append(image);
             for (int i = 0; i < REASON_PROPS.length; i++) sb.append('\n').append(REASON_PROPS[i]).append('=').append(token(at(reasons, i)));
-            AliveFile.write(pending, sb.append('\n').toString());
+            List<String> all = stops(AliveFile.read(pending));
+            all.add(sb.append('\n').toString());
+            AliveFile.write(pending, String.join("", all.subList(Math.max(0, all.size() - MAX_STOPS), all.size())));
         }
         AliveFile.write(marker, new Alive(CLEAN, "start", now, up, boot, "", false).line());
         return stop;
+    }
+
+    /** The stops in the text of {@code pending} (bootCheck), oldest first, without a damaged one. */
+    static List<String> stops(String pending) {
+        List<String> out = new ArrayList<>();
+        if (pending != null) for (String s : pending.split("(?m)^(?=v=)")) if (parse(s) != null) out.add(s);
+        return out;
     }
 
     /**

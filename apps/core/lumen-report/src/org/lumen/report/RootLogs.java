@@ -35,9 +35,10 @@ final class RootLogs {
     static final long TIMEOUT_MS = 90_000;
     /**
      * An automatic report no longer than this while the screen is off: Android holds a wake lock for the job, and the projector that somebody has just
-     * switched off cannot sleep before the report is made.
+     * switched off cannot sleep before the report is made. The same after a report that did not get to its end: a projector that freezes every few
+     * minutes would do it in each wait again.
      */
-    static final long DARK_TIMEOUT_MS = 30_000;
+    static final long SHORT_TIMEOUT_MS = 30_000;
     static final long POLL_MS = 100;
     /**
      * A request that no helper has taken by then is sent again. Images before the helper's mark for it (lumen_report.rc) lose
@@ -73,8 +74,8 @@ final class RootLogs {
         /** False when the report was canceled meanwhile. */
         boolean sleep(long ms);
 
-        /** Whether the report keeps a projector awake that is switched off. */
-        boolean dark();
+        /** Whether the report has no more time than {@link #SHORT_TIMEOUT_MS}. */
+        boolean hurry();
     }
 
     private static int seq;
@@ -110,7 +111,7 @@ final class RootLogs {
             Answer a = parse(p.get(PROP_DONE), token);
             if (a != null) return a;
             long waited = clock.now() - begin;
-            if (waited >= TIMEOUT_MS || waited >= DARK_TIMEOUT_MS && clock.dark()) return Answer.TIMEOUT;
+            if (waited >= TIMEOUT_MS || waited >= SHORT_TIMEOUT_MS && clock.hurry()) return Answer.TIMEOUT;
             if (clock.now() >= again) {
                 if ("stopped".equals(p.get(PROP_SVC))) p.set(PROP_REQ, token);
                 again += AGAIN_MS;

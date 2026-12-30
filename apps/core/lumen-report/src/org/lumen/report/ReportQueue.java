@@ -4,9 +4,11 @@ package org.lumen.report;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -68,6 +70,10 @@ final class ReportQueue {
             Files.move(zip.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             Files.copy(zip.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+        // on the disk before its line: whoever hands it over forgets what it is about, and the projector can stop at any moment
+        try (FileChannel f = FileChannel.open(dst.toPath(), StandardOpenOption.WRITE)) {
+            f.force(true);
         }
         Entry e = new Entry(id, kind, 0, now, now, dst);
         writeMeta(e);

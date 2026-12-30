@@ -73,9 +73,9 @@ final class ReportLogs {
      * The logs of this start from the image's root log helper: logcat.txt and logcat_crash.txt, for a manual report
      * also the kernel log and the dumpsys summaries. Without an answer (an image without the helper, busy, a timeout)
      * the app runs logcat itself, which Android limits to this app's own lines on most models. True = the helper's.
-     * {@code dark}: whether the screen is off.
+     * {@code hurry}: whether an automatic report must not wait long ({@link RootLogs#SHORT_TIMEOUT_MS}).
      */
-    boolean ofThisStart(String since, BooleanSupplier dark) throws IOException {
+    boolean ofThisStart(String since, BooleanSupplier hurry) throws IOException {
         String token = RootLogs.token(SystemClock.uptimeMillis());
         long asked = SystemClock.elapsedRealtime();
         RootLogs.Answer a = RootLogs.request(PROPS, new RootLogs.Clock() {
@@ -91,7 +91,7 @@ final class ReportLogs {
                 return !r.canceled();
             }
 
-            @Override public boolean dark() { return !r.manual && dark.getAsBoolean(); }
+            @Override public boolean hurry() { return !r.manual && hurry.getAsBoolean(); }
         }, token);
         if (a == RootLogs.Answer.CANCELED || r.canceled()) throw new CanceledException();
         File root = new File(RootLogs.DIR);

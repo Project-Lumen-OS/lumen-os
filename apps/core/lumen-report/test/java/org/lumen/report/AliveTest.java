@@ -78,7 +78,9 @@ final class AliveTest {
         }
 
         Incident take() {
-            return Alive.incident(AliveFile.take(pending), StartEnd.UNKNOWN, MSK);
+            String stop = AliveFile.read(pending);
+            pending.delete();
+            return Alive.incident(stop, StartEnd.UNKNOWN, MSK);
         }
     }
 
@@ -170,10 +172,9 @@ final class AliveTest {
         File dir = Files.createTempDirectory("alive").toFile();
         try {
             File f = new File(dir, "x");
-            check(AliveFile.read(f) == null && AliveFile.take(f) == null, "missing file");
+            check(AliveFile.read(f) == null, "missing file");
             check(AliveFile.write(f, "one") && AliveFile.write(f, "two") && "two".equals(AliveFile.read(f))
                     && !new File(dir, "x.tmp").exists(), "write replaces, no temp file left");
-            check("two".equals(AliveFile.take(f)) && !f.exists() && AliveFile.take(f) == null, "take reads once");
             Files.write(f.toPath(), new byte[70 * 1024]);
             check(AliveFile.read(f) == null, "an oversized file is not read");
         } finally {
@@ -343,6 +344,33 @@ final class AliveTest {
             check(i != null && "boot-1".equals(i.boot) && i.ofAnEarlierStart() && i.detail.contains("the power was never gone"), "the report knows the start and that it had power");
             Incident silent = Alive.incident(pending, StartEnd.SILENT, MSK);
             check(silent != null && silent.detail.contains("Android stopped writing its log"), "a freeze, and then the plug");
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    /** A start can end before anybody has looked, or while the report about the one before is made. */
+    @Test void aStopWaitsBehindThoseThatNobodyHasReported() throws Exception {
+        File dir = Files.createTempDirectory("stops").toFile();
+        try {
+            Unit u = new Unit(dir);
+            u.start(CUT);
+            u.beats(1);
+            u.start(CUT);
+            String first = AliveFile.read(u.pending);
+            u.ev(AliveState.SHUTDOWN);
+            u.start("shutdown,userrequested", "", "", "");
+            check(first.equals(AliveFile.read(u.pending)), "a start that ended in order leaves it alone");
+            u.start("kernel_panic", "kernel_panic", "", "");
+            List<String> all = Alive.stops(AliveFile.read(u.pending));
+            check(all.size() == 2 && all.get(0).equals(first) && "boot-3".equals(Alive.parse(all.get(1)).boot), "each with what belongs to it, oldest first\n" + all);
+            check(Alive.incident(all.get(0), StartEnd.KEPT, MSK).detail.contains("sys.boot.reason.last=reboot ")
+                    && Alive.incident(all.get(1), StartEnd.KEPT, MSK).detail.contains("sys.boot.reason.last=kernel_panic "), "the reasons of its own");
+            for (int k = 0; k < 9; k++) u.start(CUT);
+            all = Alive.stops(AliveFile.read(u.pending));
+            check(all.size() == Alive.MAX_STOPS && "boot-12".equals(Alive.parse(all.get(all.size() - 1)).boot), "the newest of a projector that never gets so far");
+            check(Alive.stops(null).isEmpty() && Alive.stops("").isEmpty() && Alive.stops("garbage\nfound=1\n").isEmpty(), "nothing there");
+            check(Alive.stops("v=1 state=up why=beat time=x\nfound=1\n" + first).equals(List.of(first)), "a damaged one takes no other with it");
         } finally {
             deleteTree(dir);
         }
