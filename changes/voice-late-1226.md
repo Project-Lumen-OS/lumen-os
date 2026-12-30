@@ -1,3 +1,0 @@
-- Voice assistant (with the Gemini voice): an answer that comes late from the network is no longer spoken after you have pressed the microphone again.
-- Keyboard: when it is closed while it listens, it stops listening, and what it heard is not typed into another field.
-- Checked by the compiler, not yet on a projector.

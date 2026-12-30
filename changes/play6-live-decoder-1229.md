@@ -1,2 +1,0 @@
-- XGIMI Play 6: Lumen OS Live has the hardware decoder of the projector for films. The start out of the XGIMI system now leaves the memory alone that the video hardware still holds, before the decoder never came up.
-- XGIMI Play 6, in Lumen OS Live: the update screen no longer offers "Restart and reinstall". The XGIMI system of this projector cannot see that request, so nothing would have happened after the restart. The way by hand is described there as before. Checked by tests, not yet on a projector.

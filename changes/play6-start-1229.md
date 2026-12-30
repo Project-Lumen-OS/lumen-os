@@ -1,1 +1,0 @@
-- XGIMI Play 6: the projector starts 4 s faster, 26 s instead of 30 to the home screen. Measured on a Play 6.

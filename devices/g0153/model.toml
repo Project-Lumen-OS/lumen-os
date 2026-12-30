@@ -60,4 +60,4 @@ decision = 'LIVE_ONLY'
 starts = [
     'G0153 v6.9.26 owner 25.12.2026, released for Lumen OS Live without an earlier start on a projector',
 ]
-candidates = ['1.0.10-beta6 owner-20261229']
+candidates = ['1.0.10-beta7 press']

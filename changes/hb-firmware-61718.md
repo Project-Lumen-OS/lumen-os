@@ -1,3 +1,0 @@
-- Z9X HB (G0130, G0148) and Z9X Flagship (G0118): the XGIMI firmware V6.17.18 is supported, in Lumen OS Live and for the install for good. Before, Lumen OS Live started on it, but the projector app sent nothing to the vendor: no focus, no keystone, no lamp.
-- The way back with the recovery stick shows the name for the stick and the guide on V6.17.18. No address of its official file is known yet.
-- Checked by tests and against two reports of a stock V6.17.18 and one of a beta that ran on it, not yet on a projector with this change.

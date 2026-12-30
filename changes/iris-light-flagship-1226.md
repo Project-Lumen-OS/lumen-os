@@ -1,1 +1,0 @@
-- RS30 Ultra Max, Ultra Flagship and Pro Flagship (G0155, G0169, G0171): the option Allow lowering brightness at F5.5 and F7, as on the X50 and the TITAN. It counts both sets of lasers of these projectors and never goes above what the stock allows. Checked by tests, not yet on a projector.

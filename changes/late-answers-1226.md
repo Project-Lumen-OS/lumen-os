@@ -1,9 +1,0 @@
-- Every projector with the full menu: when you choose a picture mode and at once the one before again, the projector stays on the one before. Lumen took the second choice for one that was set already, because the projector had not answered to the first one yet.
-- Every projector with the full menu: after another HDMI input, signal or picture mode, a remote key, the network API and the modules of the Store go by the values of now. For half a second they could still go by those of the input before.
-- Every projector with the full menu: when the vendor's service has died, the menu shows no values until it is back. An answer from before its end could bring old ones back.
-- Same settings on all inputs, Copy to all inputs: when the film changes to HDR or you go to another input while the values are written, Lumen stops there and goes on the next time. Before, the rest of the values went to the picture that had just come, and the input before counted as done.
-- Z9X, RS 20, T10, Z9X HB and Play 6, eye protection: when the vendor's service dies together with the helper that Lumen hears it through, a picture that Lumen covers to be safe is free again as soon as the vendor says that eye protection is off. Before, it stayed covered until a key was pressed.
-- X50, TITAN, RS30, MIRA and AURA, modules of the Store that dim the light or switch it off for black pictures: when the vendor does not take the light back as such a module ends, Lumen Core asks again until it does. Before, it could stay dark until the projector was switched off and on.
-- JMGO N5S Ultra Max: the first change of the picture after a restart of the TV service arrives.
-- The page with the inputs opens on the one on screen again after you closed it quickly.
-- Checked by tests, not yet on a projector.

@@ -1,2 +1,0 @@
-- X50 Ultra, X50 Ultra Max and the TITANs on XGIMI v1.3.38 and v1.3.44: Reset subtitle masks on the page Dynamic black takes both masks away. It only ever answered "not available", because the app never sent the call behind it. Checked by tests, not yet on a projector.
-- Dangbei S9 Ultra Max: the editor of the quick menu no longer knows the switch "Turn off DBLE in 3D". The projector has no DBLE switch in Lumen yet, so the switch never showed.

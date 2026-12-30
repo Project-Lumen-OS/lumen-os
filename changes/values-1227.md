@@ -1,9 +1,0 @@
-- A value of the menu that the projector does not say is a dash, one that is still on its way are three dots. Until now both looked the same, and a tile of the game menu stood empty.
-- The page of the sound output opens at once and gets the names of the devices a moment later. Until now it waited for Bluetooth and HDMI-CEC first.
-- "Picture on every input": what an input had before is on the disk before its first value changes, so Undo has it also after a power cut in the middle. When the next input is chosen meanwhile, it gets no values that were meant for the one before.
-- The names of the own picture modes are never written over when Android cannot read them for a moment, and no mode is made whose name could not be kept.
-- The game menu: a tile stays when the projector does not answer once, and a setting that got no answer is not hidden until the next restart any more. The crosshair and the frame counter stay when one question to the projector gets no answer.
-- Ultra 120 Hz comes back after a game also when the power went in the moment in which the game mode started.
-- A soundbar with eARC keeps its link when an older answer of the projector comes after the news of it.
-- The network control API says 503 while the projector does not answer, in place of "standby" and a volume of 0. `GET /v1/state` names in `unread` the settings that the projector has and did not say, and a change answers with the value that is there then (`confirmed`). A step of the volume from a level that is not known changes nothing; until now it turned the sound off.
-- All of this checked by tests, not yet on a projector.

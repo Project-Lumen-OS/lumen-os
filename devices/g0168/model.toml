@@ -37,4 +37,4 @@ install = [
 starts = [
     'G0168 v1.2.5 owner 16.12.2026, tried on a projector: check, dry run and the real install',
 ]
-candidates = ['1.0.10-beta2 owner-20261229']
+candidates = ['1.0.10-beta3 press']
