@@ -65,10 +65,15 @@
 
     <!-- 8 cached processes in place of 32 (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the empty-process limit becomes 4).
          A unit kept 24 of them 9 minutes after boot; on kernel 4.19 they cannot be frozen, so they
-         also keep running code. No GMS on the Play 6, so no device_config value overrides this resource
-         (the base SimpleDeviceConfig RRO sets no activity_manager key). The Z9X ships 10. The cached-app
+         also keep running code. Google services, which the user can add, write device_config values and left this one alone
+         (2026-12-30: CUR_MAX_CACHED_PROCESSES stayed 8 after the sign-in). The Z9X ships 10. The cached-app
          freezer is on by default wherever the kernel has it (CachedAppOptimizer DEFAULT_USE_FREEZER); 4.19 lacks it. -->
     <integer name="config_customizedMaxCachedProcesses">8</integer>
+
+    <!-- After five minutes of the screensaver the projector counts as idle for the jobs of Android, in place of 31. An app is compiled only then
+         (pm.dexopt.install in image/product_prop.txt), and many a projector is off before half an hour of its screensaver has passed. -->
+    <integer name="config_jobSchedulerInactivityIdleThreshold">300000</integer>
+    <integer name="config_jobSchedulerInactivityIdleThresholdOnStablePower">300000</integer>
 
     <!-- The model has no 3.5 mm
          jack (G0058 feature file: support_wired_headphone false), but the kernel's h2w switch reports a
