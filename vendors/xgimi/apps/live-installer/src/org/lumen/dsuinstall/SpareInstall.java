@@ -117,6 +117,7 @@ final class SpareInstall extends InstallRun {
         step("table");
         if (!w.real) {
             if (spare.older) say("WOULD: write the running table over the older one beside it");
+            if (spare.cutOff) say("WOULD: write the running table over its second copy, which is another one");
             say("WOULD: write the note that the new system is on trial");
             say("WOULD: write the new table of super, " + Profile.SYSTEM + " on " + spare.partition);
             return;
@@ -125,6 +126,7 @@ final class SpareInstall extends InstallRun {
             w.put(sup, spare.kept[1], spare.running, "LP metadata of the stock, beside the one that starts (backup)");
             w.put(sup, spare.kept[0], spare.running, "LP metadata of the stock, beside the one that starts (primary)");
         }
+        if (spare.cutOff) w.put(sup, spare.copies[1], spare.running, "LP metadata of the stock (backup)");
         w.put(misc, AreaNote.OFFSET, spare.note(p.head).bytes(), "misc: the new system is on trial");
         reached = Reached.PREPARED;
         w.put(sup, spare.copies[1], spare.blob(), "LP metadata (backup)");
@@ -166,17 +168,15 @@ final class SpareInstall extends InstallRun {
         if (reached == Reached.DONE) return false;
         boolean undone = true;
         if (reached == Reached.PREPARED) {
-            undone = restore(sup, spare.copies[0], tableCopy(0), "LP metadata (primary)")
+            undone = restore(sup, spare.copies[0], spare.stock(p.head, 0), "LP metadata (primary)")
                     & restore(d.byName(Spare.DATA), 0, dataHead, Spare.DATA)
-                    & restore(sup, spare.copies[1], tableCopy(1), "LP metadata (backup)");
+                    & restore(sup, spare.copies[1], spare.stock(p.head, 1), "LP metadata (backup)");
         }
         // a table that may still name the file needs it
         if (undone && !d.file(spare.path()).delete() && d.exists(spare.path())) say("the image stays in " + spare.path());
         d.sync();
         return undone;
     }
-
-    private byte[] tableCopy(int copy) { return spare.copy(p.head, spare.copies[copy]); }
 
     /** true once these bytes stand there again, or never went away */
     private boolean restore(String path, long off, byte[] was, String what) {

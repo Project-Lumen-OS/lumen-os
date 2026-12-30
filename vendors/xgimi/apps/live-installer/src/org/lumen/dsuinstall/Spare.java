@@ -36,6 +36,8 @@ final class Spare {
     final byte[] running;
     /** The other table is not the running one. The updater of the stock writes the one that starts alone, so after an update over the air the other one is that of the version before. */
     final boolean older;
+    /** The second copy of the table that starts is not the running one: a run was cut off between the two copies. Nobody reads it as long as the first one is whole. */
+    final boolean cutOff;
     /** the pieces of the partition that hold the image, and the new table, null until {@link #image} */
     private List<Sectors> places;
     private byte[] blob;
@@ -48,13 +50,17 @@ final class Spare {
         maxSize = g.maxSize;
         tableSha = Lp.readSlot(head, TABLE, false).sha256;
         running = copy(head, copies[0]);
-        older = !isRunning(head, false) || !isRunning(head, true);
+        older = !isRunning(head, KEEPS, false) || !isRunning(head, KEEPS, true);
+        cutOff = !isRunning(head, TABLE, true);
     }
 
-    private boolean isRunning(byte[] head, boolean backup) {
-        Lp.Metadata other = Lp.slotOrNull(head, KEEPS, backup);
+    private boolean isRunning(byte[] head, int table, boolean backup) {
+        Lp.Metadata other = Lp.slotOrNull(head, table, backup);
         return other != null && other.sha256.equals(tableSha);
     }
+
+    /** what the stock has in this copy of the table that starts, or should have */
+    byte[] stock(byte[] head, int copy) { return copy == 1 && cutOff ? running : copy(head, copies[copy]); }
 
     /** a copy of a table as it lies at {@code off} */
     byte[] copy(byte[] head, long off) { return Bin.slice(head, (int) off, maxSize); }
@@ -96,7 +102,7 @@ final class Spare {
 
     /** what the id of the plan says of it */
     String id(Plan p) {
-        String all = "v1\nmodel=" + p.model + "\nserial=" + p.serial + "\nspare=" + partition + ':' + partitionBytes + ':' + path() + "\ntable=" + tableSha + (older ? "\nkept=older" : "")
+        String all = "v1\nmodel=" + p.model + "\nserial=" + p.serial + "\nspare=" + partition + ':' + partitionBytes + ':' + path() + "\ntable=" + tableSha + (older ? "\nkept=older" : "") + (cutOff ? "\nsecond=other" : "")
                 + "\nsource=" + p.sourcePath + ':' + p.sourceBytes + ':' + (p.hashtree == null ? "-" : Bin.hex(p.hashtree.rootDigest)) + '\n';
         return Bin.hex(Bin.sha256(all.getBytes(StandardCharsets.UTF_8)));
     }

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -188,6 +189,81 @@ final class SpareTest {
         assertThat(seen).containsExactly("stock", "empty stock", "Lumen OS").inOrder();
     }
 
+    /**
+     * The power goes away before any of its writes, or in the middle of one, and the stock starts: whoever tries again gets Lumen OS, and the stock never stops starting on the way. What a cut leaves
+     * between the two copies of the table is a second one that nobody reads and that names places on cache which the stock may use again.
+     */
+    @Test
+    void afterACutItCanBeInstalledAgain() throws Exception {
+        OneHalf s = play6();
+        String id = s.check();
+        String[] disks = {"super", "misc", Spare.DATA};
+        List<Map<String, byte[]>> moments = new ArrayList<>();
+        s.d.storage = (path, off, bytes) -> {
+            for (int written : new int[] {0, bytes.length / 2}) {
+                Map<String, byte[]> left = new LinkedHashMap<>();
+                for (String disk : disks) {
+                    byte[] now = s.disk(disk);
+                    if (path.endsWith("/" + disk)) System.arraycopy(bytes, 0, now, (int) off, written);
+                    left.put(disk, now);
+                }
+                moments.add(left);
+            }
+            return bytes;
+        };
+        assertThat(done(s, id)).isEmpty();
+        int again = 0, second = 0;
+        for (Map<String, byte[]> left : moments) {
+            OneHalf t = play6();
+            for (String disk : disks) t.disk(disk, left.get(disk));
+            if (t.starts().startsWith("Lumen OS")) continue;
+            // the stock has used the place since then
+            t.put("/metadata/lumen/system.img", new byte[OneHalf.IMAGE / 2]);
+            String next = t.check();
+            assertWithMessage(t.report()).that(next).hasLength(64);
+            if (t.report().contains("so does the second copy")) second++;
+            Set<String> seen = new LinkedHashSet<>();
+            t.d.storage = (path, off, bytes) -> {
+                try {
+                    seen.add(t.starts());
+                } catch (Exception e) {
+                    throw new IOException(e);
+                }
+                return bytes;
+            };
+            assertThat(done(t, next)).isEmpty();
+            assertThat(t.starts()).isEqualTo("Lumen OS");
+            assertThat(List.of("stock", "empty stock")).containsAtLeastElementsIn(seen);
+            again++;
+        }
+        assertThat(again).isGreaterThan(5);
+        assertThat(second).isGreaterThan(2);
+    }
+
+    /** A failure of that next try leaves the stock with two copies of its own table. */
+    @Test
+    void aCutAndThenAFailure() throws Exception {
+        for (int failed = 0; failed < 5; failed++) {
+            OneHalf s = play6();
+            byte[] sup = s.disk("super"), cut = sup.clone(), other = OneHalf.older();
+            System.arraycopy(other, 0, cut, (int) Lp.slotOffsets(Lp.geometry(s.head), 0)[1], other.length);
+            s.disk("super", cut);
+            String id = s.check();
+            assertThat(s.run("dry", id)).isEqualTo(0);
+            assertThat(s.disk("super")).isEqualTo(cut);
+            int bad = failed;
+            int[] n = {0};
+            s.d.storage = (path, off, bytes) -> {
+                if (n[0]++ == bad) throw new IOException("I/O error");
+                return bytes;
+            };
+            assertThat(s.run("install", id)).isEqualTo(1);
+            assertThat(s.d.prop("sys.lumen.dsu.state")).isEqualTo("failed_stock_safe");
+            assertThat(s.starts()).isEqualTo("stock");
+            if (failed > 0) assertWithMessage("write " + failed).that(Arrays.equals(Arrays.copyOf(s.disk("super"), s.head.length), Arrays.copyOf(sup, s.head.length))).isTrue();
+        }
+    }
+
     /** a write that the disk refuses, or keeps with other bytes: what was there comes back */
     @Test
     void everyFailedWriteIsTakenBack() throws Exception {
@@ -352,15 +428,8 @@ final class SpareTest {
     @Test
     void refusesTables() throws Exception {
         OneHalf s = play6();
-        byte[] sup = s.disk("super");
-        long[] first = Lp.slotOffsets(Lp.geometry(s.head), 0);
-        Lp.Metadata m = OneHalf.table();
-        m.parts.get(0).attributes = 0;
-        byte[] other = Lp.serialize(m);
-        System.arraycopy(other, 0, sup, (int) first[1], other.length);
-        s.disk("super", sup);
-        assertThat(refusal(s)).isEqualTo("super: the two copies of the table that starts are not the same");
-        s = play6();
+        byte[] sup;
+        Lp.Metadata m;
         s.beside(new byte[65536]);
         assertThat(refusal(s)).isEqualTo("super: the table beside the one that starts is damaged");
         for (int what = 0; what < 3; what++) {
