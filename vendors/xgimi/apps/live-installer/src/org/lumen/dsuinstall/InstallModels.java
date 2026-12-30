@@ -46,9 +46,9 @@ final class InstallModels {
     static List<Revisions.Row> rows() {
         return Arrays.asList(
                 new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.7.116", RevisionVerdict.LIVE, "Product_dayao", null, null),
-                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.8.127", RevisionVerdict.DRY, "Product_dayao", null, "nobody has started Lumen OS Live on a unit with the AIC chip yet, and its boot loader 01.01.260410 was not compared with the one that we know"),
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.8.127", RevisionVerdict.LIVE, "Product_dayao", null, null),
                 new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.1.10", RevisionVerdict.REFUSE, null, null, "it is the firmware of the G0080, so this projector is cross-flashed"),
-                new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.7.116", RevisionVerdict.DRY, "Product_dayaolite", null, "no G0066 was started from Lumen OS Live yet, and the controller behind its buttons has an older program"),
+                new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.7.116", RevisionVerdict.LIVE, "Product_dayaolite", null, null),
                 new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.8.127", RevisionVerdict.REFUSE, null, null, "nobody has read it for a G0066, and XGIMI has no file of it for this code"),
                 new Revisions.Row("play6", "G0066", "XGIMI Play 6e", "1.1.10", RevisionVerdict.REFUSE, null, null, "it is the firmware of the G0080, so this projector is cross-flashed"),
                 new Revisions.Row("play6", "G0080", "XGIMI Play 6 Speed", "1.7.116", RevisionVerdict.REFUSE, null, null, "it has no settings of a G0080, so this projector is cross-flashed"),

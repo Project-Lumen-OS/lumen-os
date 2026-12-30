@@ -74,7 +74,7 @@ internal class PlanTest : Ground() {
         same(ways("g0171", "v1.2.11"), setOf(Way.OTA, Way.LIVE))
         for ((model, stock) in listOf("g0171" to "v1.1.78", "g0171" to "v1.1.66", "g0153" to "v6.9.26", "kd11cn" to "1.1.52.6")) same(ways(model, stock), setOf(Way.LIVE))
         // One image for three codes, and v1.1.10 is the stock of a sister alone, on which it can be installed for good too.
-        same(listOf("v1.7.116", "v1.8.127", "v1.1.10").map { ways("g0058", it) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), setOf(Way.OTA, Way.LIVE)))
+        same(listOf("v1.7.116", "v1.8.127", "v1.1.10").map { ways("g0058", it) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE)))
         // The one image of a model goes every way that is open on any of its stocks.
         same(listOf("g0111", "g0171", "g0104", "g0058").map { waysOf(starts, registry.model(it)) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), setOf(Way.OTA, Way.LIVE)))
 
