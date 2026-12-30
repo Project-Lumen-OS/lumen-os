@@ -69,9 +69,16 @@ start into `/data/misc/lumen_logs/ends.txt`, which `StartEnd` reads:
 |---|---|---|
 | `kept` | the log of the kernel is there | a report: the power was never gone |
 | `power` | it is gone, or broken in many places as after a moment without power | counted: `power cuts` in the summary of the next report |
-| `asleep` | the same, and the last thing in the kept log of the kernel is `PM: suspend entry` | counted. The MT9681 sleeps some milliseconds after the screen goes off, so the record can still say UP |
-| `silent` | the same, but the kept log of Android ended a minute or more before that of the kernel | a report: it froze, and then somebody pulled the plug |
-| `unknown` | this projector has never shown such a log | a report, as before |
+| `asleep` | no such log, and the last thing in the kept log of the kernel is `PM: suspend entry` | counted. The MT9681 sleeps some milliseconds after the screen goes off, so the record can still say UP |
+| `silent` | no such log, but the kept log of Android ended a minute or more before that of the kernel | a report: it froze, and then somebody pulled the plug |
+| `unknown` | there is none, this projector keeps none, and neither of the two before fits | the clock decides, see below |
+
+Whether a projector keeps such a log is known from the first one that was seen. A new installation has seen none, so there the script asks the kernel: `/proc/consoles` names
+`ramoops` (`pstore` on older kernels) where its log goes into that memory. A restart that somebody asked for and that leaves no log takes this word back (`lk_keeps`).
+
+The second witness is the clock. A projector without power forgets it, and Android sets it to the time at which the image was made (`SystemClockTime.initializeIfRequired`).
+When a start finds the end of the one before with that clock (`Alive.clockOfImage`) and the script has no word about it, or there is no `ends.txt`, the power was gone. On the Z9X HB
+122 of 139 of these reports had it, the other 17 had the right time and an intact log of the kernel. A time that comes from the image is no date, and the report says so.
 
 A boot reason that names a panic or a watchdog is always a fault. The record names the start by its boot id, so a report about it takes the log of that very start
 (`BootLogs.ended`), also when the projector started and ended once more before anybody looked.
@@ -87,7 +94,8 @@ the end of the log that Android writes behind them).
 
 Never reported: a pulled plug, standby of any kind then the plug, an update restart, the user's restart or power off, an init
 reboot (`adb reboot`, the boot gates), a damaged or missing record. Known gaps: a freeze while already in standby
-is not reported (by design), and a freeze of Android and the kernel in the same moment, ended with the plug, looks like the plug alone.
+is not reported (by design), and a freeze that was ended with the plug looks like the plug alone when Android and the kernel froze in the same moment or
+nothing kept their logs (`persist.lumen.logkeep=off`).
 
 ## What a report holds, what is removed
 
@@ -126,18 +134,18 @@ root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lume
 `./gradlew :image-plan:modelRules`). `RootLogs`
 sets `sys.lumen.report.req` to a fresh token ([0-9a-z-], at most 24), the helper writes `/dev/lumen_report`
 (tmpfs; folder 0750, files 0640, owner root, group = the uid of the report app from packages.list, `HOSTS`):
-`token`, `names.txt` (the names of the saved networks, the own hotspot and the paired devices, for the `Scrubber` alone), `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),
+`token`, `times.txt` (when each step began, written as it goes and there before the `token`), `names.txt` (the names of the saved networks, the own hotspot and the paired devices, for the `Scrubber` alone), `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),
 `hdmi_control.txt`, `audio.txt`, `power.txt` (dumpsys, 5 s and 256 KiB each), every line scrubbed in the helper
 (e-mail and MAC addresses, Wi-Fi names, passwords, keys, tokens, authorization headers, secret URL parameters, account
 names), answers `sys.lumen.report.done` = `<token> ok|busy|none|refused` (busy: less than 10 s after the last one;
 refused: `ro.lumen.report.url=off`; none: no report app), and removes the files when the app set
 `sys.lumen.report.ack` to the token, at the latest after 60 s. The app takes the files only when `token` matches,
 passes the logs through `LogcatFilter` and `Scrubber` as before and the dumps through `HdmiDump` and `PowerDump` (the
-whole audio dump lists the apps that played sound and stays out). Without an answer in 30 s (90 s for a manual report: a
-busy unit can take longer) the app runs logcat itself
+whole audio dump lists the apps that played sound and stays out). Without an answer in 90 s the app runs logcat itself
 (often its own lines only; summary.txt says which source it was; a run the time limit stops keeps what it read) and
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
-app's ("answered late" in summary.txt).
+app's ("answered late" in summary.txt). An automatic report waits only 30 s while the screen is off: it is made in a job, Android holds a wake lock for that, and a projector that
+somebody has switched off is to sleep. The line `log helper:` of summary.txt says how long each step took, and which one was not done when the app stopped waiting.
 
 The root helpers that keep a log of their own give it to every report as it is (`ReportCollector.HELPER_LOGS`, 64 KiB
 at most): `helpers/lumen_edid.txt` = `/dev/lumen_edid/log.txt`, the EDID bridge of Core's `hdmi_audio` (`vendors/xgimi/image/lumen_edid.sh`, root:system 0640, 32 KiB at most, every request with its model, every refusal and

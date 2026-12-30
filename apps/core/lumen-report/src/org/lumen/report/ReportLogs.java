@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * The logs of a report: those that the image's root log helper gives, those that the app can read itself without it, and what is left
@@ -72,9 +73,11 @@ final class ReportLogs {
      * The logs of this start from the image's root log helper: logcat.txt and logcat_crash.txt, for a manual report
      * also the kernel log and the dumpsys summaries. Without an answer (an image without the helper, busy, a timeout)
      * the app runs logcat itself, which Android limits to this app's own lines on most models. True = the helper's.
+     * {@code dark}: whether the screen is off.
      */
-    boolean ofThisStart(String since) throws IOException {
+    boolean ofThisStart(String since, BooleanSupplier dark) throws IOException {
         String token = RootLogs.token(SystemClock.uptimeMillis());
+        long asked = SystemClock.elapsedRealtime();
         RootLogs.Answer a = RootLogs.request(PROPS, new RootLogs.Clock() {
             @Override public long now() { return SystemClock.uptimeMillis(); }
 
@@ -87,10 +90,13 @@ final class ReportLogs {
                 }
                 return !r.canceled();
             }
-        }, token, RootLogs.timeout(r.manual));
+
+            @Override public boolean dark() { return !r.manual && dark.getAsBoolean(); }
+        }, token);
         if (a == RootLogs.Answer.CANCELED || r.canceled()) throw new CanceledException();
         File root = new File(RootLogs.DIR);
         if (a == RootLogs.Answer.OK && RootLogs.fresh(root, token)) {
+            times(root, token, asked);
             helperFiles(root, token);
             r.note("logs: the image's log helper (full system log)");
             return true;
@@ -101,6 +107,7 @@ final class ReportLogs {
                 true, "-d", "-b", "main,system", "-v", "threadtime", "-v", "uid", "-t", since);
         logcat("logcat_crash.txt", ReportConfig.CAP_CRASH, ReportConfig.SHORT_EXEC_TIMEOUT_MS, false,
                 "-d", "-b", "crash", "-v", "threadtime", "-v", "uid");
+        times(root, token, asked);
         // a helper slower than the wait (a busy unit) still answers while the app read its own log: take its files then
         if (a == RootLogs.Answer.TIMEOUT && RootLogs.late(PROPS, root, token)) {
             r.drop(LOGCAT);
@@ -115,6 +122,12 @@ final class ReportLogs {
             r.note("logs: " + RootLogs.waitState(PROPS.get(RootLogs.PROP_SVC), PROPS.get(RootLogs.PROP_DONE), token));
         }
         return false;
+    }
+
+    /** How long the steps of the helper took, also of one that is not done yet. Before the acknowledgement, with which the file goes. */
+    private void times(File root, String token, long asked) {
+        String t = RootLogs.times(readText(new File(root, RootLogs.TIMES), 4096), token, asked, SystemClock.elapsedRealtime());
+        if (t != null) r.note("log helper: " + t);
     }
 
     /** The helper's files of {@code token} into the report, then its acknowledgement (it removes them). */

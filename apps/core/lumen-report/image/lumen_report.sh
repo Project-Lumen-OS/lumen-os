@@ -15,6 +15,8 @@
 #   kernel.txt         dmesg, the last CAP_KERNEL bytes
 #   hdmi_control.txt   dumpsys hdmi_control (CEC), audio.txt dumpsys audio, power.txt dumpsys power: the first
 #                      CAP_DUMP bytes each, every dumpsys bounded to DUMP_TIMEOUT seconds
+#   times.txt          the token, then "<uptime in s> <step>" as each step begins, the last one "ready". Written line by line, so an app that has
+#                      waited long enough sees what is slow before the token is there
 #   names.txt          the names of networks and devices that the system has stored (NAMES_AWK). No part of a report: the app takes
 #                      each of them out of every line, and Android tells an app without a system permission none of them
 # Every line passes scrub() of lumen_scrub.sh before it is written.
@@ -36,10 +38,16 @@ CAP_CRASH=524288
 CAP_KERNEL=1048576
 CAP_DUMP=262144
 DUMP_TIMEOUT=5
-FILES="token names.txt logcat.txt crash.txt kernel.txt hdmi_control.txt audio.txt power.txt persist.txt"
+FILES="token times.txt names.txt logcat.txt crash.txt kernel.txt hdmi_control.txt audio.txt power.txt persist.txt"
 # the app reads the kept starts for up to some minutes (filter and scrub of up to a few hundred MB): the wait for its
 # ack when it got them, 0.25 s steps
 ACK_STEPS_KEPT=${LUMEN_REPORT_ACK_STEPS_KEPT:-2400}
+
+# step WHAT: it begins now
+step() {
+  read -r up _ < "$R/proc/uptime"
+  echo "$up $1" >> "$OUT/times.txt"
+}
 
 # scrubbed IN OUT: IN scrubbed into OUT, or one line saying it could not be: never an unscrubbed line
 scrubbed() {
@@ -51,7 +59,9 @@ scrubbed() {
 collect() {
   name=$1 cap=$2
   shift 2
+  step "read $name"
   "$@" 2>&1 | tail -c "$RAW_LOG" > "$OUT/.raw"
+  step "scrub $name"
   scrubbed "$OUT/.raw" "$OUT/.scrubbed"
   tail -c "$cap" "$OUT/.scrubbed" > "$OUT/$name.new"
   rm -f "$OUT/.raw" "$OUT/.scrubbed"
@@ -141,11 +151,15 @@ serve() {
   chmod 0600 "$OUT/.last"
   umask 077
 
+  printf '%s\n' "$req" > "$OUT/times.txt.new"
+  put times.txt
+  step names.txt
   names
   collect logcat.txt "$CAP_LOG" logcat -d -D -b main,system,events -v threadtime -v uid
   collect crash.txt "$CAP_CRASH" logcat -d -b crash -v threadtime -v uid
   collect kernel.txt "$CAP_KERNEL" dmesg
   for s in hdmi_control audio power; do
+    step "$s.txt"
     dumpsys -t "$DUMP_TIMEOUT" "$s" 2>&1 | head -c "$CAP_DUMP" > "$OUT/.raw"
     scrubbed "$OUT/.raw" "$OUT/.scrubbed"
     head -c "$CAP_DUMP" "$OUT/.scrubbed" > "$OUT/$s.txt.new"
@@ -153,6 +167,7 @@ serve() {
     put "$s.txt"
   done
   steps=$ACK_STEPS
+  step "kept starts"
   export_kept && steps=$ACK_STEPS_KEPT
   printf '%s\n' "$req" > "$OUT/token.new"
   if ! put token; then
@@ -160,6 +175,7 @@ serve() {
     setprop sys.lumen.report.done "$req none"
     return
   fi
+  step ready
   setprop sys.lumen.report.done "$req ok"
 
   # the app reads the files, then acknowledges; they never stay longer than ACK_STEPS (ACK_STEPS_KEPT with kept starts)

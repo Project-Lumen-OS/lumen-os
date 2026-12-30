@@ -92,6 +92,24 @@ class ReportScriptTest {
         assertThat(left).isEmpty()
     }
 
+    /** Many reports came without these logs because something here takes too long at a start, and none of them said what. */
+    @Test fun theAppSeesWhatTakesLong() {
+        var early = ""
+        unit.program("dmesg") {
+            early = unit.read("$OUT/times.txt")   // before the token is there
+            assertThat(unit.has("$OUT/token")).isFalse()
+            uptime("9021.75")
+            say("[  13.000000] usb 1-1: new device")
+        }
+        ask("s-1")
+        assertThat(early.lines().first()).isEqualTo("s-1")
+        assertThat(early.trim().lines().last()).isEqualTo("9001.50 read kernel.txt")
+        assertThat(seen.single().resolve("times.txt").readLines()).containsExactly("s-1", "9001.50 names.txt", "9001.50 read logcat.txt", "9001.50 scrub logcat.txt", "9001.50 read crash.txt",
+            "9001.50 scrub crash.txt", "9001.50 read kernel.txt", "9021.75 scrub kernel.txt", "9021.75 hdmi_control.txt", "9021.75 audio.txt", "9021.75 power.txt", "9021.75 kept starts", "9021.75 ready").inOrder()
+        assertThat(modes.single()["times.txt"]).isEqualTo("rw-r-----")
+        assertThat(left).isEmpty()
+    }
+
     // ---- what is personal
 
     private fun nothingPersonal(folder: Path) {

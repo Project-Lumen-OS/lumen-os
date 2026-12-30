@@ -35,8 +35,8 @@ final class AutoReports {
 
     private AutoReports() {}
 
-    /** True when a report was queued. */
-    static boolean scan(Context c) {
+    /** True when a report was queued. One after the other: a crash asks for a scan while the report about the start still waits for its logs, and both have one folder. */
+    static synchronized boolean scan(Context c) {
         AliveWatch.start(c);
         AliveWatch.awaitCheck();
         long now = System.currentTimeMillis();

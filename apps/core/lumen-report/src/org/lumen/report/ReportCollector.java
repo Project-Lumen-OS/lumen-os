@@ -4,6 +4,7 @@ package org.lumen.report;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.PowerManager;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -94,7 +95,8 @@ final class ReportCollector {
         props();
 
         r.step(ReportView.STEP_HELPER);
-        boolean root = logs.ofThisStart(since);
+        PowerManager power = c.getSystemService(PowerManager.class);
+        boolean root = logs.ofThisStart(since, () -> power != null && !power.isInteractive());
         helperLogs(logs, new File("/"));
 
         if (r.manual) {
