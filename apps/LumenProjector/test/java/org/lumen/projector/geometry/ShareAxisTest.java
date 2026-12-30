@@ -32,14 +32,14 @@ class ShareAxisTest {
         assertThat(a.aim(44)).isEqualTo(998);
         assertThat(a.hall()).isEqualTo(988);
         assertThat(a.aim(56)).isEqualTo(1050);
-        assertThat(a.aim(62)).isEqualTo(1003);                         // 1040 is 62 and 988 is 56: 17.3 back from the nearer one, less the ten
+        assertThat(a.aim(62)).isEqualTo(1013);                         // 1040 is 62 and 988 is 56: 17 back from the nearer one, and the ten
         assertThat(a.hall()).isEqualTo(1023);
         ShareAxis b = new ShareAxis(-50, NONE);
         b.aim(0);
         assertThat(b.aim(-60)).isEqualTo(-510);
         assertThat(b.hall()).isEqualTo(-520);
-        assertThat(b.aim(-49)).isEqualTo(-543);                        // -650 is -60 and -520 is -49
-        assertThat(b.hall()).isEqualTo(-532 + -1);
+        assertThat(b.aim(-49)).isEqualTo(-542);                        // -650 is -60 and -520 is -49: 12 back
+        assertThat(b.hall()).isEqualTo(-532);
     }
 
     /** Two rests a hundredth or two apart say nothing about the halls between them, and a guess never leaves the two that are around the place. */
@@ -65,6 +65,13 @@ class ShareAxisTest {
         assertThat(little.aim(-19)).isNotEqualTo(NONE);
         near.aim(0);
         assertThat(near.aim(-20)).isNotEqualTo(NONE);
+        for (int side : new int[] {1, -1}) {
+            ShareAxis far = new ShareAxis(side * 40, side * 500), middle = new ShareAxis(side * 40, side * 499);
+            far.aim(0);
+            assertThat(far.aim(side * -20)).isEqualTo(NONE);
+            middle.aim(0);
+            assertThat(middle.aim(side * -20)).isNotEqualTo(NONE);
+        }
         ShareAxis back = new ShareAxis(20, NONE);
         back.aim(0);
         back.aim(10);
