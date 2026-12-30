@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Lumen OS をインストールしたあと、設定にあるプロジェクターの情報ページから追加できます。</string>
+    <string name="google_page_add">追加</string>
+    <string name="google_page_remove">削除</string>
+    <string name="google_page_off">このプロジェクターには Google サービスがありません。Play ストアと Google アカウントを追加できます。そのために Lumen OS が約 220 MB をダウンロードします。このプロジェクターはメモリが少ないため、追加すると動作が遅くなることがあります。</string>
+    <string name="google_page_on">Google サービスはオンです。いつでも削除できます。</string>
+    <string name="google_page_broken">Google サービスはオフになっています。追加した状態で正しく起動しなかったか、ファイルが壊れています。もう一度追加できます。</string>
+    <string name="google_page_working">Lumen OS が Google サービスを準備しています。数分かかることがあります。</string>
+    <string name="google_page_next_on">Google サービスの準備ができました。次の再起動のあとに使えます。</string>
+    <string name="google_page_next_off">次の再起動のあと、Google サービスはなくなります。</string>
+    <string name="google_page_remove_title">Google サービスを削除しますか？</string>
+    <string name="google_page_remove_body">次の再起動で、Google アプリとそのデータ、Google アカウントが削除されます。ほかのアプリ、設定、ファイルは残ります。</string>
+    <string name="google_page_failed">うまくいきませんでした。プロジェクターは何も変わっていません。もう一度お試しください。</string>
+    <string name="google_page_space">Google サービスを入れるには、プロジェクターの空き容量が足りません。アプリやファイルを削除して、もう一度お試しください。</string>
+</resources>

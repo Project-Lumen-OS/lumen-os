@@ -57,6 +57,8 @@ projector = 'g0058'
 uuid = 'd392d8bb-6c67-58f7-b0b2-091ad46c5bc2'
 epoch = '{bidepoch}'
 labels = 'contexts'
+# the Google services that a user can add to the installed system: the smaller list, for a projector with little memory
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow_arm32_lean.txt'
 'word.OTA_GATE' = 'devices/g0058/image/ota_gate.conf'
 'word.build_id' = 'lumen-play6-{v}-{bid}'
 'word.hash_seed' = 'baea5dae-7c08-5576-9e9b-a8d3c3d94800'

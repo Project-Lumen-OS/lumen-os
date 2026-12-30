@@ -17,6 +17,7 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">Projektör çalışma saati</string>
     <string name="lumen_about_light_hours">Işık kaynağı çalışma saati</string>
+    <string name="lumen_about_google">Google hizmetleri</string>
     <string name="lumen_about_hours">%1$s sa</string>
     <string name="lumen_about_back">XGIMI sistemine dönüş</string>
     <string name="lumen_about_back_summary_file">USB bellek dosyası: %1$s</string>

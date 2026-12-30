@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Lumen OS를 설치한 뒤 설정의 프로젝터 정보 페이지에서 추가할 수 있습니다.</string>
+    <string name="google_page_add">추가</string>
+    <string name="google_page_remove">제거</string>
+    <string name="google_page_off">이 프로젝터에는 Google 서비스가 없습니다. Play 스토어와 Google 계정을 추가할 수 있습니다. 이를 위해 Lumen OS가 약 220MB를 다운로드합니다. 이 프로젝터는 메모리가 적어서 추가하면 느려질 수 있습니다.</string>
+    <string name="google_page_on">Google 서비스가 켜져 있습니다. 언제든지 제거할 수 있습니다.</string>
+    <string name="google_page_broken">Google 서비스가 꺼져 있습니다. 프로젝터가 이 서비스와 함께 제대로 시작되지 않았거나 파일이 손상되었습니다. 다시 추가할 수 있습니다.</string>
+    <string name="google_page_working">Lumen OS가 Google 서비스를 준비하고 있습니다. 몇 분 걸릴 수 있습니다.</string>
+    <string name="google_page_next_on">Google 서비스가 준비되었습니다. 다음에 다시 시작하면 사용할 수 있습니다.</string>
+    <string name="google_page_next_off">다음에 다시 시작하면 Google 서비스가 사라집니다.</string>
+    <string name="google_page_remove_title">Google 서비스를 제거할까요?</string>
+    <string name="google_page_remove_body">다음에 다시 시작할 때 Google 앱과 그 데이터, Google 계정이 제거됩니다. 다른 앱과 설정, 파일은 그대로 남습니다.</string>
+    <string name="google_page_failed">실패했습니다. 프로젝터에서는 아무것도 바뀌지 않았습니다. 다시 시도하세요.</string>
+    <string name="google_page_space">Google 서비스를 추가하기에는 프로젝터의 여유 공간이 부족합니다. 앱이나 파일을 삭제하고 다시 시도하세요.</string>
+</resources>

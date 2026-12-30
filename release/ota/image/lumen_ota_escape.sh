@@ -145,8 +145,20 @@ tostock() {  # -> 0 when the restart into the stock system is requested (or not 
   setprop sys.powerctl reboot,recovery
   return 0
 }
+# Google services in a folder on the data partition (lumen_gapps_addon.sh, "In a folder"). Their count is there only in a start with them that is not complete, and only on a model that has such a folder.
+# This start gets one more without them before anything else is tried: the mark holds for this half and this build, and the page of Google services tells the user.
+gapps_off() {  # -> 0 when they are off and the restart is requested
+  gs=$R/data/lumen/gapps_state; gn=
+  [ -e "$gs/count" ] || return 1
+  read -r gn _ 2>/dev/null < "$gs/count"
+  if ! put "$gs/off" "${gn:-1} ${cur:-one} $(getprop ro.lumen.build_id)" || ! rm -f "$gs/count"; then say "escape: $gs cannot be written"; return 1; fi
+  sync
+  say "escape: this start of $cur never completed, and it was one with Google services: once more without them"
+  restart lumen-ota-stuck
+}
 last_step() {  # last= of ota_gate.conf, read alone: another line that is broken does not take the way out away
   completed && return
+  gapps_off && return
   case "$(sed -n 's/^last=//p' "$CONF" 2>/dev/null)" in
     fastbootd)
       say "escape: this start of $cur never completed: rebooting into fastbootd"

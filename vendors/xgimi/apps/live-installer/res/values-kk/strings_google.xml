@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Lumen OS орнатылғаннан кейін оларды параметрлерде, проектор туралы бетте қосуға болады.</string>
+    <string name="google_page_add">Қосу</string>
+    <string name="google_page_remove">Жою</string>
+    <string name="google_page_off">Бұл проекторда Google қызметтері жоқ. Play Market пен Google аккаунтыңызды қосуға болады. Ол үшін Lumen OS шамамен 220 МБ жүктеп алады. Бұл проектордың жады аз, олармен баяуырақ жұмыс істеуі мүмкін.</string>
+    <string name="google_page_on">Google қызметтері қосулы. Оларды кез келген уақытта жоюға болады.</string>
+    <string name="google_page_broken">Google қызметтері өшірулі, себебі проектор олармен дұрыс іске қосылмады немесе олардың файлдары зақымдалған. Оларды қайтадан қосуға болады.</string>
+    <string name="google_page_working">Lumen OS Google қызметтерін дайындап жатыр. Бұл бірнеше минут алуы мүмкін.</string>
+    <string name="google_page_next_on">Google қызметтері дайын. Олар келесі қайта қосудан кейін пайда болады.</string>
+    <string name="google_page_next_off">Келесі қайта қосудан кейін Google қызметтері болмайды.</string>
+    <string name="google_page_remove_title">Google қызметтерін жою керек пе?</string>
+    <string name="google_page_remove_body">Келесі қайта қосқанда Google қолданбалары деректерімен бірге және Google аккаунтыңыз жойылады. Басқа қолданбалар, параметрлер және файлдар қалады.</string>
+    <string name="google_page_failed">Бұл орындалмады. Проекторда ештеңе өзгерген жоқ. Әрекетті қайталаңыз.</string>
+    <string name="google_page_space">Проекторда Google қызметтері үшін бос орын жеткіліксіз. Қолданбаларды немесе файлдарды жойып, қайталап көріңіз.</string>
+</resources>

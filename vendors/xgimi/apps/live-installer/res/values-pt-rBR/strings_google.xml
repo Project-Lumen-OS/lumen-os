@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Depois que o Lumen OS estiver instalado, você poderá adicioná-los nas configurações, na página com as informações do projetor.</string>
+    <string name="google_page_add">Adicionar</string>
+    <string name="google_page_remove">Remover</string>
+    <string name="google_page_off">Este projetor não tem os serviços do Google. Você pode adicionar a Play Store e sua conta do Google. Para isso o Lumen OS baixa cerca de 220 MB. Este projetor tem pouca memória e pode ficar mais lento com eles.</string>
+    <string name="google_page_on">Os serviços do Google estão ativados. Você pode removê-los quando quiser.</string>
+    <string name="google_page_broken">Os serviços do Google estão desativados, porque o projetor não iniciou direito com eles ou os arquivos deles estão danificados. Você pode adicioná-los de novo.</string>
+    <string name="google_page_working">O Lumen OS está preparando os serviços do Google. Isso pode levar alguns minutos.</string>
+    <string name="google_page_next_on">Os serviços do Google estão prontos. Eles aparecem depois da próxima reinicialização.</string>
+    <string name="google_page_next_off">Os serviços do Google somem depois da próxima reinicialização.</string>
+    <string name="google_page_remove_title">Remover os serviços do Google?</string>
+    <string name="google_page_remove_body">Na próxima reinicialização, os apps do Google com os dados deles e sua conta do Google são removidos. Seus outros apps, as configurações e os arquivos ficam.</string>
+    <string name="google_page_failed">Não deu certo. Nada mudou no projetor. Tente de novo.</string>
+    <string name="google_page_space">O projetor não tem espaço livre suficiente para os serviços do Google. Remova apps ou arquivos e tente de novo.</string>
+</resources>

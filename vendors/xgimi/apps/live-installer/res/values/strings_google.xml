@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google services of an installed system that keeps them in a folder (GoogleActivity), and the one sentence that Lumen OS Live says about them there (google_later).
+-->
+<resources>
+    <string name="google_later">Once Lumen OS is installed, you can add them in the settings, on the page about the projector.</string>
+    <string name="google_page_add">Add</string>
+    <string name="google_page_remove">Remove</string>
+    <string name="google_page_off">Google services are not on this projector. You can add the Play Store and your Google account. Lumen OS downloads about 220 MB for that. This projector has little memory and can become slower with them.</string>
+    <string name="google_page_on">Google services are on. You can remove them again at any time.</string>
+    <string name="google_page_broken">Google services are switched off, because the projector did not start properly with them or their files are damaged. You can add them again.</string>
+    <string name="google_page_working">Lumen OS is getting Google services ready. This can take a few minutes.</string>
+    <string name="google_page_next_on">Google services are ready. They will be there after the next restart.</string>
+    <string name="google_page_next_off">Google services will be gone after the next restart.</string>
+    <string name="google_page_remove_title">Remove Google services?</string>
+    <string name="google_page_remove_body">The Google apps with their data and your Google account go at the next restart. Your other apps, settings and files stay.</string>
+    <string name="google_page_failed">That did not work. Nothing on the projector has changed. Please try again.</string>
+    <string name="google_page_space">There is too little free space on the projector for Google services. Remove apps or files, then try again.</string>
+</resources>

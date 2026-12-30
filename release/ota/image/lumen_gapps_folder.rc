@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Google services in a folder on the data partition, for an image with ro.lumen.gapps.place=data (image path /system/etc/init/lumen_gapps_folder.rc, beside
+# lumen_gapps_addon.rc, whose script reads the folder at the start): the user adds and removes them on the installed system.
+#
+#   sys.lumen.gapps.request=on   (the page Google services of org.lumen.dsuinstall): unpack the package that the page has downloaded, file by file against the
+#                                list of the image, into a folder beside the place, and give it its name at the end. It writes no partition
+#   sys.lumen.gapps.request=off  leave a mark. The next start is without them, and lumen_gapps_rights.sh takes the folder and the apps away behind it
+# The answers are sys.lumen.gapps.state, .pct and .next (GoogleMain.java). None of it runs in Lumen OS Live. Domain u:r:su:s0 exists only on userdebug (this image).
+on property:sys.lumen.gapps.request=on && property:ro.gsid.image_running=0
+    start lumen_gapps_on
+
+on property:sys.lumen.gapps.request=off && property:ro.gsid.image_running=0
+    start lumen_gapps_off
+
+service lumen_gapps_on /system/bin/app_process /system/bin --nice-name=lumen_gapps org.lumen.dsuinstall.GoogleMain on
+    setenv CLASSPATH /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+service lumen_gapps_off /system/bin/app_process /system/bin --nice-name=lumen_gapps org.lumen.dsuinstall.GoogleMain off
+    setenv CLASSPATH /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled

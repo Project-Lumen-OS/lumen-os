@@ -71,7 +71,7 @@ public class InstallActivity extends Activity {
     /** Restart was pressed: the ping and the restart request are on their way */
     boolean restarting;
     /** the Google download of now, null for none: it goes with its screen */
-    Download download;
+    GoogleDownload download;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -99,7 +99,7 @@ public class InstallActivity extends Activity {
             allow = null;
         }
         return Google.offer(SystemProperties.get("ro.lumen.gms", ""), SystemProperties.get("sys.lumen.gapps_addon", ""), allow,
-                new File(Google.BOOT_SCRIPT).exists());
+                new File(Google.BOOT_SCRIPT).exists(), SystemProperties.get(Google.PLACE_PROP, ""));
     }
 
     /** The first screen (WriteActivity shows its own). */
@@ -166,7 +166,8 @@ public class InstallActivity extends Activity {
         // the Google services switch can be flipped only when this trial lets the user choose
         int google = offer.kind == GoogleKind.BUILT_IN ? R.string.google_fixed_on : offer.kind == GoogleKind.NONE
                 ? R.string.google_fixed_off : googleOn ? R.string.google_sub_on : R.string.google_sub_off;
-        page.toggle("google", R.string.google_title, google, googleOn, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A), go.getId(), !offer.canChoose() ? null : () -> {
+        if (offer.kind == GoogleKind.LATER) page.body(getString(R.string.google_title) + ". " + getString(R.string.google_later));
+        else page.toggle("google", R.string.google_title, google, googleOn, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A), go.getId(), !offer.canChoose() ? null : () -> {
             googleOn = !googleOn;
             try { Google.save(getFilesDir(), googleOn); } catch (Exception ignored) { /* shown anyway; asked again next time */ }
             showIntro();
@@ -188,48 +189,29 @@ public class InstallActivity extends Activity {
         stepText = Look.text(this, "", Look.LINE, Look.TEXT);
         page.add(stepText, page.margins(0, 0, 0, 0));
         page.buttons(page.button(R.string.btn_back, true, v -> { endDownload(); showIntro(); }));
-        Fetch.noContact = () -> org.lumen.privacy.NoContact.on(getApplicationContext());
         endDownload();
-        download = new Download(offer.zip);
+        download = new GoogleDownload(this, offer.zip, h, new GoogleDownload.Screen() {
+            @Override public void at(long done, long total) { showBytes(bar, stepText, done, total); }
+
+            @Override public void ended(String why) {
+                download = null;
+                if (why == null) startCheck();
+                else downloadFailed(why);
+            }
+        });
         download.start();
+    }
+
+    /** how far a download is, on a bar of {@link InstallPage#progress} */
+    static void showBytes(ProgressBar bar, TextView under, long done, long total) {
+        bar.setProgress((int) (done * 1000 / Math.max(total, 1)));
+        under.setText(under.getContext().getString(R.string.dl_progress, Long.toString(done >> 20), Long.toString(total >> 20)));
     }
 
     /** The download of now ends at its next step and says nothing more to the screen. */
     private void endDownload() {
-        if (download != null) download.cancelled = true;
+        if (download != null) download.end();
         download = null;
-    }
-
-    /** One download with its own end: another one, or a screen that is gone, never hears of it. */
-    final class Download extends Thread implements Fetch.Progress {
-        private final Google.Zip zip;
-        private volatile boolean cancelled;
-        private long last;
-
-        Download(Google.Zip zip) { super("google-download"); this.zip = zip; }
-
-        @Override public void run() {
-            String r = Fetch.get(zip, getFilesDir(), this);
-            h.post(() -> {
-                if (download != this) return;
-                download = null;
-                if (r == null) startCheck();
-                else downloadFailed(r);
-            });
-        }
-
-        @Override public void at(long done, long total) {
-            long now = android.os.SystemClock.uptimeMillis();
-            if (now - last < 300) return;
-            last = now;
-            h.post(() -> {
-                if (download != this) return;
-                bar.setProgress((int) (done * 1000 / Math.max(total, 1)));
-                stepText.setText(getString(R.string.dl_progress, Long.toString(done >> 20), Long.toString(total >> 20)));
-            });
-        }
-
-        @Override public boolean cancelled() { return cancelled; }
     }
 
     void downloadFailed(String why) {
@@ -282,8 +264,8 @@ public class InstallActivity extends Activity {
         page.body(getString(R.string.ready_body));
         String g = SystemProperties.get(Google.PLAN_PROP, "");
         LinearLayout c = Look.card(this);
-        c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
-                Look.TEXT));
+        c.addView(Look.text(this, offer.kind == GoogleKind.LATER ? getString(R.string.google_title) + ". " + getString(R.string.google_later)
+                : getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE, Look.TEXT));
         for (int r : new int[] {R.string.what_1, single() ? R.string.what_2_single : R.string.what_2, R.string.what_3, R.string.what_dark})
             c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
                     Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));

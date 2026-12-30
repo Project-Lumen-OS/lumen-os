@@ -34,7 +34,7 @@ import org.lumen.areas.SuperHead;
 final class GoogleTest {
     static Google.Offer addon(String gapps) throws IOException {
         byte[] z = zip(FILES, null);
-        return Google.offer("0", gapps, allow(z, FILES, "https://example.org/g.zip"), true);
+        return Google.offer("0", gapps, allow(z, FILES, "https://example.org/g.zip"), true, "");
     }
 
     // ------------------------------------------------------------------------------- the choice (pure logic)
@@ -61,7 +61,7 @@ final class GoogleTest {
     /** an image with Google inside: only yes; no is refused */
     @Test
     void anImageWithThemInsideCannotLeaveThemOut() throws Exception {
-        Google.Offer o = Google.offer("1", "", null, false);
+        Google.Offer o = Google.offer("1", "", null, false, "");
         assertWithMessage("kind").that(o.kind).isEqualTo(GoogleKind.BUILT_IN);
         assertWithMessage("fixed on").that(o.defaultOn && !o.canChoose()).isTrue();
         assertWithMessage("yes").that(Google.decide(o, "").on && Google.decide(o, "on").refusal == null).isTrue();
@@ -71,8 +71,8 @@ final class GoogleTest {
     /** no add-on support: only no; yes is refused with the reason */
     @Test
     void anImageThatCannotAddThemSaysWhy() throws Exception {
-        for (Google.Offer o : new Google.Offer[] {Google.offer("0", "", null, true), Google.offer("0", "", "zip=x", false),
-                Google.offer("", "", null, false), Google.offer("0", "", "# empty\n", true)}) {
+        for (Google.Offer o : new Google.Offer[] {Google.offer("0", "", null, true, ""), Google.offer("0", "", "zip=x", false, ""),
+                Google.offer("", "", null, false, ""), Google.offer("0", "", "# empty\n", true, "")}) {
             assertWithMessage("kind " + o.why).that(o.kind).isEqualTo(GoogleKind.NONE);
             assertWithMessage("default off").that(o.defaultOn).isFalse();
             assertWithMessage("no is fine").that(Google.decide(o, "").refusal == null && !Google.decide(o, "").on).isTrue();
@@ -173,11 +173,11 @@ final class GoogleTest {
     /** updates: an image with Google inside follows its own channel, only with yes */
     @Test
     void theUpdatesOfAnImageWithThemInside() throws Exception {
-        Google.Offer o = Google.offer("1", "", null, false);
+        Google.Offer o = Google.offer("1", "", null, false, "");
         String u = "https://example.org/update-lab-gms.json";
         assertWithMessage("yes").that(Google.channel(u, o, true)).isEqualTo(u);
         assertWithMessage("no").that(Google.channel(u, o, false)).isNull();
-        Google.Offer none = Google.offer("0", "", null, false);
+        Google.Offer none = Google.offer("0", "", null, false, "");
         assertWithMessage("yes without add-on support").that(Google.channel(HB_URL, none, true)).isNull();
         assertWithMessage("no without add-on support").that(Google.channel(HB_URL, none, false)).isEqualTo(HB_URL);
     }
@@ -198,8 +198,8 @@ final class GoogleTest {
         assertWithMessage("saved no beats the default yes").that(Google.shown(addon("ok"), Google.load(d))).isFalse();
         Files.write(new File(d, Google.CHOICE_FILE).toPath(), "maybe\n".getBytes(StandardCharsets.US_ASCII));
         assertWithMessage("garbage = not chosen").that(Google.load(d)).isNull();
-        assertWithMessage("built-in: always yes").that(Google.shown(Google.offer("1", "", null, false), Boolean.FALSE)).isTrue();
-        assertWithMessage("no support: always no").that(Google.shown(Google.offer("0", "", null, false), Boolean.TRUE)).isFalse();
+        assertWithMessage("built-in: always yes").that(Google.shown(Google.offer("1", "", null, false, ""), Boolean.FALSE)).isTrue();
+        assertWithMessage("no support: always no").that(Google.shown(Google.offer("0", "", null, false, ""), Boolean.TRUE)).isFalse();
         assertWithMessage("no temp file left").that(new File(d, Google.CHOICE_FILE + ".tmp").exists()).isFalse();
     }
 

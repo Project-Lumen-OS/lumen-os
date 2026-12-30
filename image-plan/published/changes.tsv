@@ -74,6 +74,7 @@ gone-path	z9x	system/etc/lumen/lumen_ota_v1.sh	-	system/etc/lumen/lumen_ota.sh	T
 gone-path	hb	system/etc/xgimi/lumen_escape.sh	-	system/etc/lumen/lumen_escape.sh	Beside the boot gate that it calls, on every model
 gone-path	hb	system/etc/init/lumen_audio.rc	-	-	It waited for a property that no image sets. The reader of the codec files puts the audio policy in its place
 gone-path	hb	system/lib/hb_bt/libbluetooth_jni.so	-	-	A copy of the Bluetooth library that took back a patch for the Play 6. The base has no such patch any more
-gone-path	g0058	system/etc/lumen/lumen_gapps_addon.sh	-	system/etc/lumen/lumen_gapps_rights.sh	It took one part of that script alone, which is a script of its own now. Its Google partition has a reader of its own
+gone-path	g0058	system/etc/init/lumen_gapps.rc	-	system/etc/init/lumen_gapps_addon.rc	The reader of all other models, which knows a folder on the data partition too. The installer that made the partition for this one is gone
+gone-path	g0058	system/etc/xgimi/lumen_gapps.sh	-	system/etc/lumen/lumen_gapps_addon.sh	The reader of all other models, which knows a folder on the data partition too. The installer that made the partition for this one is gone
 gone-line	x50,x50-ultra,titan,rs20,kd11cn	system/product/etc/build.prop	persist.bluetooth.disableabsvol	-	lumen_always_on.rc sets it at every start, whatever this file said
 gone-line	hb,rs30,rs30-flagship,rs30-v1,mira,g0058	system/system_ext/etc/build.prop	persist.sys.usb.config	-	The base has this line no more. The product file has it, and it is read last

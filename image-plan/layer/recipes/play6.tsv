@@ -9,6 +9,9 @@ when	operation	by	path	source	value	mode	uid	gid	label
 ota	include	-	-	update_client	-	-	-	-	-
 ota	include	-	-	start_watch	-	-	-	-	-
 ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u:object_r:system_file:s0
+*	check	add-on-list	.	{GAPPS_ALLOW}	-	-	-	-	-
+*	include	-	-	gapps_addon	-	-	-	-	-
+*	file	-	etc/init/lumen_gapps_folder.rc	release/ota/image/lumen_gapps_folder.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_reset.rc	devices/g0058/image/lumen_reset.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -26,10 +29,8 @@ ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u
 *	directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/init/lumen_gapps.rc	devices/g0058/image/lumen_gapps.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/xgimi/lumen_gapps.sh	devices/g0058/image/lumen_gapps.sh	-	script	0	0	u:object_r:system_file:s0
-*	file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_port_k419.ko	inputs/lumen-port-k419	-	0644	0	0	u:object_r:system_file:s0
+*	check	add-on	.	{GAPPS_ALLOW}	-	-	-	-	-
 *	check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome	-	-	-	-
 *	check	boot-files	framework/arm	-	2672aa8355d7c6c48e2cb9609d563a701b42fa0c55be61a8b58709ee556c428e	-	-	-	-
 *	directory	-	priv-app/LumenHome/oat	-	-	0755	0	0	u:object_r:system_file:s0

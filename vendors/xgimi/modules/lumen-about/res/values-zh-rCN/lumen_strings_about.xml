@@ -17,6 +17,7 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">投影仪使用时长</string>
     <string name="lumen_about_light_hours">光源使用时长</string>
+    <string name="lumen_about_google">Google 服务</string>
     <string name="lumen_about_hours">%1$s 小时</string>
     <string name="lumen_about_back">恢复 XGIMI 系统</string>
     <string name="lumen_about_back_summary_file">U 盘文件：%1$s</string>

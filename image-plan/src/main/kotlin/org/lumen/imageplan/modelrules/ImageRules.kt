@@ -17,7 +17,8 @@ import org.lumen.models.Verdict
  * 2. An image has what every image has, the rows of the parts [COMMON], whichever recipe it follows.
  * 3. One that Lumen OS Live can install for good can also get the Google services and has the net under its first start: the watch over a start that never completes, and the
  *    gate with its data that takes the projector back. A projector with one half has nothing to be taken back to by its first start. Its image leaves out the mount of the partition that it can lie
- *    on, and if it updates itself, it has the gate too, with the count of its starts at init: that is all that brings the version before back.
+ *    on, and if it updates itself, it has the gate too, with the count of its starts at init: that is all that brings the version before back. Its Google services lie in a folder that the
+ *    installed system fills ([FOLDER]), so it has the whole reader and the services of that folder, or none of them.
  * 4. One that is only started from Lumen OS Live has nothing of the updates, nothing of the installation, and nothing for the Google services, which only an installation can bring.
  * 5. Nothing takes compiled files of the framework away. Android would compile them at the first start, before the watchdog of the projector is fed.
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
@@ -50,10 +51,18 @@ internal class ImageRules(private val files: RuleFiles) {
     private fun beside(model: Model, plan: PlanFile, placed: List<String>): List<String> {
         val spare = model[Model.OTA, "spare"]
         val left = plan.rows.filter { it.operation == "append" && it.path == SKIPPED }.flatMap { it.sources }.flatMap { files.need(it).lines() }
-        return listOfNotNull("it is installed on a partition of the stock, and $SKIPPED does not leave out its mount".takeIf { if (spare == null) left.isEmpty() else "/$spare" !in left }) +
+        return listOfNotNull("it is installed on a partition of the stock, and $SKIPPED does not leave out its mount".takeIf { if (spare == null) left.isEmpty() else "/$spare" !in left }) + folder(plan, placed) +
             if (model.engine != OtaEngine.TWO_AREAS || UPDATER !in plan.flags) emptyList() else (net + EARLY).filter { it !in placed }.map { "it updates itself and has no $it" } +
                 listOfNotNull("its gate does not count by the tables of super (hal=areas)".takeIf { plan.files[GATE]?.let(files::need)?.lines().orEmpty().none { it == "hal=areas" } })
     }
+
+    private fun folder(plan: PlanFile, placed: List<String>): List<String> {
+        if (inFolder(plan)) return (reader + SERVICES).filter { it !in placed }.map { "its Google services lie in a folder ($FOLDER), and it has no $it" }
+        val some = (reader + SERVICES).filter { it in placed }
+        return if (some.isEmpty()) emptyList() else listOf("it has ${some.joinToString()} and no $FOLDER, and its one half has no partition for Google services")
+    }
+
+    private fun inFolder(plan: PlanFile) = plan.rows.filter { it.path == PROPERTIES }.flatMap { it.sources }.any { source -> files.text(source)?.lines().orEmpty().any { it == FOLDER } }
 
     private fun compiled(plan: PlanFile): List<String> = plan.rows.filter { it.operation == "remove" }.flatMap { row -> listOf(row.path) + row.sources.flatMap { files.need(it).lines() }.map { it.substringBefore('\t').trim() } }
         .filter(framework::containsMatchIn).map { "it takes compiled files of the framework away: $it" }
@@ -77,9 +86,9 @@ internal class ImageRules(private val files: RuleFiles) {
         return if (need <= room) emptyList() else listOf("an image of its budget needs $need bytes of super for the install from Lumen OS Live, and beside its stock there are $room")
     }
 
-    /** The files of the largest package in the list of the add-on, in whole blocks, and their folders. */
+    /** The files of the largest package in the list of the add-on, in whole blocks, and their folders. In a folder on the data they take nothing of super. */
     private fun google(plan: PlanFile): Long {
-        val list = plan.files[ADD_ON]?.let(files::need) ?: return 0
+        val list = plan.files[ADD_ON]?.takeUnless { inFolder(plan) }?.let(files::need) ?: return 0
         var sum = 0L
         return MIB + (list.lines().filter { it.isNotBlank() && !it.startsWith("#") }.maxOfOrNull { line ->
             sum = if (line.startsWith("zip=")) 0 else sum + (line.split(' ')[1].toLong() + BLOCK - 1) / BLOCK * BLOCK
@@ -101,8 +110,12 @@ internal class ImageRules(private val files: RuleFiles) {
         /** What counts the starts of a new version on a projector with one half, at init. */
         const val EARLY = "etc/init/lumen_areas.rc"
         const val GATE = "etc/lumen/ota_gate.conf"
-        val google = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml",
-            "bin/lumen_gmsprops", "etc/init/lumen_gmsprops.rc", "etc/lumen/gms_props.conf")
+        const val PROPERTIES = "product/etc/build.prop"
+        /** What says to the reader and to the app that the add-on is no partition. */
+        const val FOLDER = "ro.lumen.gapps.place=data"
+        const val SERVICES = "etc/init/lumen_gapps_folder.rc"
+        val reader = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml")
+        val google = reader + listOf("bin/lumen_gmsprops", "etc/init/lumen_gmsprops.rc", "etc/lumen/gms_props.conf")
         val net = listOf("etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh", "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf")
         val makers = setOf("file", "empty", "directory", "link", "edit", "present")
         val named = Regex("/system/(etc/[^\\s;]+)")

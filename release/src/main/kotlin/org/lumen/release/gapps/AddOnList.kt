@@ -27,13 +27,13 @@ internal class AddOn(val line: String, val files: List<AddOnFile>)
  *     <sha256> <size> <path>          a line for each file, sorted by the path
  *
  * The files are what an image without Google leaves out ([google]), laid over the system by lumen_gapps_addon.sh, which knows only the folders of [trees]. A list has downloads for one kind of [processors],
- * because a system with 32 bit cannot run the files for 64.
+ * because a system with 32 bit cannot run the files for 64. A list for projectors with little memory leaves the folders [without] of a download away.
  */
-internal class AddOnList(val file: String, processors: String, private val google: GoogleFiles) {
+internal class AddOnList(val file: String, processors: String, private val google: GoogleFiles, private val without: List<String> = emptyList()) {
     private val head = Regex("zip=([0-9a-f]{64}) (MindTheGapps-[0-9.]+-$processors-ATV-[A-Za-z0-9_.-]+\\.zip) size=(\\d+) part=(\\d+) gmsversion=([0-9A-Za-z_.-]{1,32}) url=(https://github\\.com/MindTheGapps/[A-Za-z0-9_./-]+\\.zip)")
 
     /** Whether the add-on has the file at [path] of its partition. */
-    private fun takes(path: String) = path != RC && google.of(if (path.startsWith(SYSTEM)) path else SYSTEM + path) != null
+    private fun takes(path: String) = path != RC && without.none(path::startsWith) && google.of(if (path.startsWith(SYSTEM)) path else SYSTEM + path) != null
     private fun wrong(paths: List<String>) = paths.filter { path -> trees.none(path::startsWith) || !takes(path) }.map { "$it is no file of Google that lumen_gapps_addon.sh lays over the system" }
 
     /** The block of the [download], which has the official address [url]. */
@@ -84,7 +84,12 @@ internal class AddOnList(val file: String, processors: String, private val googl
         private val trees = listOf("product/", "system_ext/priv-app/", "system_ext/etc/permissions/", "system/app/", "system/etc/permissions/")
         private val row = Regex("([0-9a-f]{64}) (\\d+) ([A-Za-z0-9_@+.-]+(?:/[A-Za-z0-9_@+.-]+)+)")
 
-        fun all(root: Path): List<AddOnList> = GoogleFiles.read(root).let { google -> listOf(AddOnList("release/ota/image/gapps_allow.txt", "arm64", google), AddOnList("release/ota/image/gapps_allow_arm32.txt", "arm", google)) }
+        /** Google TTS, TalkBack, the receiver of Google Cast, Backdrop and the launcher of Google: more than half of a download, and the Play Store needs none of them. */
+        private val large = listOf("app/GoogleTTS", "app/talkback", "priv-app/AndroidMediaShell", "priv-app/Backdrop", "priv-app/TVLauncher", "priv-app/TVRecommendations").map { "product/$it/" }
+
+        fun all(root: Path): List<AddOnList> = GoogleFiles.read(root).let { google ->
+            listOf(AddOnList("release/ota/image/gapps_allow.txt", "arm64", google), AddOnList("release/ota/image/gapps_allow_arm32.txt", "arm", google), AddOnList("release/ota/image/gapps_allow_arm32_lean.txt", "arm", google, large))
+        }
 
         /** The bytes of the partition for these files: whole blocks, a block for each file and folder, 6 % and 48 MiB of room, whole steps of 16 MiB, and 512 MiB at least. */
         private fun room(files: List<AddOnFile>): Long {

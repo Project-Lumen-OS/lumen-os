@@ -45,6 +45,7 @@
     <string name="chk_ab">이 프로젝터의 메모리가 Lumen OS에 필요한 방식으로 구성되어 있지 않습니다.</string>
     <string name="chk_misc">XGIMI 시스템이 지난번 시작을 제대로 마치지 못했습니다. XGIMI 시스템을 한 번 시작한 다음 다시 시도하세요.</string>
     <string name="chk_ota">XGIMI 시스템이 아직 업데이트를 마무리하고 있습니다. 프로젝터를 다시 시작하면 XGIMI 시스템으로 돌아갑니다. 약 20분 동안 켜 두세요. 그런 다음 Lumen OS Live 앱을 열고 ‘Start Lumen OS Live again’을 선택한 후 Lumen OS를 설치하세요.</string>
+    <string name="chk_ota_waits">XGIMI 시스템의 업데이트나 초기화가 다음 다시 시작을 기다리고 있습니다. 그대로 두면 Lumen OS가 다시 지워집니다. 프로젝터를 다시 시작하고 끝날 때까지 기다리세요. 그런 다음 Lumen OS Live 앱을 열고 ‘Start Lumen OS Live again’을 선택한 후 Lumen OS를 설치하세요.</string>
     <string name="chk_leftover">이전 XGIMI 업데이트가 프로젝터 메모리에 작업 파일을 남겼습니다. 보통은 Lumen OS가 설치 중에 스스로 정리하지만, 이 프로젝터에서는 평소와 다른 점이 있어 Lumen OS가 건드리지 않습니다. 복구 USB 메모리로 XGIMI 시스템을 복원하면 삭제됩니다. 그 직후 Lumen OS Live를 다시 시작하고 Lumen OS를 설치하세요. USB 메모리를 만드는 방법은 프로젝트 페이지의 가이드에 있습니다.</string>
     <string name="chk_super">프로젝터의 메모리가 Lumen OS가 아직 모르는 방식으로 구성되어 있습니다. 아무것도 바뀌지 않았습니다. 구성을 확인할 수 있도록 지금 바로 문제 보고서를 보내 주세요: 모든 설정, 일반, 문제 보고서 보내기.</string>
     <string name="chk_super_room">프로젝터 메모리의 빈 부분에 Lumen OS가 들어가지 않습니다. 다른 것이 자리를 차지하고 있습니다. 아무것도 바뀌지 않았습니다. 무엇이 차지하는지 확인할 수 있도록 지금 바로 문제 보고서를 보내 주세요: 모든 설정, 일반, 문제 보고서 보내기.</string>

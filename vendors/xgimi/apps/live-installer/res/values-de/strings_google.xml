@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Sobald Lumen OS installiert ist, kannst du sie in den Einstellungen hinzufügen, auf der Seite mit den Infos zum Projektor.</string>
+    <string name="google_page_add">Hinzufügen</string>
+    <string name="google_page_remove">Entfernen</string>
+    <string name="google_page_off">Auf diesem Projektor sind keine Google-Dienste. Du kannst den Play Store und dein Google-Konto hinzufügen. Dafür lädt Lumen OS etwa 220 MB herunter. Dieser Projektor hat wenig Arbeitsspeicher und kann damit langsamer werden.</string>
+    <string name="google_page_on">Die Google-Dienste sind an. Du kannst sie jederzeit wieder entfernen.</string>
+    <string name="google_page_broken">Die Google-Dienste sind aus, weil der Projektor mit ihnen nicht richtig gestartet ist oder ihre Dateien beschädigt sind. Du kannst sie noch einmal hinzufügen.</string>
+    <string name="google_page_working">Lumen OS bereitet die Google-Dienste vor. Das kann einige Minuten dauern.</string>
+    <string name="google_page_next_on">Die Google-Dienste sind bereit. Nach dem nächsten Neustart sind sie da.</string>
+    <string name="google_page_next_off">Nach dem nächsten Neustart sind die Google-Dienste weg.</string>
+    <string name="google_page_remove_title">Google-Dienste entfernen?</string>
+    <string name="google_page_remove_body">Beim nächsten Neustart verschwinden die Google-Apps mit ihren Daten und dein Google-Konto. Deine anderen Apps, Einstellungen und Dateien bleiben.</string>
+    <string name="google_page_failed">Das hat nicht geklappt. Am Projektor hat sich nichts geändert. Versuche es noch einmal.</string>
+    <string name="google_page_space">Auf dem Projektor ist zu wenig Platz für die Google-Dienste. Entferne Apps oder Dateien und versuche es noch einmal.</string>
+</resources>

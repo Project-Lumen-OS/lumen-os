@@ -17,6 +17,7 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">プロジェクターの使用時間</string>
     <string name="lumen_about_light_hours">光源の使用時間</string>
+    <string name="lumen_about_google">Google サービス</string>
     <string name="lumen_about_hours">%1$s 時間</string>
     <string name="lumen_about_back">XGIMI システムに戻す</string>
     <string name="lumen_about_back_summary_file">USB メモリのファイル：%1$s</string>

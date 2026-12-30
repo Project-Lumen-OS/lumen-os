@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">安装 Lumen OS 之后，您可以在设置中的投影仪信息页面添加。</string>
+    <string name="google_page_add">添加</string>
+    <string name="google_page_remove">移除</string>
+    <string name="google_page_off">此投影仪上没有 Google 服务。您可以添加 Play 商店和您的 Google 账号。为此 Lumen OS 会下载约 220 MB。此投影仪的内存较小，添加后可能会变慢。</string>
+    <string name="google_page_on">Google 服务已开启。您可以随时移除。</string>
+    <string name="google_page_broken">Google 服务已关闭，因为投影仪带着它们没有正常启动，或者文件已损坏。您可以重新添加。</string>
+    <string name="google_page_working">Lumen OS 正在准备 Google 服务，可能需要几分钟。</string>
+    <string name="google_page_next_on">Google 服务已准备好，下次重启后即可使用。</string>
+    <string name="google_page_next_off">下次重启后，Google 服务将不再存在。</string>
+    <string name="google_page_remove_title">要移除 Google 服务吗？</string>
+    <string name="google_page_remove_body">下次重启时，Google 应用及其数据和您的 Google 账号会被移除。其他应用、设置和文件会保留。</string>
+    <string name="google_page_failed">操作没有成功。投影仪上没有任何改变。请重试。</string>
+    <string name="google_page_space">投影仪的可用空间不足，无法添加 Google 服务。请删除一些应用或文件，然后重试。</string>
+</resources>
