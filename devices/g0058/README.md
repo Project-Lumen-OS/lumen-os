@@ -65,7 +65,11 @@ a partition: the kernel of the stock has no erofs (`CONFIG_EROFS_FS` is not set)
 folder: Android switches case folding on for its data, and the kernels of v1.7.116 and v1.1.10 take no folder of such a file system for an overlay (`ovl_dentry_weird` asks for the flags 0x60003, and `ext4_lookup` sets two of them on
 every name there). The list is the smaller one, because little memory is left for apps here.
 
-Seen in a virtual machine with a kernel 5.15 of Google and the programs of the check image: the refusal of the folder, the file made with `mke2fs`, read and laid over the system, and let go at a shutdown. Not tried on a unit yet.
+Seen in a virtual machine with a kernel 5.15 of Google and the programs of the check image: the refusal of the folder, the file made with `mke2fs`, read and laid over the system, and let go at a shutdown.
+
+Tried on a G0058 with v1.7.116 on 30 December 2026: 212 MB loaded and written in less than a minute, super and misc the same bytes before and after, the add-on laid over the system in 540 ms of the 4000 that it may take, a start in 38 s, a sign-in to Google Play and an app
+installed from it. At rest Google services keep about 105 MB of the memory for ever (`gms.persistent` and the service of the remote), the other processes go when the memory is needed. In the minutes after the first sign-in Google Play renews itself and the apps of the image, and the projector was
+hardly to be used: what was done about it is in [PERFORMANCE.md](../../docs/PERFORMANCE.md#what-was-found-on-the-play-6). Not tried yet: a removal, a damaged file, an update with Google services on.
 
 ## The first start on a code that nobody has started
 
