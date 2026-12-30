@@ -63,6 +63,7 @@ catalogue
     keystone.realtime toggle small/wide/round
     keystone.obstacle toggle small/wide/round
     keystone.curtain toggle small/wide/round
+    zoom.shift action wide/small/round
     zoom.move action wide/small/round
     keystone.rotation action wide/small/round
     keystone.wall_color action wide/small/round

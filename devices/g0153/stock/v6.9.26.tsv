@@ -61,7 +61,8 @@ feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0153
 feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0153
 feature	support_elder_color	true	feature.xml of xgimiconfig/G0153
 feature	support_optical_zoom	true	feature.xml of xgimiconfig/G0153
-feature	support_pantilt_type	1	feature.xml of xgimiconfig/G0153
+feature	support_pantilt_type	1	feature.xml of xgimiconfig/G0153: a stand that is moved by hand (FeatureUtils.getPantiltTypeElectric is 2 or 3)
+feature	support_kst_translation	0	feature.xml of xgimiconfig/G0153: the picture moves in the panel alone, 2 is the panel and the head
 feature	support_dts_vx_effect	true	feature.xml of xgimiconfig/G0153
 feature	support_spdif	false	feature.xml of xgimiconfig/G0153
 feature	support_lan_rj45	false	feature.xml of xgimiconfig/G0153

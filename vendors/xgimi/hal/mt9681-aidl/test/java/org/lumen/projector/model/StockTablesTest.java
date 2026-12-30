@@ -96,10 +96,19 @@ public final class StockTablesTest {
         });
     }
 
-    /** The head that turns an RS30 hides the horizontal angle of the stock, and no other model has one. */
+    /** Their stock says 0 or 1 (support_pantilt_type), and an electric head is 2 or 3 there. A stand that is moved by hand gets no command, and nobody reads that it turns. */
     @Test
-    void aHeadHidesTheHorizontalAngle() {
-        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(table.panTilt()).isEqualTo(menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H)));
+    void noModelTurnsByItself() {
+        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(table.panTilt()).isFalse());
+    }
+
+    /** The stock tree of the Dangbei has the lens shift on a page of its own, the others on the second page of the zoom. */
+    @Test
+    void theLensShiftHasItsOwnRowOnTheDangbeiAlone() {
+        everyModel((model, menu, table, modes) -> {
+            assertWithMessage(model).that(menu.has(FeatureId.ZOOM_SHIFT)).isEqualTo(model.equals("g0153"));
+            assertWithMessage(model).that(table.has(FeatureId.ZOOM_SHIFT)).isEqualTo(model.equals("g0153"));
+        });
     }
 
     @Test

@@ -1,8 +1,8 @@
 # PIT mutants of the MT9681 adapter that no test can kill, each with its proof (docs/TESTING.md). pitCheck is red with any other one that is left.
 class	method	line	index	description	reason
 IrisLight	irisSend	216	57	changed conditional boundary	a narrow level of 0 is none: lightSend sends nothing for it and only reads the light
-Mt9681Zoom	read	196	22	changed conditional boundary	a count of 0 becomes 0 or stays 0
-Mt9681Zoom	stop	277	17	replaced boolean return with false for org/lumen/projector/parts/zoom/Mt9681Zoom::stop	this return is only reached with false
+Mt9681Zoom	read	200	22	changed conditional boundary	a count of 0 becomes 0 or stays 0
+Mt9681Zoom	stop	288	17	replaced boolean return with false for org/lumen/projector/parts/zoom/Mt9681Zoom::stop	this return is only reached with false
 PanTiltShift	close	64	18	replaced boolean return with true for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with true
 PanTiltShift	close	67	44	replaced boolean return with false for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with false
 UnitLaserTables	tables	130	32	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same

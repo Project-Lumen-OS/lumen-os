@@ -1,7 +1,7 @@
 # XGIMI RS30 Ultra Max Flagship (G0155): Lumen codename g0155
 
 On which stock versions Lumen OS Live starts here and may be installed for good is said by `[release]` in `model.toml`. Its menu has only what
-its stock has, with the pan-tilt head and the five 3D modes.
+its stock has, with the screen displacement and the five 3D modes.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0155, `ro.product.name` Product_athena35ultramax, `ro.product.device` horse_popular (as the

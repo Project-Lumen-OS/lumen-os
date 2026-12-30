@@ -29,8 +29,9 @@ import org.lumen.projector.ui.Stay;
  * projector has, and the windows are those of the shared menu ({@link PanelHost}: an overlay or an activity).
  *
  * <p>Keys: on the page of the size RIGHT and UP make the picture bigger, LEFT and DOWN smaller; on the other page the arrows move it. A
- * held OK turns the page, OK shows the test chart, a held gear resets or does what the kind says ({@link ZoomKind.Gear}), and a short one
- * switches the small steps where the lens moves the picture. BACK leads back to the menu.
+ * short OK turns the page, as in the stock, and a held one shows the test chart; where there is one page a short OK shows the chart. A held gear
+ * resets or does what the kind says ({@link ZoomKind.Gear}), and a short one switches the small steps where the lens moves the picture. BACK
+ * leads back to the menu.
  */
 public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
     private static final String TAG = "LumenZoom";
@@ -146,8 +147,9 @@ public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
     private void okKey(KeyEvent ev) {
         int press = ok.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
         if (press == OkPress.SHORT && asks) question(true);
-        else if (press == OkPress.SHORT) stage.toggleChart();
-        else if (press == OkPress.HOLD && !asks && !kind.volumeSizes()) session.turn();
+        else if (asks || press == OkPress.NONE) return;
+        else if ((press == OkPress.SHORT) != stage.tabs()) stage.toggleChart();
+        else if (!kind.volumeSizes()) session.turn();
     }
 
     /** -1 for a key that makes the picture bigger, 1 for smaller, 0 for any other. */

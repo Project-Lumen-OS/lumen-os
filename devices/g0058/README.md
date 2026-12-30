@@ -14,8 +14,8 @@ folder of settings for each code, and the vendor's own service reads the folder 
 | menu of the stock | `dayao` | the same file | `dayaospeed`: no other row that Lumen has |
 | button held for the restore stick | 4 seconds | 6 seconds | 4 seconds |
 | name on the restore stick | `XGIMI_DRAGONHEALTHY_XN03C.bin` | `XGIMI_DRAGONHEALTHY_XN03D.bin` | `XGIMI_DRAGONHEALTHY_XN03C01.bin` |
-| Lumen OS Live | v1.7.116 was started, v1.8.127 not yet | not started yet | v1.1.10 was started by a tester on 30 December 2026 |
-| installation for good | v1.7.116, installed and updated on one unit. v1.8.127 is closed | closed | closed until its restore stick was tried once |
+| Lumen OS Live | v1.7.116 was started, v1.8.127 not yet | v1.7.116 was started by a user on 30 December 2026 and ran for 27 minutes until the report | v1.1.10 was started by a tester on 30 December 2026 |
+| installation for good | v1.7.116, installed and updated on one unit. Open on v1.8.127 | open on v1.7.116 | open on v1.1.10 |
 
 The boot image has the same ramdisk everywhere. The three kernels have the same exports, and the functions that the start depends on are the same
 instructions in them ([lumen_kexec](../../vendors/xgimi/kernel/lumen_kexec/README.md)). The rest of the G0080 is a build of its own: another library of the
@@ -27,13 +27,13 @@ A pair of a code and a stock of a sister is refused in `model.toml`: its setting
 ## What a pair needs before the installation for good
 
 The installation writes a file on `cache`, the first bytes of the data, one sector of misc and the two tables of super, and the check asks for every size and place before the first write. What it cannot ask is whether the
-projector then starts by itself, without the stock before it, and whether the restore stick brings it back if it does not. So a pair is opened by one word, `live` in place of `dry`, in `install` of `model.toml`, and only after this:
+projector then starts by itself, without the stock before it, and whether the restore stick brings it back if it does not. The owner opened every pair on 30 December 2026. What is known of each, and what its first unit should show:
 
-| pair | what is known | the trial that opens it |
+| pair | what is known | what to look at on the first unit |
 |---|---|---|
-| G0080 on v1.1.10 | its tables of super, partitions, ramdisk and fstab were read from a unit, and its table with the system on `cache` was started in a virtual machine with the first stage of the maker. The functions of the boot loader below are the same code as in v1.7.116, whose stick has brought a G0058 back (`boot_loader` in `stock/v1.1.10.tsv`). Lumen OS Live ran on a unit | first the stick: its owner puts his own v1.1.10 back with it once. Then he installs a trial build in which the pair is open, and starts it from cold three times |
-| G0066 on v1.7.116 | the same official file as the G0058. No unit was read. The controller behind its buttons has an older program, and if that does not take the vendor's service, the projector switches off after a minute or two | Lumen OS Live for ten minutes with the five points below, then **Install Lumen OS permanently** up to the check and no further, and the problem report of it. Then the stick once |
-| G0058 on v1.8.127 | ramdisk, fstab, vendor interface, partitions and the services that Lumen OS works with are those of v1.7.116 | the boot loader 01.01.260410 compared with 01.01.251125 as a whole, and none of the differences in the functions below. Then Lumen OS Live on a unit with the AIC chip: the remote, Wi-Fi, sound and a restart back. Then the stick once |
+| G0080 on v1.1.10 | its tables of super, partitions, ramdisk and fstab were read from a unit, and its table with the system on `cache` was started in a virtual machine with the first stage of the maker. The functions of the boot loader below are the same code as in v1.7.116, whose stick has brought a G0058 back (`boot_loader` in `stock/v1.1.10.tsv`). Lumen OS Live ran on the unit of a tester, who has brought his own v1.1.10 back since | three starts from cold after the installation |
+| G0066 on v1.7.116 | the same official file as the G0058, the same partitions and the same tables of super as on the unit that was read on 30 December 2026. The controller behind its buttons has an older program, and it takes the vendor's service: Lumen OS Live ran there for 27 minutes until the report | the five points below, and three starts from cold after the installation |
+| G0058 on v1.8.127 | ramdisk, fstab, vendor interface, partitions and the services that Lumen OS works with are those of v1.7.116. Its boot loader 01.01.260410 was not compared with 01.01.251125 as a whole | Lumen OS Live with the AIC chip first: the remote, Wi-Fi, sound and a restart back. Then three starts from cold after the installation |
 
 Whoever installs has the restore stick for exactly his code and his version ready before he presses Install.
 
@@ -101,9 +101,8 @@ asks for `bootloader`, and MBOOT then waits in fastboot.
 ## Not known
 
 * Whether the factory reset of an installed Lumen OS works (`image/lumen_reset.rc`). Nobody has run it on a projector. One action at the shutdown takes the order for the recovery out of misc. If it did not run, or too late, the recovery
-  of the stock would empty `cache`, where the installed system lies, and then only the stick is left. It is tried on the G0058 of the owner before another pair is opened.
-* Whether an installed Lumen OS starts on a G0080 from cold. Everything that was compared says yes.
-* Whether the restore stick works on a G0066 and a G0080. The names are those that their stock looks for, and nobody here has tried it. The one with v1.8.127 has not been tried either.
+  of the stock would empty `cache`, where the installed system lies, and then only the stick is left.
+* Whether the restore stick works on a G0066. The name is the one that its stock looks for, and nobody here has tried it. The one with v1.8.127 has not been tried either.
 * How a unit with the AIC chip runs under Lumen OS: Wi-Fi behind the jump and from cold, Bluetooth and with it the remote.
 * How many projectors have an older second table.
 * A G0066 on v1.8.127: XGIMI has no file of it for this code.

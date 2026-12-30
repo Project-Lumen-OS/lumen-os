@@ -12,6 +12,6 @@ high-altitude      row:settings.high_altitude     src/org/lumen/projector/parts/
 quiet              row:settings.quiet             src/org/lumen/projector/parts/quiet/*.java
 lens-memory        row:zoom.memory                src/org/lumen/projector/parts/lensmemory/*.java
 pan-tilt           row:zoom.move                  src/org/lumen/projector/parts/pantilt/*.java res/values*/strings_pan_tilt.xml
-zoom               row:zoom                       src/org/lumen/projector/parts/zoom/*.java res/values*/strings_lens.xml
+zoom               row:zoom row:zoom.shift        src/org/lumen/projector/parts/zoom/*.java res/values*/strings_lens.xml
 rotation           row:keystone.rotation          src/org/lumen/projector/parts/rotation/*.java
 corners            row:keystone.manual            src/org/lumen/projector/parts/corners/*.java

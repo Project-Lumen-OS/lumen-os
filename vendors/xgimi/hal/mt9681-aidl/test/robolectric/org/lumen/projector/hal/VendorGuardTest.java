@@ -302,9 +302,9 @@ public final class VendorGuardTest {
             Stock.X50_V1254, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.X50_V1264, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.TITAN_V1299, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
-            // the stock there has no lens memory, and its HDMI window does not ask for the colour space
+            // the stock there has no lens memory and no flag for the page of the lens shift, and its HDMI window does not ask for the colour space
             Stock.DANGBEI, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
-                    "getCurNimbleOpticalStatus", "getHdmiColorSpaceInfo"),
+                    "getCurNimbleOpticalStatus", "getUitiltShiftSwithStatus", "getHdmiColorSpaceInfo"),
             // the menu of the stock there has neither a lens memory nor a rainbow reduction, and the lens of these models has no motor
             Stock.MIRA, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
                     "getUitiltShiftSwithStatus", "isKeystoneAdjusted", "getRainbowReductionStatus", "setRainbowReductionStatus"));
@@ -350,8 +350,8 @@ public final class VendorGuardTest {
         switch (d.needs) {
             case "dolby_modes": return menu.options(FeatureId.PICTURE_MODE).contains("dv_bright");
             case "timing step": return menu.options(FeatureId.PICTURE_MEMC).contains("original");
-            // the stock hides the horizontal angle over a head
-            case "pan_tilt": return menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H);
+            // the stands of all these models are moved by hand
+            case "pan_tilt": return false;
             // the stocks whose shutdown somebody has read
             case "halt_stop": return Set.of("G0111", "G0100", "G0153").contains(code);
             // and those where somebody has read the row for the fans and the protection against heat behind it

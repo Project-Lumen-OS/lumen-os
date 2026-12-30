@@ -57,6 +57,6 @@ projection_area_self_adapt_db	row	keystone.obstacle
 curtain_projection_self_adapt_db	row	keystone.curtain
 correcting_setting_v5_db	subpage	auto_correction
 projection_settings_db	row	projection.mode projection.rear
-optics_zoom_and_zoom	elsewhere	the zoom screen has both, the lens and the shift of the lens
-optics_move	row	zoom
+optics_zoom_and_zoom	row	zoom
+optics_move	row	zoom.shift
 digital_move	row	zoom.move

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- Colour gamut, rainbow reduction, same contrast, and the shift of the picture on the screen -->
+<!-- Colour gamut, rainbow reduction, same contrast, the shift of the picture on the screen and the one of the lens -->
 <resources>
     <string name="lumen_m_gamut_native">原生</string>
     <string name="lumen_m_gamut_bt2020">BT.2020</string>
@@ -13,5 +13,6 @@
     <string name="lumen_m_anti_rbe_mode">彩虹效应抑制模式</string>
     <string name="lumen_m_anti_rbe_enhanced">增强</string>
     <string name="lumen_m_zoom_move">画面位移</string>
+    <string name="lumen_m_lens_shift">镜头位移</string>
     <string name="lumen_m_move_hint">方向键移动画面，到达边缘后投影仪会转动。</string>
 </resources>

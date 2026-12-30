@@ -40,7 +40,7 @@ class RegistryTest {
         for ((id, stock, verdict) in listOf(Triple("g0082", "v6.15.58", Verdict.LIVE), Triple("g0082", "v6.15.19", Verdict.DRY), Triple("g0130", "v6.16.24", Verdict.LIVE), Triple("g0171", "v1.2.11", Verdict.LIVE),
             Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY),
             // Three codes with one image: a stock has the widest word that any of them has there.
-            Triple("g0058", "v1.7.116", Verdict.LIVE), Triple("g0058", "v1.8.127", Verdict.DRY), Triple("g0058", "v1.1.10", Verdict.DRY))) check(registry.model(id).verdict(stock) == verdict) { "$id $stock" }
+            Triple("g0058", "v1.7.116", Verdict.LIVE), Triple("g0058", "v1.8.127", Verdict.LIVE), Triple("g0058", "v1.1.10", Verdict.LIVE))) check(registry.model(id).verdict(stock) == verdict) { "$id $stock" }
         for (id in listOf("g0104", "g0109", "g0110", "g0147", "g0153", "kd11cn", "kd21cn")) registry.model(id).let { one -> check(one.versions.none { one.verdict(it) != Verdict.REFUSE }) { id } }
         // The versions of a stock are those of its own model, and a similar one is none of them.
         for ((id, foreign) in listOf("g0082" to "v1.2.11", "g0171" to "v6.15.58", "g0168" to "v1.2.11", "g0082" to "v6.15.59", "g0082" to "6.15.58", "g0082" to "")) check(registry.model(id).verdict(foreign) == Verdict.REFUSE) { "$id $foreign" }

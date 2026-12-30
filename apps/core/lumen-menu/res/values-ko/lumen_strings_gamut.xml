@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- Colour gamut, rainbow reduction, same contrast, and the shift of the picture on the screen -->
+<!-- Colour gamut, rainbow reduction, same contrast, the shift of the picture on the screen and the one of the lens -->
 <resources>
     <string name="lumen_m_gamut_native">기본</string>
     <string name="lumen_m_gamut_bt2020">BT.2020</string>
@@ -13,5 +13,6 @@
     <string name="lumen_m_anti_rbe_mode">레인보우 감소 모드</string>
     <string name="lumen_m_anti_rbe_enhanced">향상</string>
     <string name="lumen_m_zoom_move">화면 이동</string>
+    <string name="lumen_m_lens_shift">렌즈 시프트</string>
     <string name="lumen_m_move_hint">화살표로 화면을 이동합니다. 가장자리를 넘으면 프로젝터가 회전합니다.</string>
 </resources>

@@ -48,11 +48,12 @@ public enum GmpfFirmware {
     /**
      * The calls every table has but the RS30 Ultra v1.2.5 one:
      * DisplayManager 207 isKeystoneAdjusted, the lens memory ProjectorFocusManager 107..111 and 121, and the shift page
-     * flag getUitiltShiftSwithStatus at 112. Nothing in the stock of the Dangbei S9 Ultra Max sends the lens memory, so it is not among those here.
+     * flag getUitiltShiftSwithStatus at 112. Nothing in the stock of the Dangbei S9 Ultra Max sends the lens memory or the flag, so it is not among
+     * those of the two.
      */
     KEYSTONE_ADJUSTED("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI),
     LENS_MEMORY("zoom.memory", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
-    SHIFT_PAGE("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI),
+    SHIFT_PAGE("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
     /**
      * Rainbow reduction (DisplayManager 203 getRainbowReductionStatus, 205 setRainbowReductionStatus): every table but
      * the RS30 old line's v1.1.47 and v1.2.27 ones, whose stock

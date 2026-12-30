@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
-/** The zoom and the lens shift. A held gear resets, as the stock's MENU, and a short one switches small steps of the lens, which the stock does not have. */
+/** The zoom and the lens shift: one screen with two pages, and the shift also as a page of its own where the stock has one. A held gear resets, as the stock's MENU, and a short one switches small steps of the lens, which the stock does not have. */
 public final class ZoomPart implements Mt9681Part {
     /** Made when the screen or the network API first needs it. */
     private static final class Lens {
@@ -40,25 +40,33 @@ public final class ZoomPart implements Mt9681Part {
         }
     }
 
-    private static final ZoomKind KIND = new ZoomKind() {
+    private static class Kind implements ZoomKind {
         @Override public ShiftIo.Kind shift() { return ShiftIo.Kind.LENS; }
 
         @Override public Gear gear() { return Gear.RESETS; }
 
-        @Override public int shiftTitle() { return R.string.lens_shift; }
+        @Override public int shiftTitle() { return R.string.lumen_m_lens_shift; }
 
         @Override public int shiftLine(boolean fine) { return fine ? R.string.lumen_fine_steps_gear_key_normal : R.string.lumen_gear_key_fine_steps; }
 
         @Override public int text(ShiftIo.Says says) {
-            return says == ShiftIo.Says.UNKNOWN ? R.string.lens_unknown : says == ShiftIo.Says.RESET ? R.string.zs_reset_done : 0;
+            return says == ShiftIo.Says.UNKNOWN ? R.string.lens_unknown : says == ShiftIo.Says.RESET && sizes() ? R.string.zs_reset_done : 0;
         }
+    }
+
+    private static final ZoomKind BOTH = new Kind(), SHIFT = new Kind() {
+        @Override public boolean sizes() { return false; }
+
+        @Override public int title() { return shiftTitle(); }
     };
 
-    @Override public Set<FeatureId> screens() { return EnumSet.of(FeatureId.ZOOM); }
+    @Override public Set<FeatureId> screens() { return EnumSet.of(FeatureId.ZOOM, FeatureId.ZOOM_SHIFT); }
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
-        if (ModelMenu.lacks(Unit.model(), FeatureId.ZOOM) || !EyeCover.allows(app, "zoom and shift")) return false;
-        return ZoomPanel.open(app, MenuHost.host(app), Lens.VENDOR, KIND, back);
+        boolean alone = screen == FeatureId.ZOOM_SHIFT;
+        if (ModelMenu.lacks(Unit.model(), FeatureId.ZOOM) || alone && !ModelMenu.of(Unit.model()).has(FeatureId.ZOOM_SHIFT)
+                || !EyeCover.allows(app, alone ? "lens shift" : "zoom and shift")) return false;
+        return ZoomPanel.open(app, MenuHost.host(app), Lens.VENDOR, alone ? SHIFT : BOTH, back);
     }
 
     @Override public List<OwedCalls.Close> owed() { return Mt9681Zoom.owed(new ZoomGmpf()); }

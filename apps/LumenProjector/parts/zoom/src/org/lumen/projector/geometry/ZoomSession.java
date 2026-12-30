@@ -262,7 +262,7 @@ public final class ZoomSession {
             if (s == null && shift == Kind.NONE) { refuse(Why.NO_ANSWER, "no sizes"); return; }
             size = s;
             firstLens = s == null ? -1 : s.lens;
-            if (s == null && sizes) onlyThePlace(io);
+            if (s == null) onlyThePlace(io);
             log.accept("open: " + (s == null ? "no sizes" : s.toString()));
             says = Says.NOTHING;
             turn(State.READY);
@@ -419,7 +419,7 @@ public final class ZoomSession {
     private void resetNow(ZoomIo io) {
         try {
             if (!works() || keystoneCame()) return;
-            long wait = io.reset();
+            long wait = sizes ? io.reset() : io.home();
             if (wait >= 0) pause.accept(wait);
             if (!works()) return;
             size = sizes ? io.size(wait >= 0 ? null : size) : null;
