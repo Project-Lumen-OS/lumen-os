@@ -58,16 +58,16 @@ final class ShareAxis {
 
     /** By the line through the two rests nearest to the target, or by {@link #HALLS} as long as there is one, and never past a rest that is known to lie beyond it. */
     private int next() {
-        int[] low = null, high = null;
+        Integer low = null, high = null;
         for (int[] r : rests) {
-            if (r[1] < want && (low == null || r[0] > low[0])) low = r;
-            if (r[1] > want && (high == null || r[0] < high[0])) high = r;
+            if (r[1] > want) high = high == null ? r[0] : Math.min(high, r[0]);
+            else low = low == null ? r[0] : Math.max(low, r[0]);
         }
         int[] near = nearest(want, 0), other = near == null ? null : nearest(near[1], APART);
-        if (near == null) near = low == null ? high : low;
+        if (near == null) near = rests.get(rests.size() - 1);
         double halls = other == null ? HALLS : (double) (near[0] - other[0]) / (near[1] - other[1]);
         int guess = near[0] + (int) Math.round((want - near[1]) * halls);
-        return low == null || high == null || guess > low[0] && guess < high[0] ? guess : (low[0] + high[0]) / 2;
+        return low == null || high == null || guess > low && guess < high ? guess : (low + high) / 2;
     }
 
     /** The rest nearest to the target of those whose share is {@code apart} from {@code share}. None at an end: the motor stopped there before it had come to its hall. */
