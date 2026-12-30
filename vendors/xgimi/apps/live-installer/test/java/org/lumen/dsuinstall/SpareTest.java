@@ -10,10 +10,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -198,26 +196,29 @@ final class SpareTest {
     void afterACutItCanBeInstalledAgain() throws Exception {
         OneHalf s = play6();
         String id = s.check();
-        String[] disks = {"super", "misc", Spare.DATA};
-        List<Map<String, byte[]>> moments = new ArrayList<>();
+        record Write(String disk, int off, byte[] bytes) { }
+        List<Write> writes = new ArrayList<>();
         s.d.storage = (path, off, bytes) -> {
-            for (int written : new int[] {0, bytes.length / 2}) {
-                Map<String, byte[]> left = new LinkedHashMap<>();
-                for (String disk : disks) {
-                    byte[] now = s.disk(disk);
-                    if (path.endsWith("/" + disk)) System.arraycopy(bytes, 0, now, (int) off, written);
-                    left.put(disk, now);
-                }
-                moments.add(left);
-            }
+            writes.add(new Write(path.substring(path.lastIndexOf('/') + 1), (int) off, bytes.clone()));
             return bytes;
         };
         assertThat(done(s, id)).isEmpty();
-        int again = 0, second = 0;
-        for (Map<String, byte[]> left : moments) {
+        int again = 0, second = 0, switched = 0;
+        for (int cut = 0; cut < writes.size() * 3; cut++) {
             OneHalf t = play6();
-            for (String disk : disks) t.disk(disk, left.get(disk));
-            if (t.starts().startsWith("Lumen OS")) continue;
+            for (int i = 0; i <= cut / 3; i++) {
+                Write w = writes.get(i);
+                int written = i < cut / 3 ? w.bytes.length : cut % 3 == 0 ? 0 : cut % 3 == 1 ? 100 : w.bytes.length / 2;
+                byte[] now = t.disk(w.disk);
+                System.arraycopy(w.bytes, 0, now, w.off, written);
+                t.disk(w.disk, now);
+            }
+            if (!t.starts().endsWith("stock")) {
+                // the table of Lumen OS starts, whose file does not lie on this disk
+                assertThat(t.starts()).isEqualTo("a damaged Lumen OS");
+                switched++;
+                continue;
+            }
             // the stock has used the place since then
             t.put("/metadata/lumen/system.img", new byte[OneHalf.IMAGE / 2]);
             String next = t.check();
@@ -237,8 +238,8 @@ final class SpareTest {
             assertThat(List.of("stock", "empty stock")).containsAtLeastElementsIn(seen);
             again++;
         }
-        assertThat(again).isGreaterThan(5);
-        assertThat(second).isGreaterThan(2);
+        // the note, the second copy, the data, and the first copy before its first byte
+        assertThat(List.of(again, second, switched)).containsExactly(10, 6, 2).inOrder();
     }
 
     /** A failure of that next try leaves the stock with two copies of its own table. */

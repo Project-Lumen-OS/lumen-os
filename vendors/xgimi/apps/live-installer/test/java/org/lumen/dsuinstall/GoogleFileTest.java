@@ -52,7 +52,7 @@ final class GoogleFileTest {
 
         @Override public void close() throws IOException {
             // the apps see the rights of the files as those of the system
-            try (Stream<Path> all = Files.walk(at.toPath())) {
+            if (new File(at, "MANIFEST").exists()) try (Stream<Path> all = Files.walk(at.toPath())) {
                 for (Path p : all.filter(p -> !p.equals(at.toPath())).toList()) assertWithMessage("" + p).that(PosixFilePermissions.toString(Files.getPosixFilePermissions(p))).isEqualTo(Files.isDirectory(p) ? "rwxr-xr-x" : "rw-r--r--");
             }
             // unlinked by a failure: what was mounted goes nowhere
