@@ -11,7 +11,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,7 +24,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowSystemProperties;
 
 /** A projector that has stopped can do it again while the report about that is made. What the report is about is still there at the next start. */
@@ -129,8 +127,7 @@ public final class AutoReportsTest {
     }
 
     @Test public void aCrashIsReportedAlsoWhenTheStartEndsDuringTheWait() {
-        ShadowSystemClock.advanceBy(Duration.ofHours(1));
-        Shadows.shadowOf(app.getSystemService(DropBoxManager.class)).addData("system_app_crash", System.currentTimeMillis() - 1_000,
+        Shadows.shadowOf(app.getSystemService(DropBoxManager.class)).addData("system_app_crash", ReportPrefs.scanSince(app) + 1,
                 "Process: org.lumen.home\n\njava.lang.IllegalStateException\n".getBytes(StandardCharsets.UTF_8));
         assertThat(AutoReports.scan(app, this::stops)).isFalse();
         switchedOff();
