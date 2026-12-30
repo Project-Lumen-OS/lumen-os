@@ -91,12 +91,14 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
 /** One that brings the lists of Lumen OS Live to what is out, see [LiveLists.renew]. */
 internal typealias Renew = (root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, gone: Collection<String>, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit) -> Boolean
 
-/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub. */
-internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew) {
+/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub, and does something in the [rest] between two looks for a signature. */
+internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew, private val rest: (Long) -> Unit = { Thread.sleep(it * 1000) }) {
     private val models by lazy { Models.of(root) }
     private val wave by lazy { Wave.read(Files.readString(root.resolve(Wave.FILE))) }
     private val tags by lazy { ReleaseTags(models.all) }
     private val certificates by lazy { Certificates(root, models.all) }
+    /** The scripts of the workflows name the press and the seconds that are left. Whoever starts a step by hand names none, and hears at once what it waits for. */
+    private val patience by lazy { Patience(given["approval"]?.toLongOrNull(), given["patience"]?.toLongOrNull() ?: 0, rest = rest, say = say) }
 
     private fun path(name: String) = root.resolve(given.need(name).single())
     private fun token() = env["GH_TOKEN"]?.takeIf { it.isNotBlank() }
@@ -106,7 +108,7 @@ internal class Release(private val root: Path, private val given: Given, private
     private fun facts(model: String, version: String): ReleaseFacts = ReleaseFacts.of(models[model], ReleaseVersion.read(version) ?: throw Refused("$version is no version of a release"), wave)
     private fun handover(work: Path): Path = (given["handover"] ?: env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() })?.let(root::resolve) ?: work.resolve("handover")
 
-    private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates))
+    private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates, patience))
     private fun own(work: Path) = OwnUpdates(root, models, certificates, Signatures(handover(work), certificates), say)
     /** A trial tries the version that comes next, or the projector would pass over the ones between them. A version that was taken back keeps its number. */
     private fun follows(model: Model, next: ReleaseVersion) {
@@ -187,7 +189,7 @@ internal class Release(private val root: Path, private val given: Given, private
         "storeAfter" -> StoreAfter(desk()).run()
         "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> if (kind == StoreForm.KIND) StoreReport(desk()).write(given["store"].orEmpty(), given["storeVersion"] ?: StorePress.AUTO, given.list("models"), ends, Files.createDirectories(root.resolve(to))) else RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
         "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
-            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to))
+            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to), patience)
             // For signed.sh: one file for each model that waits, with its question.
             given["waiting"]?.let { folder -> for ((model, question) in waits) Files.writeString(Files.createDirectories(root.resolve(folder)).resolve(model), "${question.first}\t${question.second}\n") }
             if (waits.isNotEmpty()) throw Unsigned(waits.keys.joinToString(" "))
@@ -198,7 +200,7 @@ internal class Release(private val root: Path, private val given: Given, private
 
     /** Brings the lists of Lumen OS Live to what is out now, with [only] for these models alone, and without the projectors in [gone] if nothing is out for them. False if they say it already. */
     private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = renew(root, work, token, really, only, gone, { certificate, folder, serial, names ->
-        Signatures(handover, certificates).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
+        Signatures(handover, certificates, patience).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
     }, say)
 
     private fun check() {
@@ -224,7 +226,7 @@ internal class Release(private val root: Path, private val given: Given, private
             val store = place.resolve(images).resolve(StoreMade.PLACE)
             if (StoreStage.isOne(place.resolve(images))) {
                 val desk = desk(hub(token))
-                val step = StoreStage(desk, store, root.resolve(handover)) { set -> StoreReaders(Git(root), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
+                val step = StoreStage(desk, store, root.resolve(handover), patience) { set -> StoreReaders(Git(root), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
                 lines += try { when (stage) { Stage.TAKE -> step.take(); Stage.RELEASE -> step.release(); else -> throw Refused("a press for the Store has no stage $word") } } catch (unsigned: Unsigned) { lines += "${unsigned.message?.substringAfter(": ")} wait for their signature"; throw unsigned }
             } else if (stage == Stage.LIVE_CATALOGUE) {
                 // The owner has pressed for these models. What is out for another one may wait for his word, so its row stays as it is.

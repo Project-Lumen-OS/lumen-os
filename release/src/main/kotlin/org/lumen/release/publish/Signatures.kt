@@ -23,12 +23,12 @@ class Unsigned(folder: String, val questions: Map<String, String> = emptyMap()) 
 
 /**
  * Asks the computer with the keys, in the folder [place] of [Handover], and takes what it has signed. No key is here. A question that is there already is not asked twice. Without an
- * answer this ends with [Unsigned], and the same call goes on later. With one it holds each signature to the public certificate that has to fit, and to those of all other
+ * answer, also behind its [patience], this ends with [Unsigned], and the same call goes on later. With one it holds each signature to the public certificate that has to fit, and to those of all other
  * models, which have to refuse it.
  */
-class Signatures(private val place: Path, private val certificates: Certificates) : OwnUpdates.Sign {
+class Signatures(private val place: Path, private val certificates: Certificates, private val patience: Patience = Patience.NONE) : OwnUpdates.Sign {
     /** Puts the signature of each of [names] beside it in [source]. Nothing is written there before all of them are right. */
-    fun sign(kind: QuestionKind, model: String, version: String, own: Certificate, source: Path, names: List<String>) = answered(Files.createDirectories(place), kind, model, version, own.sha256, source, names) { answer ->
+    fun sign(kind: QuestionKind, model: String, version: String, own: Certificate, source: Path, names: List<String>) = answered(Files.createDirectories(place), kind, model, version, own.sha256, source, names, patience) { answer ->
         val others = certificates.others(own)
         for (name in names) {
             val (file, signature) = source.resolve(name) to Files.readAllBytes(answer.resolve(name))
@@ -63,7 +63,7 @@ class Signatures(private val place: Path, private val certificates: Certificates
  * answered yet come back with the name of their question and its SHA-256, and the others are there. What is refused is refused for all models at once: a refusal is said once, and whoever stopped at the
  * first one would hear the next one only when he starts again.
  */
-fun signedFiles(place: Path, models: List<String>, version: String, order: Path, to: Path): Map<String, Pair<String, String>> {
+fun signedFiles(place: Path, models: List<String>, version: String, order: Path, to: Path, patience: Patience = Patience.NONE): Map<String, Pair<String, String>> {
     val there = Files.walk(order).use { all -> all.filter { Files.isRegularFile(it) }.map { "${order.relativize(it)}" }.toList() }.toSet()
     val named = models.associateWith { model ->
         val table = "$model/order.tsv"
@@ -75,7 +75,7 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
     val waits = linkedMapOf<String, Pair<String, String>>()
     val refused = mutableListOf<String>()
     for ((model, names) in named) try {
-        answered(place, QuestionKind.FILES, model, version, null, order, names, to.toAbsolutePath().parent) { answer ->
+        answered(place, QuestionKind.FILES, model, version, null, order, names, patience, to.toAbsolutePath().parent) { answer ->
             val lines = Files.readAllLines(answer.resolve(names.first())).drop(3).map { it.split('\t') }
             need(lines.all { cells -> cells.size == 4 && cells.subList(1, 3).all(Regex("[0-9a-f]{64}")::matches) }) { "the table of the signed files of $model has a damaged line" }
             val objects = Files.createDirectories(to.resolve("objects"))
@@ -88,12 +88,19 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
     return waits
 }
 
+/** Whoever asks takes away what is older than a week there. Two models that ask at the same time would take the same old question away. */
+private val asking = Any()
+
 /** Asks for [names] of [source] and gives [take] the folder with the answer, which is gone afterwards. It lies in [beside], so that its files can be moved from there. */
-internal fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, beside: Path = source, take: (Path) -> Unit) {
+internal fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, patience: Patience, beside: Path = source, take: (Path) -> Unit) {
     val handover = Handover(place)
-    val question = handover.ask(kind, model, version, certificate, source, names)
-    handover.refusal(question)?.let { throw Refused("the computer with the keys has refused ${question.name}: $it") }
-    if (!handover.answered(question)) throw Unsigned("${handover.folder(question)}", mapOf(question.name to question.sha256))
+    val question = synchronized(asking) { handover.ask(kind, model, version, certificate, source, names) }
+    val came = patience.waited(place, question) {
+        handover.refusal(question)?.let { throw Refused("the computer with the keys has refused ${question.name}: $it") }
+        // Its table is the last thing that comes, in one move, and each file is held to it.
+        handover.answered(question)
+    }
+    if (!came) throw Unsigned("${handover.folder(question)}", mapOf(question.name to question.sha256))
     val room = Files.createTempDirectory(beside, ".signatures-")
     try { take(room.resolve("answer").also { handover.take(question, it) }) } finally { room.toFile().deleteRecursively() }
 }

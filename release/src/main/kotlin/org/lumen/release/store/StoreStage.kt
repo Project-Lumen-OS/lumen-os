@@ -22,6 +22,7 @@ import org.lumen.release.hex
 import org.lumen.release.need
 import org.lumen.release.publish.GitHub
 import org.lumen.release.publish.HubFile
+import org.lumen.release.publish.Patience
 import org.lumen.release.publish.Unsigned
 import org.lumen.release.publish.answered
 import org.lumen.release.sha256
@@ -33,7 +34,7 @@ import org.lumen.sign.QuestionKind
  * `take` judges the lists, asks the computer with the keys for the packages, puts their digests into the lists, gives these to every Store that is out there, and asks for their signature. Nothing goes out.
  * `release` lays all of it on the release `store`, the signature of v4 last. The server of the Store takes it from there. Nothing there is ever replaced, so both may be started again at any time.
  */
-internal class StoreStage(private val desk: StoreDesk, private val place: Path, private val handover: Path, private val readers: (StoreSet) -> List<String>) {
+internal class StoreStage(private val desk: StoreDesk, private val place: Path, private val handover: Path, private val patience: Patience = Patience.NONE, private val readers: (StoreSet) -> List<String>) {
     private val files = StoreFiles(place.resolve("files"))
     private val plan = place.resolve("plan.tsv").let { StorePlan.read(it, sha256(it).hex()) }
     private val press by lazy { StorePress.of(plan.words, plan.models, plan.version == StorePress.BACK, { Git(desk.root).file(plan.run.revision, it) }, desk.source::file) }
@@ -105,7 +106,7 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         for (name in questions.filter { it.first != MODULES }.flatMap { it.third }) need(cores[name] == look(files.apk.resolve(name))) { "$name is not a Lumen Core that the job core has made, and it gets no platform key" }
         need(questions.flatMap { it.third }.sorted() == names) { "there are packages that nobody has named: ${(names - questions.flatMap { it.third }.toSet()).joinToString(" ")}" }
         for ((model, certificate, own) in questions.filter { it.third.isNotEmpty() }) try {
-            answered(Files.createDirectories(handover), QuestionKind.PACKAGES, model, "$serial", certificate.sha256, files.apk, own, place) { answer ->
+            answered(Files.createDirectories(handover), QuestionKind.PACKAGES, model, "$serial", certificate.sha256, files.apk, own, patience, place) { answer ->
                 for (name in own) {
                     try { reading(files.apk.resolve(name)) { before -> reading(answer.resolve(name)) { after -> SignProof.apk(before, after, certificate.sha256) } } } catch (wrong: IllegalArgumentException) { throw Refused("the signed $name is not the one of this press: ${wrong.message}") }
                 }
@@ -122,7 +123,7 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         for ((name, list) in all) Files.write(asked.resolve(name).also { Files.createDirectories(it.parent) }, list.bytes)
         val signatures = mutableMapOf<String, ByteArray>()
         try {
-            answered(Files.createDirectories(handover), QuestionKind.STORE, MODULES, "${next.serial}", desk.certificate.sha256, asked, all.map { it.first }, place) { answer ->
+            answered(Files.createDirectories(handover), QuestionKind.STORE, MODULES, "${next.serial}", desk.certificate.sha256, asked, all.map { it.first }, patience, place) { answer ->
                 for ((name, list) in all) signatures[name] = Files.readAllBytes(answer.resolve(name)).also { need(desk.sets.signed(list.bytes, it)) { "the signature of $name is not by the key of the modules" } }
             }
         } catch (unsigned: Unsigned) { throw Unsigned("the lists", unsigned.questions) } // for a public page, so without the folder

@@ -33,12 +33,17 @@ class SignaturesTest {
         Files.createDirectory(place)
     }
 
-    private fun signatures() = Signatures(place, scene.certificates)
-    private fun questions() = Files.list(place).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
+    /** The clock goes on only while somebody rests between two looks, and then something may happen. */
+    private var clock = 0L
+    private var meanwhile: () -> Unit = {}
+    private fun patience(press: Long? = 7, seconds: Long = 360) = Patience(press, seconds, { clock }, { clock += it; meanwhile() })
+
+    private fun signatures(patience: Patience = Patience.NONE) = Signatures(place, scene.certificates, patience)
+    private fun questions() = Files.list(place).use { all -> all.filter { Files.isDirectory(it) }.map { "${it.fileName}" }.sorted().toList() }
 
     private fun answer(make: (String, ByteArray) -> ByteArray = { _, bytes -> Neutral.signature(bytes) }) = answerAll(place, make)
     private fun refused(reason: String, action: () -> Unit) = assertThat(assertThrows<Exception>(action)).hasMessageThat().contains(reason)
-    private fun sums() = signatures().sums(facts, kit)
+    private fun sums(patience: Patience = Patience.NONE) = signatures(patience).sums(facts, kit)
     private fun signed() = Files.walk(kit).use { all -> all.filter { "$it".endsWith(".sig") }.map { "${kit.relativize(it)}" }.sorted().toList() }
 
     @Test fun `the small files of a kit`() {
@@ -66,6 +71,62 @@ class SignaturesTest {
         answer()
         Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\ttoo late\n")
         sums() // whoever has answered since has the last word
+    }
+
+    @Test fun `nobody waits for a question that nobody can answer yet`() {
+        assertThrows<Unsigned> { sums(patience()) } // it is new
+        assertThrows<Unsigned> { sums(patience()) } // it is there, and no run has said so
+        hangOut(place, press = 8)
+        assertThrows<Unsigned> { sums(patience()) } // it was another press, which may have ended
+        Files.writeString(place.resolve("asked-${"0".repeat(64)}.tsv"), "a damaged table\n")
+        hangOut(place)
+        for (none in listOf(Patience.NONE, patience(press = null), patience(seconds = 0))) assertThrows<Unsigned> { sums(none) } // a person has started it, or its time is over
+        assertThat(clock).isEqualTo(0)
+        scene.write("kit/$SUMS", "another kit\n")
+        assertThrows<Unsigned> { sums(patience()) } // this one is new again
+        assertThat(clock).isEqualTo(0)
+        assertThat(questions()).hasSize(2)
+    }
+
+    @Test fun `what the run before has asked is waited for`() {
+        assertThrows<Unsigned> { sums(patience()) }
+        hangOut(place)
+        val folder = place.resolve(questions().single())
+        val (table, half) = folder.resolve("answer.tsv") to folder.resolve("half")
+        // The files come first. As long as their table is not there, nobody reads them.
+        meanwhile = { when (clock) { 5L -> { answer(); Files.move(table, half); Files.delete(folder.resolve("answer/$SUMS")) }; 10L -> Files.write(folder.resolve("answer/$SUMS"), Neutral.signature(Files.readAllBytes(kit.resolve(SUMS)))); 15L -> Files.move(half, table) } }
+        sums(patience())
+        assertThat(clock).isEqualTo(15)
+        assertThat(signed()).hasSize(1 + facts.channels.size)
+        meanwhile = {}
+        sums(patience()) // and with the answer there nobody waits
+        assertThat(clock).isEqualTo(15)
+    }
+
+    @Test fun `a refusal ends the wait`() {
+        assertThrows<Unsigned> { sums() }
+        hangOut(place)
+        val name = questions().single()
+        meanwhile = { Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\tcheck is red\n") }
+        refused("the computer with the keys has refused $name: check is red") { sums(patience()) }
+        assertThat(clock).isEqualTo(5)
+    }
+
+    @Test fun `six minutes are for all questions of a run together`() {
+        val out = Files.createDirectory(scene.dir.resolve("out"))
+        for (name in listOf("payload", "metadata")) Files.write(out.resolve("$name.hash"), sha256(name.encodeToByteArray()))
+        assertThrows<Unsigned> { sums() }
+        assertThrows<Unsigned> { signatures().digests(facts, out) }
+        hangOut(place)
+        val one = patience()
+        assertThrows<Unsigned> { sums(one) }
+        assertThat(clock).isEqualTo(360)
+        assertThrows<Unsigned> { signatures(one).digests(facts, out) }
+        assertThat(clock).isEqualTo(360)
+        assertThrows<Unsigned> { signatures(patience()).digests(facts, out) } // the next run has its own
+        assertThat(clock).isEqualTo(720)
+        answer()
+        sums(one) // whoever has no time left still finds what is there
     }
 
     @Test fun `the digests of an update package are signed as they are`() {
@@ -122,7 +183,7 @@ class SignaturesTest {
         val ordered = "lumen-sign-order\t1\n" + objects.entries.joinToString("") { (sha, text) -> "system/$text.apk\tAPK\tplatform\t$sha\t3\n" }
         scene.write("order/g0111/order.tsv", ordered)
         val (order, to) = scene.dir.resolve("order") to scene.dir.resolve("signed")
-        fun files(there: Path = to, vararg models: String = arrayOf("g0111")) = signedFiles(place, models.toList(), "1.0.10-beta5", order, there)
+        fun files(there: Path = to, vararg models: String = arrayOf("g0111"), patience: Patience = Patience.NONE) = signedFiles(place, models.toList(), "1.0.10-beta5", order, there, patience)
         assertThat(files().keys).containsExactly("g0111")
         assertThat(Files.exists(to)).isFalse()
         val table = "lumen-signed\t1\norder\tx\npath\tunsigned\tsigned\tsize\n" + objects.entries.joinToString("") { (sha, text) -> (1..2).joinToString("") { n -> "system/$text$n.apk\t$sha\t${sha256("signed $text".encodeToByteArray()).hex()}\t9\n" } } // each file has two places
@@ -142,5 +203,11 @@ class SignaturesTest {
         val said = assertThrows<org.lumen.release.Refused> { files(scene.dir.resolve("signed4"), "g0111", "g0100") }.message!!
         assertThat(said.lines().map { it.substringBefore('-').substringAfterLast(' ') + " " + it.substringAfter("files-").substringBefore('-') + it.substringAfter(':') }).containsExactly("files g0111 it has ended with failure", "files g0100 it has ended with failure")
         assertThat(files(scene.dir.resolve("signed5"), "g0111", "g0100").keys).containsExactly("g0111", "g0100")
+        // The next attempt of this job waits for both of them together, and takes the one that comes.
+        hangOut(place)
+        val other = questions().single { "g0100" in it }.let(place::resolve)
+        meanwhile = { if (clock == 20L) { answer { name, bytes -> if (name.endsWith("/order.tsv")) table.encodeToByteArray() else "signed ".encodeToByteArray() + bytes }; Files.delete(other.resolve("answer.tsv")) } }
+        assertThat(files(scene.dir.resolve("signed6"), "g0111", "g0100", patience = patience()).keys).containsExactly("g0100")
+        assertThat(clock).isEqualTo(360)
     }
 }

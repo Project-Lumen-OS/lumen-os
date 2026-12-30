@@ -7,6 +7,7 @@ import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.Refused
 
@@ -67,6 +68,33 @@ class ReleaseStepsTest {
         val token = Files.writeString(dir.resolve("token"), "t\n")
         Release(Checkout.root, Given("releaseStage", given.map { "${it.first}=${it.second}" }), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, _, _, really, only, _, _, _ -> asked += only; really }).run("releaseStage")
         assertThat(asked).containsExactly(listOf("g0153", "g0111"))
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are out\n")
+    }
+
+    /** What release.sh says to the task: the press, and how long its runner may wait. */
+    @Test fun `a stage waits in its place for what its press has asked before`() {
+        Files.writeString(Files.createDirectory(dir.resolve("9.x")).resolve("models.tsv"), "g0111\t1.0.10-beta40\n")
+        val handover = Files.createDirectory(dir.resolve("handover"))
+        val token = Files.writeString(dir.resolve("token"), "t\n")
+        var rests = 0
+        fun stage(vararg more: Pair<String, Any>) {
+            val given = listOf("stage" to "live-catalogue", "releases" to dir, "images" to "9.x", "handover" to handover, "commit" to Neutral.COMMIT, "report" to dir.resolve("report")) + more
+            Release(Checkout.root, Given("releaseStage", given.map { "${it.first}=${it.second}" }), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, work, _, _, _, _, sign, _ ->
+                Files.writeString(work.resolve("catalog.json"), "{}")
+                sign(Certificate(Neutral.certificate), work, 1, listOf("catalog.json"))
+                true
+            }, { rests++; answerAll(handover) }).run("releaseStage")
+        }
+        assertThrows<Unsigned> { stage("approval" to 7, "patience" to 360) }
+        hangOut(handover)
+        assertThrows<Unsigned> { stage() }
+        assertThrows<Unsigned> { stage("approval" to 7) }
+        assertThrows<Unsigned> { stage("patience" to 360) }
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live wait for their signature\n")
+        assertThat(rests).isEqualTo(0)
+        stage("approval" to 7, "patience" to 360)
+        assertThat(rests).isEqualTo(1)
+        assertThat(said.single()).startsWith("The computer with the keys has been asked for catalogue-live-")
         assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are out\n")
     }
 

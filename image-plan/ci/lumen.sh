@@ -108,9 +108,10 @@ for step in "$@"; do
   [[ $step == images || $word =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || stop "there are no images for the stage $step"
   failed=0 waited=0
   while :; do
-    # The computer with the keys looks every minute, and then it signs for a while. A look for an answer that is not there yet costs a start.
+    # Behind a new question the next start comes at once, some seconds after everybody can see what this run has hung out. The programs over there need minutes before they look for the answer, and then they
+    # wait some more for it in their place, see Patience.kt. If there is none even then, the computer with the keys is off or has much to do. Each look costs a start, and they come less and less often.
     if [[ -e $kept/waits ]]; then
-      case $waited in 0 | 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
+      case $waited in 0) nap 15 ;; 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
       waited=$((waited + 1))
       [[ $waited -ne 5 ]] || say "* The computer with the keys has not answered for more than a quarter of an hour. Is it on, and is its watch? This job goes on asking"
     fi

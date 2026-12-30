@@ -19,6 +19,8 @@ internal class WorkflowTest : Ground() {
         // And step.sh lets them through.
         val open = Regex("=~ (\\S+) ]]").find(Files.readString(module.resolve("ci/step.sh")))!!.groupValues[1].toRegex()
         check(started.all(open::matches)) { "step.sh refuses a task of the workflows" }
+        // A runner that waits for a signature is busy: six minutes at most, in the jobs of the images and in the stages.
+        same(Regex("LUMEN_PATIENCE:-([0-9]+)").findAll(scripts).map { it.groupValues[1] }.toList(), listOf("360", "360"))
     }
 
     /** What the files have to be, and what a later change must not lose unseen. */

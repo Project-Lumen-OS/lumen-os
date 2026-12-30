@@ -104,7 +104,7 @@ class Question(val kind: QuestionKind, val model: String, val version: String, v
  *     refused.tsv  lumen-sign-refused  1
  *                  why          one line
  *
- * The computer with the keys is never connected to a build. It opens the connection itself, takes the questions and brings the answers ([Answers]). Nobody waits for it: whoever asks looks whether the
+ * The computer with the keys is never connected to a build. It opens the connection itself, takes the questions and brings the answers ([Answers]). Nobody can call it: whoever asks looks whether the
  * answer is there, and goes on later. Nothing here believes the folder: each file is compared with its digest, and whoever asked holds the answer to the public certificates.
  */
 class Handover(private val place: Path) {
