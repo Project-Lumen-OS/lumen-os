@@ -29,7 +29,7 @@ import org.lumen.areas.Board;
  *   - BUILT_IN (ro.lumen.gms=1, a lab image with Google inside): only yes is possible (no other image is offered).
  *   - NONE (no add-on support in this image): only no.
  *   - LATER (ro.lumen.gapps.place=data beside the same list, a projector with one half): no question here, for the installation empties the
- *     data. The installed system adds and removes them itself: {@link GoogleActivity}, {@link GoogleFolder}.
+ *     data. The installed system adds and removes them itself: {@link GoogleActivity}, {@link GoogleFile}.
  *
  * Updates: both choices follow the image's own no-Google channel (update-&lt;device&gt;-nogms.json). An update writes
  * only system (a partial payload), and every partition it does not list, lumen_gapps_addon included, goes along to the
@@ -67,6 +67,15 @@ public final class Google {
         public String sha256, name, url;
         public long size;
         public final List<Entry> files = new ArrayList<>();
+        /** what stays free on the data beside the files, for the check of an installation or for the rest of an installed system */
+        long left = 128L << 20;
+
+        /** what has to be free on the data once the package is there. The download asks for it before its first byte, and whoever takes the files out asks again */
+        long room() {
+            long n = left;
+            for (Entry f : files) n += f.size;
+            return n;
+        }
     }
 
     public static final class Offer {
@@ -150,8 +159,11 @@ public final class Google {
         if (allow == null || !script) return Offer.none("this Lumen OS image cannot add Google services");
         try {
             boolean later = IN_DATA.equals(place);
-            for (Zip z : parseAllow(allow))
-                if (z.url != null && z.url.startsWith("https://") && z.size > 0 && !z.files.isEmpty()) return new Offer(later ? GoogleKind.LATER : GoogleKind.ADDON, !later && "ok".equals(gapps), z, "");
+            for (Zip z : parseAllow(allow)) {
+                if (z.url == null || !z.url.startsWith("https://") || z.size <= 0 || z.files.isEmpty()) continue;
+                if (later) z.left = GoogleFile.MARGIN;
+                return new Offer(later ? GoogleKind.LATER : GoogleKind.ADDON, !later && "ok".equals(gapps), z, "");
+            }
         } catch (IOException e) {
             return Offer.none(e.getMessage());
         }

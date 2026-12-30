@@ -87,7 +87,7 @@ file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0
 file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow_arm32_lean.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_gapps_folder.rc	release/ota/image/lumen_gapps_folder.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_gapps_data.rc	release/ota/image/lumen_gapps_data.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_reset.rc	devices/g0058/image/lumen_reset.rc	-	0644	0	0	u:object_r:system_file:s0

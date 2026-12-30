@@ -180,14 +180,14 @@ class ModelRulesTest {
         fun plan(vararg rows: String) = mapOf(PLAN to (rows.fold(sound.getValue(PLAN).replace(conf.first, conf.second)) { text, row -> text.replaceFirst("directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\n$row") }))
         val files = mapOf("$ONE/image/skip.txt" to "/other\n", "$ONE/image/gate.conf" to "hal=areas\n", "$ONE/image/props.txt" to "ro.lumen.gms=0\nro.lumen.gapps.place=data\n")
         val place = "append\t-\tproduct/etc/build.prop\t$ONE/image/props.txt\t-"
-        val services = "file\t-\tetc/init/lumen_gapps_folder.rc\tmade/x\t-"
+        val services = "file\t-\tetc/init/lumen_gapps_data.rc\tmade/x\t-"
         named(change = half + files + plan(skips, early, place, services))
         named("o0001: it is installed on a partition of the stock, and system_ext/etc/init/config/skip_mount.cfg does not leave out its mount", change = half + files + plan(early, place, services))
         named("o0001: it is installed on a partition of the stock", change = half + files + ("$ONE/image/skip.txt" to "/other/x\n") + plan(skips, early, place, services))
         named("o0001: it updates itself and has no etc/init/lumen_areas.rc", change = half + files + plan(skips, place, services))
         named("o0001: its gate does not count by the tables of super", change = half + files + ("$ONE/image/gate.conf" to "hal=aidl\n") + plan(skips, early, place, services))
-        // Google services in a folder: the whole reader and what fills the folder, or nothing of them
-        named("o0001: its Google services lie in a folder (ro.lumen.gapps.place=data), and it has no etc/init/lumen_gapps_folder.rc", change = half + files + plan(skips, early, place))
+        // Google services on the data: the whole reader and what makes the file, or nothing of them
+        named("o0001: its Google services lie on the data (ro.lumen.gapps.place=data), and it has no etc/init/lumen_gapps_data.rc", change = half + files + plan(skips, early, place))
         named("o0001: it has etc/init/lumen_gapps_addon.rc, etc/lumen/lumen_gapps_addon.sh, etc/lumen/gapps_allow.txt, etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml and no ro.lumen.gapps.place=data", change = half + files + plan(skips, early))
     }
 

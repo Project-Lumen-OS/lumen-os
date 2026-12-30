@@ -145,7 +145,7 @@ tostock() {  # -> 0 when the restart into the stock system is requested (or not 
   setprop sys.powerctl reboot,recovery
   return 0
 }
-# Google services in a folder on the data partition (lumen_gapps_addon.sh, "In a folder"). Their count is there only in a start with them that is not complete, and only on a model that has such a folder.
+# Google services in a file on the data partition (lumen_gapps_addon.sh, "In a file"). Their count is there only in a start with them that is not complete, and only on a model that keeps them so.
 # This start gets one more without them before anything else is tried: the mark holds for this half and this build, and the page of Google services tells the user.
 gapps_off() {  # -> 0 when they are off and the restart is requested
   gs=$R/data/lumen/gapps_state; gn=

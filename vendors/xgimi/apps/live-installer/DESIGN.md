@@ -156,7 +156,7 @@ So the choice never picks another system image (`Google.java`):
 | no add-on support | refused | the image alone | No |
 | no Google, with `ro.lumen.gapps.place=data` (one half) | no question: the screen says where to add them once Lumen OS is installed (`GoogleKind.LATER`) | the image alone | No |
 
-The last one is asked on the installed system: `GoogleActivity` is the page, `GoogleMain` and `GoogleFolder` its root side, and [the README of the image scripts](../../../../release/ota/image/README.md) says the rest ("In a folder").
+The last one is asked on the installed system: `GoogleActivity` is the page, `GoogleMain`, `GoogleFile` and `LoopDrive` its root side, and [the README of the image scripts](../../../../release/ota/image/README.md) says the rest ("In a file").
 
 - **Yes**: the app downloads the MindTheGapps zip named by the image's allow-list from its official URL (`url=`) into
   its own files folder (`Fetch.java` over the shared download of apps/core/lumen-download, the one the updater and

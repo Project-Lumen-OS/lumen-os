@@ -48,7 +48,7 @@ public final class AboutRows {
     }
 
     /**
-     * The row that opens the page of the Google services, null where there is nothing to choose: only an installed system that keeps them in a folder
+     * The row that opens the page of the Google services, null where there is nothing to choose: only an installed system that keeps them on its data
      * (ro.lumen.gapps.place=data, release/ota/image/lumen_gapps_addon.sh) can add and remove them. props gives a property, "" when unset.
      */
     public static AboutRow google(Function<String, String> props, Function<RowText, String> texts) {

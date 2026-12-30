@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The Google services of an image with 32-bit userspace that keeps them in a folder on the data partition (ro.lumen.gapps.place=data, lumen_gapps_addon.sh, "In a folder"): the
+# The Google services of an image with 32-bit userspace that keeps them in a file on the data partition (ro.lumen.gapps.place=data, lumen_gapps_addon.sh, "In a file"): the
 # Play 6, which has little memory. The same package as in release/ota/image/gapps_allow_arm32.txt, and 17 of its 23 files with the same digests: Google Play services, the Services Framework, the Play Store,
 # the sign-in and the choice of accounts, the remote service, GoogleExtShared and their settings. Left out are Google TTS, TalkBack, the receiver of Google Cast, Backdrop and the two parts of
 # Google's launcher (AddOnList.kt), 199 MiB that nobody needs for the Play Store. These 17 were the set of the installer for a computer of this projector until December 2026.
 # The page Google services of the installed system (vendors/xgimi/apps/live-installer, GoogleActivity.java) downloads the package from its official URL when the user asks for it. No Google file is in any
-# Lumen OS image. Hashes, sizes and paths only. GoogleFolder.java copies exactly the files listed below, each checked by sha256, and the reader compares names and sizes at every start.
+# Lumen OS image. Hashes, sizes and paths only. GoogleFile.java copies exactly the files listed below, each checked by sha256, and the reader compares names and sizes at every start.
 # Image path /system/etc/lumen/gapps_allow.txt. Made by `./gradlew addOnList` and checked by `./gradlew guardAddOns`.
 #
 # zip=<sha256> <file name> size=<bytes> part=<partition bytes, for the other lists alone> gmsversion=<value> url=<official download URL>

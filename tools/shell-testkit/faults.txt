@@ -2538,29 +2538,63 @@ repair: not said in the failure
 -fail bad:mount "$dev${REP:+ ($REP)}"
 +fail bad:mount "$dev"
 
-folder: against the user
+file: against the user
 -  [ ! -e "$STATE/unwanted" ] || fail none "the user has switched them off"
 -
 
-folder: nobody counts
+file: nobody counts
 -    rn=$((rn + 1)) s=$cur
 +    rn=1 s=$cur
 
-folder: the starts of the other half
+file: the starts of the other half
 -    [ "$s" = "$cur" ] || rn=0
 -
 
-folder: every start on trial
+file: every start on trial
 -  if [ "$PLACE" = data ] && [ "$(getprop sys.lumen.half.state)" = try ]; then upd=1; fi
 +  if [ "$PLACE" = data ]; then upd=1; fi
 
-folder: the count stays in a start without them
+file: the count stays in a start without them
 -  if [ "$PLACE" = data ] && [ -e "$COUNT" ]; then rm -f "$COUNT"; fi   # what comes
 +  : # what comes
 
-folder: read on every projector
+file: read on every projector
 -if [ "$PLACE" = data ]; then STATE=
 +if true; then PLACE=data STATE=
+
+file: a device that somebody can write
+-losetup -f -s -r "$IMG"
++losetup -f -s "$IMG"
+
+file: asked once for a device
+-  for try in 1 2 3; do
+-    budget loop
++  for try in 1; do
++    budget loop
+
+file: the device stays
+-  losetup -d "$LOOP" 2>/dev/null; LOOP=   # in use
++  LOOP=   # in use
+
+file: the device stays in a start without them
+-  if [ -n "$LOOP" ]; then losetup -d "$LOOP" 2>/dev/null; LOOP=; fi
++
+
+file: erofs tried too
+-    [ "$PLACE" != data ] || [ "$fs" = ext4 ] || continue
++
+
+file: a busy overlay holds the data
+-do umount -l "$R/$t" 2>/dev/null; done
++do umount "$R/$t" 2>/dev/null; done
+
+file: its own mount holds the data
+-  umount -l "$M" 2>/dev/null
++
+
+file: a shutdown touches every projector
+-  [ "$PLACE" = data ] || exit 0
++
 
 == release/ota/image/lumen_gapps_rights.sh
 
@@ -2646,6 +2680,14 @@ rights: a failure counts as done
 rights: Google of the image asked too
 -case "$word" in ''|builtin) exit 0 ;; esac
 +
+
+rights: the file stays
+-  rm -f "$IMG" "$STATE/whole" || return 1
++
+
+rights: half a file stays
+-  rm -f "$IMG.new"
++  :
 
 == apps/core/lumen-signal/image/lumen_hdmirx.sh
 hdmirx: every question of the panel is written down

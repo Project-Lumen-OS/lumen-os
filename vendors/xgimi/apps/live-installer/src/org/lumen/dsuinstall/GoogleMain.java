@@ -8,7 +8,7 @@ import org.lumen.areas.Board;
 import org.lumen.areas.RootBoard;
 
 /**
- * The root side of {@link GoogleActivity} on an installed system (app_process, release/ota/image/lumen_gapps_folder.rc starts it on a request):
+ * The root side of {@link GoogleActivity} on an installed system (app_process, release/ota/image/lumen_gapps_data.rc starts it on a request):
  *
  *   GoogleMain on    Google services from the next start on. Ends as "missing" when the package has to be downloaded first
  *   GoogleMain off   none from the next start on
@@ -22,15 +22,10 @@ public final class GoogleMain {
     private static final String WORK = "/data/lumen/gapps_work";
 
     public static void main(String[] args) {
-        Board d = new RootBoard(WORK);
-        System.exit(run(d, args.length > 0 ? args[0] : "", path -> {
-            // the image starts permissive on the projectors that have a folder, so without its labels the folder works all the same
-            Board.Result r = RootBoard.exec(60, "/system/bin/chcon", "-hR", GoogleFolder.LABEL, path);
-            if (r.rc != 0) d.log("chcon: " + r.out.trim());
-        }));
+        System.exit(run(new RootBoard(WORK), args.length > 0 ? args[0] : "", new LoopDrive()));
     }
 
-    static int run(Board d, String word, GoogleFolder.Labels labels) {
+    static int run(Board d, String word, GoogleFile.Drive drive) {
         d.setProp(REQUEST, "");
         d.setProp(PCT, "0");
         d.setProp(STATE, WORKING);
@@ -38,8 +33,8 @@ public final class GoogleMain {
         String end;
         try {
             end = switch (word) {
-                case "on" -> on(d, labels);
-                case "off" -> off(d, labels);
+                case "on" -> on(d, drive);
+                case "off" -> off(d, drive);
                 default -> throw new IOException("on or off, not " + word);
             };
         } catch (IOException | RuntimeException e) {
@@ -52,7 +47,7 @@ public final class GoogleMain {
         return end.equals(DONE) ? 0 : 1;
     }
 
-    /** Behind a start lumen_gapps_rights.sh takes away a folder that nobody wants, and what an earlier try has left. It is done in a minute. */
+    /** Behind a start lumen_gapps_rights.sh takes away a file that nobody wants, and what an earlier try has left. It is done in a minute. */
     private static void letTheStartEnd(Board d) {
         for (int i = 0; i < 90 && "running".equals(d.prop("init.svc.lumen_gapps_rights")); i++) {
             try {
@@ -68,31 +63,32 @@ public final class GoogleMain {
     private static Google.Zip zip(Board d) throws IOException {
         if ("1".equals(d.prop("ro.gsid.image_running"))) throw new IOException("this is a trial");
         Google.Offer offer = Google.offer(d);
-        if (offer.kind != GoogleKind.LATER) throw new IOException("this image keeps no Google services in a folder" + (offer.why.isEmpty() ? "" : ": " + offer.why));
+        if (offer.kind != GoogleKind.LATER) throw new IOException("this image keeps no Google services on the data" + (offer.why.isEmpty() ? "" : ": " + offer.why));
         return offer.zip;
     }
 
-    private static String on(Board d, GoogleFolder.Labels labels) throws IOException {
+    private static String on(Board d, GoogleFile.Drive drive) throws IOException {
         Google.Zip zip = zip(d);
-        GoogleFolder folder = new GoogleFolder(d, zip, labels);
+        GoogleFile file = new GoogleFile(d, zip, drive);
         File download = d.file(Google.zipPath(zip));
-        // the folder that this system runs with is in use, and it was read at the start
-        if (!d.prop(NOW).startsWith("mounted:") && !folder.isWhole()) {
+        // the file that this system runs with is in use, and it was read at the start
+        if (!d.prop(NOW).startsWith("mounted:") && !file.isWhole()) {
+            file.drop();
             if (Google.checkZip(download, zip) != null) return MISSING;
-            String why = folder.put(download, (done, total) -> d.setProp(PCT, Long.toString(done * 100 / Math.max(total, 1))));
+            String why = file.put(download, (done, total) -> d.setProp(PCT, Long.toString(done * 100 / Math.max(total, 1))));
             if (why != null) {
                 d.log(why);
                 return why.startsWith(Fetch.SPACE) ? why : FAILED;
             }
         }
-        folder.want(true);
+        file.want(true);
         // the package is not needed any more, and it is large
         if (download.delete()) new File(download.getPath() + ".sha256").delete();
         return DONE;
     }
 
-    private static String off(Board d, GoogleFolder.Labels labels) throws IOException {
-        new GoogleFolder(d, zip(d), labels).want(false);
+    private static String off(Board d, GoogleFile.Drive drive) throws IOException {
+        new GoogleFile(d, zip(d), drive).want(false);
         return DONE;
     }
 }

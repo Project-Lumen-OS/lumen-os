@@ -138,22 +138,22 @@ class GappsRightsTest {
         assertThat(started(build = "another one")).isEqualTo("failed")
     }
 
-    // ---- an add-on in a folder on the data partition (GappsAddonTest)
+    // ---- an add-on in a file on the data partition (GappsAddonTest)
 
-    /** The folder with its MANIFEST, and the packages that PackageManager finds in it. */
-    private fun folder() {
-        unit.file("/mnt/lumen_gapps_addon").toFile().deleteRecursively()
-        unit.write("$FOLDER/product/etc/default-permissions/default-atv-permissions.xml", LISTS)
+    /** The file, its mount with its MANIFEST, and the packages that PackageManager finds in it. */
+    private fun file() {
+        unit.write(FILE, "an ext4\n")
+        unit.write("$STATE/whole", "00 00\n")
         val files = mapOf(REMOTE to "product/priv-app/AtvRemoteService/AtvRemoteService.apk", SERVICES to "product/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk", STORE to "product/priv-app/Tubesky/Tubesky.apk")
-        unit.write("$FOLDER/MANIFEST", "# a list\nzip=ab a.zip\n" + files.values.joinToString("") { "00 1 $it\n" } + "00 1 product/etc/permissions/x.xml\n")
+        unit.write("/mnt/lumen_gapps_addon/MANIFEST", "# a list\nzip=ab a.zip\n" + files.values.joinToString("") { "00 1 $it\n" } + "00 1 product/etc/permissions/x.xml\n")
         googleComes()
         for ((name, file) in files) apps.getValue(name).file = "/system/$file"
         apps["org.lumen.home"] = App(true).also { it.file = "/system/priv-app/LumenHome/LumenHome.apk" }
         unit.write("$STATE/count", "2 _b\n")
     }
 
-    @Test fun aFolderIsLikeAPartition() {
-        folder()
+    @Test fun aFileIsLikeAPartition() {
+        file()
         assertThat(started(place = "data")).isEqualTo("given:5")
         assertWithMessage("the start is complete").that(unit.has("$STATE/count")).isFalse()
         assertThat(unit.lines("$STATE/apps")).containsExactly(REMOTE, SERVICES, STORE)
@@ -161,29 +161,29 @@ class GappsRightsTest {
         assertThat(asked).isEmpty()
         googleGoes()
         assertThat(started("bad:missing", place = "data")).isEqualTo("parked:2")
-        assertThat(unit.has("$FOLDER/MANIFEST")).isTrue()
-        folder()
+        assertThat(unit.has(FILE) && unit.has("$STATE/whole")).isTrue()
+        file()
         apps.values.forEach { it.on = false }
         assertThat(started(place = "data")).isEqualTo("given:5")
         assertWithMessage("what the user has switched off himself").that(off).containsExactly(CAST, STORE, "org.lumen.home")
     }
 
-    /** The folder goes, and with it what came out of it and stayed after an update. Everything else stays, also an app of Google that the user has got himself. */
-    @Test fun aSwitchOffTakesTheFolderAndItsAppsAway() {
-        folder()
+    /** The file goes, and with it what came out of it and stayed after an update. Everything else stays, also an app of Google that the user has got himself. */
+    @Test fun aSwitchOffTakesTheFileAndItsAppsAway() {
+        file()
         started(place = "data")
         googleGoes()
         for (own in listOf("org.somebody.app", "com.google.android.youtube.tv")) apps[own] = App(false)
         unit.write("$STATE/unwanted", "by the user\n")
         assertThat(started("none", place = "data")).isEqualTo("left")
         assertThat(apps.keys).containsExactly("org.somebody.app", "com.google.android.youtube.tv")
-        assertThat(unit.has(FOLDER)).isFalse()
+        assertThat(unit.has(FILE)).isFalse()
         assertThat(unit.file(STATE).toFile().list()).isEmpty()
         assertThat(started("none", place = "data")).isEqualTo("same")
     }
 
     @Test fun aSwitchOffThatDoesNotWorkIsTriedAgain() {
-        folder()
+        file()
         started(place = "data")
         googleGoes()
         unit.write("$STATE/unwanted", "by the user\n")
@@ -199,19 +199,19 @@ class GappsRightsTest {
 
     /** Nobody knows the names, as when no start with them was ever complete: what cannot run without the add-on is switched off as everywhere. */
     @Test fun aSwitchOffWithoutTheNames() {
-        folder()
+        file()
         googleGoes()
         unit.write("$STATE/unwanted", "by the user\n")
         assertThat(started("none", place = "data")).isEqualTo("parked:2")
-        assertThat(unit.has(FOLDER) || unit.has("$STATE/unwanted")).isFalse()
+        assertThat(unit.has(FILE) || unit.has("$STATE/unwanted")).isFalse()
         assertThat(off).containsExactly(REMOTE, SERVICES)
     }
 
     @Test fun whatAnUnpackingHasLeftGoes() {
         apps.clear()
-        for (left in listOf("new", "old")) unit.write("$FOLDER.$left/product/x", "x")
+        unit.write("$FILE.new", "half an ext4\n")
         assertThat(started("none", place = "data")).isEqualTo("same")
-        assertThat(unit.has("$FOLDER.new") || unit.has("$FOLDER.old")).isFalse()
+        assertThat(unit.has("$FILE.new")).isFalse()
     }
 
     @ParameterizedTest @ValueSource(strings = ["builtin", ""]) fun googleAsAPartOfTheImageIsNotTouched(signal: String) {
@@ -288,7 +288,7 @@ class GappsRightsTest {
         const val IMAGE = "release/ota/image"
         const val BUILD = "lumen-1.0.1-20261009fnp"
         const val ADDED = "/mnt/lumen_gapps_addon/product/etc/default-permissions"
-        const val FOLDER = "/data/lumen/gapps"
+        const val FILE = "/data/lumen/gapps.img"
         const val STATE = "/data/lumen/gapps_state"
         const val PARKED = "/data/lumen/gapps_parked"
         const val REMOTE = "com.google.android.tv.remote.service"

@@ -11,7 +11,7 @@ ota	include	-	-	start_watch	-	-	-	-	-
 ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u:object_r:system_file:s0
 *	check	add-on-list	.	{GAPPS_ALLOW}	-	-	-	-	-
 *	include	-	-	gapps_addon	-	-	-	-	-
-*	file	-	etc/init/lumen_gapps_folder.rc	release/ota/image/lumen_gapps_folder.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_gapps_data.rc	release/ota/image/lumen_gapps_data.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_reset.rc	devices/g0058/image/lumen_reset.rc	-	0644	0	0	u:object_r:system_file:s0

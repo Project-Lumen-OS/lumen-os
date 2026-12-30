@@ -47,20 +47,24 @@
 #       but init parses /product/etc/init long before this mount, so the add-on does not carry that file).
 #   Behind the start lumen_gapps_rights.sh puts right what a start with or without the add-on leaves.
 #
-# In a folder (ro.lumen.gapps.place=data, a projector with one half, whose kernel has no erofs and whose one table nobody wants to write for this): the same add-on
-# lies in /data/lumen/gapps, and its marker, its log and the count of its starts in /data/lumen/gapps_state. The page Google services of the installed system makes and removes it
-# (vendors/xgimi/apps/live-installer, GoogleFolder.java), so nothing of it is ever written by an installation, and a factory reset takes it away. Then
-#    1. gapps_state/unwanted: the user has switched it off (none). lumen_gapps_rights.sh removes the folder behind this start;
+# In a file (ro.lumen.gapps.place=data, a projector with one half, whose kernel has no erofs and whose one table nobody wants to write for this): the same add-on
+# is an ext4 in the file /data/lumen/gapps.img, and its marker, its log and the count of its starts lie in /data/lumen/gapps_state. No folder: Android switches case folding
+# on for its data partition, and the kernel takes no folder of such a file system for an overlay ("filesystem on '%s' not supported"). The page Google services of the installed
+# system makes and removes the file (vendors/xgimi/apps/live-installer, GoogleFile.java), so nothing of it is ever written by an installation, and a factory reset takes it away. Then
+#    1. gapps_state/unwanted: the user has switched it off (none). lumen_gapps_rights.sh removes the file behind this start;
 #    2. no boot rescue counts there, so this script counts: gapps_state/count = "<n> <half>", removed when the start is complete and by every start without the add-on. The half is
 #       the area that the system runs from (sys.lumen.half), and an update that the gate can take back is one on trial (sys.lumen.half.state). A start that hangs
 #       and is no update has nobody who ends it for good on such a projector: lumen_ota_escape.sh sees the count, turns the add-on off and restarts once;
-#    3. there is nothing to mount and nothing to repair. Steps 4 to 6 are the same.
+#    3. the partition is a loop device over the file, read-only, which goes by itself when nobody has it mounted any more. ext4 alone, and nothing is repaired.
+#       Steps 4 to 6 are the same.
+#   leave: at a shutdown (lumen_gapps_data.rc). Whoever holds the add-on holds the file and so the data partition, which could not be unmounted. So the overlays and the
+#       add-on go out of the way at once, and what still runs from them lets go of them when it ends.
 #   check: steps 3 and 4 only, at /mnt/lumen_gapps_addon_check, on a running system (root;
 #       the host tests of the install call it): prints 'ok: ...' (exit 0) or the problem (exit 1); no repair, no property,
 #       no overlay, no marker, the block device's read-only flag untouched.
 # Result: sys.lumen.gapps_addon = ok | none | skip | off | bad:<why> (allow, config, mkdir, mount, manifest, zip,
-# path, missing, size, entry, overlay, slow), sys.lumen.gapps_addon.zip = the zip's sha256, sys.lumen.gapps_addon.fs =
-# erofs | ext4 | folder (with ok). The install from Lumen OS Live reads these names.
+# path, missing, size, entry, overlay, slow, and in a file count and loop), sys.lumen.gapps_addon.zip = the zip's sha256, sys.lumen.gapps_addon.fs =
+# erofs | ext4 (with ok). The install from Lumen OS Live reads these names.
 # Shared signal: sys.lumen.gapps, the one Google services property of every model, for whatever has to start with Google services: ok =
 # mounted:<overlays>, skip (the Google edition) = builtin, any other result the same word. It is set just before
 # sys.lumen.gapps_addon, so whatever waits for that one already reads the right word here.
@@ -90,34 +94,42 @@ R=${Z9X_ROOT:-}        # empty on the projector, a folder of the test in :ota-im
 MODE=${1:-boot}
 ALLOW=$R/system/etc/lumen/gapps_allow.txt
 CFG=$R/system/etc/lumen/gapps/sysconfig
-PLACE=$(getprop ro.lumen.gapps.place)   # data: in a folder, see the header
+PLACE=$(getprop ro.lumen.gapps.place)   # data: in a file, see the header
+IMG=$R/data/lumen/gapps.img
 STATE=$R/metadata/lumen_gapps_addon
 NOBACK=$R/metadata/lumen_ota/no_rollback
 if [ "$PLACE" = data ]; then STATE=$R/data/lumen/gapps_state NOBACK=$R/data/misc/lumen_ota/no_rollback; fi
 OFF=$STATE/off
 LOG=$STATE/log.txt
 FIX=$STATE/repair
-COUNT=$STATE/count     # in a folder alone
+COUNT=$STATE/count     # in a file alone
 LOGON=                 # set once a boot run found the partition: its result goes into LOG
 CTX=u:object_r:system_file:s0
 BUDGET=400             # centiseconds, the last moment at which the boot run begins another step (see above)
 RIGHTS=$R/data/lumen/gapps_rights   # what lumen_gapps_rights.sh has done with this build, it begins anew behind a start without the add-on
 case "$MODE" in
-  boot) M=$R/mnt/lumen_gapps_addon ;;
+  boot|leave) M=$R/mnt/lumen_gapps_addon ;;
   check) M=$R/mnt/lumen_gapps_addon_check ;;
-  *) echo "usage: lumen_gapps_addon.sh [boot|check]" >&2; exit 2 ;;
+  *) echo "usage: lumen_gapps_addon.sh [boot|check|leave]" >&2; exit 2 ;;
 esac
-[ "$PLACE" != data ] || M=$R/data/lumen/gapps
 ON=                    # overlay targets mounted by this run, newest first
 NOV=0                  # how many of them
 MOUNTED=
+LOOP=                  # a loop device that does not go by itself yet
 
 say() { log -t "$TAG" "$*"; }
-# undo: all or nothing, the overlays of this run (newest first), then the partition
+if [ "$MODE" = leave ]; then
+  [ "$PLACE" = data ] || exit 0
+  for t in system/etc/permissions system/app system/system_ext/etc/permissions system/system_ext/priv-app system/product system/etc/sysconfig; do umount -l "$R/$t" 2>/dev/null; done
+  umount -l "$M" 2>/dev/null
+  exit 0
+fi
+# undo: all or nothing, the overlays of this run (newest first), then the partition, and the device of a file, which would hold the data partition
 undo() {
   for t in $ON; do umount "$t" 2>/dev/null || say "cannot unmount $t"; done
   ON=
   if [ -n "$MOUNTED" ]; then umount "$M" 2>/dev/null; MOUNTED=; fi
+  if [ -n "$LOOP" ]; then losetup -d "$LOOP" 2>/dev/null; LOOP=; fi
 }
 # result WORD: the boot run's result, the time first, then the shared signal (see the header), then this reader's own property
 result() {
@@ -184,7 +196,7 @@ fi
 if [ "$PLACE" = data ]; then
   cur=$(getprop sys.lumen.half); cur=${cur:-one}   # nobody says it where the gate is off
   [ ! -e "$STATE/unwanted" ] || fail none "the user has switched them off"
-  [ -d "$M" ] || fail none "no $M"
+  [ -f "$IMG" ] || fail none "no $IMG"
 else
   case "$cur" in _a|_b) ;; *) fail none "no slot suffix" ;; esac
   # (the host test's partition is a directory that its mount stub copies)
@@ -226,17 +238,26 @@ fi
 [ -f "$ALLOW" ] || fail bad:allow "no $ALLOW"
 [ -f "$CFG/lumen-gapps-addon.xml" ] || fail bad:config "no $CFG/lumen-gapps-addon.xml"
 
-if [ "$PLACE" != data ]; then
-  mkdir -p "$M" || fail bad:mkdir "$M"
-  if [ "$MODE" = boot ]; then blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"; fi
-  MOUNTED=1
+mkdir -p "$M" || fail bad:mkdir "$M"
+if [ "$PLACE" = data ]; then
+  # a device that the kernel has just made gets its node a moment later
+  for try in 1 2 3; do
+    budget loop
+    LOOP=$(losetup -f -s -r "$IMG" 2>/dev/null) && [ -n "$LOOP" ] && break
+    LOOP=; sleep 0.1
+  done
+  dev=$LOOP
+  [ -n "$dev" ] || fail bad:loop "no loop device for $IMG"
+elif [ "$MODE" = boot ]; then blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"
 fi
+MOUNTED=1
 # mnt: erofs (the install from Lumen OS Live), then ext4 (a partition that a computer filled, see the header);
 # 0 = mounted, fs says which
 mnt() {
   for try in "erofs ,context=$CTX" "erofs " "ext4 ,context=$CTX"; do
-    budget mount
     fs=${try%% *}
+    [ "$PLACE" != data ] || [ "$fs" = ext4 ] || continue
+    budget mount
     timeout 2 mount -t "$fs" -o "ro,nosuid,nodev${try#* }" "$dev" "$M" 2>/dev/null && return 0
   done
   return 1
@@ -305,8 +326,12 @@ sbfix() {
   echo "done $cur $bid" 2>/dev/null > "$FIX"
   REP=repair:done; say "repair:done: $dev (the erofs volume name over feature_incompat, now as the fixed writer writes it)"
 }
-fs=folder
-[ "$PLACE" = data ] || mnt || { sbfix && mnt; } || fail bad:mount "$dev${REP:+ ($REP)}"
+if [ "$PLACE" = data ]; then
+  mnt || fail bad:mount "$dev of $IMG"
+  losetup -d "$LOOP" 2>/dev/null; LOOP=   # in use, so it goes with its last user
+else
+  mnt || { sbfix && mnt; } || fail bad:mount "$dev${REP:+ ($REP)}"
+fi
 
 # JUDGE: whether the partition is exactly one zip of the allow-list. Its input is the listing, a line "<type and mode>
 # <size> <path>" for each entry and "whole" behind the last one, then the allow-list (part 2), then MANIFEST (part 3).

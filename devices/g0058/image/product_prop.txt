@@ -15,7 +15,7 @@ ro.lumen.ota.spare=cache
 ro.lumen.restart_word=shell
 
 # ---- Google services: none in this image, and the user can add them to the installed system (Settings > About). The kernel of the stock has no erofs, and a partition for
-# them would mean to write the one table that starts, so they lie in a folder of the data (release/ota/image/lumen_gapps_addon.sh, "In a folder")
+# them would mean to write the one table that starts, so they lie in a file on the data (release/ota/image/lumen_gapps_addon.sh, "In a file")
 ro.lumen.gms=0
 ro.lumen.gapps.place=data
 

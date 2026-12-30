@@ -80,7 +80,7 @@ final class GoogleTest {
         }
     }
 
-    /** A projector with one half keeps them in a folder of the installed system: a trial asks nothing, takes no yes and says where they are. */
+    /** A projector with one half keeps them on the data of the installed system: a trial asks nothing, takes no yes and says where they are. */
     @Test
     void anImageThatAddsThemLater() throws Exception {
         String lean = new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/gapps_allow_arm32_lean.txt").toPath()), StandardCharsets.UTF_8);

@@ -45,15 +45,8 @@ public final class Fetch {
     /** the free bytes beside a file (the tests say how many there are) */
     static volatile ToLongFunction<File> free = File::getUsableSpace;
 
-    /**
-     * What the user's yes needs in the /data of the trial: the rest of the download and the add-on that the check then makes of it, with something
-     * left over for the check itself. Asked before the first byte, not when the disk is full.
-     */
-    static long needs(Google.Zip z, long have) {
-        long n = z.size - have + (128L << 20);
-        for (Google.Entry f : z.files) n += f.size;
-        return n;
-    }
+    /** What the user's yes needs on the data: the rest of the download and what is then made of it. Asked before the first byte, not when the disk is full. */
+    static long needs(Google.Zip z, long have) { return z.size - have + z.room(); }
 
     /** How the download meets the network (the tests take a faster one). */
     static final class Net {

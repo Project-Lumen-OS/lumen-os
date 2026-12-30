@@ -15,8 +15,8 @@
 #     system_server with it) and the remote service. They are switched off and written into PARKED, each once: an app
 #     that the user switches on again stays on. The same goes for Play services that somebody has installed by hand in
 #     a trial of Lumen OS Live without Google. microG has the same package name, but not that provider, and is left alone.
-#   an add-on in a folder (ro.lumen.gapps.place=data, lumen_gapps_addon.sh): the start is complete, so its count goes. What an unpacking that was cut off has left goes too. When the user has
-#     switched Google services off (gapps_state/unwanted), the folder goes, and with it those of its apps that stayed in /data as ordinary ones after an update. Their names
+#   an add-on in a file (ro.lumen.gapps.place=data, lumen_gapps_addon.sh): the start is complete, so its count goes. What an unpacking that was cut off has left goes too. When the user has
+#     switched Google services off (gapps_state/unwanted), the file goes, and with it those of its apps that stayed in /data as ordinary ones after an update. Their names
 #     were written down while the add-on was there (gapps_state/apps), so no other app is ever taken away. What fails is tried again behind the next start.
 # sys.lumen.gapps_addon.rights says what it did, for a problem report: same | given:<n> | parked:<n> | left | failed.
 TAG=lumen_gapps_addon
@@ -24,9 +24,9 @@ R=${Z9X_ROOT:-}        # empty on the projector, a folder of the test in :ota-im
 M=$R/mnt/lumen_gapps_addon
 RIGHTS=$R/data/lumen/gapps_rights   # "<ro.lumen.build_id> <shared signal>": 'rights' is done with this build, and no start since then was without the add-on
 PARKED=$R/data/lumen/gapps_parked   # the apps that 'rights' has switched off, one in a line
-STATE=$R/data/lumen/gapps_state     # of an add-on in a folder
+IMG=$R/data/lumen/gapps.img         # an add-on in a file
+STATE=$R/data/lumen/gapps_state     # and what belongs to it
 PLACE=$(getprop ro.lumen.gapps.place)
-[ "$PLACE" != data ] || M=$R/data/lumen/gapps
 
 say() { log -t "$TAG" "$*"; }
 pk() { cmd package "$@" < /dev/null 2>/dev/null; }
@@ -117,7 +117,7 @@ park() {
   return 1
 }
 
-# names: the packages whose first version is a file of the folder. PackageManager has "package:<path>=<name>" for each, and the path of an updated one is the one in the image only with --factory-only
+# names: the packages whose first version is a file of the add-on. PackageManager has "package:<path>=<name>" for each, and the path of an updated one is the one in the image only with --factory-only
 NAMES='
 part == 1 { if (NF == 3 && $3 ~ /\.apk$/) ours["/" $3] = 1; next }
 /^package:/ {
@@ -131,7 +131,7 @@ names() {
 }
 # leave: the user does not want them any more, and this start is without them; 0 = nothing of them is left
 leave() {
-  rm -rf "$M" || return 1
+  rm -f "$IMG" "$STATE/whole" || return 1
   if [ -e "$STATE/apps" ]; then
     there=$(pk list packages -3 --user 0) || return 1
     while read -r p; do
@@ -150,7 +150,7 @@ was=; read -r was 2>/dev/null < "$RIGHTS"
 did=same parked=0 gone=
 if [ "$PLACE" = data ]; then
   rm -f "$STATE/count"
-  rm -rf "$M.new" "$M.old"
+  rm -f "$IMG.new"
   case "$word" in
     mounted:*) if [ "$was" != "$this" ]; then names || say "the names of the apps are not known"; fi ;;
     *) if [ -e "$STATE/unwanted" ]; then if leave; then gone=yes; else gone=no; fi; fi ;;

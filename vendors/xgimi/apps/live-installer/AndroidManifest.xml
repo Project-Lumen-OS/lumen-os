@@ -63,7 +63,7 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection"
             android:screenOrientation="landscape" />
 
-        <!-- Google services of an installed system that keeps them in a folder (ro.lumen.gapps.place=data). The projector app
+        <!-- Google services of an installed system that keeps them on its data (ro.lumen.gapps.place=data). The projector app
              opens it from its row in Settings > About. On every other system it says that there is nothing to choose here -->
         <activity
             android:name=".GoogleActivity"
