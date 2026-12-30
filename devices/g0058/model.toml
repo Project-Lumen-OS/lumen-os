@@ -50,7 +50,7 @@ phone_remote = '20500319 v2.5.3.19 G0080:2050020:v2.5.2.0'
 [image]
 recipe = 'play6'
 base = 'arm32-legacy'
-# the system partition of the stock, 2229472 sectors: an update has to fit there too. That of the G0080 on v1.1.10 has 2308032, that of v1.8.127 is not read
+# the system partition of the stock, 2229472 sectors: an update has to fit there too. The G0080 on v1.1.10 has 2308032, and v1.8.127 has 2239184
 budget = '1141489664'
 uffd = 'no'
 projector = 'g0058'
@@ -136,16 +136,18 @@ mirror_4k = '0'
 decision = 'OPEN'
 # A trial leaves nothing on the partitions of the stock, and a restart brings the stock back. So it is open where the kernel and the vendor were read, and
 # the installation for good stays closed until somebody has started that pair from Lumen OS Live once. What was compared for each pair is in stock/
+# To open a pair, take `dry` and its reason for `live`, here alone, and run `./gradlew :image-plan:modelTables -PmodelTablesWrite=true`. README.md, "What a pair needs before
+# the installation for good", has the trial of each. The G0080 was started by its first tester on 30 December 2026: the remote, the brightness, the picture modes
 install = [
     'G0058 v1.7.116 live',
-    'G0058 v1.8.127 dry nobody has started it from Lumen OS Live yet: the units with the other Wi-Fi chip have it',
+    'G0058 v1.8.127 dry nobody has started Lumen OS Live on a unit with the AIC chip yet, and its boot loader 01.01.260410 was not compared with the one that we know',
     'G0058 v1.1.10 refuse it is the firmware of the G0080, so this projector is cross-flashed',
-    'G0066 v1.7.116 dry no G0066 was started from Lumen OS Live yet',
+    'G0066 v1.7.116 dry no G0066 was started from Lumen OS Live yet, and the controller behind its buttons has an older program',
     'G0066 v1.8.127 refuse nobody has read it for a G0066, and XGIMI has no file of it for this code',
     'G0066 v1.1.10 refuse it is the firmware of the G0080, so this projector is cross-flashed',
     'G0080 v1.7.116 refuse it has no settings of a G0080, so this projector is cross-flashed',
     'G0080 v1.8.127 refuse it has no settings of a G0080, so this projector is cross-flashed',
-    'G0080 v1.1.10 dry no G0080 was started from Lumen OS Live yet',
+    'G0080 v1.1.10 live',
 ]
 starts = [
     'G0058 v1.7.116 owner 29.12.2026, devices/g0058/model.toml',

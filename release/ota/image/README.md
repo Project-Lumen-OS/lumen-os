@@ -24,14 +24,14 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
 1. An update: the gate goes back to the other half after 4 starts of system_server or of zygote or 8 minutes, and at the 4th attempt. Zygote is counted because
    system_server counts its starts itself, and one that dies before its code runs, as with a broken `services.jar`, never does.
 2. The first start after an install for good: back to the stock system in the other half, on erased data. Only while this half
-   has never completed a start and the other one is proven to hold the stock system that the installer left there.
+   has never completed a start and the other one is proven to hold the stock system that the installer left there. With one half the next start does it.
 3. No proven way back: `last=` of `ota_gate.conf`. `fastbootd` on the HB. `restart` on the others: at most three restarts in a
    row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
 4. Lumen OS Live: a restart, which is the stock system.
 
 **One half** (`hal=areas`, the Play 6). There is no slot and no boot HAL, and the boot loader counts nothing. Two areas stand in for the halves, and the partition table of super for
 the HAL: which one starts is what its first table names, and the second table keeps the one before ([lumen-areas](../../../apps/core/lumen-areas/README.md)). So `lumen_ota.sh early` counts the starts of a new
-version at `init`, in one sector of misc, and puts the one before back at the 4th. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
+version at `init`, in one sector of misc, and puts the one before back at the 4th. The first start after an installation is counted there too, and what comes back then is the system of the maker, with empty data. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
 (`devices/g0058/image/ota_gate.conf`), because init can stand still before it says `pending`, and without a way back it leaves the start alone. The state files of the gate lie in `/data/misc/lumen_ota`, because such a system has no `/metadata`.
 
 `ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the

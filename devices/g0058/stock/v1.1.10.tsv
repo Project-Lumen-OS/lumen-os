@@ -21,3 +21,4 @@ fact	wifi	mt7663 mt7961	vendor/lib/modules, and mstar.wlan.driver MT7663STA of t
 fact	vcontrol	2050020 v2.5.2.0	vendor/priv-app/vcontrol_release838
 fact	stick	XGIMI_DRAGONHEALTHY_XN03C01.bin	xgimiconfig/G0080/system.ini UpdateBinName
 fact	live_tools	as v1.7.116	system/bin gsid b06a37e7, gsi_tool aad9a1ef, debugserver.sh 2079009b and toybox 70c71b6f, what Lumen OS Live works with, are the same files in all three versions
+fact	boot_loader	01.01.250516	MBOOT of the unit. Against 01.01.251125 of v1.7.116 the code up to 0xa8c10 is the same, three words of addresses at 0x2448 aside: there it decides about a start, reads misc and checks the file of the restore stick

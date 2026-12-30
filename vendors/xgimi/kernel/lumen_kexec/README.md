@@ -23,7 +23,7 @@ processors) are the same instructions in all of them, compared one by one in the
 |---|---|---|
 | v1.7.116 of the Play 6 (G0058) and the Play 6e (G0066), which have one official file | `be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b` | yes, on a G0058 |
 | v1.8.127 of the Play 6 (G0058) | `7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7` | not yet |
-| v1.1.10 of the G0080 | `2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502` | by an older version, which did not get as far as the desktop |
+| v1.1.10 of the G0080 | `2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502` | yes, on a G0080 of a tester on 30 December 2026 |
 
 ## Build
 GPL-2.0 (`LICENSE`). The stock kernel's source is not public, so the module is built against kernel.org 4.19.116
