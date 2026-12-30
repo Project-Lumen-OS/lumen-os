@@ -261,8 +261,8 @@ public final class LensRestoreTest {
     private static final int SHORT = 10;
 
     /**
-     * Units as they were read: the ends of a TITAN Noir Max and of a Dangbei S9 in halls from the middle, and the hall of that middle on each axis. The third one has the
-     * middle farthest from hall 0 of all, a T10.
+     * Units as they were read: the ends of a TITAN Noir Max and of a Dangbei S9 in halls from the middle, and the hall of that middle on each axis. The third one is made up:
+     * its middles are those of a T10, the farthest from hall 0 of all that were read, and so its sides are short and long.
      */
     private void unit(int kind) {
         vendor.noHalls = true;
