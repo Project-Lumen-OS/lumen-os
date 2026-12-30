@@ -246,6 +246,24 @@ en = "Each HDMI input should now be in the list once, and it says \"Connected\" 
 ru = "Каждый вход HDMI теперь должен стоять в списке один раз, а «Подключено» появляется, только если к нему что-то подключено. Раньше оба входа были в списке дважды и всегда как подключённые. На проекторе это ещё никто не проверял. Изображение с HDMI в Lumen OS на этом проекторе пока не работает."
 
 [[note]]
+id = "play6-for-good"
+day = "2026-12-30"
+for = "play6"
+from = "play6-for-good-1230.md"
+en = "Lumen OS can now be installed permanently on the Play 6 Speed (G0080) with XGIMI firmware 1.1.10 too. Nobody has done that yet, so have the XGIMI recovery USB stick for your model ready. On all Play 6 models the installation is refused while an XGIMI update is waiting. If Lumen OS does not get through three first starts, the projector should go back to the XGIMI system by itself. This was tested on a computer and not on a projector yet."
+ru = "Lumen OS теперь можно установить насовсем и на Play 6 Speed (G0080) с прошивкой XGIMI 1.1.10. Этого ещё никто не делал, поэтому держите наготове флешку восстановления XGIMI для вашей модели. На всех Play 6 установка не начнётся, пока ждёт обновление XGIMI. Если Lumen OS три раза подряд не запустится после установки, проектор должен сам вернуться к системе XGIMI. Это проверено на компьютере, а на проекторе ещё нет."
+short = ["Install permanently on the Play 6 Speed.", "Установка насовсем на Play 6 Speed."]
+
+[[note]]
+id = "play6-google"
+day = "2026-12-30"
+for = "play6"
+from = "play6-google-1230.md"
+en = "You can add Google services to the installed Lumen OS if you want them: Settings, Device Preferences, About, Google services. They are off until you add them, and you can remove them there again. Nobody has tried this on a projector yet. We do not know yet whether Google accepts the sign-in and how much slower the projector gets, so please write how it went."
+ru = "В установленную Lumen OS можно добавить сервисы Google, если они вам нужны: Настройки, Настройки устройства, Об устройстве, Сервисы Google. Пока вы их не добавите, их нет, и там же их можно убрать. На проекторе этого ещё никто не пробовал. Мы пока не знаем, примет ли Google вход в аккаунт и насколько медленнее станет проектор, поэтому напишите, как всё прошло."
+short = ["Google services if you want them. Not tried yet.", "Сервисы Google по желанию. Не проверено."]
+
+[[note]]
 id = "store-blink"
 day = "2026-12-30"
 for = "all"

@@ -154,6 +154,9 @@ So the choice never picks another system image (`Google.java`):
 | no Google (`ro.lumen.gms=0`) with add-on support (allow-list with a `zip=` block + `lumen_gapps_addon.sh`) | the same verified trial image + a fresh `lumen_gapps_addon_t` | the image alone (as before) | what the trial runs with: Yes only when its own add-on is mounted (`sys.lumen.gapps_addon=ok`), else No |
 | Google inside (`ro.lumen.gms=1`, lab only) | the image as it is | refused (no other image exists) | Yes |
 | no add-on support | refused | the image alone | No |
+| no Google, with `ro.lumen.gapps.place=data` (one half) | no question: the screen says where to add them once Lumen OS is installed (`GoogleKind.LATER`) | the image alone | No |
+
+The last one is asked on the installed system: `GoogleActivity` is the page, `GoogleMain` and `GoogleFolder` its root side, and [the README of the image scripts](../../../../release/ota/image/README.md) says the rest ("In a folder").
 
 - **Yes**: the app downloads the MindTheGapps zip named by the image's allow-list from its official URL (`url=`) into
   its own files folder (`Fetch.java` over the shared download of apps/core/lumen-download, the one the updater and

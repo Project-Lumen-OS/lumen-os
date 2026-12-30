@@ -44,6 +44,12 @@ table of the stock back and empties the data, which are none for it. That works 
 before it, and the update would be written over Lumen OS. So the check refuses until it is done. And the updater of the stock writes the first table of super alone (AOSP Android 11, `UpdatePartitionTable(super, metadata, 0)`), so a projector that
 got its stock over the air should have the older table in the second place. The installation puts the running one there first.
 
+## Google services
+
+The image has none, and the user can add them to the installed system in Settings > About (`ro.lumen.gapps.place=data`, [the reader](../../release/ota/image/README.md), "In a folder"). They lie in a folder of the data and not
+in a partition: the kernel of the stock has no erofs (`CONFIG_EROFS_FS` is not set), `cache` cannot be mounted while Lumen OS runs from it, and a partition in super would mean to write the one table that starts. The list
+is the smaller one, because little memory is left for apps here. The reader was not tried on a unit yet.
+
 ## The first start on a code that nobody has started
 
 Lumen OS Live starts the trial by a jump and writes to no partition of the stock but its data and `cache`. Any restart brings the stock back.

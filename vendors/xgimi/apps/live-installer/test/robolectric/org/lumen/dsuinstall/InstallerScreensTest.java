@@ -235,11 +235,13 @@ public final class InstallerScreensTest {
         GoogleActivity a = google("none", "");
         a.ask("on");
         SystemProperties.set(GoogleMain.STATE, GoogleMain.MISSING);
-        pass(1);
-        assertThat(a.screen).isEqualTo("download");
-        assertThat(a.download).isNotNull();
-        a.onDestroy();
-        assertThat(a.download).isNull();
+        synchronized (Fetch.class) {            // one download at a time: this one waits here and ends with its page
+            pass(1);
+            assertThat(a.screen).isEqualTo("download");
+            assertThat(a.download).isNotNull();
+            a.onDestroy();
+            assertThat(a.download).isNull();
+        }
         GoogleActivity b = google("none", "");
         File folder = Fetch.folder(b.getFilesDir());
         folder.mkdirs();

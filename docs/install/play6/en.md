@@ -11,10 +11,15 @@ from the projector itself, with the Lumen OS Live app. You need no computer and 
 |---|---|---|---|
 | Play 6 | G0058 | V1.7.116 or V1.8.127 | V1.7.116 |
 | Play 6e | G0066 | V1.7.116 | not yet |
-| Play 6 Speed | G0080 | V1.1.10 | not yet |
+| Play 6 Speed | G0080 | V1.1.10 | V1.1.10, with a Lumen OS newer than 1.0.11-beta1 |
 
-The newest version is the beta Lumen OS 1.0.11-beta1. A test build of it was started and installed on one Play 6 with V1.7.116. Nobody has started it on V1.8.127, on a
-Play 6e or on a Play 6 Speed yet, so there you can only try it in Lumen OS Live. If you do, please write how it went.
+What has been tried so far:
+
+- **Play 6 with V1.7.116:** Lumen OS Live, the permanent install and updates, all on one projector.
+- **Play 6 Speed with V1.1.10:** Lumen OS Live runs on the projector of a tester. The permanent install is open there, but nobody has done it yet, and nobody has tried the recovery stick
+  on this model. Everything that we compared says that both work. Still, have the [stick](#stock) ready and checked before you press **Install**.
+- **Play 6e, and Play 6 with V1.8.127:** nobody has started Lumen OS there yet, so you can only try it in Lumen OS Live. If you do, please write how it went: the remote, Wi-Fi, the sound, and whether the
+  projector stays on for ten minutes. After one good try the permanent install can be opened for everybody.
 
 <a name="play6-need"></a><a name="play6-choose"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-one-pass"></a><a name="play6-gsf"></a><a name="play6-changes"></a>
 
@@ -22,8 +27,8 @@ Play 6e or on a Play 6 Speed yet, so there you can only try it in Lumen OS Live.
 
 ## Install
 
-Prepare the [XGIMI recovery stick](#stock) before you install Lumen OS permanently. If Lumen OS does not start after the install, only this stick
-brings the projector back.
+Prepare the [XGIMI recovery stick](#stock) for exactly your model and your firmware version before you install Lumen OS permanently. If Lumen OS does not start after the install,
+this stick is the sure way back.
 
 1. On a computer or a phone, download the Lumen OS Live file that ends in `.apk1` from the
    [latest Lumen OS Live release](https://github.com/Project-Lumen-OS/lumen-installer/releases/latest). Copy it to a USB stick as it is.
@@ -40,7 +45,28 @@ brings the projector back.
 9. Do not switch the projector off. When it says **Lumen OS is installed**, press **Restart**. The projector clears its memory, then Lumen OS
    starts with its setup.
 
-Google services cannot be added on the Play 6 in this version.
+If the check says that the XGIMI system has an update or a reset waiting, restart the projector and let the XGIMI system finish it. Otherwise it would remove Lumen OS at the next restart.
+
+**If the first start does not work.** A Lumen OS newer than 1.0.11-beta1 counts its first starts. When three in a row do not get to the end, the fourth one should bring the XGIMI system back by itself, with empty
+memory. This was tested on a computer and not on a projector yet. It cannot help if Lumen OS breaks in the very first moment. Then use the stick.
+
+**What you must never do.** Do not open the recovery menu of XGIMI and do not wipe data or cache there while Lumen OS is installed: Lumen OS lies in that place, and afterwards only the stick helps. To erase everything, use the
+factory reset in the settings of Lumen OS.
+
+### Google services
+
+Lumen OS comes without Google. A Lumen OS newer than 1.0.11-beta1 can add the Play Store and your Google account after the install, if you want them:
+
+1. Open Settings > Device Preferences > About > **Google services** and press **Add**.
+2. Lumen OS downloads about 220 MB from the official page of the MindTheGapps project, checks every file and unpacks it. You can go on using the projector.
+3. Press **Restart**. After the restart open the Play Store and sign in.
+
+To remove them, open the same page, press **Remove** and restart. The Google apps go with their data. Everything else stays.
+
+- This is new and nobody has tried it on a projector yet. We do not know yet whether Google accepts the sign-in there, and how much slower the projector gets. It has little memory.
+- An update of Lumen OS keeps the Google services. A factory reset removes them, and you can add them again.
+- If the projector does not start properly with them, it should turn them off by itself, and the page says so.
+- In Lumen OS Live they cannot be added.
 
 <a name="updates"></a>
 
@@ -60,7 +86,8 @@ files stay.
   three times in a row, it goes back to the version before and says that the update could not start.
 - If a new version does not start, the projector should go back to the one before after a few tries. It can switch itself off meanwhile, then switch it on
   again. A version that fails in the very first moment of the start cannot be taken back. Then the stick helps.
-- This is new. On one Play 6 an update was written in both directions. An update over the internet has not been tried yet, so keep the stick at hand.
+- This is new. On one Play 6 updates went in both directions, one of them over the internet, and a version that was broken on purpose was taken back by itself in under two minutes. Nobody has tried it on another
+  projector yet, so keep the stick at hand.
 
 <a name="play6-1.0.10"></a>
 

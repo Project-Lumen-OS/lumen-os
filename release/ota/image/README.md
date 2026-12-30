@@ -133,7 +133,7 @@ broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both t
 Bounded: no step begins once 4 s are over (`bad:slow`), and a try to mount or the listing ends after 2 s, so init waits
 6 s at most (the PWM watchdog margin is ~7 s). A slow start is not kept, the next one tries again. The Z9X HB took
 1.9 to 2.15 s with a process for each file, and the limit was 2 s: that is why the listing is one process now.
-Behind the start the service `lumen_gapps_rights` (`lumen_gapps_rights.sh`, on the Play 6 too) puts right what is left:
+Behind the start the service `lumen_gapps_rights` (`lumen_gapps_rights.sh`) puts right what is left:
 Android gives the add-on's `default-permissions` only at the first start with a new `ro.build.fingerprint`, so apps that were
 away in that start, or in any later one, are without them; the script gives what nobody has decided, once for each build and
 after each start without the add-on (`/data/lumen/gapps_rights`). In a start without it, Google Play services and the remote
@@ -145,6 +145,21 @@ resets) and is kept by Lumen OS updates because every payload is PARTIAL. The ad
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
 DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback) and minus the two LineageOS
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
+
+**In a folder** (`ro.lumen.gapps.place=data`, the Play 6). A projector with one half has no partition for the add-on: its kernel has no erofs, and a new partition would mean to write the one table that starts, from the
+running system. So the same reader takes the folder `/data/lumen/gapps`, and nothing is written but files on the data partition. The worst that can come of it is a start without Google.
+
+| who | what |
+|---|---|
+| the page Google services (`GoogleActivity` of `vendors/xgimi/apps/live-installer`, opened by a row in Settings > About) | off until somebody presses Add. Downloads the package of the image's list (`gapps_allow_arm32_lean.txt`, 17 files, 169 MiB) and asks for the rest |
+| `lumen_gapps_folder.rc`, `GoogleMain`, `GoogleFolder` | unpacks into `/data/lumen/gapps.new`, each file by its digest, brings all of it to the disk and gives it its name at last. Remove is a mark, `gapps_state/unwanted`, because the running system uses the folder |
+| `lumen_gapps_addon.sh` | the same comparison, limits and overlays as for a partition. It counts its starts itself (`gapps_state/count`): the third one in a row without an end goes without Google, `gapps_state/off` keeps it so for this half and build |
+| `lumen_ota_escape.sh` | a start with the add-on that hangs for 15 minutes, or whose system_server dies 8 times: off, and one restart. An update on trial is judged by the gate first |
+| `lumen_gapps_rights.sh` | behind a start: ends the count, writes down which packages came out of the folder, and after a Remove takes the folder and these packages away |
+
+An update of Lumen OS never touches the folder, and both versions read it. A factory reset takes it away. Labels: the unpacked files get `system_file`, though the Play 6 starts permissive.
+Not known: whether the clean end of `/data` at a shutdown suffers while the overlays hold its file system, and whether Google takes the sign-in there. `GoogleFolderTest` has the root side,
+`GappsAddonTest`, `GappsRightsTest` and `OneHalfTest` the scripts.
 
 Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
 `./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Its tests:
