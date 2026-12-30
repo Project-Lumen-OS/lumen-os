@@ -1,3 +1,0 @@
-- Removing Lumen HDR in Lumen Store takes its kernel module out at once, not only with the next restart (X50 Ultra, X50 Ultra Max, TITAN Noir, Noir Pro, Noir Max). Checked by tests, not yet on a projector.
-- When the projector app restarts by itself while a module shows 3D, the 3D mode no longer stays on over a flat picture. Checked by tests, not yet on a projector.
-- After Multichannel audio is turned off the HDMI inputs get their own sound description back also when the first try fails (models with the MT9681). Checked by tests, not yet on a projector.

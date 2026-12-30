@@ -1,1 +1,0 @@
-- A button of the remote that opens an app asks for the password of the child lock first, as Lumen Home does. Before, it opened every app. Checked by tests, not yet on a projector.

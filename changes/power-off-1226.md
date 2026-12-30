@@ -1,1 +1,0 @@
-- X50, TITAN and T10: the power-off that sometimes took 12 seconds instead of 4 now ends the programs that hold the storage earlier, and a problem report names them. Whether this makes every power-off short is not known yet. Checked by tests, not yet on a projector.

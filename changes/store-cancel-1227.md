@@ -1,2 +1,0 @@
-- Lumen Store: a download can be cancelled until the installation begins. One that was interrupted, also by a power cut, goes on where it stopped with the next press, and it uses several connections. Checked by tests, not yet on a projector.
-- Lumen Store: the list of modules that is kept for use without a network can no longer be lost by a power cut. Checked by tests.

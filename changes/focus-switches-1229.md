@@ -1,3 +1,0 @@
-- MIRA 4K, MIRA 4K Pro, AURA 3 Max and T10: Autofocus at power-on and Autofocus after moving, two switches in the focus settings. The system of XGIMI has them on these models in place of the smart autofocus, and Lumen OS had no row for them.
-- Each row shows what the projector answers after the change, and not what was pressed.
-- Checked by tests, not yet on a projector.

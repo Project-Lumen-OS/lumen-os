@@ -1,1 +1,0 @@
-- XGIMI T10 (G0070): Professional picture settings have the page HDR enhancement of the XGIMI system: tone mapping, the size of the screen (80 to 300 inches) and its gain (0.5 to 2.0). It is there while HDR10, HDR10+ or HDR Vivid plays; Dolby Vision has its own page. After a reset of the picture both values go out again. Checked by tests, not yet on a projector.
