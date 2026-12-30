@@ -349,19 +349,18 @@ public final class LensRestoreTest {
 
     private static LensSnapshot at(int hallH, int hallV, int shareH, int shareV) { return new LensSnapshot(6, 1, 0, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null, shareH, shareV); }
 
-    /** A motor that leaves out its last few halls cannot come nearer than a hundredth: that is there, and two are not. */
+    /** A lens that does not follow the corrections: a hundredth beside its place is there, and two are not. */
     @Test
     void aHundredthBesideItIsThereAndTwoAreNot() throws Exception {
         vendor.noHalls = true;
         vendor.ends = new int[] {1000, 1000, 1000, 1000};
         vendor.pace = 0;
+        vendor.shortBy = 200;
         for (LensSnapshot there : new LensSnapshot[] {at(300, 0, 30, 0), at(0, 300, 0, 30)}) {
             boolean h = there.shareH != 0;
-            vendor.shortBy = 10;
             vendor.stands(6, 1, h ? 290 : 0, h ? 0 : 290);
             assertThat(there.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
-            assertWithMessage("it has not moved").that(h ? vendor.hallH : vendor.hallV).isLessThan(295);
-            vendor.shortBy = 100;
+            assertWithMessage("it has not moved").that(h ? vendor.hallH : vendor.hallV).isEqualTo(290);
             vendor.stands(6, 1, h ? 280 : 0, h ? 0 : 280);
             assertThat(there.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
         }
