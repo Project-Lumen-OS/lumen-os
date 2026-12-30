@@ -11,13 +11,13 @@ from the projector itself, with the Lumen OS Live app. You need no computer and 
 |---|---|---|---|
 | Play 6 | G0058 | V1.7.116 or V1.8.127 | V1.7.116 |
 | Play 6e | G0066 | V1.7.116 | not yet |
-| Play 6 Speed | G0080 | V1.1.10 | not yet |
+| Play 6 Speed | G0080 | V1.1.10 | V1.1.10, with a Lumen OS newer than 1.0.11-beta1 |
 
 What has been tried so far:
 
 - **Play 6 with V1.7.116:** Lumen OS Live, the permanent install and updates, all on one projector.
-- **Play 6 Speed with V1.1.10:** Lumen OS Live runs on the projector of a tester. The permanent install opens as soon as somebody has brought the XGIMI system back with the [recovery stick](#stock) on this model.
-  Everything that we compared says that the stick works, but nobody has tried it there yet. If you have a Play 6 Speed and want to be the first, please write to us.
+- **Play 6 Speed with V1.1.10:** Lumen OS Live runs on the projector of a tester. The permanent install is open, and one tester has brought the XGIMI system back with the
+  [recovery stick](#stock) before it. Have your own stick ready and checked before you press **Install**.
 - **Play 6e, and Play 6 with V1.8.127:** nobody has started Lumen OS there yet, so you can only try it in Lumen OS Live. If you do, please write how it went: the remote, Wi-Fi, the sound, and whether the
   projector stays on for ten minutes. After one good try, and one with the recovery stick, the permanent install can be opened for everybody.
 
@@ -137,7 +137,7 @@ In Lumen OS Live, just restart the projector. After an install, the XGIMI recove
    | V1.7.116 | the Play 6e (G0066) | [V1.7.116, XN03D](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
    | V1.1.10 | the Play 6 Speed (G0080) | [V1.1.10, XN03C01](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin) | 1,881,215,552, `4570bfee124b68f25dc7f2d9161e970e` |
 
-   Nobody here has tried the stick on a Play 6e or a Play 6 Speed yet. The names are those that their own firmware
+   Nobody here has tried the stick on a Play 6e yet. The names are those that the projectors’ own firmware
    looks for, and the files are those of XGIMI's server.
 
    Never put V1.7.116 on a unit with the AIC chip or on one that ran V1.8.x, Wi-Fi and Bluetooth then stop
