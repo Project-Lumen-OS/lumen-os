@@ -10,6 +10,8 @@ Lumen OS это Android TV 14 для проекторов. Найдите сво
 | Проектор | Код модели | Что можно | Инструкция |
 |---|---|---|---|
 | XGIMI Play 6 | G0058 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](play6/ru.md) |
+| XGIMI Play 6 Speed | G0080 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](play6/ru.md) |
+| XGIMI Play 6e | G0066 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](play6/ru.md) |
 | XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](hidl/ru.md) |
 | XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](aidl/ru.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](aidl/ru.md) |
@@ -29,8 +31,6 @@ Lumen OS это Android TV 14 для проекторов. Найдите сво
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
-| XGIMI Play 6 Speed | G0080 | только Lumen OS Live | [инструкция](play6/ru.md) |
-| XGIMI Play 6e | G0066 | только Lumen OS Live | [инструкция](play6/ru.md) |
 | Dangbei S9 Ultra Max | G0153 | только Lumen OS Live, бета |  |
 | JMGO N5S Ultra Max | KD11CN | только Lumen OS Live, бета |  |
 | XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |

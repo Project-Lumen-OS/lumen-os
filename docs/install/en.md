@@ -10,6 +10,8 @@ has Lumen OS Live only, and [From the projector](#easy) is all it needs.
 | Projector | Model code | What you can do | Guide |
 |---|---|---|---|
 | XGIMI Play 6 | G0058 | Lumen OS Live, Install Lumen OS permanently | [guide](play6/en.md) |
+| XGIMI Play 6 Speed | G0080 | Lumen OS Live, Install Lumen OS permanently | [guide](play6/en.md) |
+| XGIMI Play 6e | G0066 | Lumen OS Live, Install Lumen OS permanently | [guide](play6/en.md) |
 | XGIMI Z9X | G0082 | Lumen OS Live, Install Lumen OS permanently | [guide](hidl/en.md) |
 | XGIMI Z9X Flagship | G0118 | Lumen OS Live, Install Lumen OS permanently | [guide](aidl/en.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Install Lumen OS permanently | [guide](aidl/en.md) |
@@ -29,8 +31,6 @@ has Lumen OS Live only, and [From the projector](#easy) is all it needs.
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
-| XGIMI Play 6 Speed | G0080 | Lumen OS Live only | [guide](play6/en.md) |
-| XGIMI Play 6e | G0066 | Lumen OS Live only | [guide](play6/en.md) |
 | Dangbei S9 Ultra Max | G0153 | Lumen OS Live only, beta |  |
 | JMGO N5S Ultra Max | KD11CN | Lumen OS Live only, beta |  |
 | XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |

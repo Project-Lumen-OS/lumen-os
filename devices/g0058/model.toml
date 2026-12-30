@@ -157,4 +157,4 @@ starts = [
     'G0066 v1.7.116 owner 29.12.2026, devices/g0058/model.toml',
     'G0080 v1.1.10 owner 29.12.2026, devices/g0058/model.toml',
 ]
-candidates = ['1.0.11-beta2 press']
+candidates = ['1.0.11-beta3 press']

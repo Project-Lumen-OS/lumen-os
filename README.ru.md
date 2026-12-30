@@ -28,6 +28,8 @@ T10, RS30, TITAN, MIRA и AURA, а как Lumen OS Live ещё на JMGO N5S Ult
 | Проектор | Код модели | Что можно | Инструкция |
 |---|---|---|---|
 | XGIMI Play 6 | G0058 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/play6/ru.md) |
+| XGIMI Play 6 Speed | G0080 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/play6/ru.md) |
+| XGIMI Play 6e | G0066 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/play6/ru.md) |
 | XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hidl/ru.md) |
 | XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/aidl/ru.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/aidl/ru.md) |
@@ -47,8 +49,6 @@ T10, RS30, TITAN, MIRA и AURA, а как Lumen OS Live ещё на JMGO N5S Ult
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
-| XGIMI Play 6 Speed | G0080 | только Lumen OS Live | [инструкция](docs/install/play6/ru.md) |
-| XGIMI Play 6e | G0066 | только Lumen OS Live | [инструкция](docs/install/play6/ru.md) |
 | Dangbei S9 Ultra Max | G0153 | только Lumen OS Live, бета | [инструкция](docs/install/ru.md) |
 | JMGO N5S Ultra Max | KD11CN | только Lumen OS Live, бета | [инструкция](docs/install/ru.md) |
 | XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
