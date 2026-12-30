@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.lumen.areas.Bin;
+import org.lumen.areas.Board;
 
 /**
  * "Google services: yes or no" of the install from a trial (request 2026-11-11).
@@ -27,6 +28,8 @@ import org.lumen.areas.Bin;
  *     add-on is mounted (sys.lumen.gapps_addon=ok), else no.
  *   - BUILT_IN (ro.lumen.gms=1, a lab image with Google inside): only yes is possible (no other image is offered).
  *   - NONE (no add-on support in this image): only no.
+ *   - LATER (ro.lumen.gapps.place=data beside the same list, a projector with one half): no question here, for the installation empties the
+ *     data. The installed system adds and removes them itself: {@link GoogleActivity}, {@link GoogleFile}.
  *
  * Updates: both choices follow the image's own no-Google channel (update-&lt;device&gt;-nogms.json). An update writes
  * only system (a partial payload), and every partition it does not list, lumen_gapps_addon included, goes along to the
@@ -45,6 +48,8 @@ public final class Google {
     public static final String ALLOW = "/system/etc/lumen/gapps_allow.txt";
     public static final String BOOT_SCRIPT = "/system/etc/lumen/lumen_gapps_addon.sh";
     public static final String PART = "lumen_gapps_addon";
+    /** where the add-on of this image lies: {@link #IN_DATA}, or "" for the partition */
+    public static final String PLACE_PROP = "ro.lumen.gapps.place", IN_DATA = "data";
     /** the app's own files folder: the app downloads the zip there, the root side only reads and checks it */
     public static final String APP_FILES = "/data/user/0/org.lumen.dsuinstall/files";
     /** the app's saved choice (one word, on | off) in its files folder */
@@ -62,6 +67,15 @@ public final class Google {
         public String sha256, name, url;
         public long size;
         public final List<Entry> files = new ArrayList<>();
+        /** what stays free on the data beside the files, for the check of an installation or for the rest of an installed system */
+        long left = 128L << 20;
+
+        /** what has to be free on the data once the package is there. The download asks for it before its first byte, and whoever takes the files out asks again */
+        long room() {
+            long n = left;
+            for (Entry f : files) n += f.size;
+            return n;
+        }
     }
 
     public static final class Offer {
@@ -137,29 +151,33 @@ public final class Google {
 
     /**
      * What this trial can install. gms = ro.lumen.gms, gapps = sys.lumen.gapps_addon (the trial's own add-on state), allow =
-     * the image's gapps_allow.txt (null: none), script = the image has lumen_gapps_addon.sh.
+     * the image's gapps_allow.txt (null: none), script = the image has lumen_gapps_addon.sh, place = {@link #PLACE_PROP}.
      */
-    public static Offer offer(String gms, String gapps, String allow, boolean script) {
+    public static Offer offer(String gms, String gapps, String allow, boolean script, String place) {
         if ("1".equals(gms)) return new Offer(GoogleKind.BUILT_IN, true, null, "this Lumen OS image has Google services inside");
         if (!"0".equals(gms)) return Offer.none("the image does not say whether it has Google services (ro.lumen.gms=" + gms + ")");
         if (allow == null || !script) return Offer.none("this Lumen OS image cannot add Google services");
         try {
-            for (Zip z : parseAllow(allow))
-                if (z.url != null && z.url.startsWith("https://") && z.size > 0 && !z.files.isEmpty()) return new Offer(GoogleKind.ADDON, "ok".equals(gapps), z, "");
+            boolean later = IN_DATA.equals(place);
+            for (Zip z : parseAllow(allow)) {
+                if (z.url == null || !z.url.startsWith("https://") || z.size <= 0 || z.files.isEmpty()) continue;
+                if (later) z.left = GoogleFile.MARGIN;
+                return new Offer(later ? GoogleKind.LATER : GoogleKind.ADDON, !later && "ok".equals(gapps), z, "");
+            }
         } catch (IOException e) {
             return Offer.none(e.getMessage());
         }
         return Offer.none("the image's Google allow-list names no package to download");
     }
 
-    public static Offer offer(Device d) {
+    public static Offer offer(Board d) {
         String allow = null;
         try {
             if (d.exists(ALLOW)) allow = new String(d.readFile(ALLOW), StandardCharsets.UTF_8);
         } catch (IOException e) {
             allow = null;
         }
-        return offer(d.prop("ro.lumen.gms"), d.prop("sys.lumen.gapps_addon"), allow, d.exists(BOOT_SCRIPT));
+        return offer(d.prop("ro.lumen.gms"), d.prop("sys.lumen.gapps_addon"), allow, d.exists(BOOT_SCRIPT), d.prop(PLACE_PROP));
     }
 
     /** requested = "on" | "off" | "" (default). Never silently turns a "yes" into a "no" or back. */
@@ -168,6 +186,7 @@ public final class Google {
         if (!List.of("", "on", "off").contains(r)) return new Decision(false, "unknown Google services choice '" + requested + "'");
         boolean on = r.isEmpty() ? o.defaultOn : r.equals("on");
         if (on && o.kind == GoogleKind.NONE) return new Decision(true, "Google services were chosen, but " + o.why);
+        if (on && o.kind == GoogleKind.LATER) return new Decision(true, "Google services were chosen, and this image adds them only once it is installed");
         if (!on && o.kind == GoogleKind.BUILT_IN) return new Decision(false, "Google services cannot be left out: " + o.why);
         return new Decision(on, null);
     }
@@ -245,7 +264,7 @@ public final class Google {
     /** What the screen shows: the saved choice when this trial allows it, else the default of the offer. */
     public static boolean shown(Offer o, Boolean saved) {
         if (o.kind == GoogleKind.BUILT_IN) return true;
-        if (o.kind == GoogleKind.NONE) return false;
+        if (o.kind == GoogleKind.NONE || o.kind == GoogleKind.LATER) return false;
         return saved != null ? saved : o.defaultOn;
     }
 }

@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Instalar o Lumen OS de vez</string>
     <string name="intro">Você está no Lumen OS Live. Seu sistema XGIMI continua no lugar e não mudou. Aqui você pode instalar o Lumen OS definitivamente. Leva cerca de 10 minutos.</string>
-    <string name="google_title">Serviços do Google</string>
     <string name="google_sub_on">Play Store, YouTube e sua conta do Google. Ocupa mais cerca de 400 MB.</string>
     <string name="google_sub_off">Sem apps nem conta do Google. Você pode mudar isso aqui antes da instalação.</string>
     <string name="google_yes">Sim</string>
@@ -45,6 +44,7 @@
     <string name="chk_ab">A memória deste projetor não está organizada como o Lumen OS precisa.</string>
     <string name="chk_misc">O sistema XGIMI não concluiu bem a última inicialização. Inicie o sistema XGIMI uma vez e tente de novo.</string>
     <string name="chk_ota">O sistema XGIMI ainda está concluindo a atualização dele. Reinicie o projetor, ele volta para o sistema XGIMI. Deixe-o ligado por cerca de 20 minutos. Depois abra o app Lumen OS Live, escolha “Start Lumen OS Live again” e instale o Lumen OS.</string>
+    <string name="chk_ota_waits">O sistema XGIMI tem uma atualização ou uma redefinição esperando a próxima reinicialização, e isso removeria o Lumen OS de novo. Reinicie o projetor e deixe-o terminar. Depois abra o app Lumen OS Live, escolha “Start Lumen OS Live again” e instale o Lumen OS.</string>
     <string name="chk_leftover">Uma atualização anterior da XGIMI deixou arquivos de trabalho na memória do projetor. Normalmente o Lumen OS os limpa sozinho durante a instalação, mas neste projetor há algo incomum neles, então o Lumen OS não mexe neles. Restaurar o sistema XGIMI com o pendrive de recuperação os remove. Logo depois, inicie o Lumen OS Live de novo e instale o Lumen OS. O guia na página do projeto mostra como preparar o pendrive.</string>
     <string name="chk_super">A memória do projetor está organizada de um jeito que o Lumen OS ainda não conhece. Nada foi alterado. Envie agora um relatório de problema para vermos como ela está organizada: Todas as configurações, Geral, Enviar um relatório de problema.</string>
     <string name="chk_super_room">O Lumen OS não cabe na parte livre da memória do projetor. Outra coisa ocupa o espaço. Nada foi alterado. Envie agora um relatório de problema para vermos o que o ocupa: Todas as configurações, Geral, Enviar um relatório de problema.</string>

@@ -18,6 +18,9 @@
     <string name="lumen_about_wifi">Wi-Fi</string>
     <string name="lumen_about_projector_hours">Projector hours</string>
     <string name="lumen_about_light_hours">Light source hours</string>
+    <string name="lumen_about_google">@string/lumen_google_services</string>
+    <string name="lumen_about_google_on">@string/lumen_on</string>
+    <string name="lumen_about_google_off">@string/lumen_off</string>
     <string name="lumen_about_hours">%1$sh</string>
     <string name="lumen_about_back">Back to the XGIMI system</string>
     <string name="lumen_about_back_summary_file">USB stick file: %1$s</string>

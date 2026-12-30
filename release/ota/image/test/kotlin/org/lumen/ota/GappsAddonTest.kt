@@ -76,7 +76,8 @@ class GappsAddonTest {
         uptime = 995
         unit.program("setprop") { (name, value) -> unit.properties[name] = value; set += name to value; done }
         unit.program("mount", ::mount)
-        unit.program("umount") { (at) ->
+        unit.program("umount") { words ->
+            val at = words.last()
             val mount = mounts.lastOrNull { it.at == at }
             if (mount == null) refuse() else done.also { mounts -= mount; undone += at.short(); if (mount.type != "overlay") Path.of(at).toFile().run { deleteRecursively(); mkdir() } }
         }
@@ -107,7 +108,7 @@ class GappsAddonTest {
         // a kernel looks for the magic number of its own, and refuses an erofs that wants something newer
         val newer = head.exists() && head.readBytes().copyOfRange(1104, 1108).any { it != 0.toByte() }
         if (refused(mount) || mount.type != "overlay" && (mount.type != type || newer)) return refuse(said = "mount: ${mount.from}: Invalid argument")
-        if (mount.type != "overlay") Path.of(mount.from).copyToRecursively(Path.of(mount.at), followLinks = false, overwrite = true)
+        if (mount.type != "overlay") (if (mount.from == LOOP) partition else Path.of(mount.from)).copyToRecursively(Path.of(mount.at), followLinks = false, overwrite = true)
         mounts += mount
         return done
     }
@@ -589,8 +590,166 @@ class GappsAddonTest {
         assertThat(unit.has(OWN)).isFalse()
     }
 
+    // ---- in a file on the data partition, on a projector with one half: the installed system adds and removes them itself
+
+    private fun half(half: String, state: String = "", build: String = BUILD) = arrayOf("ro.lumen.gapps.place" to "data", "sys.lumen.half" to half, "sys.lumen.half.state" to state, "ro.lumen.build_id" to build)
+    private val count get() = unit.read("$STATE/count").trimEnd()
+    private val devices get() = unit.calls("losetup").map { it.replace("${unit.root}", "") }
+
+    /** What the installer app makes (GoogleFile), and a start of such a projector. What is in the file lies in a folder beside it, for no kernel mounts it here. */
+    private fun inAFile() {
+        partition = unit.beside.resolve("in the file").also { partition.moveTo(it) }
+        unit.write(FILE, "an ext4\n")
+        unit.program("losetup") { words -> if (words[0] == "-d") done else Answer(out = "$LOOP\n") }
+        properties("", *half("_b"))
+    }
+
+    @Test fun aFileOnTheDataIsReadTheSameWay() {
+        inAFile()
+        assertThat(boot()).isEqualTo("ok")
+        assertThat(listOf("zip", "fs").map { this["sys.lumen.gapps_addon.$it"] }).containsExactly(zip, "ext4").inOrder()
+        assertThat(this["ro.com.google.gmsversion"]).isEqualTo("14_test")
+        val own = mounts[0]
+        assertThat(listOf(own.at.short(), own.type, own.from, own.options)).containsExactly(MOUNTED, "ext4", LOOP, "ro,nosuid,nodev,context=u:object_r:system_file:s0").inOrder()
+        // read-only, and gone with its last user: the kernel refuses a folder of the data itself
+        assertThat(devices).containsExactly("-f -s -r $FILE", "-d $LOOP").inOrder()
+        assertThat(overlays.map { it.at.short() }).containsExactlyElementsIn(TARGETS).inOrder()
+        assertThat(overlays.map { it.options }.filter { "/data/" in it.replace("${unit.root}", "") }).isEmpty()
+        assertWithMessage("erofs is not asked for").that(unit.calls("mount").filter { "erofs" in it }).isEmpty()
+        assertThat(unit.calls("blockdev")).isEmpty()
+        assertThat(unit.lines("$STATE/log.txt").single()).contains(" _b $BUILD start 1 update 0: ok: ${files.size} files (ext4)")
+        assertThat(unit.has("/metadata/lumen_gapps_addon")).isFalse()
+        assertThat(start("check").said).isEqualTo("ok: ${files.size} files of $zipName (ext4)\n")
+        assertThat(undone).containsExactly("${MOUNTED}_check")
+    }
+
+    @ParameterizedTest @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) fun aFileThatIsNotExactlyTheZip(which: Int) {
+        val (said, change) = wrong.entries.elementAt(which)
+        inAFile()
+        change()
+        assertBad(said.substringBefore(':'), said)
+        assertWithMessage("what comes of a start without them is not their fault").that(unit.has("$STATE/count")).isFalse()
+    }
+
+    /** The kernel makes the node of a new device a moment later. Without one, or with a file that is no ext4, the start goes on without them and holds nothing. */
+    @Test fun aDeviceForTheFile() {
+        inAFile()
+        var tries = 0
+        unit.program("losetup") { words -> if (words[0] == "-d") done else if (++tries < 3) refuse() else Answer(out = "$LOOP\n") }
+        assertThat(boot()).isEqualTo("ok")
+        assertThat(tries).isEqualTo(3)
+        unit.program("losetup") { refuse() }
+        assertThat(again("", *half("_b"))).isEqualTo("bad:loop")
+        assertThat(mounts).isEmpty()
+        inOneMoreStart()
+        refused = { it.type != "overlay" }
+        assertBad("mount", "mount: $LOOP of")
+        assertThat(devices.last()).isEqualTo("-d $LOOP")
+        assertWithMessage("no repair").that(logcat).doesNotContain("repair")
+    }
+
+    private fun inOneMoreStart() {
+        unit.program("losetup") { words -> if (words[0] == "-d") done else Answer(out = "$LOOP\n") }
+        properties("", *half("_b"))
+        unit.forget()
+    }
+
+    /** At a shutdown everything goes out of the way of the data partition, in use or not, and the last one of the seven mounts is the one of the file. */
+    @Test fun aShutdownLetsGoOfTheFile() {
+        inAFile()
+        boot()
+        unit.forget()
+        val ended = start("leave")
+        assertThat(ended.exit to ended.said).isEqualTo(0 to "")
+        assertThat(unit.calls("umount").map { it.replace("${unit.root}", "") }).containsExactlyElementsIn((TARGETS.reversed() + MOUNTED).map { "-l $it" }).inOrder()
+        assertThat(mounts).isEmpty()
+        assertWithMessage("the start of now is not over because of it").that(count).isEqualTo("1 _b")
+        // on every other model nobody asks, and nothing would come of it
+        properties("_b")
+        unit.forget()
+        assertThat(start("leave").exit).isEqualTo(0)
+        assertThat(unit.calls("umount")).isEmpty()
+    }
+
+    /** init asks for it at a shutdown, and only where they are mounted. */
+    @Test fun initAsksForItAtAShutdown() {
+        val asked = Tree.text("$IMAGE/lumen_gapps_data.rc").substringAfter("on shutdown && property:sys.lumen.gapps_addon=ok\n").lines().first().trim()
+        assertThat(asked).isEqualTo("exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh leave")
+    }
+
+    @Test fun nobodyHasAFileByItself() {
+        partition.toFile().deleteRecursively()
+        properties("", *half("_b"))
+        assertThat(boot()).isEqualTo("none")
+        assertThat(unit.has("/data")).isFalse()
+        // an image without the word never looks there
+        unit.write(FILE, "an ext4\n")
+        properties("")
+        assertThat(boot()).isEqualTo("none")
+        assertThat(mounts).isEmpty()
+    }
+
+    @Test fun aFileThatTheUserHasSwitchedOff() {
+        inAFile()
+        unit.write("$STATE/unwanted", "by the user\n")
+        assertThat(boot()).isEqualTo("none")
+        assertThat(mounts).isEmpty()
+        assertThat(unit.has("$STATE/count")).isFalse()
+        assertThat(unit.has(FILE)).isTrue()
+    }
+
+    /** Nobody else counts there. A start that is complete ends the count (GappsRightsTest). */
+    @Test fun theThirdStartWithAFileInARowIsOneWithoutIt() {
+        inAFile()
+        for (n in 1..2) {
+            assertThat(again("", *half("_b"))).isEqualTo("ok")
+            assertThat(count).isEqualTo("$n _b")
+        }
+        assertThat(again("", *half("_b"))).isEqualTo("off")
+        assertThat(unit.read("$STATE/off").trimEnd()).isEqualTo("3 _b $BUILD")
+        assertThat(unit.has("$STATE/count")).isFalse()
+        assertThat(again("", *half("_b"))).isEqualTo("off")
+        assertWithMessage("a new version tries again").that(again("", *half("_a", build = "the next one"))).isEqualTo("ok")
+        assertThat(count).isEqualTo("1 _a")
+        assertWithMessage("the version before has a count of its own").that(again("", *half("_b", build = "another one"))).isEqualTo("ok")
+        assertThat(count).isEqualTo("1 _b")
+    }
+
+    @Test fun anUpdateOnTrialKeepsItsFileUntilTheGateHasJudged() {
+        inAFile()
+        for (n in 1..4) assertThat(again("", *half("_b", "try"))).isEqualTo("ok")
+        assertThat(unit.has("$STATE/off")).isFalse()
+        unit.write("/data/misc/lumen_ota/no_rollback", "_b there is no way back\n")
+        assertThat(again("", *half("_b", "try"))).isEqualTo("off")
+    }
+
+    @Test fun aSlowFileIsTriedAgain() {
+        inAFile()
+        slow("find", 400)
+        assertThat(boot()).isEqualTo("bad:slow")
+        assertThat(mounts).isEmpty()
+        assertThat(unit.has("$STATE/count")).isFalse()
+        unit.before = { _, _ -> }
+        assertThat(again("", *half("_b"))).isEqualTo("ok")
+        // the time is over between the device and the mount: a device that stays would hold the data partition until the projector is off
+        unit.before = { _, call -> if (call.program == "losetup") uptime += 400 }
+        assertThat(again("", *half("_b"))).isEqualTo("bad:slow")
+        assertThat(devices).containsExactly("-f -s -r $FILE", "-d $LOOP").inOrder()
+        assertThat(mounts).isEmpty()
+    }
+
+    @Test fun aCountThatCannotBeWritten() {
+        inAFile()
+        unit.write(STATE, "a file in the way\n")
+        assertThat(boot()).isEqualTo("bad:count")
+        assertThat(mounts).isEmpty()
+    }
+
     private companion object {
         const val IMAGE = "release/ota/image"
+        const val STATE = "/data/lumen/gapps_state"
+        const val FILE = "/data/lumen/gapps.img"
+        const val LOOP = "/dev/block/loop7"
         const val ETC = "/system/etc/lumen"
         const val NAME = "lumen_gapps_addon_b"
         const val MOUNTED = "/mnt/lumen_gapps_addon"

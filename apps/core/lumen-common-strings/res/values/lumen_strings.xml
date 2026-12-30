@@ -116,6 +116,7 @@
     <string name="lumen_gamma_value">Gamma value</string>
     <string name="lumen_gemini_voice">Gemini voice</string>
     <string name="lumen_general">General</string>
+    <string name="lumen_google_services">Google services</string>
     <string name="lumen_green">Green</string>
     <string name="lumen_green_gain">Green gain</string>
     <string name="lumen_green_offset">Green offset</string>

@@ -337,6 +337,10 @@ final class AreaUpdateTest {
         AreaNote n = new AreaNote(AreaNote.TRY, 2, "ab".repeat(32), "cd".repeat(32));
         assertThat(n.bytes()).hasLength(512);
         assertThat(AreaNote.read(n.bytes())).isEqualTo(n);
+        AreaNote first = AreaNote.first(new byte[1], new byte[2]);
+        assertThat(AreaNote.read(first.bytes())).isEqualTo(new AreaNote(AreaNote.FIRST, 0, Bin.hex(Bin.sha256(new byte[1])), Bin.hex(Bin.sha256(new byte[2]))));
+        assertThat(first.open() && n.open()).isTrue();
+        assertThat(new AreaNote(AreaNote.KEPT, 0, n.next(), n.before()).open()).isFalse();
         assertThat(AreaNote.read(new byte[512])).isNull();
         String said = new String(n.bytes());
         for (String[] wrong : new String[][] {{" 1 try", " 2 try"}, {"try", "fly"}, {" 2 ", " x "}, {"abab", "xyab"}, {"cd".repeat(32), "ab".repeat(32)}, {"end", ""}, {"end", "end end"}})

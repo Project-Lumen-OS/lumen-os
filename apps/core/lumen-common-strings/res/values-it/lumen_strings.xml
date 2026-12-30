@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">Valore gamma</string>
     <string name="lumen_gemini_voice">Voce Gemini</string>
     <string name="lumen_general">Generali</string>
+    <string name="lumen_google_services">Servizi Google</string>
     <string name="lumen_green">Verde</string>
     <string name="lumen_green_gain">Guadagno verde</string>
     <string name="lumen_green_offset">Offset verde</string>

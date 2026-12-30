@@ -57,7 +57,8 @@ These are not our servers, so "No contact with Lumen servers" does not cover the
   not resolve
 - Gallery screensaver: Wikimedia Commons, and Unsplash in builds with a key
 - the assistant's natural voice: Google Gemini, only with your own key, and only the reply text
-- Google services in Lumen OS Live: the MindTheGapps package from its official release, only if you turn them on
+- Google services: the MindTheGapps package from its official release, only if you turn them on in Lumen OS Live, on the Play 6 in the
+  settings of the installed Lumen OS
 
 ## On the local network
 

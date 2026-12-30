@@ -187,8 +187,10 @@ mark_readback() {  # after an accepted mark: 0 only when the slot reads back as 
 #
 # An update (apps/core/lumen-areas) writes the area that does not run, the running table into slot 1, the note, and the new table into slot 0 at last. The
 # note is one sector of misc, at 56 KiB, and is written whole:
-#   lumen-areas 1 <try|back|kept> <starts> <sha256 of the new table> <sha256 of the one before> end
+#   lumen-areas 1 <try|first|back|kept> <starts> <sha256 of the new table> <sha256 of the one before> end
 #   try   the new version has not completed a start yet
+#   first the same after the installation out of Lumen OS Live, which leaves its note too (SpareInstall.java). What was there before is the system of the maker, for which
+#         these data are none. So the way back empties them, and only 'early' can do that: /data is not mounted yet
 #   back  the one before was put back, and it has not told so yet
 #   kept  nothing is open: the new version is a good one, or it is gone
 # A digest is that of a whole copy, as many bytes as the geometry gives each table.
@@ -228,7 +230,7 @@ area_note() {  # -> NS NN NEW OLD; 1 = there is none
   NS=; NN=; NEW=; OLD=
   set -f; set -- $(dd if="$AREA_MISC" bs=512 skip=$AREA_NOTE count=1 2>/dev/null | tr -d '\000'); set +f
   [ $# = 7 ] && [ "$1 $2 $7" = "lumen-areas 1 end" ] || return 1
-  case "$3" in try|back|kept) ;; *) return 1 ;; esac
+  case "$3" in try|first|back|kept) ;; *) return 1 ;; esac
   case "$4" in ''|*[!0-9]*|???*) return 1 ;; esac
   case "$5$6" in *[!0-9a-f]*) return 1 ;; esac
   [ ${#5} = 64 ] && [ ${#6} = 64 ] && [ "$5" != "$6" ] || return 1
@@ -281,16 +283,37 @@ area_hard() {  # seconds
   echo b 2>/dev/null > "$R/proc/sysrq-trigger"
 }
 
+# The way back of 'early'. After the installation the begin of the data goes before the table: cut off between the two, the new system starts with empty data and goes back at the next start.
+area_undo() {
+  if [ "$NS" = first ]; then
+    if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "the way back to the system of the maker is turned off (ro.lumen.tostock=0)"; return 1; fi
+    area_is_bootable none || { say "the table of the system of the maker is not there"; return 1; }
+    dd if=/dev/zero of="$R/dev/block/by-name/userdata" bs=4096 count=1 conv=notrunc,fsync 2>/dev/null || { say "the data cannot be emptied"; return 1; }
+  fi
+  area_back
+}
+
+# The first start after the installation is complete. A note that stayed would count good starts, and the fourth one would go back, so it is written three times if it has to be.
+area_settled() {
+  for aw in 1 2 3; do
+    area_note && [ "$NS" = first ] || return 0
+    if area_say kept 0; then setprop sys.lumen.half.state ""; say "the first start after the installation is complete"; return 0; fi
+    sleep 5
+  done
+  say "the note of the installation cannot be written"
+}
+
 # 'early': init waits for it, and nothing of Android runs yet. Without a note there is nothing to do but to say where the system lies.
 areas_early() {
   area_geometry && area_place || return 0
   setprop sys.lumen.half "$AP"
   area_note || return 0
   area_starts
+  ast=$NS
   case "$NS:$AS" in
-    try:new)
+    try:new|first:new)
       if [ "$NN" -ge $AREA_TRIES ]; then
-        if area_back; then
+        if area_undo; then
           say "$NN starts of the new version did not complete: the one before is back"
           sync
           restart lumen-ota-rollback
@@ -299,9 +322,9 @@ areas_early() {
         fi
         say "$NN starts of the new version did not complete, and there is no way back"
       else
-        area_say try $((NN + 1)) || say "the start cannot be counted"
+        area_say $ast $((NN + 1)) || say "the start cannot be counted"
       fi
-      setprop sys.lumen.half.state try ;;
+      setprop sys.lumen.half.state $ast ;;
     try:old) area_say kept 0 ;;   # the power went before the table was written
     back:old) setprop sys.lumen.half.state back; area_say kept 0 ;;
   esac

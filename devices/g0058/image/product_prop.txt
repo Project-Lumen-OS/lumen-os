@@ -14,6 +14,11 @@ ro.lumen.ota.spare=cache
 # The reason of a restart has to begin with this word, or the projector switches off (README.md, "A restart")
 ro.lumen.restart_word=shell
 
+# ---- Google services: none in this image, and the user can add them to the installed system (Settings > About). The kernel of the stock has no erofs, and a partition for
+# them would mean to write the one table that starts, so they lie in a file on the data (release/ota/image/lumen_gapps_addon.sh, "In a file")
+ro.lumen.gms=0
+ro.lumen.gapps.place=data
+
 # GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
 # implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
 # with a libGLES_*.so wildcard, Android 14 only tries libGLES_<ro.hardware.egl> and libGLES_<board>

@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">Gamma 指数</string>
     <string name="lumen_gemini_voice">Gemini 语音</string>
     <string name="lumen_general">通用</string>
+    <string name="lumen_google_services">Google 服务</string>
     <string name="lumen_green">绿色</string>
     <string name="lumen_green_gain">绿色增益</string>
     <string name="lumen_green_offset">绿色偏移</string>

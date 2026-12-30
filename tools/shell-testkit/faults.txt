@@ -1879,8 +1879,30 @@ one start less
 +      if [ "$NN" -ge $((AREA_TRIES - 1)) ]; then
 
 the starts not counted
--        area_say try $((NN + 1)) || say "the start cannot be counted"
+-        area_say $ast $((NN + 1)) || say "the start cannot be counted"
 +        :
+
+the first start after an installation not counted
+-    try:new|first:new)
++    try:new)
+
+the data of Lumen OS for the system of the maker
+-  if [ "$NS" = first ]; then
+-    if [
++  if false; then
++    if [
+
+empty data and no system for them
+-    area_is_bootable none || { say "the table of the system of the maker is not there"; return 1; }
+-
+
+back to the maker against the switch
+-    if [ "$(getprop ro.lumen.tostock)" = 0 ]; then
++    if false; then
+
+an installation for ever on trial
+-    if area_say kept 0; then setprop sys.lumen.half.state ""; say "the first start after the installation is complete"; return 0; fi
++    return 0
 
 a table that is not the one before
 -  for af in 0 1; do [ "$(area_sum 1 $af)" = "$OLD" ] && break; af=; done
@@ -1897,6 +1919,22 @@ nobody hears that it went back
 == release/ota/image/lumen_ota_escape.sh
 
 # the first start after an installation
+
+Google services: a start that hangs with them stays so
+-  gapps_off && return
+-
+
+Google services: again and again without them
+-  if ! put "$gs/off" "${gn:-1} ${cur:-one} $(getprop ro.lumen.build_id)" || ! rm -f "$gs/count"; then
++  if ! put "$gs/off" "${gn:-1} ${cur:-one} $(getprop ro.lumen.build_id)"; then
+
+one half: nobody asks for the way back
+-  if [ "$(getprop sys.lumen.half.state)" = first ]; then half_tostock; return; fi
+-
+
+one half: two starts more
+- || ! area_say first $AREA_TRIES; then
++ || ! area_say first 1; then
 
 back to a half that is no stock
 -    *) TS_WHY="vbmeta$other flags $vf: no stock system in slot $other"; return 1 ;;
@@ -2073,6 +2111,10 @@ nobody makes the last copy
 -
 
 == release/ota/image/lumen_areas.rc
+
+nobody says that the first start was complete
+-    start lumen_area_settled
+-
 
 nobody counts at init
 -    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh early
@@ -2496,7 +2538,81 @@ repair: not said in the failure
 -fail bad:mount "$dev${REP:+ ($REP)}"
 +fail bad:mount "$dev"
 
+file: against the user
+-  [ ! -e "$STATE/unwanted" ] || fail none "the user has switched them off"
+-
+
+file: nobody counts
+-    rn=$((rn + 1)) s=$cur
++    rn=1 s=$cur
+
+file: the starts of the other half
+-    [ "$s" = "$cur" ] || rn=0
+-
+
+file: every start on trial
+-  if [ "$PLACE" = data ] && [ "$(getprop sys.lumen.half.state)" = try ]; then upd=1; fi
++  if [ "$PLACE" = data ]; then upd=1; fi
+
+file: the count stays in a start without them
+-  if [ "$PLACE" = data ] && [ -e "$COUNT" ]; then rm -f "$COUNT"; fi   # what comes
++  : # what comes
+
+file: read on every projector
+-if [ "$PLACE" = data ]; then STATE=
++if true; then PLACE=data STATE=
+
+file: a device that somebody can write
+-losetup -f -s -r "$IMG"
++losetup -f -s "$IMG"
+
+file: asked once for a device
+-  for try in 1 2 3; do
+-    budget loop
++  for try in 1; do
++    budget loop
+
+file: the device stays
+-  losetup -d "$LOOP" 2>/dev/null; LOOP=   # in use
++  LOOP=   # in use
+
+file: the device stays in a start without them
+-  if [ -n "$LOOP" ]; then losetup -d "$LOOP" 2>/dev/null; LOOP=; fi
++
+
+file: erofs tried too
+-    [ "$PLACE" != data ] || [ "$fs" = ext4 ] || continue
++
+
+file: a busy overlay holds the data
+-do umount -l "$R/$t" 2>/dev/null; done
++do umount "$R/$t" 2>/dev/null; done
+
+file: its own mount holds the data
+-  umount -l "$M" 2>/dev/null
++
+
+file: a shutdown touches every projector
+-  [ "$PLACE" = data ] || exit 0
++
+
 == release/ota/image/lumen_gapps_rights.sh
+
+file: a good start counts on
+-  rm -f "$STATE/count"
+-
+
+file: taken away while it is wanted
+-    *) if [ -e "$STATE/unwanted" ]; then
++    *) if true; then
+
+file: every app that is updated goes
+-  for (o in ours) if (length(path) >= length(o) && substr(path, length(path) - length(o) + 1) == o) { print name; next }
++  print name
+
+file: told as gone while it is there
+-      if pk uninstall "$p" > /dev/null; then
++      pk uninstall "$p" > /dev/null; if true; then
 
 rights: a no of the user is overruled
 -/USER_SET|USER_FIXED|POLICY_FIXED|SYSTEM_FIXED/
@@ -2522,9 +2638,6 @@ rights: no answer is no failure
 -  if (!NR) print "!"
 -
 
-rights: the list of the Play 6 forgotten
--    "$R"/mnt/lumen_gapps/product/etc/default-permissions/*.xml; do
-+    ; do
 
 rights: every app under that name switched off
 -/SingletonComponentRouterProvider/ { found = 1 }
@@ -2555,7 +2668,7 @@ rights: told once only
 -    todo=
 +  for try in 1; do
 +    todo=
-rights: the Play 6 does not note it
+rights: not noted here
 -    rm -f "$RIGHTS"   # the reader
 +    : # the reader
 rights: asked at every start
@@ -2567,6 +2680,14 @@ rights: a failure counts as done
 rights: Google of the image asked too
 -case "$word" in ''|builtin) exit 0 ;; esac
 +
+
+rights: the file stays
+-  rm -f "$IMG" "$STATE/whole" || return 1
++
+
+rights: half a file stays
+-  rm -f "$IMG.new"
++  :
 
 == apps/core/lumen-signal/image/lumen_hdmirx.sh
 hdmirx: every question of the panel is written down

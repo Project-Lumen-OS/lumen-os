@@ -154,6 +154,9 @@ So the choice never picks another system image (`Google.java`):
 | no Google (`ro.lumen.gms=0`) with add-on support (allow-list with a `zip=` block + `lumen_gapps_addon.sh`) | the same verified trial image + a fresh `lumen_gapps_addon_t` | the image alone (as before) | what the trial runs with: Yes only when its own add-on is mounted (`sys.lumen.gapps_addon=ok`), else No |
 | Google inside (`ro.lumen.gms=1`, lab only) | the image as it is | refused (no other image exists) | Yes |
 | no add-on support | refused | the image alone | No |
+| no Google, with `ro.lumen.gapps.place=data` (one half) | no question: the screen says where to add them once Lumen OS is installed (`GoogleKind.LATER`) | the image alone | No |
+
+The last one is asked on the installed system: `GoogleActivity` is the page, `GoogleMain`, `GoogleFile` and `LoopDrive` its root side, and [the README of the image scripts](../../../../release/ota/image/README.md) says the rest ("In a file").
 
 - **Yes**: the app downloads the MindTheGapps zip named by the image's allow-list from its official URL (`url=`) into
   its own files folder (`Fetch.java` over the shared download of apps/core/lumen-download, the one the updater and
@@ -259,15 +262,20 @@ runs, and `Spare.why` is the whole list of writes that `WriteGuard` allows:
 
 1. the image as a file on `cache` (`lumen/system.img`), which the stock hardly uses. The trial has it mounted as `/metadata`. The file system is held for
    a moment (`fsfreeze`), then `Ext4` reads from the partition itself where the file lies, and the image is read back from there,
-2. the second copy of the table of super that starts: `system` = these pieces of `cache` (a table over two block devices, `SpareTable`),
-3. zeros in the first 4096 bytes of `userdata`, so that Android formats it. Not by the recovery, because the recovery of the stock empties `cache` too,
-4. the first copy of the table. This one write decides: before it the stock starts, after it Lumen OS (`SpareTest.startsAtEveryMoment`).
+2. only if the second table of super is an older one, the running table into both copies of it. The updater of the stock writes the first table alone, so this is a projector that got its stock over the air,
+3. the note in misc (56 KiB, one sector, `AreaNote.first`): this system has not completed a start yet, and which table brings the stock back,
+4. the second copy of the table of super that starts: `system` = these pieces of `cache` (a table over two block devices, `SpareTable`),
+5. zeros in the first 4096 bytes of `userdata`, so that Android formats it. Not by the recovery, because the recovery of the stock empties `cache` too,
+6. the first copy of the table. This one write decides: before it the stock starts, after it Lumen OS (`SpareTest.startsAtEveryMoment`).
 
 The stock stays in super until the first update, which takes its place (`apps/core/lumen-areas`, where the table and the reader of ext4 are too), and the
-second table keeps naming it. The installation has **no way back by itself**: the boot loader knows of no other system. When the
-installed system does not start, the XGIMI recovery USB stick is needed, and the screens say so (`*_single` of the strings). An update has one. The image must not
-mount `/cache` (`skip_mount.cfg`, asked by the check and by `modelRules`), and it answers a factory reset itself
+second table keeps naming it. The boot loader knows of no other system, so the installed one judges itself (`release/ota/image/lumen_ota_hal.sh`, "One half"): it counts its starts in the note, and when three of them did not
+complete, the fourth empties the data and puts the table of the stock back. **That works only if init runs.** A system that dies before it needs the XGIMI recovery USB stick, so the screens name the stick and promise nothing else
+(`*_single` of the strings). The image must not mount `/cache` (`skip_mount.cfg`, asked by the check and by `modelRules`), and it answers a factory reset itself
 (`devices/g0058/image/lumen_reset.rc`).
+
+The check refuses while misc has an order for the recovery (`Misc.order`): the stock loads its update by itself, and the boot loader would write it over Lumen OS at the next restart. It asks nothing about Google services: such
+an image adds them to the installed system (`release/ota/image/README.md`, 2b).
 
 ## 3. Why not update_engine during the DSU
 

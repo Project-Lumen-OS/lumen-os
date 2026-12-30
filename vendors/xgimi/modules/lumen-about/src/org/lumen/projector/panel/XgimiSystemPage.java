@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * Back to the XGIMI system, the {@link StockSystemPage} of this maker (Settings > About opens it through {@link
  * org.lumen.about.XgimiSystemActivity}): the model code, the XGIMI firmware, the exact file name the USB stick
  * needs, the official XGIMI file when Lumen Installer's catalog knows it for this model and firmware, the erase
- * warning and a QR code of that file (else of the guide's Back to stock section). It only shows facts: nothing on the
+ * warning and a QR code of the guide, which has that file and every step. It only shows facts: nothing on the
  * projector changes. The menu asks the erase warning first.
  */
 public final class XgimiSystemPage {

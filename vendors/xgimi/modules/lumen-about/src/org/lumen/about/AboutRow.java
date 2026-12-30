@@ -4,7 +4,7 @@ package org.lumen.about;
 /** One row the system Settings About page shows (TvSettings asks AboutProvider for them). */
 public final class AboutRow {
     public final String key, title, summary;
-    /** the row opens the Back to the XGIMI system screen */
+    /** the row opens a screen: that of its key, Back to the XGIMI system or the Google services */
     public final boolean opensScreen;
 
     AboutRow(String key, String title, String summary, boolean opensScreen) {

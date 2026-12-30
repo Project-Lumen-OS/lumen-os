@@ -66,6 +66,20 @@ final class OneHalf {
         return m;
     }
 
+    /** the table of the version before: a smaller system, and the vendor behind it */
+    static byte[] older() throws Lp.LpException {
+        Lp.Metadata m = table();
+        m.parts.set(0, SuperHead.part("system", "main", 2048, 8 * 1024));
+        return Lp.serialize(m);
+    }
+
+    /** the second table, both copies of it */
+    void beside(byte[] table) throws Exception {
+        byte[] sup = disk("super");
+        for (long at : Lp.slotOffsets(Lp.geometry(head), 1)) System.arraycopy(table, 0, sup, (int) at, table.length);
+        disk("super", sup);
+    }
+
     private void toDisk() throws IOException { disk("cache", Mkfs.image(d.f("/metadata"), CACHE, "-t", "ext4", "-b", "4096", "-O", "^has_journal", "-I", "256")); }
 
     void put(String path, byte[] b) throws IOException {

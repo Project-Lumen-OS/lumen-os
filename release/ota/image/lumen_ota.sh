@@ -37,7 +37,9 @@
 #   lumen_ota.sh early     exec at init, only on a projector with one half (lumen_areas.rc): its boot loader counts nothing
 #                          and knows of no other system. Counts the starts of a new version in misc, before /data and
 #                          before anything of Android runs, and after AREA_TRIES of them puts the table of the version
-#                          before back (lumen_ota_hal.sh, "One half")
+#                          before back (lumen_ota_hal.sh, "One half"). The first start after an installation counts as well, and
+#                          what was there before it is the system of the maker
+#   lumen_ota.sh settled   background at boot_completed of such a first start: from now on nothing takes this system back
 #
 # 'count' blocks init at post-fs-data while the vendor's PWM watchdog reboots the projector when early boot is late. So
 # it never calls the boot HAL (its paths and property names are fixed here: a broken conf cannot stop it) and every HAL
@@ -295,6 +297,11 @@ early)
   . "$R/system/etc/lumen/lumen_ota_hal.sh"
   areas_early
   ;;
+settled)
+  [ "$(getprop sys.lumen.half.state)" = first ] || exit 0
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
+  area_settled
+  ;;
 finish)
   . "$R/system/etc/lumen/lumen_ota_finish.sh"
   finish
@@ -534,7 +541,7 @@ info)
   fi
   ;;
 *)
-  echo "usage: lumen_ota.sh verifier|early|count|decide|watch|health|mark|info|finish|next|escape" >&2
+  echo "usage: lumen_ota.sh verifier|early|settled|count|decide|watch|health|mark|info|finish|next|escape" >&2
   exit 2
   ;;
 esac

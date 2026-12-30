@@ -58,6 +58,9 @@ The boot loader does not. So the new version does it, with the boot gate of ever
 - A start that hangs in the kernel or in init ends by the watchdog of the projector. That can switch the projector off, and then somebody has to switch it on again
   before the next start is counted.
 
+The installation out of Lumen OS Live leaves such a note too, with the word `first`. What was there before it is the system of the maker, so the way back also empties the data, and a complete start is all that ends the trial: the
+limits of the gate are those of an update, and a first start formats the data and compiles. What hangs for fifteen minutes or dies eight times is ended by `lumen_escape.sh`, as on every model.
+
 **What cannot be taken back:** a version that dies before init runs its first action. Nothing of ours has run then, so nothing has counted. The kernel and the
 first stage are those of the maker and are not written by an update, the image was read back and mounted by the same kernel, and step 2 asks for what an init needs.
 What is left is the case for the USB stick of the maker, and the updater says that too.

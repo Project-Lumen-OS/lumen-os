@@ -24,14 +24,14 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
 1. An update: the gate goes back to the other half after 4 starts of system_server or of zygote or 8 minutes, and at the 4th attempt. Zygote is counted because
    system_server counts its starts itself, and one that dies before its code runs, as with a broken `services.jar`, never does.
 2. The first start after an install for good: back to the stock system in the other half, on erased data. Only while this half
-   has never completed a start and the other one is proven to hold the stock system that the installer left there.
+   has never completed a start and the other one is proven to hold the stock system that the installer left there. With one half the next start does it.
 3. No proven way back: `last=` of `ota_gate.conf`. `fastbootd` on the HB. `restart` on the others: at most three restarts in a
    row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
 4. Lumen OS Live: a restart, which is the stock system.
 
 **One half** (`hal=areas`, the Play 6). There is no slot and no boot HAL, and the boot loader counts nothing. Two areas stand in for the halves, and the partition table of super for
 the HAL: which one starts is what its first table names, and the second table keeps the one before ([lumen-areas](../../../apps/core/lumen-areas/README.md)). So `lumen_ota.sh early` counts the starts of a new
-version at `init`, in one sector of misc, and puts the one before back at the 4th. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
+version at `init`, in one sector of misc, and puts the one before back at the 4th. The first start after an installation is counted there too, and what comes back then is the system of the maker, with empty data. The watch of the gate begins at `init` too and gives a start 150 seconds behind odsign
 (`devices/g0058/image/ota_gate.conf`), because init can stand still before it says `pending`, and without a way back it leaves the start alone. The state files of the gate lie in `/data/misc/lumen_ota`, because such a system has no `/metadata`.
 
 `ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the
@@ -133,7 +133,7 @@ broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both t
 Bounded: no step begins once 4 s are over (`bad:slow`), and a try to mount or the listing ends after 2 s, so init waits
 6 s at most (the PWM watchdog margin is ~7 s). A slow start is not kept, the next one tries again. The Z9X HB took
 1.9 to 2.15 s with a process for each file, and the limit was 2 s: that is why the listing is one process now.
-Behind the start the service `lumen_gapps_rights` (`lumen_gapps_rights.sh`, on the Play 6 too) puts right what is left:
+Behind the start the service `lumen_gapps_rights` (`lumen_gapps_rights.sh`) puts right what is left:
 Android gives the add-on's `default-permissions` only at the first start with a new `ro.build.fingerprint`, so apps that were
 away in that start, or in any later one, are without them; the script gives what nobody has decided, once for each build and
 after each start without the add-on (`/data/lumen/gapps_rights`). In a start without it, Google Play services and the remote
@@ -145,6 +145,23 @@ resets) and is kept by Lumen OS updates because every payload is PARTIAL. The ad
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
 DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback) and minus the two LineageOS
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
+
+**In a file** (`ro.lumen.gapps.place=data`, the Play 6). A projector with one half has no partition for the add-on: its kernel has no erofs, and a new partition would mean to write the one table that starts, from the
+running system. So the same reader takes an ext4 in the file `/data/lumen/gapps.img`, and nothing is written but files on the data partition. The worst that can come of it is a start without Google. It is no folder: Android
+switches case folding on for its data, and the kernel refuses a folder of such a file system as a layer of an overlay (`overlayfs: filesystem on '%s' not supported`).
+
+| who | what |
+|---|---|
+| the page Google services (`GoogleActivity` of `vendors/xgimi/apps/live-installer`, opened by a row in Settings > About) | off until somebody presses Add. Downloads the package of the image's list (`gapps_allow_arm32_lean.txt`, 17 files, 169 MiB) and asks for the rest. After a start without them it says why: Add for files that are not right, a restart for anything else, and Remove for both |
+| `lumen_gapps_data.rc`, `GoogleMain`, `GoogleFile`, `LoopDrive` | make an ext4 in `/data/lumen/gapps.img.new` with the image's `mke2fs`, unpack into its mount, each file by its digest, bring all of it to the disk and give it its name at last. `gapps_state/whole` has its digest, so that nobody downloads twice. Remove is a mark, `gapps_state/unwanted`, because the running system uses the file |
+| `lumen_gapps_addon.sh` | a loop device over the file, read-only, mounted where the partition would be, then the same comparison, limits and overlays. The device goes with its last user. It counts its starts itself (`gapps_state/count`): the third one in a row without an end goes without Google, `gapps_state/off` keeps it so for this half and build |
+| `lumen_gapps_addon.sh leave` | at a shutdown, asked by `lumen_gapps_data.rc`: the seven mounts go out of the way, and the file is let go when the last program that uses it ends. Else the data partition could not be unmounted |
+| `lumen_ota_escape.sh` | a start with the add-on that hangs for 15 minutes, or whose system_server dies 8 times: off, and one restart. An update on trial is judged by the gate first |
+| `lumen_gapps_rights.sh` | behind a start: ends the count, writes down which packages came out of the add-on, and after a Remove takes the file and these packages away |
+
+An update of Lumen OS never touches the file, and both versions read it. A factory reset takes it away. Seen in a virtual machine (a kernel 5.15 of Google, the shell, toybox, awk and mke2fs of the check image, a data partition with
+case folding): the refusal of a folder, the file made and read, six overlays, and after `leave` and the end of a program with an open file no loop device is left. The kernel of the Play 6 is 4.19, and it has mounted its own modules
+(APEX) the same way at every start. Not known: how long the reader takes there, and whether Google takes the sign-in. `GoogleFileTest` has the root side, `GappsAddonTest`, `GappsRightsTest` and `OneHalfTest` the scripts.
 
 Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
 `./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Its tests:

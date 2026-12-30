@@ -24,6 +24,8 @@ import org.lumen.shell.say
 class GappsRightsTest {
     private class App(val system: Boolean, vararg val asks: String, val component: String? = null) {
         var on = true
+        /** The file of the first version, for an app of the image or of an add-on. */
+        var file = ""
         /** What somebody has decided: "granted=true", or the flags of a no. */
         val said = mutableMapOf<String, String>()
         val given get() = said.filterValues { it.startsWith("granted=true") }.keys.map { it.substringAfterLast('.') }
@@ -40,12 +42,13 @@ class GappsRightsTest {
     }
 
     private fun manager(what: String, words: List<String>): Answer {
-        val app = apps[words[2]]
+        val app = apps[words.getOrNull(2) ?: words[0]]
         return when (what) {
-            "list" -> say(apps.filter { (name, app) -> (words.last() == "0" || words.last() in name) && ("-3" !in words || !app.system) && ("-e" !in words || app.on) && ("-d" !in words || !app.on) }.keys.joinToString("\n") { "package:$it" })
+            "list" -> if ("--factory-only" in words) say(apps.filterValues { it.system }.map { (name, app) -> "package:${app.file}=$name" }.joinToString("\n")) else say(apps.filter { (name, app) -> (words.last() == "0" || words.last() in name) && ("-3" !in words || !app.system) && ("-e" !in words || app.on) && ("-d" !in words || !app.on) }.keys.joinToString("\n") { "package:$it" })
             "grant" -> if (app == null || words[3] !in app.asks) refuse(255, "Package has not requested the permission") else done.also { app.said[words[3]] = "granted=true, flags=[ ]" }
             "disable-user" -> if (app == null) refuse(255) else done.also { app.on = false }
             "default-state" -> if (app == null) refuse(255) else done.also { app.on = true }
+            "uninstall" -> if (app == null || app.system) refuse(1, "Failure [DELETE_FAILED_INTERNAL_ERROR]") else say("Success").also { apps -= words[0] }
             else -> error("cmd package $what")
         }
     }
@@ -77,11 +80,11 @@ class GappsRightsTest {
     }
 
     /** The start of a projector is complete. What the script says that it has done. */
-    private fun started(signal: String = "mounted:6", build: String = BUILD, rc: String = "$IMAGE/lumen_gapps_addon.rc"): String {
+    private fun started(signal: String = "mounted:6", build: String = BUILD, place: String = ""): String {
         unit.forget()
         unit.properties.clear()
-        unit.properties += mapOf("sys.lumen.gapps" to signal, "ro.lumen.build_id" to build)
-        Init(listOf(Rc(Tree.text(rc))), unit.properties) { service ->
+        unit.properties += mapOf("sys.lumen.gapps" to signal, "ro.lumen.build_id" to build, "ro.lumen.gapps.place" to place)
+        Init(listOf(Rc(Tree.text("$IMAGE/lumen_gapps_addon.rc"))), unit.properties) { service ->
             assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_gapps_rights.sh")
             val ended = unit.run(Tree.file("$IMAGE/lumen_gapps_rights.sh"), with = mapOf("Z9X_ROOT" to "${unit.root}"))
             assertThat(ended.said to ended.exit).isEqualTo("" to 0)
@@ -135,18 +138,80 @@ class GappsRightsTest {
         assertThat(started(build = "another one")).isEqualTo("failed")
     }
 
-    /** Its reader has another partition, and its rc the same service. */
-    @Test fun thePlay6HasItToo() {
-        unit.file("/mnt/lumen_gapps_addon").toFile().deleteRecursively()
-        unit.write("/mnt/lumen_gapps/product/etc/default-permissions/default-atv-permissions.xml", LISTS)
-        val rc = "devices/g0058/image/lumen_gapps.rc"
-        assertThat(started("mounted:9", rc = rc)).isEqualTo("given:5")
-        googleGoes()
-        assertThat(started("mount_failed", rc = rc)).isEqualTo("parked:2")
+    // ---- an add-on in a file on the data partition (GappsAddonTest)
+
+    /** The file, its mount with its MANIFEST, and the packages that PackageManager finds in it. */
+    private fun file() {
+        unit.write(FILE, "an ext4\n")
+        unit.write("$STATE/whole", "00 00\n")
+        val files = mapOf(REMOTE to "product/priv-app/AtvRemoteService/AtvRemoteService.apk", SERVICES to "product/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk", STORE to "product/priv-app/Tubesky/Tubesky.apk")
+        unit.write("/mnt/lumen_gapps_addon/MANIFEST", "# a list\nzip=ab a.zip\n" + files.values.joinToString("") { "00 1 $it\n" } + "00 1 product/etc/permissions/x.xml\n")
         googleComes()
+        for ((name, file) in files) apps.getValue(name).file = "/system/$file"
+        apps["org.lumen.home"] = App(true).also { it.file = "/system/priv-app/LumenHome/LumenHome.apk" }
+        unit.write("$STATE/count", "2 _b\n")
+    }
+
+    @Test fun aFileIsLikeAPartition() {
+        file()
+        assertThat(started(place = "data")).isEqualTo("given:5")
+        assertWithMessage("the start is complete").that(unit.has("$STATE/count")).isFalse()
+        assertThat(unit.lines("$STATE/apps")).containsExactly(REMOTE, SERVICES, STORE)
+        assertThat(started(place = "data")).isEqualTo("same")
+        assertThat(asked).isEmpty()
+        googleGoes()
+        assertThat(started("bad:missing", place = "data")).isEqualTo("parked:2")
+        assertThat(unit.has(FILE) && unit.has("$STATE/whole")).isTrue()
+        file()
         apps.values.forEach { it.on = false }
-        assertThat(started("mounted:9", rc = rc)).isEqualTo("given:5")
-        assertWithMessage("what the user has switched off himself").that(off).containsExactly(CAST, STORE)
+        assertThat(started(place = "data")).isEqualTo("given:5")
+        assertWithMessage("what the user has switched off himself").that(off).containsExactly(CAST, STORE, "org.lumen.home")
+    }
+
+    /** The file goes, and with it what came out of it and stayed after an update. Everything else stays, also an app of Google that the user has got himself. */
+    @Test fun aSwitchOffTakesTheFileAndItsAppsAway() {
+        file()
+        started(place = "data")
+        googleGoes()
+        for (own in listOf("org.somebody.app", "com.google.android.youtube.tv")) apps[own] = App(false)
+        unit.write("$STATE/unwanted", "by the user\n")
+        assertThat(started("none", place = "data")).isEqualTo("left")
+        assertThat(apps.keys).containsExactly("org.somebody.app", "com.google.android.youtube.tv")
+        assertThat(unit.has(FILE)).isFalse()
+        assertThat(unit.file(STATE).toFile().list()).isEmpty()
+        assertThat(started("none", place = "data")).isEqualTo("same")
+    }
+
+    @Test fun aSwitchOffThatDoesNotWorkIsTriedAgain() {
+        file()
+        started(place = "data")
+        googleGoes()
+        unit.write("$STATE/unwanted", "by the user\n")
+        val manager: (List<String>) -> Answer = { words -> manager(words[1], words.drop(2)) }
+        unit.program("cmd") { words -> if (words[1] == "uninstall") refuse(1) else manager(words) }
+        assertThat(started("none", place = "data")).isEqualTo("failed")
+        assertThat(unit.has("$STATE/unwanted")).isTrue()
+        unit.program("cmd") { words -> manager(words) }
+        assertThat(started("none", place = "data")).isEqualTo("left")
+        assertThat(apps).isEmpty()
+        assertThat(unit.has(PARKED)).isFalse()
+    }
+
+    /** Nobody knows the names, as when no start with them was ever complete: what cannot run without the add-on is switched off as everywhere. */
+    @Test fun aSwitchOffWithoutTheNames() {
+        file()
+        googleGoes()
+        unit.write("$STATE/unwanted", "by the user\n")
+        assertThat(started("none", place = "data")).isEqualTo("parked:2")
+        assertThat(unit.has(FILE) || unit.has("$STATE/unwanted")).isFalse()
+        assertThat(off).containsExactly(REMOTE, SERVICES)
+    }
+
+    @Test fun whatAnUnpackingHasLeftGoes() {
+        apps.clear()
+        unit.write("$FILE.new", "half an ext4\n")
+        assertThat(started("none", place = "data")).isEqualTo("same")
+        assertThat(unit.has("$FILE.new")).isFalse()
     }
 
     @ParameterizedTest @ValueSource(strings = ["builtin", ""]) fun googleAsAPartOfTheImageIsNotTouched(signal: String) {
@@ -223,6 +288,8 @@ class GappsRightsTest {
         const val IMAGE = "release/ota/image"
         const val BUILD = "lumen-1.0.1-20261009fnp"
         const val ADDED = "/mnt/lumen_gapps_addon/product/etc/default-permissions"
+        const val FILE = "/data/lumen/gapps.img"
+        const val STATE = "/data/lumen/gapps_state"
         const val PARKED = "/data/lumen/gapps_parked"
         const val REMOTE = "com.google.android.tv.remote.service"
         const val CAST = "com.google.android.apps.mediashell"

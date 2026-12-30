@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">永久安裝 Lumen OS</string>
     <string name="intro">你正在使用 Lumen OS Live。XGIMI 系統仍在原處，沒有任何變更。你可以在這裡永久安裝 Lumen OS，大約需要 10 分鐘。</string>
-    <string name="google_title">Google 服務</string>
     <string name="google_sub_on">Play 商店、YouTube 和你的 Google 帳戶。約增加 400 MB。</string>
     <string name="google_sub_off">沒有 Google 應用程式和 Google 帳戶。安裝前可以在這裡變更。</string>
     <string name="google_yes">是</string>
@@ -45,6 +44,7 @@
     <string name="chk_ab">這台投影機的儲存配置不符合 Lumen OS 的需求。</string>
     <string name="chk_misc">XGIMI 系統上次啟動沒有正常完成。請先啟動一次 XGIMI 系統，然後再試一次。</string>
     <string name="chk_ota">XGIMI 系統仍在完成更新。請重新啟動投影機，它會回到 XGIMI 系統。保持開機約 20 分鐘，然後開啟 Lumen OS Live 應用程式，選擇「Start Lumen OS Live again」並安裝 Lumen OS。</string>
+    <string name="chk_ota_waits">XGIMI 系統有一項更新或重設正在等待下次重新啟動，它會再次清除 Lumen OS。請重新啟動投影機，等它完成。然後開啟 Lumen OS Live 應用程式，選擇「Start Lumen OS Live again」並安裝 Lumen OS。</string>
     <string name="chk_leftover">先前的 XGIMI 更新在投影機儲存空間中留下了工作檔案。Lumen OS 通常會在安裝時自動清理，但這台投影機上的檔案有些異常，所以 Lumen OS 不會動它們。用復原 USB 隨身碟還原 XGIMI 系統即可清除。之後請立即再次啟動 Lumen OS Live 並安裝 Lumen OS。隨身碟的製作方法請見專案頁面上的指南。</string>
     <string name="chk_super">投影機的儲存配置是 Lumen OS 尚不認識的類型。沒有任何變更。請立即傳送問題報告，以便我們了解其配置：所有設定、一般、傳送問題報告。</string>
     <string name="chk_super_room">投影機儲存空間的可用部分放不下 Lumen OS，空間被其他內容佔用。沒有任何變更。請立即傳送問題報告，以便我們了解是什麼佔用了空間：所有設定、一般、傳送問題報告。</string>

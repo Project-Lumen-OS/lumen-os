@@ -143,6 +143,8 @@ final class CheckText {
             return "chk_google";
         }
         if ("report".equals(id)) return "chk_internal";
+        // one half: the recovery would do it at the next restart, and nothing of it is running yet, as with the merge of an update that chk_ota tells about
+        if ("ota".equals(id) && text.contains("waits for the next restart")) return "chk_ota_waits";
         // super: no room for Lumen OS (no free piece big enough, a group over its limit) is a different cause from a
         // table this check cannot read or does not know; the screen names which one it is
         if ("super".equals(id) && (text.contains("no free region") || text.contains(" would hold "))) return "chk_super_room";

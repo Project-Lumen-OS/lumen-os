@@ -16,6 +16,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.AreaNote;
 import org.lumen.areas.Bin;
 import org.lumen.areas.Blk;
 import org.lumen.areas.Lp;
@@ -67,6 +68,8 @@ final class SpareTest {
         byte[] misc = s.disk("misc"), choice = Choice.miscBlock(false);
         assertThat(Bin.slice(misc, (int) Choice.MISC_OFFSET, Choice.MISC_SIZE)).isEqualTo(choice);
         Arrays.fill(misc, (int) Choice.MISC_OFFSET, (int) Choice.MISC_OFFSET + Choice.MISC_SIZE, (byte) 0);
+        assertThat(note(s)).isEqualTo(new AreaNote(AreaNote.FIRST, 0, table(s, 0, false), table(s, 1, false)));
+        Arrays.fill(misc, (int) AreaNote.OFFSET, (int) AreaNote.OFFSET + AreaNote.SIZE, (byte) 0);
         assertThat(misc).isEqualTo(new byte[misc.length]);
         assertThat(s.d.gsiCalls).contains("wipe");
         assertThat(s.d.waiting).isEmpty();
@@ -75,6 +78,95 @@ final class SpareTest {
         s.run("reboot");
         assertThat(s.d.events).contains("reboot reboot");
         assertThat(s.d.events).doesNotContain("reboot reboot,recovery");
+    }
+
+    private static AreaNote note(OneHalf s) throws Exception { return AreaNote.read(Bin.slice(s.disk("misc"), (int) AreaNote.OFFSET, AreaNote.SIZE)); }
+
+    /** the digest of a whole copy, as the gate of the installed system takes it */
+    private static String table(OneHalf s, int slot, boolean backup) throws Exception { return Bin.hex(Bin.sha256(Bin.slice(s.disk("super"), (int) Lp.slotOffsets(Lp.geometry(s.head), slot)[backup ? 1 : 0], 65536))); }
+
+    /** An update of the stock over the air writes the table that starts and no other one, so the second one is that of the version before. It becomes the running one first. */
+    @Test
+    void anOlderTableBesideIt() throws Exception {
+        byte[] older = OneHalf.older(), none = new byte[65536];
+        // both copies, and what a cut in the middle of the two writes of an earlier try leaves
+        for (byte[][] copies : new byte[][][] {{older, older}, {older, none}, {none, Arrays.copyOf(older, 65536)}}) {
+            OneHalf s = play6();
+            byte[] now = s.disk("super");
+            long[] first = Lp.slotOffsets(Lp.geometry(s.head), 0), second = Lp.slotOffsets(Lp.geometry(s.head), 1);
+            for (int copy = 0; copy < 2; copy++) System.arraycopy(copies[copy], 0, now, (int) second[copy], copies[copy].length);
+            s.disk("super", now);
+            String id = s.check();
+            assertThat(id).hasLength(64);
+            assertThat(s.report()).contains("the older table beside it gets the running one first");
+            assertThat(s.run("dry", id)).isEqualTo(0);
+            assertThat(s.disk("super")).isEqualTo(now);
+            Set<String> seen = new LinkedHashSet<>();
+            List<Long> order = new ArrayList<>();
+            s.d.storage = (path, off, bytes) -> {
+                try {
+                    seen.add(s.starts());
+                } catch (Exception e) {
+                    throw new IOException(e);
+                }
+                if (path.endsWith("super")) order.add(off);
+                return bytes;
+            };
+            assertThat(done(s, id)).isEmpty();
+            assertThat(seen).containsExactly("stock", "empty stock").inOrder();
+            assertThat(s.starts()).isEqualTo("Lumen OS");
+            assertThat(order).containsExactly(second[1], second[0], first[1], first[0]).inOrder();
+            String running = Bin.hex(Bin.sha256(Bin.slice(s.head, (int) first[0], 65536)));
+            for (boolean backup : new boolean[] {false, true}) assertThat(table(s, 1, backup)).isEqualTo(running);
+            assertThat(note(s).before()).isEqualTo(running);
+        }
+    }
+
+    /** What the disk refuses of it leaves a stock that starts, and the next try can go on. */
+    @Test
+    void anOlderTableThatCannotBeWritten() throws Exception {
+        for (int failed = 0; failed < 5; failed++) {
+            OneHalf s = play6();
+            s.beside(OneHalf.older());
+            String id = s.check();
+            int bad = failed;
+            int[] n = {0};
+            s.d.storage = (path, off, bytes) -> {
+                if (n[0]++ == bad) throw new IOException("I/O error");
+                return bytes;
+            };
+            assertThat(s.run("install", id)).isEqualTo(1);
+            assertThat(s.d.prop("sys.lumen.dsu.state")).isEqualTo("failed_stock_safe");
+            assertThat(s.starts()).isEqualTo("stock");
+            s.d.storage = (path, off, bytes) -> bytes;
+            assertWithMessage("write " + failed).that(done(s, s.check())).isEmpty();
+            assertThat(s.starts()).isEqualTo("Lumen OS");
+        }
+    }
+
+    /** The stock loads its update by itself and leaves the order for the next restart, and that would write its system over Lumen OS. */
+    @Test
+    void anOrderForTheRecovery() throws Exception {
+        String update = "recovery\n--update_package=/cache/update.zip\n";
+        String[][] orders = {{"boot-recovery", update, "an update"}, {"boot-poweron", update, "an update"}, {"", update, "an update"}, {"boot-recovery", "recovery\n--wipe_data\n", "an order for the recovery"}, {"boot-recovery", "", "an order for the recovery"}};
+        for (String[] o : orders) {
+            OneHalf s = play6();
+            byte[] misc = new byte[OneHalf.MIB];
+            System.arraycopy(o[0].getBytes(), 0, misc, 0, o[0].length());
+            System.arraycopy(o[1].getBytes(), 0, misc, 64, o[1].length());
+            s.disk("misc", misc);
+            assertThat(refusal(s)).isEqualTo("ota: " + o[2] + " waits for the next restart, and it would take Lumen OS away");
+            assertThat(CheckText.failKey("ota", refusal(s).substring(5))).isEqualTo("chk_ota_waits");
+        }
+        // what a start leaves there: the boot loader puts 50 other bytes in the place of the word that it has read
+        OneHalf s = play6();
+        byte[] misc = new byte[OneHalf.MIB];
+        for (int i = 0; i < 50; i++) misc[i] = (byte) (i * 37 + 91);
+        s.disk("misc", misc);
+        assertThat(s.check()).hasLength(64);
+        System.arraycopy("boot-poweron\0".getBytes(), 0, misc, 0, 13);
+        s.disk("misc", misc);
+        assertThat(s.check()).hasLength(64);
     }
 
     /** the power goes away at any of its writes: a whole system starts, and Lumen OS never with the data of the stock */
@@ -96,11 +188,89 @@ final class SpareTest {
         assertThat(seen).containsExactly("stock", "empty stock", "Lumen OS").inOrder();
     }
 
+    /**
+     * The power goes away before any of its writes, or in the middle of one, and the stock starts: whoever tries again gets Lumen OS, and the stock never stops starting on the way. What a cut leaves
+     * between the two copies of the table is a second one that nobody reads and that names places on cache which the stock may use again.
+     */
+    @Test
+    void afterACutItCanBeInstalledAgain() throws Exception {
+        OneHalf s = play6();
+        String id = s.check();
+        record Write(String disk, int off, byte[] bytes) { }
+        List<Write> writes = new ArrayList<>();
+        s.d.storage = (path, off, bytes) -> {
+            writes.add(new Write(path.substring(path.lastIndexOf('/') + 1), (int) off, bytes.clone()));
+            return bytes;
+        };
+        assertThat(done(s, id)).isEmpty();
+        int again = 0, second = 0, switched = 0;
+        for (int cut = 0; cut < writes.size() * 3; cut++) {
+            OneHalf t = play6();
+            for (int i = 0; i <= cut / 3; i++) {
+                Write w = writes.get(i);
+                int written = i < cut / 3 ? w.bytes.length : cut % 3 == 0 ? 0 : cut % 3 == 1 ? 100 : w.bytes.length / 2;
+                byte[] now = t.disk(w.disk);
+                System.arraycopy(w.bytes, 0, now, w.off, written);
+                t.disk(w.disk, now);
+            }
+            if (!t.starts().endsWith("stock")) {
+                // the table of Lumen OS starts, whose file does not lie on this disk
+                assertThat(t.starts()).isEqualTo("a damaged Lumen OS");
+                switched++;
+                continue;
+            }
+            // the stock has used the place since then
+            t.put("/metadata/lumen/system.img", new byte[OneHalf.IMAGE / 2]);
+            String next = t.check();
+            assertWithMessage(t.report()).that(next).hasLength(64);
+            if (t.report().contains("so does the second copy")) second++;
+            Set<String> seen = new LinkedHashSet<>();
+            t.d.storage = (path, off, bytes) -> {
+                try {
+                    seen.add(t.starts());
+                } catch (Exception e) {
+                    throw new IOException(e);
+                }
+                return bytes;
+            };
+            assertThat(done(t, next)).isEmpty();
+            assertThat(t.starts()).isEqualTo("Lumen OS");
+            assertThat(List.of("stock", "empty stock")).containsAtLeastElementsIn(seen);
+            again++;
+        }
+        // the note, the second copy, the data, and the first copy before its first byte
+        assertThat(List.of(again, second, switched)).containsExactly(10, 6, 2).inOrder();
+    }
+
+    /** A failure of that next try leaves the stock with two copies of its own table. */
+    @Test
+    void aCutAndThenAFailure() throws Exception {
+        for (int failed = 0; failed < 5; failed++) {
+            OneHalf s = play6();
+            byte[] sup = s.disk("super"), cut = sup.clone(), other = OneHalf.older();
+            System.arraycopy(other, 0, cut, (int) Lp.slotOffsets(Lp.geometry(s.head), 0)[1], other.length);
+            s.disk("super", cut);
+            String id = s.check();
+            assertThat(s.run("dry", id)).isEqualTo(0);
+            assertThat(s.disk("super")).isEqualTo(cut);
+            int bad = failed;
+            int[] n = {0};
+            s.d.storage = (path, off, bytes) -> {
+                if (n[0]++ == bad) throw new IOException("I/O error");
+                return bytes;
+            };
+            assertThat(s.run("install", id)).isEqualTo(1);
+            assertThat(s.d.prop("sys.lumen.dsu.state")).isEqualTo("failed_stock_safe");
+            assertThat(s.starts()).isEqualTo("stock");
+            if (failed > 0) assertWithMessage("write " + failed).that(Arrays.equals(Arrays.copyOf(s.disk("super"), s.head.length), Arrays.copyOf(sup, s.head.length))).isTrue();
+        }
+    }
+
     /** a write that the disk refuses, or keeps with other bytes: what was there comes back */
     @Test
     void everyFailedWriteIsTakenBack() throws Exception {
         for (boolean silent : new boolean[] {false, true})
-            for (int failed = 0; failed < 3; failed++) {
+            for (int failed = 0; failed < 4; failed++) {
                 OneHalf s = play6();
                 String id = s.check(), about = "write " + failed + (silent ? " with other bytes" : " refused");
                 byte[] sup = s.disk("super"), data = s.disk(Spare.DATA);
@@ -131,7 +301,7 @@ final class SpareTest {
         String id = s.check();
         int[] n = {0};
         s.d.storage = (path, off, bytes) -> {
-            if (n[0]++ >= 2) throw new IOException("I/O error");
+            if (n[0]++ >= 3) throw new IOException("I/O error");
             return bytes;
         };
         assertThat(s.run("install", id)).isEqualTo(1);
@@ -260,14 +430,10 @@ final class SpareTest {
     @Test
     void refusesTables() throws Exception {
         OneHalf s = play6();
-        byte[] sup = s.disk("super");
-        long[] second = Lp.slotOffsets(Lp.geometry(s.head), 1);
-        Lp.Metadata m = OneHalf.table();
-        m.parts.get(0).attributes = 0;
-        byte[] other = Lp.serialize(m);
-        System.arraycopy(other, 0, sup, (int) second[1], other.length);
-        s.disk("super", sup);
-        assertThat(refusal(s)).isEqualTo("super: the tables of super are not the same (1, backup)");
+        byte[] sup;
+        Lp.Metadata m;
+        s.beside(new byte[65536]);
+        assertThat(refusal(s)).isEqualTo("super: the table beside the one that starts is damaged");
         for (int what = 0; what < 3; what++) {
             s = play6();
             m = OneHalf.table();
@@ -308,6 +474,8 @@ final class SpareTest {
         assertThat(g.why(at + "userdata", 4096, 4096)).isNotNull();
         assertThat(g.why(at + "misc", Choice.MISC_OFFSET, Choice.MISC_SIZE)).isNull();
         assertThat(g.why(at + "misc", 0, 2048)).isNotNull();
+        assertThat(g.why(at + "misc", AreaNote.OFFSET, AreaNote.SIZE)).isNull();
+        assertThat(g.why(at + "misc", AreaNote.OFFSET, AreaNote.SIZE + 1)).isNotNull();
         for (String no : new String[] {"cache", "recovery", "boot", "MBOOT", "vbmeta", "vendor", "system"}) assertThat(g.why(at + no, 0, 512)).isEqualTo(no + " is not in the plan");
         assertThat(g.why("/dev/block/mapper/system", 0, 512)).isNotNull();
         assertThat(g.why("/dev/block/mapper/" + OwnDevice.SYSTEM.device, 0, 512)).isNotNull();
@@ -317,6 +485,19 @@ final class SpareTest {
         assertThrows(Engine.Failure.class, () -> g.unbootable(0));
         g.switched = true;
         assertThrows(Engine.Failure.class, () -> g.allowFile("/metadata/lumen/system.img"));
+        assertThat(g.why(at + "misc", AreaNote.OFFSET, AreaNote.SIZE)).isNotNull();
+        // an older table beside it may be written, before the switch alone
+        s.beside(OneHalf.older());
+        Plan older = new Engine(s.d, null).check();
+        WriteGuard h = new WriteGuard(s.d, older);
+        assertThat(h.why(at + "super", second[0], 65536)).isEqualTo("super: the image does not lie on cache yet");
+        assertThat(h.why(at + "misc", AreaNote.OFFSET, AreaNote.SIZE)).isEqualTo("misc: the image does not lie on cache yet");
+        older.spare.image(s.head, List.of(new Sectors(4096, OneHalf.IMAGE / 512)), OneHalf.IMAGE);
+        for (long off : new long[] {first[0], first[1], second[0], second[1]}) assertThat(h.why(at + "super", off, 65536)).isNull();
+        for (long off : new long[] {0, second[0] + 1, 1 << 20}) assertThat(h.why(at + "super", off, 512)).isNotNull();
+        h.switched = true;
+        for (long off : second) assertThat(h.why(at + "super", off, 65536)).isNotNull();
+        assertThat(older.id).isNotEqualTo(p.id);
     }
 
     /** The one file outside of the trial's own data goes to its place alone, and the report says so. */

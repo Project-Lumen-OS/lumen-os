@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">Lumen OS を本体にインストール</string>
     <string name="intro">現在 Lumen OS Live を使用しています。XGIMI システムはそのまま残っており、変更されていません。ここから Lumen OS を本体にインストールできます。所要時間は約 10 分です。</string>
-    <string name="google_title">Google サービス</string>
     <string name="google_sub_on">Play ストア、YouTube、Google アカウント。約 400 MB 増えます。</string>
     <string name="google_sub_off">Google アプリと Google アカウントは入りません。インストール前ならここで変更できます。</string>
     <string name="google_yes">はい</string>
@@ -45,6 +44,7 @@
     <string name="chk_ab">このプロジェクターのメモリは、Lumen OS に必要な構成になっていません。</string>
     <string name="chk_misc">XGIMI システムの前回の起動が正しく完了していません。XGIMI システムを一度起動してから、もう一度お試しください。</string>
     <string name="chk_ota">XGIMI システムがまだアップデートを仕上げています。プロジェクターを再起動すると XGIMI システムに戻ります。約 20 分間、電源を入れたままにしてください。その後 Lumen OS Live アプリを開き、「Start Lumen OS Live again」を選んで Lumen OS をインストールしてください。</string>
+    <string name="chk_ota_waits">XGIMI システムのアップデートまたは初期化が、次の再起動を待っています。そのままでは Lumen OS がまた消えてしまいます。プロジェクターを再起動して、完了するまでお待ちください。その後 Lumen OS Live アプリを開き、「Start Lumen OS Live again」を選んで Lumen OS をインストールしてください。</string>
     <string name="chk_leftover">以前の XGIMI アップデートの作業ファイルがプロジェクターのメモリに残っています。通常は Lumen OS がインストール中に自動で片付けますが、このプロジェクターでは普段と違う点があるため、Lumen OS は触れません。復元用 USB メモリで XGIMI システムを復元すると削除されます。その直後に Lumen OS Live をもう一度起動し、Lumen OS をインストールしてください。USB メモリの作り方はプロジェクトページのガイドにあります。</string>
     <string name="chk_super">プロジェクターのメモリが、Lumen OS のまだ知らない構成になっています。何も変更されていません。構成を確認できるよう、すぐに問題レポートを送信してください：すべての設定、全般、問題レポートを送信。</string>
     <string name="chk_super_room">プロジェクターのメモリの空き部分に Lumen OS が入りません。別のものが場所を使っています。何も変更されていません。何が使っているか確認できるよう、すぐに問題レポートを送信してください：すべての設定、全般、問題レポートを送信。</string>

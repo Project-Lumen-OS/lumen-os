@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Quando Lumen OS sarà installato, potrai aggiungerli nelle impostazioni, nella pagina con le informazioni sul proiettore.</string>
+    <string name="google_page_add">Aggiungi</string>
+    <string name="google_page_remove">Rimuovi</string>
+    <string name="google_page_off">Su questo proiettore non ci sono i servizi Google. Puoi aggiungere il Play Store e il tuo account Google. Per farlo Lumen OS scarica circa 220 MB. Questo proiettore ha poca memoria e con loro può diventare più lento.</string>
+    <string name="google_page_on">I servizi Google sono attivi. Puoi rimuoverli quando vuoi.</string>
+    <string name="google_page_broken">I servizi Google sono disattivati, perché i loro file sono danneggiati o appartengono a un’altra versione di Lumen OS. Puoi aggiungerli di nuovo o rimuoverli.</string>
+    <string name="google_page_no_start">I servizi Google sono disattivati, perché il proiettore non è riuscito a completare l’avvio con loro. Puoi aggiungerli di nuovo o rimuoverli.</string>
+    <string name="google_page_not_now">Questa volta i servizi Google non si sono avviati. Riavvia il proiettore. Se vedi di nuovo questo messaggio, rimuovili, riavvia e aggiungili ancora una volta.</string>
+    <string name="google_page_stay">Lascia aperta questa pagina. Se torni indietro, il download si ferma e la prossima volta riprende da lì.</string>
+    <string name="google_page_working">Lumen OS sta preparando i servizi Google. Possono volerci alcuni minuti.</string>
+    <string name="google_page_next_on">I servizi Google sono pronti. Li troverai dopo il prossimo riavvio.</string>
+    <string name="google_page_next_off">Dopo il prossimo riavvio i servizi Google non ci saranno più.</string>
+    <string name="google_page_remove_title">Rimuovere i servizi Google?</string>
+    <string name="google_page_remove_body">Al prossimo riavvio vengono rimossi le app Google con i loro dati e il tuo account Google. Le altre app, le impostazioni e i file restano.</string>
+    <string name="google_page_failed">Non ha funzionato. Sul proiettore non è cambiato nulla. Riprova.</string>
+    <string name="google_page_space">Sul proiettore non c’è abbastanza spazio libero per i servizi Google. Rimuovi app o file e riprova.</string>
+</resources>

@@ -14,8 +14,8 @@ folder of settings for each code, and the vendor's own service reads the folder 
 | menu of the stock | `dayao` | the same file | `dayaospeed`: no other row that Lumen has |
 | button held for the restore stick | 4 seconds | 6 seconds | 4 seconds |
 | name on the restore stick | `XGIMI_DRAGONHEALTHY_XN03C.bin` | `XGIMI_DRAGONHEALTHY_XN03D.bin` | `XGIMI_DRAGONHEALTHY_XN03C01.bin` |
-| Lumen OS Live | v1.7.116 was started | not started yet | not started yet |
-| installation for good | v1.7.116 | closed until it was started once | closed until it was started once |
+| Lumen OS Live | v1.7.116 was started, v1.8.127 not yet | not started yet | v1.1.10 was started by a tester on 30 December 2026 |
+| installation for good | v1.7.116, installed and updated on one unit. v1.8.127 is closed | closed | closed until its restore stick was tried once |
 
 The boot image has the same ramdisk everywhere. The three kernels have the same exports, and the functions that the start depends on are the same
 instructions in them ([lumen_kexec](../../vendors/xgimi/kernel/lumen_kexec/README.md)). The rest of the G0080 is a build of its own: another library of the
@@ -24,11 +24,54 @@ same, sector for sector. The system of the stock is larger on the G0080 (`size_s
 
 A pair of a code and a stock of a sister is refused in `model.toml`: its settings are missing there, or nobody has sold it so.
 
+## What a pair needs before the installation for good
+
+The installation writes a file on `cache`, the first bytes of the data, one sector of misc and the two tables of super, and the check asks for every size and place before the first write. What it cannot ask is whether the
+projector then starts by itself, without the stock before it, and whether the restore stick brings it back if it does not. So a pair is opened by one word, `live` in place of `dry`, in `install` of `model.toml`, and only after this:
+
+| pair | what is known | the trial that opens it |
+|---|---|---|
+| G0080 on v1.1.10 | its tables of super, partitions, ramdisk and fstab were read from a unit, and its table with the system on `cache` was started in a virtual machine with the first stage of the maker. The functions of the boot loader below are the same code as in v1.7.116, whose stick has brought a G0058 back (`boot_loader` in `stock/v1.1.10.tsv`). Lumen OS Live ran on a unit | first the stick: its owner puts his own v1.1.10 back with it once. Then he installs a trial build in which the pair is open, and starts it from cold three times |
+| G0066 on v1.7.116 | the same official file as the G0058. No unit was read. The controller behind its buttons has an older program, and if that does not take the vendor's service, the projector switches off after a minute or two | Lumen OS Live for ten minutes with the five points below, then **Install Lumen OS permanently** up to the check and no further, and the problem report of it. Then the stick once |
+| G0058 on v1.8.127 | ramdisk, fstab, vendor interface, partitions and the services that Lumen OS works with are those of v1.7.116 | the boot loader 01.01.260410 compared with 01.01.251125 as a whole, and none of the differences in the functions below. Then Lumen OS Live on a unit with the AIC chip: the remote, Wi-Fi, sound and a restart back. Then the stick once |
+
+Whoever installs has the restore stick for exactly his code and his version ready before he presses Install.
+
+**The functions of the boot loader that a way back hangs on.** File offsets in the MBOOT of v1.1.10. Those behind 0xb2a64 lie 0x14 further back in v1.7.116. A comparison that ends at some offset misses most of them:
+
+| what it does | where |
+|---|---|
+| reads the order in misc (`get_boot_mode_from_mtd0`) | 0x23718 |
+| goes through the restore stick (`do_custar`) | 0xaa518 and on |
+| starts, or goes to standby (`If_Boot_To_PM`) | 0xae16c |
+| takes the name of the file on the stick out of `system.ini` (`UpdateBinName`) | 0xcbe34 |
+| refuses a file that is older than the projector (`check_time_difference`), unless `/factory.txt` lies on the stick (`bin_time_check_func2`) | 0xccd14, 0xcce54 |
+
+The two images differ in 14 places of the code: the dates and version texts, the largest value of a wake-up mode (0xb2a64, 0xb52f8) and the size of a table of the environment (0xcd02c to 0xcdb38). None of them is in these functions.
+
+**Three first starts that do not complete bring the stock back.** The installation leaves a note in misc, and the installed system counts its starts there from its first moment on (`lumen_ota.sh early`). The fourth one puts the
+table of the stock back and empties the data, which are none for it. That works when init runs. A system that dies before that has never counted, and then the stick is the way back. Read and tested on a computer, not tried on a unit.
+
+**A cut between the two copies of the table** leaves the first one of the stock and the second one of Lumen OS. The stock starts from the first one. The next installation takes that and writes the second copy anew.
+
+**Two things that the check asks since 30 December 2026.** The stock loads its update by itself and writes the order for it into misc (`update_package`). The boot loader follows it at the next restart, whatever word stands
+before it, and the update would be written over Lumen OS. So the check refuses until it is done. And the updater of the stock writes the first table of super alone (AOSP Android 11, `UpdatePartitionTable(super, metadata, 0)`), so a projector that
+got its stock over the air should have the older table in the second place. The installation puts the running one there first.
+
+## Google services
+
+The image has none, and the user can add them to the installed system in Settings > About (`ro.lumen.gapps.place=data`, [the reader](../../release/ota/image/README.md), "In a file"). They are an ext4 in one file on the data and not
+a partition: the kernel of the stock has no erofs (`CONFIG_EROFS_FS` is not set), `cache` cannot be mounted while Lumen OS runs from it, and a partition in super would mean to write the one table that starts. Nor are they a
+folder: Android switches case folding on for its data, and the kernels of v1.7.116 and v1.1.10 take no folder of such a file system for an overlay (`ovl_dentry_weird` asks for the flags 0x60003, and `ext4_lookup` sets two of them on
+every name there). The list is the smaller one, because little memory is left for apps here.
+
+Seen in a virtual machine with a kernel 5.15 of Google and the programs of the check image: the refusal of the folder, the file made with `mke2fs`, read and laid over the system, and let go at a shutdown. Not tried on a unit yet.
+
 ## The first start on a code that nobody has started
 
 Lumen OS Live starts the trial by a jump and writes to no partition of the stock but its data and `cache`. Any restart brings the stock back.
 A start that hangs mostly ends by itself, because the hardware watchdog restarts the projector within about a minute. If the picture stays black for three minutes, pull out the power adapter, wait 30 seconds, plug it in and press the
-power button once, which has ended such a start on a G0080. After a good trial the installation for good can be opened, by one word in `install` of `model.toml`. What to look at:
+power button once, which has ended such a start on a G0080. After a good trial the installation for good can be opened (above). What to look at:
 
 1. The light, its colours, the fans and the focus. The projector must not switch off within two minutes: the vendor's service then has not taken the watchdog.
 2. Wi-Fi and Bluetooth, the remote of the projector, and on v1.8.127 which chip the unit has.
@@ -53,8 +96,12 @@ asks for `bootloader`, and MBOOT then waits in fastboot.
 
 ## Not known
 
-* The size of the stock system of v1.8.127, which an update into super needs.
-* Whether the restore stick works on a G0066 and a G0080. The names are those that their stock looks for, and nobody here has tried it.
+* Whether the factory reset of an installed Lumen OS works (`image/lumen_reset.rc`). Nobody has run it on a projector. One action at the shutdown takes the order for the recovery out of misc. If it did not run, or too late, the recovery
+  of the stock would empty `cache`, where the installed system lies, and then only the stick is left. It is tried on the G0058 of the owner before another pair is opened.
+* Whether an installed Lumen OS starts on a G0080 from cold. Everything that was compared says yes.
+* Whether the restore stick works on a G0066 and a G0080. The names are those that their stock looks for, and nobody here has tried it. The one with v1.8.127 has not been tried either.
+* How a unit with the AIC chip runs under Lumen OS: Wi-Fi behind the jump and from cold, Bluetooth and with it the remote.
+* How many projectors have an older second table.
 * A G0066 on v1.8.127: XGIMI has no file of it for this code.
 
 ## What a picture mode changes

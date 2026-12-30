@@ -9,7 +9,8 @@
   under app_process. Platform-signed priv-app, no sharedUserId; forceQueryable so Setup and the Updater (the only
   callers, both gated on ro.gsid.image_running=1) can find it without a <queries> entry. Images without such a hook
   (the X50) get the home-screen entry .Offer: disabled here, switched on at boot by OfferReceiver only while
-  ro.gsid.image_running=1 and ro.lumen.dsu_install is not 0. On an installed system the receiver runs once. See DESIGN.md.
+  ro.gsid.image_running=1 and ro.lumen.dsu_install is not 0. On an installed system the receiver runs once, and only .GoogleActivity
+  has something to do there, on a projector with one half. See DESIGN.md.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.dsuinstall"
@@ -27,6 +28,8 @@
          the serial itself); a platform-signed app holds it by its signature -->
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- the restart behind a change of the Google services on an installed system -->
+    <uses-permission android:name="android.permission.REBOOT" />
 
     <application
         android:label="@string/app_name"
@@ -59,6 +62,22 @@
             android:lockTaskMode="always"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection"
             android:screenOrientation="landscape" />
+
+        <!-- Google services of an installed system that keeps them on its data (ro.lumen.gapps.place=data). The projector app
+             opens it from its row in Settings > About. On every other system it says that there is nothing to choose here -->
+        <activity
+            android:name=".GoogleActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:label="@string/google_title"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="org.lumen.dsuinstall.action.GOOGLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- About ("i"): version, projector, what happens, the way back, licenses, project page; read-only -->
         <activity

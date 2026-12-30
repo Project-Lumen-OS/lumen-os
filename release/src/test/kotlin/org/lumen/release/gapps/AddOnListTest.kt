@@ -32,6 +32,23 @@ class AddOnListTest {
         assertThat(AddOnSteps().apply(Checkout.root.toFile(), listOf("check"))).isEmpty()
     }
 
+    /** The same downloads for a projector with little memory: each file as in the whole list, and none of the large ones that nobody needs for the Play Store. */
+    @Test fun `the lean list is a part of the whole one`() {
+        val lean = lists.single { it.file.endsWith("lean.txt") }
+        fun blocks(of: AddOnList) = of.read(Files.readAllLines(Checkout.root.resolve(of.file)))
+        val (few, all) = blocks(lean) to blocks(list)
+        assertThat(few.map { it.line }).isEqualTo(all.map { it.line })
+        for ((part, whole) in few.zip(all)) {
+            assertThat(whole.files.map { it.line }).containsAtLeastElementsIn(part.files.map { it.line })
+            assertThat((whole.files - part.files.toSet()).map { it.path }.filter { path -> part.files.none { it.path == path } }.map { it.substringBeforeLast('/') })
+                .containsExactly("product/app/GoogleTTS", "product/app/talkback", "product/priv-app/AndroidMediaShell", "product/priv-app/Backdrop", "product/priv-app/TVLauncher", "product/priv-app/TVRecommendations")
+        }
+        val zip = download(files = sound + ("system/product/app/talkback/talkback.apk" to "large"))
+        assertThat(lean.block(zip, address).files.map { it.path }).containsExactly("product/priv-app/Tubesky/Tubesky.apk", "system_ext/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk")
+        assertThat(list.block(zip, address).files.map { it.path }).contains("product/app/talkback/talkback.apk")
+        assertThat(lean.problems(list.block(zip, address)).single()).contains("product/app/talkback/talkback.apk is no file of Google that")
+    }
+
     @Test fun `a block has the files that no image has, and passes its own check`() {
         val zip = download(files = sound)
         val block = list.block(zip, address)

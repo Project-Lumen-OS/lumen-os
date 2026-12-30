@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">بعد تثبيت Lumen OS يمكنك إضافتها من الإعدادات، في صفحة معلومات جهاز العرض.</string>
+    <string name="google_page_add">إضافة</string>
+    <string name="google_page_remove">إزالة</string>
+    <string name="google_page_off">خدمات Google غير موجودة على جهاز العرض هذا. يمكنك إضافة متجر Play وحسابك على Google. ينزّل Lumen OS لذلك نحو 220 ميغابايت. ذاكرة جهاز العرض هذا صغيرة، وقد يصبح أبطأ معها.</string>
+    <string name="google_page_on">خدمات Google تعمل. يمكنك إزالتها في أي وقت.</string>
+    <string name="google_page_broken">خدمات Google متوقفة، لأن ملفاتها تالفة أو تخص إصدارًا آخر من Lumen OS. يمكنك إضافتها من جديد أو إزالتها.</string>
+    <string name="google_page_no_start">خدمات Google متوقفة، لأن جهاز العرض لم يتمكن من إكمال بدء التشغيل معها. يمكنك إضافتها من جديد أو إزالتها.</string>
+    <string name="google_page_not_now">لم تبدأ خدمات Google هذه المرة. أعد تشغيل جهاز العرض. إذا رأيت هذه الرسالة مرة أخرى، فأزلها ثم أعد التشغيل وأضفها من جديد.</string>
+    <string name="google_page_stay">اترك هذه الصفحة مفتوحة. إذا رجعت، يتوقف التنزيل ويُستأنف من الموضع نفسه في المرة التالية.</string>
+    <string name="google_page_working">يجهّز Lumen OS خدمات Google. قد يستغرق ذلك بضع دقائق.</string>
+    <string name="google_page_next_on">خدمات Google جاهزة. ستجدها بعد إعادة التشغيل التالية.</string>
+    <string name="google_page_next_off">ستختفي خدمات Google بعد إعادة التشغيل التالية.</string>
+    <string name="google_page_remove_title">هل تريد إزالة خدمات Google؟</string>
+    <string name="google_page_remove_body">تُزال تطبيقات Google مع بياناتها وحسابك على Google عند إعادة التشغيل التالية. تبقى تطبيقاتك الأخرى والإعدادات والملفات.</string>
+    <string name="google_page_failed">لم ينجح ذلك. لم يتغير شيء على جهاز العرض. حاول مرة أخرى.</string>
+    <string name="google_page_space">لا توجد على جهاز العرض مساحة خالية كافية لخدمات Google. احذف تطبيقات أو ملفات ثم حاول مرة أخرى.</string>
+</resources>

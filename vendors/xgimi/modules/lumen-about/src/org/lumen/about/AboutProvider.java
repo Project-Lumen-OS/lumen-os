@@ -6,20 +6,23 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemProperties;
 
 import org.lumen.projector.R;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
 
 /**
  * The rows of the system Settings About page (authority org.lumen.about): TvSettings' About page (with the patch
  * lineage/patches/settings-fixes/0002 of the base) calls method "rows" and adds what it gets right after Model. Each row is a Bundle: key, title,
- * summary, and for the row that opens Back to the XGIMI system the activity class in this app ("screen"). Read only:
+ * summary, and for a row that opens a screen the activity class in this app ("screen"). Read only:
  * no other method, no query, no write.
  */
 public final class AboutProvider extends ContentProvider {
@@ -47,12 +50,16 @@ public final class AboutProvider extends ContentProvider {
         ArrayList<Bundle> out = new ArrayList<>();
         XgimiFacts unit = UnitFacts.read(() -> ask("lumen-about-dlp", sHost::dlpImageLine, null), dlpParts());
         UsageHours hours = ask("lumen-about-hours", sHost::usageHours, UsageHours.NONE);
-        for (AboutRow r : AboutRows.of(unit, hours, t -> getContext().getString(text(t)))) {
+        Function<RowText, String> texts = t -> getContext().getString(text(t));
+        List<AboutRow> rows = new ArrayList<>(AboutRows.of(unit, hours, texts));
+        AboutRow google = AboutRows.google(p -> SystemProperties.get(p, ""), texts);
+        if (google != null) rows.add(Math.max(rows.size() - 1, 0), google);   // the way back to the XGIMI system stays the last one
+        for (AboutRow r : rows) {
             Bundle b = new Bundle();
             b.putString(KEY, r.key);
             b.putString(TITLE, r.title);
             b.putString(SUMMARY, r.summary);
-            if (r.opensScreen) b.putString(SCREEN, XgimiSystemActivity.class.getName());
+            if (r.opensScreen) b.putString(SCREEN, (r.key.equals(AboutRows.KEY_GOOGLE) ? GoogleServicesActivity.class : XgimiSystemActivity.class).getName());
             out.add(b);
         }
         Bundle answer = new Bundle();
@@ -100,6 +107,9 @@ public final class AboutProvider extends ContentProvider {
             case PROJECTOR_HOURS: return R.string.lumen_about_projector_hours;
             case LIGHT_HOURS: return R.string.lumen_about_light_hours;
             case HOURS: return R.string.lumen_about_hours;
+            case GOOGLE: return R.string.lumen_about_google;
+            case GOOGLE_ON: return R.string.lumen_about_google_on;
+            case GOOGLE_OFF: return R.string.lumen_about_google_off;
             case GMUI: return R.string.lumen_about_gmui;
             case PLATFORM: return R.string.lumen_about_platform;
             case DLP: return R.string.lumen_about_dlp;

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Калі Lumen OS будзе ўсталявана, іх можна дадаць у наладах, на старонцы пра праектар.</string>
+    <string name="google_page_add">Дадаць</string>
+    <string name="google_page_remove">Выдаліць</string>
+    <string name="google_page_off">На гэтым праектары няма сэрвісаў Google. Можна дадаць Play Маркет і ваш акаўнт Google. Для гэтага Lumen OS спампуе каля 220 МБ. Памяці ў гэтага праектара мала, з імі ён можа працаваць павольней.</string>
+    <string name="google_page_on">Сэрвісы Google уключаны. Іх можна выдаліць у любы момант.</string>
+    <string name="google_page_broken">Сэрвісы Google выключаны: іх файлы пашкоджаны або належаць да іншай версіі Lumen OS. Іх можна дадаць зноў або прыбраць.</string>
+    <string name="google_page_no_start">Сэрвісы Google выключаны: з імі праектар не змог запусціцца да канца. Іх можна дадаць зноў або прыбраць.</string>
+    <string name="google_page_not_now">Гэтым разам сэрвісы Google не запусціліся. Перазапусціце праектар. Калі ўбачыце гэта зноў, прыбярыце іх, перазапусціце праектар і дадайце яшчэ раз.</string>
+    <string name="google_page_stay">Не закрывайце гэту старонку. Калі выйсці, спампоўка спыніцца, а наступным разам працягнецца з таго ж месца.</string>
+    <string name="google_page_working">Lumen OS рыхтуе сэрвісы Google. Гэта можа заняць некалькі хвілін.</string>
+    <string name="google_page_next_on">Сэрвісы Google гатовы. Яны з’явяцца пасля наступнага перазапуску.</string>
+    <string name="google_page_next_off">Пасля наступнага перазапуску сэрвісаў Google не будзе.</string>
+    <string name="google_page_remove_title">Выдаліць сэрвісы Google?</string>
+    <string name="google_page_remove_body">Пры наступным перазапуску знікнуць праграмы Google з іх данымі і ваш акаўнт Google. Іншыя праграмы, налады і файлы застануцца.</string>
+    <string name="google_page_failed">Не атрымалася. На праектары нічога не змянілася. Паспрабуйце яшчэ раз.</string>
+    <string name="google_page_space">На праектары не хапае вольнага месца для сэрвісаў Google. Выдаліце праграмы або файлы і паспрабуйце яшчэ раз.</string>
+</resources>

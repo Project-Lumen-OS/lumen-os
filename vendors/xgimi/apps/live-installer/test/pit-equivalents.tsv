@@ -7,12 +7,12 @@ LpPlan$Maker	place	177	53	removed call to java/util/Map::clear	the second try pu
 LpPlan$Maker	place	189	136	replaced return value with Collections.emptyList for org/lumen/dsuinstall/LpPlan$Maker::place	only the last look at the plan reads it, and the new places are gaps between these same extents, so it finds nothing with either list
 LpSpace	taken	46	21	changed conditional boundary	the table of a slot behind the last one is refused by slotOffsets, and a table that cannot be read names nothing
 LpSpace	piece	75	21	changed conditional boundary	a gap of no sectors adds no bytes, is never the largest, and no new partition is of no sectors
-Misc	decode	135	122	Replaced bitwise AND with OR	the second byte only gives bits 8 to 15, and the number of slots and the tries of the recovery are bits 0 to 5
-Misc	decode	135	124	Replaced Shift Left with Shift Right	a byte moved right by 8 is 0, and bits 8 to 15 are not used
-Misc$Slot	hashCode	61	6	Replaced integer multiplication with division	equal slots still have equal numbers, which is all that a hash code promises
-Misc$Slot	hashCode	61	10	Replaced integer multiplication with division	equal slots still have equal numbers
-Misc$Slot	hashCode	61	11	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	61	15	Replaced integer multiplication with division	equal slots still have equal numbers
-Misc$Slot	hashCode	61	16	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	61	19	Replaced integer addition with subtraction	equal slots still have equal numbers
-Misc$Slot	hashCode	61	20	replaced int return with 0 for org/lumen/dsuinstall/Misc$Slot::hashCode	equal slots still have equal numbers
+Misc	decode	148	122	Replaced bitwise AND with OR	the second byte only gives bits 8 to 15, and the number of slots and the tries of the recovery are bits 0 to 5
+Misc	decode	148	124	Replaced Shift Left with Shift Right	a byte moved right by 8 is 0, and bits 8 to 15 are not used
+Misc$Slot	hashCode	74	6	Replaced integer multiplication with division	equal slots still have equal numbers, which is all that a hash code promises
+Misc$Slot	hashCode	74	10	Replaced integer multiplication with division	equal slots still have equal numbers
+Misc$Slot	hashCode	74	11	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	74	15	Replaced integer multiplication with division	equal slots still have equal numbers
+Misc$Slot	hashCode	74	16	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	74	19	Replaced integer addition with subtraction	equal slots still have equal numbers
+Misc$Slot	hashCode	74	20	replaced int return with 0 for org/lumen/dsuinstall/Misc$Slot::hashCode	equal slots still have equal numbers

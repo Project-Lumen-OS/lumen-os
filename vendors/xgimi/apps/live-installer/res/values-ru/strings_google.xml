@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian translation of res/values/strings_google.xml. -->
+<resources>
+    <string name="google_later">Когда Lumen OS будет установлена, их можно добавить в настройках, на странице об устройстве.</string>
+    <string name="google_page_add">Добавить</string>
+    <string name="google_page_remove">Убрать</string>
+    <string name="google_page_off">На этом проекторе нет сервисов Google. Можно добавить Play Маркет и ваш аккаунт Google. Для этого Lumen OS скачает около 220 МБ. Памяти у этого проектора мало, с ними он может работать медленнее.</string>
+    <string name="google_page_on">Сервисы Google включены. Убрать их можно в любой момент.</string>
+    <string name="google_page_broken">Сервисы Google выключены: их файлы повреждены или относятся к другой версии Lumen OS. Их можно добавить снова или убрать.</string>
+    <string name="google_page_no_start">Сервисы Google выключены: с ними проектор не смог запуститься до конца. Их можно добавить снова или убрать.</string>
+    <string name="google_page_not_now">В этот раз сервисы Google не запустились. Перезапустите проектор. Если вы снова увидите это сообщение, уберите их, перезапустите проектор и добавьте ещё раз.</string>
+    <string name="google_page_stay">Не закрывайте эту страницу. Если выйти, загрузка остановится, а в следующий раз продолжится с того же места.</string>
+    <string name="google_page_working">Lumen OS готовит сервисы Google. Это может занять несколько минут.</string>
+    <string name="google_page_next_on">Сервисы Google готовы. Они появятся после следующего перезапуска.</string>
+    <string name="google_page_next_off">После следующего перезапуска сервисов Google не будет.</string>
+    <string name="google_page_remove_title">Убрать сервисы Google?</string>
+    <string name="google_page_remove_body">При следующем перезапуске исчезнут приложения Google с их данными и ваш аккаунт Google. Остальные приложения, настройки и файлы останутся.</string>
+    <string name="google_page_failed">Не получилось. На проекторе ничего не изменилось. Попробуйте ещё раз.</string>
+    <string name="google_page_space">На проекторе не хватает свободного места для сервисов Google. Удалите приложения или файлы и попробуйте ещё раз.</string>
+</resources>

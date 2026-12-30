@@ -3,7 +3,6 @@
 <resources>
     <string name="app_name">تثبيت Lumen OS بشكل دائم</string>
     <string name="intro">أنت الآن في Lumen OS Live. ما زال نظام XGIMI في مكانه ولم يتغير. يمكنك هنا تثبيت Lumen OS بشكل دائم. يستغرق ذلك نحو 10 دقائق.</string>
-    <string name="google_title">خدمات Google</string>
     <string name="google_sub_on">متجر Play وYouTube وحسابك على Google. تضيف نحو 400 ميغابايت.</string>
     <string name="google_sub_off">بلا تطبيقات Google وبلا حساب Google. يمكنك تغيير ذلك هنا قبل التثبيت.</string>
     <string name="google_yes">نعم</string>
@@ -45,6 +44,7 @@
     <string name="chk_ab">ذاكرة جهاز العرض هذا ليست منظمة بالطريقة التي يحتاج إليها Lumen OS.</string>
     <string name="chk_misc">لم يُكمل نظام XGIMI آخر تشغيل له بشكل سليم. شغّل نظام XGIMI مرة واحدة ثم حاول من جديد.</string>
     <string name="chk_ota">ما زال نظام XGIMI يُكمل تحديثه. أعد تشغيل جهاز العرض ليعود إلى نظام XGIMI، واتركه يعمل نحو 20 دقيقة. ثم افتح تطبيق Lumen OS Live واختر «Start Lumen OS Live again» وثبّت Lumen OS.</string>
+    <string name="chk_ota_waits">لدى نظام XGIMI تحديث أو إعادة ضبط بانتظار إعادة التشغيل التالية، وسيؤدي ذلك إلى إزالة Lumen OS من جديد. أعد تشغيل جهاز العرض ودعه يُكمل ذلك. ثم افتح تطبيق Lumen OS Live واختر «Start Lumen OS Live again» وثبّت Lumen OS.</string>
     <string name="chk_leftover">ترك تحديث سابق من XGIMI ملفات عمله في ذاكرة جهاز العرض. عادةً ينظفها Lumen OS بنفسه أثناء التثبيت، لكن فيها هنا شيئًا غير مألوف، لذلك لا يمسها Lumen OS. استعادة نظام XGIMI بذاكرة USB للاستعادة تزيلها. بعد ذلك مباشرة ابدأ Lumen OS Live من جديد وثبّت Lumen OS. يشرح الدليل في صفحة المشروع كيفية إعداد ذاكرة USB.</string>
     <string name="chk_super">ذاكرة جهاز العرض منظمة بطريقة لا يعرفها Lumen OS بعد. لم يتغير أي شيء. أرسل الآن تقريرًا عن المشكلة لنرى كيف هي منظمة: كل الإعدادات، عام، إرسال تقرير عن مشكلة.</string>
     <string name="chk_super_room">لا يتسع الجزء الفارغ من ذاكرة جهاز العرض لنظام Lumen OS. هناك شيء آخر يشغل المكان. لم يتغير أي شيء. أرسل الآن تقريرًا عن المشكلة لنرى ما الذي يشغله: كل الإعدادات، عام، إرسال تقرير عن مشكلة.</string>

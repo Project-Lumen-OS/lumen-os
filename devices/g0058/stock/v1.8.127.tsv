@@ -11,3 +11,7 @@ fact	wifi	mt7663 mt7961 aic8800	vendor/lib/modules has aic_load_fw, aic_btusb an
 fact	config_codes	G0034 G0041 G0043 G0058 G0066 G0076	the folders of xgimiconfig
 fact	stick_g0058	XGIMI_DRAGONHEALTHY_XN03C.bin	xgimiconfig/G0058/system.ini UpdateBinName
 fact	live_tools	as v1.7.116	system/bin gsid b06a37e7, gsi_tool aad9a1ef, debugserver.sh 2079009b and toybox 70c71b6f, what Lumen OS Live works with, are the same files in all three versions
+fact	size_system	1146462208	the table of super in the dump of a unit and in the official FULL package, 2239184 sectors
+fact	size_vendor	2143236096	the table of super in the dump of a unit. The FULL package makes it 2152005632
+fact	partitions	as v1.7.116	the same names, numbers and sizes, so cache too
+fact	boot_loader	01.01.260410	MBOOT of the FULL package. That of v1.7.116 is 01.01.251125, and nobody has compared the two. README.md names the functions that have to be the same

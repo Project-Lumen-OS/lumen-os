@@ -8,7 +8,7 @@
 
     <!-- welcome -->
     <string name="intro">You are in Lumen OS Live. Your XGIMI system is still there and has not changed. Here you can install Lumen OS permanently. It takes about 10 minutes.</string>
-    <string name="google_title">Google services</string>
+    <string name="google_title">@string/lumen_google_services</string>
     <string name="google_sub_on">Play Store, YouTube and your Google account. Adds about 400 MB.</string>
     <string name="google_sub_off">No Google apps and no Google account. You can change this here before installing.</string>
     <string name="google_yes">Yes</string>
@@ -61,6 +61,7 @@
     <string name="chk_ab">The memory of this projector is not laid out the way Lumen OS needs.</string>
     <string name="chk_misc">The XGIMI system did not finish its last start properly. Start the XGIMI system once, then try again.</string>
     <string name="chk_ota">The XGIMI system is still finishing its update. Restart the projector, it goes back to the XGIMI system. Leave it switched on for about 20 minutes. Then open the Lumen OS Live app, choose “Start Lumen OS Live again” and install Lumen OS.</string>
+    <string name="chk_ota_waits">The XGIMI system has an update or a reset waiting for the next restart. It would remove Lumen OS again. Restart the projector and let it finish. Then open the Lumen OS Live app, choose “Start Lumen OS Live again” and install Lumen OS.</string>
     <string name="chk_leftover">An earlier XGIMI update left its own working files in the projector\'s memory. Lumen OS normally clears them by itself during the install, but on this projector something about them is unusual, so Lumen OS leaves them alone. Restoring the XGIMI system with the recovery USB stick removes them. Right after that, start Lumen OS Live again and install Lumen OS. How to make the stick is in the guide on the project page.</string>
     <string name="chk_super">The projector\'s memory is laid out in a way Lumen OS does not know yet. Nothing was changed. Send a problem report right now, so we can see how it is laid out: All settings, General, Send a problem report.</string>
     <string name="chk_super_room">Lumen OS does not fit into the free part of the projector\'s memory. Something else takes the place. Nothing was changed. Send a problem report right now, so we can see what takes it: All settings, General, Send a problem report.</string>

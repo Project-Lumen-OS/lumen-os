@@ -21,6 +21,7 @@ stock rows. Without the provider (an image without this module) the page stays a
 | FPGA | 160T, firmware 1.3.5.8 | `extFPGAType` of the same dlp.ini, named by its comments (`E_FPGA_DEV_TYPE_*`), none for type NONE; the firmware from the projector HAL (below) |
 | Remote | B940D, firmware 1.0.3 | `persist.xgimi.rc.version` (XGIMI's Bluetooth service stores the remote paired last: model, then `_V` and its firmware) |
 | Wi-Fi | MT7920, firmware 20260205002547 | `vendor.wlan.firmware.version` (the MediaTek Wi-Fi firmware: chip and build stamp) |
+| Google services | On or Off | `sys.lumen.gapps`, what the reader of the add-on has set at the start. The row is there only on an installed system with `ro.lumen.gapps.place=data` (the Play 6), whose user adds and removes them there: it opens the page of the image's installer app (`GoogleServicesActivity`) |
 | Back to the XGIMI system | the stick file name, else "With the XGIMI recovery USB stick" | opens the screen below |
 
 The same rows (`AboutRows.versions`, model data none, all in `FirmwareParts` and `LightEngine`) make the card Firmware
@@ -90,8 +91,8 @@ H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live
 ## Back to the XGIMI system
 
 `XgimiSystemActivity`: model code, XGIMI firmware, the exact file name the stick needs and, when the catalog knows
-it, the official XGIMI file for this model and firmware (version and size in bytes) with its QR code; else the QR
-code of the install guide's Back to stock section (Russian for ru, uk, be, kk). It only shows facts, nothing on the
+it, the official XGIMI file for this model and firmware (version and size in bytes). The QR code is always the restore page of
+lumen-os.net at this model (Russian for ru, uk, be, kk), which has the file and every step, the empty `factory.txt` too. It only shows facts, nothing on the
 projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS itself never switches back.
 
 - File name: `UpdateBinName` of `/mnt/vendor/xgimiconfig/<model>/system.ini` (what the stock boot loader looks for),

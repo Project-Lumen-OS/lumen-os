@@ -22,7 +22,7 @@ final class SpareCheck {
 
     SpareCheck(Device d, Planner to, Plan p) { this.d = d; this.to = to; this.p = p; }
 
-    boolean run() throws IOException { return oneHalf() && table() && to.runningImage() && area() && leftAlone() && data() && to.gsid(); }
+    boolean run() throws IOException { return oneHalf() && nothingWaits() && table() && to.runningImage() && area() && leftAlone() && data() && to.gsid(); }
 
     private boolean oneHalf() {
         String slot = d.prop("ro.boot.slot_suffix");
@@ -34,7 +34,20 @@ final class SpareCheck {
         return true;
     }
 
-    /** the table that starts, both copies of it the same, and the other one, which stays the stock's */
+    /** The boot loader does at the next start what stands in misc. The stock loads its update by itself and leaves the order for it there, and it would be written over Lumen OS. */
+    private boolean nothingWaits() throws IOException {
+        try (Blk b = d.open(d.byName("misc"), false)) {
+            String order = Misc.order(b.read(0, Misc.BCB_SIZE));
+            if (order != null) return to.fail("ota", order + " waits for the next restart, and it would take Lumen OS away");
+        }
+        to.ok("ota", "no order for the recovery waits in misc");
+        return true;
+    }
+
+    /**
+     * The first copy of the table that starts, which is the one that counts, and the other table. That one may be of the version before ({@link Spare#older}), and one whole copy of it is enough. What a
+     * run that was cut off has left in the second copy does not count ({@link Spare#cutOff}). Both are written first.
+     */
     private boolean table() throws IOException {
         try (Blk b = d.open(d.byName("super"), false)) {
             p.head = b.read(0, (int) Lp.metadataAreaBytes(Lp.geometry(b.read(0, Lp.RESERVED + Lp.GEOMETRY_SIZE))));
@@ -42,9 +55,7 @@ final class SpareCheck {
             String why = SpareTable.refusal(running);
             if (why != null) return to.fail("super", why);
             if (Lp.geometry(p.head).slotCount < 2) return to.fail("super", "one table only: none would keep the stock's");
-            for (int slot : new int[] {Spare.TABLE, Spare.TABLE + 1})
-                for (boolean backup : new boolean[] {false, true})
-                    if (!Lp.readSlot(p.head, slot, backup).sha256.equals(running.sha256)) return to.fail("super", "the tables of super are not the same (" + slot + (backup ? ", backup" : "") + ")");
+            if (Lp.slotOrNull(p.head, Spare.KEEPS, false) == null && Lp.slotOrNull(p.head, Spare.KEEPS, true) == null) return to.fail("super", "the table beside the one that starts is damaged");
         } catch (IOException | Lp.LpException e) {
             return to.fail("super", "cannot read the LP metadata of super: " + e.getMessage());
         }
@@ -64,7 +75,8 @@ final class SpareCheck {
         }
         long there = d.free(mount) + (d.exists(p.spare.path()) ? d.size(p.spare.path()) : 0), need = p.sourceBytes + MARGIN;
         if (there < need) return to.fail("super", "no free region for Lumen OS on " + p.profile.spare + CheckText.needs(need, there));
-        to.ok("super", "room on " + p.profile.spare + ": " + Bin.mib(there) + " MiB free, Lumen OS takes " + Bin.mib(p.sourceBytes) + " MiB; the stock in super stays where it is");
+        to.ok("super", "room on " + p.profile.spare + ": " + Bin.mib(there) + " MiB free, Lumen OS takes " + Bin.mib(p.sourceBytes) + " MiB; the stock in super stays where it is"
+                + (p.spare.older ? ", and the older table beside it gets the running one first" : "") + (p.spare.cutOff ? ", and so does the second copy of the table that starts" : ""));
         return true;
     }
 

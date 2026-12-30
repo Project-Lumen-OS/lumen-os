@@ -113,6 +113,7 @@
     <string name="lumen_gamma_value">감마 값</string>
     <string name="lumen_gemini_voice">Gemini 음성</string>
     <string name="lumen_general">일반</string>
+    <string name="lumen_google_services">Google 서비스</string>
     <string name="lumen_green">초록</string>
     <string name="lumen_green_gain">초록 게인</string>
     <string name="lumen_green_offset">초록 오프셋</string>

@@ -112,6 +112,16 @@ final class AboutTest {
         eq(facts("G0082", "v6.15.62", null).usbFile, "", "read: an unreadable config gives no stick name");
     }
 
+    /** The row is there only where the user can choose: on an installed system that keeps them on its data. */
+    @Test void theGoogleServices() {
+        for (String word : new String[] {"mounted:6", "none", "off", "bad:missing", ""}) {
+            AboutRow r = AboutRows.google(props("ro.lumen.gapps.place", "data", "ro.gsid.image_running", "0", "sys.lumen.gapps", word), AboutTest::text);
+            eq(rowsText(List.of(r)), "lumen_google_services|Google services|" + (word.equals("mounted:6") ? "On" : "Off") + "|true\n", "Google services: " + word);
+        }
+        eq(AboutRows.google(props("sys.lumen.gapps", "mounted:6"), AboutTest::text), null, "Google services: a partition of the installation");
+        eq(AboutRows.google(props("ro.lumen.gapps.place", "data", "ro.gsid.image_running", "1"), AboutTest::text), null, "Google services: a trial");
+    }
+
     private static String text(RowText t) {
         switch (t) {
             case MODEL_CODE: return "Model code";
@@ -134,6 +144,9 @@ final class AboutTest {
             case PROJECTOR_HOURS: return "Projector hours";
             case LIGHT_HOURS: return "Light source hours";
             case HOURS: return "%1$sh";
+            case GOOGLE: return "Google services";
+            case GOOGLE_ON: return "On";
+            case GOOGLE_OFF: return "Off";
             default: throw new IllegalArgumentException();
         }
     }
@@ -663,13 +676,14 @@ final class AboutTest {
         KeyPair k = keys();
         RestoreCatalog c = signed(catalog(z9xRestore()), k);
         WayBack w = WayBack.of(facts("G0082", "v6.15.58", Z9X_INI), c, "ru");
-        check(w.official != null && w.link.equals(Z9X_URL_62) && w.usbFile.equals(Z9X_BIN) && w.firmware.equals("V6.15.58")
-                && w.model.equals("G0082"), "screen: the official file, its address in the QR code");
+        check(w.official != null && w.official.url.equals(Z9X_URL_62) && w.usbFile.equals(Z9X_BIN) && w.firmware.equals("V6.15.58")
+                && w.model.equals("G0082"), "screen: the official file");
+        eq(w.link, "https://lumen-os.net/restore/#g0082", "screen: the QR code is the guide, which says what else a stick needs");
         w = WayBack.of(facts("G0082", "v6.15.58", "UpdateBinName = \"XGIMI_HORSEPOPULAR_XR09D.bin\"\n"), c, "en");
         check(w.official == null && w.usbFile.equals("XGIMI_HORSEPOPULAR_XR09D.bin") && w.link.equals("https://lumen-os.net/en/restore/#g0082"),
                 "screen: a catalog file of another name than the unit's own is never offered, the model's restore page");
         w = WayBack.of(facts("G0082", "v6.15.62", null), c, "en");
-        check(w.official != null && w.usbFile.equals(Z9X_BIN) && w.link.equals(Z9X_URL_62),
+        check(w.official != null && w.usbFile.equals(Z9X_BIN) && w.official.url.equals(Z9X_URL_62),
                 "screen: the catalog's stick name when the unit's config cannot be read");
         w = WayBack.of(facts("G0082", "v6.15.58", Z9X_INI), null, "uk");
         check(w.official == null && w.usbFile.equals(Z9X_BIN) && w.link.equals("https://lumen-os.net/restore/#g0082"),

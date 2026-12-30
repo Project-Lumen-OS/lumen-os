@@ -114,8 +114,19 @@ completed() {  # 0 = the start completed while this script asked its questions: 
   [ "$(getprop sys.boot_completed)" = 1 ] || return 1
   say "escape: slot $cur completed its start after all"
 }
+# One half: /data is mounted by now, and what is written to it here the kernel would write over. So the note says that the starts are used up, and 'early' of the
+# next one goes back (lumen_ota_hal.sh, area_undo).
+half_tostock() {
+  completed && return 0
+  if ! area_note || [ "$NS" != first ] || ! area_say first $AREA_TRIES; then say "escape: the note of the installation cannot be written"; return 1; fi
+  say "escape: the first start after the installation never completed: the next one goes back to the system of the maker"
+  restart lumen-ota-stuck
+  area_hard 60
+  return 0
+}
 tostock() {  # -> 0 when the restart into the stock system is requested (or not needed), 1 when the way back is not proven
   if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "escape: the way back to stock is turned off (ro.lumen.tostock=0)"; return 1; fi
+  if [ "$(getprop sys.lumen.half.state)" = first ]; then half_tostock; return; fi
   if ! stock_fallback; then say "escape: no way back to stock: $TS_WHY"; return 1; fi
   is_marked "$curn"
   case $? in
@@ -134,8 +145,20 @@ tostock() {  # -> 0 when the restart into the stock system is requested (or not 
   setprop sys.powerctl reboot,recovery
   return 0
 }
+# Google services in a file on the data partition (lumen_gapps_addon.sh, "In a file"). Their count is there only in a start with them that is not complete, and only on a model that keeps them so.
+# This start gets one more without them before anything else is tried: the mark holds for this half and this build, and the page of Google services tells the user.
+gapps_off() {  # -> 0 when they are off and the restart is requested
+  gs=$R/data/lumen/gapps_state; gn=
+  [ -e "$gs/count" ] || return 1
+  read -r gn _ 2>/dev/null < "$gs/count"
+  if ! put "$gs/off" "${gn:-1} ${cur:-one} $(getprop ro.lumen.build_id)" || ! rm -f "$gs/count"; then say "escape: $gs cannot be written"; return 1; fi
+  sync
+  say "escape: this start of $cur never completed, and it was one with Google services: once more without them"
+  restart lumen-ota-stuck
+}
 last_step() {  # last= of ota_gate.conf, read alone: another line that is broken does not take the way out away
   completed && return
+  gapps_off && return
   case "$(sed -n 's/^last=//p' "$CONF" 2>/dev/null)" in
     fastbootd)
       say "escape: this start of $cur never completed: rebooting into fastbootd"
