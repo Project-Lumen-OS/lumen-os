@@ -6,13 +6,13 @@
 # is a build of XGIMI's: the classes behind the rows here (KeyStoneManager, KeyStoneWind, ZoomStateView, TiltShiftLensViewModel, PtzViewModel,
 # BrightnessManager, ProjectionRepository, PictureRepository) send the calls that those of the G0171 send.
 # original_timing: its app sends setOutputTiming(6) with every original frame and never looks at real_cinema_mode, which its feature.xml has.
-# pan_tilt: feature.xml support_pantilt_type 1, support_zoom_and_displacement_type 2.
+# No pan_tilt: its stand is moved by hand (feature.xml support_pantilt_type 1; the stock calls 2 and 3 electric, FeatureUtils.getPantiltTypeElectric).
 # halt_stop: PowerManagerService.shutdownOrRebootInternal of its services.jar sends goToSleep(1, 0) and (1, 1) before a restart, (0, 0) and (0, 1)
 # before a power off, as that of the X50.
-G0153	traits	dolby_modes original_frame original_timing pan_tilt halt_stop
+G0153	traits	dolby_modes original_frame original_timing halt_stop
 # high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (vendors/xgimi/hal-tables/gmpf-aidl/codes.tsv). digital_move is the
-# screen displacement with the pan-tilt head.
-G0153	rows	settings.high_altitude zoom.move
+# screen displacement and optics_move the lens shift, each a page of its own.
+G0153	rows	settings.high_altitude zoom.move zoom.shift
 # Rows of the family that are not in its stock: lens memory, level angles, automatic mode switch, style filter.
 G0153	absent	zoom.memory keystone.angle_h keystone.angle_v picture.auto_switch picture.style_filter
 # picture_gamut_athenaultra

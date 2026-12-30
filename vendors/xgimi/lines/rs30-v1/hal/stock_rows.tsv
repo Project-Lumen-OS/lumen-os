@@ -3,12 +3,12 @@
 # model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
 # here, or a file of its own, once its own stock was read.
 # RS30 Pro G0125, Pro Max G0124, Ultra G0114 and Ultra Max G0115 of the old line (Product_athena3pro, athena3promax, athena3ultra, athena3ultramax).
-# rows: the screen displacement with the pan-tilt head (move_only).
+# rows: the screen displacement (move_only).
 G0125 G0124 G0114 G0115	rows	zoom.move
-# absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt head (support_pantilt_type 1).
+# absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt stand, whatever its type.
 G0125 G0124 G0114 G0115	absent	keystone.angle_h
-# pan_tilt: support_pantilt_type 1
-G0125 G0124 G0114 G0115	traits	dolby_modes pan_tilt
+# No pan_tilt: the stand is moved by hand (support_pantilt_type 1: 2 and 3 are the electric ones, FeatureUtils.getPantiltTypeElectric of the stock).
+G0125 G0124 G0114 G0115	traits	dolby_modes
 # picture_gamut_athenaultra
 G0125 G0124 G0114 G0115	picture.gamut	native bt2020 adobe p3 bt709
 # image_3d_info_state: no frame packing

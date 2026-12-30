@@ -195,6 +195,32 @@ en = "Auto keystone, the four corners, picture rotation and digital zoom should 
 ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
+id = "zoom-ok-page"
+day = "2026-12-30"
+for = "z9x rs20 t10 x50 titan rs30 dangbei"
+from = "lens-shift-1230.md"
+en = "Zoom: OK now switches between the size and the position of the picture, as in the system of {maker}. The test chart opens with a held OK there."
+ru = "Зум: OK теперь переключает размер и положение картинки, как в системе {maker}. Тестовая картинка открывается там удержанием OK."
+short = ["Zoom: OK switches size and position.", "Зум: OK переключает размер и положение."]
+
+[[note]]
+id = "s9-lens-shift"
+day = "2026-12-30"
+for = "dangbei"
+from = "lens-shift-1230.md"
+en = "The lens shift has its own row: Keystone, Lens shift. The arrows move the lens at once. Before, it was hidden on the second page of the zoom. Nobody has tried the new row on this projector yet, so please write how it went."
+ru = "У сдвига объектива появился свой пункт: «Трапеция», «Сдвиг объектива». Стрелки сразу двигают объектив. Раньше он прятался на второй странице зума. Новый пункт на этом проекторе ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["Lens shift has its own row. Not tried yet.", "Сдвиг объектива отдельным пунктом. Ещё не проверено."]
+
+[[note]]
+id = "screen-shift-stand"
+day = "2026-12-30"
+for = "rs30 dangbei"
+from = "lens-shift-1230.md"
+en = "Screen shift no longer says that the projector turns: its stand is moved by hand. When the picture fills the whole panel, there is nowhere to shift it, and the screen says so."
+ru = "«Сдвиг изображения» больше не пишет, что проектор поворачивается: подставка у него ручная. Если картинка занимает всю матрицу, сдвигать её некуда, и экран теперь так и говорит."
+
+[[note]]
 id = "hb-keystone-follows"
 day = "2026-12-30"
 for = "hb"

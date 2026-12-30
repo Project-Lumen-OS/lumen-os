@@ -18,7 +18,7 @@ public final class ModelRows {
      * them. HDMI-CEC is a page inside the menu (Mt9681MenuPages), so the menu normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
      * (apps/core/lumen-system), never the adapter's.
      */
-    public static final FeatureId[] OPENED = {FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.FOCUS_MANUAL,
+    public static final FeatureId[] OPENED = {FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_SHIFT, FeatureId.ZOOM_MOVE, FeatureId.FOCUS_MANUAL,
             FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.KEYSTONE_COLOR_UNIFORMITY};
 

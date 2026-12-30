@@ -51,6 +51,7 @@ public final class ZoomPanelTest {
     /** The kinds of the projectors that have the screen. */
     private final ZoomKind lensAndPanel = kind(true, ShiftIo.Kind.DIGITAL, ZoomKind.Gear.RESETS, false), lensAlone = kind(true, ShiftIo.Kind.NONE, ZoomKind.Gear.RESETS, false),
             volumeKeys = kind(true, ShiftIo.Kind.DIGITAL, ZoomKind.Gear.ASKS, true), lensShift = kind(true, ShiftIo.Kind.LENS, ZoomKind.Gear.RESETS, false),
+            shiftAlone = kind(false, ShiftIo.Kind.LENS, ZoomKind.Gear.RESETS, false),
             head = kind(false, ShiftIo.Kind.HEAD, ZoomKind.Gear.STOPS, false);
 
     private final Application app = RuntimeEnvironment.getApplication();
@@ -239,15 +240,18 @@ public final class ZoomPanelTest {
         }
     }
 
-    @Test public void aHeldOkTurnsThePageAndTheArrowsMoveThePicture() {
+    /** As the stock does it (ZoomMoveView: a short OK is the next tab). */
+    @Test public void okTurnsThePageAndTheArrowsMoveThePicture() {
         open(lensAndPanel);
-        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(stage().said()).endsWith(" / OK lumen_position | LEFT_RIGHT lumen_qpd_zoom | HOLD_OK lumen_test_chart | HOLD_MENU lumen_reset");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(stage().said()).endsWith(" / OK lumen_size | ARROWS lumen_move | HOLD_OK lumen_test_chart | HOLD_MENU lumen_reset");
         for (int code : ARROWS) press(code);
         assertThat(did).containsExactly("RIGHT", "UP", "LEFT", "DOWN").inOrder();
         assertThat(stage().positionPage()).isTrue();
         assertThat(stage().said()).startsWith("lumen_digital_shift / ");
         did.clear();
-        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(did).containsExactly("smaller");
     }
@@ -260,12 +264,32 @@ public final class ZoomPanelTest {
         assertThat(stage().said()).isEqualTo("lumen_optical_zoom / lumen_zoom_lossless / LEFT_RIGHT lumen_qpd_zoom | OK lumen_test_chart | HOLD_MENU lumen_reset");
     }
 
-    @Test public void okShowsTheChart() {
+    /** Beside two pages a held OK is the chart, and with one page a short one. */
+    @Test public void theOtherOkShowsTheChart() {
         open(lensAndPanel);
-        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(stage().chartShown()).isTrue();
-        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(stage().positionPage()).isFalse();
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(stage().chartShown()).isFalse();
+        for (ZoomKind k : new ZoomKind[] {lensAlone, volumeKeys, shiftAlone, head}) {
+            OverlayHost.get(app).dismissAll(false);
+            pass(1_000);
+            open(k);
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            assertThat(stage().chartShown()).isTrue();
+            hold(KeyEvent.KEYCODE_DPAD_CENTER);
+            assertThat(stage().chartShown()).isTrue();
+        }
+    }
+
+    /** The row of the lens shift alone: the arrows move the lens at once. */
+    @Test public void theLensShiftAloneNeedsNoPageToTurn() {
+        open(shiftAlone);
+        assertThat(GeometryOwner.isOpen(GeometryOwner.Tool.SHIFT)).isTrue();
+        assertThat(stage().said()).isEqualTo("lumen_digital_shift / lumen_gear_key_fine_steps / ARROWS lumen_move | OK lumen_test_chart | HOLD_MENU lumen_reset");
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertThat(did).containsExactly("LEFT", "up LEFT").inOrder();
     }
 
     @Test public void theLineSaysTheEndAndTheDigitalPartItsNumber() {
@@ -290,7 +314,7 @@ public final class ZoomPanelTest {
                 gear(false);
                 assertThat(did).isEmpty();
                 assertThat(stage().said()).endsWith(keys);
-                hold(KeyEvent.KEYCODE_DPAD_CENTER);
+                press(KeyEvent.KEYCODE_DPAD_CENTER);
             }
             OverlayHost.get(app).dismissAll(false);
             pass(1_000);
@@ -332,7 +356,7 @@ public final class ZoomPanelTest {
         open(lensShift);
         gear(false);
         assertThat(did).isEmpty();                                        // no small steps of the size
-        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(stage().said()).contains(" / lumen_gear_key_fine_steps / ");
         gear(false);
         assertThat(stage().said()).contains(" / lumen_fine_steps_gear_key_normal / ");
@@ -380,7 +404,7 @@ public final class ZoomPanelTest {
     @Test public void aHeldArrowRunsUntilItIsUp() {
         for (ZoomKind k : new ZoomKind[] {lensShift, head}) {
             open(k);
-            if (k == lensShift) hold(KeyEvent.KEYCODE_DPAD_CENTER);
+            if (k == lensShift) press(KeyEvent.KEYCODE_DPAD_CENTER);
             key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, 0, 0);
             key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, 1, 500);
             key(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT, 0, 600);
@@ -482,8 +506,8 @@ public final class ZoomPanelTest {
         assertThat(did).containsExactly("LEFT");
         sizes = true;
         gear(true);
-        assertThat(stage().said()).contains("HOLD_OK lumen_size");       // the reset brought them back
-        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(stage().said()).contains("/ OK lumen_size");         // the reset brought them back
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(stage().said()).startsWith("lumen_optical_zoom / ");
     }
 
@@ -495,7 +519,7 @@ public final class ZoomPanelTest {
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(arrows.shown()).isEqualTo(PictureSpot.LEFT | PictureSpot.RIGHT);
         assertThat(arrows.lit()).isEqualTo(PictureSpot.RIGHT);
-        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(arrows.shown()).isEqualTo(PictureSpot.ALL);
         assertThat(arrows.lit()).isEqualTo(PictureSpot.RIGHT);            // what the vendor said of the picture
         stage().lens(LensSpot.of("1,0", "0,0.5", 0, LensSpot.Motion.RESTS));
@@ -506,7 +530,7 @@ public final class ZoomPanelTest {
 
     /** Every page of every kind, in both directions of reading. */
     @Test public void eachKindDraws() {
-        for (ZoomKind k : new ZoomKind[] {lensAndPanel, lensAlone, volumeKeys, lensShift, head}) {
+        for (ZoomKind k : new ZoomKind[] {lensAndPanel, lensAlone, volumeKeys, lensShift, shiftAlone, head}) {
             open(k);
             for (int turn = 0; turn < 2; turn++) {
                 for (int direction : new int[] {View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL}) {
@@ -517,7 +541,7 @@ public final class ZoomPanelTest {
                     if (k == lensShift) stage().lens(LensSpot.of("0,0.5", "0.5,0", 0, LensSpot.Motion.MOVES));
                     v.draw(new Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)));
                 }
-                hold(KeyEvent.KEYCODE_DPAD_CENTER);
+                press(KeyEvent.KEYCODE_DPAD_CENTER);
             }
             OverlayHost.get(app).dismissAll(false);
             pass(1_000);

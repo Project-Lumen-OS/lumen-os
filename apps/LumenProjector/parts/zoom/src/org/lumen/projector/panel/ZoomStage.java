@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * The zoom and shift screen of every projector that has one (stock newsettings ZoomMoveView), one layout in 1920 x 1080
  * design px:
- *   the black page with the stock edge frame and its guides (EdgeFrameView GUIDES, the test chart under OK),
+ *   the black page with the stock edge frame and its guides (EdgeFrameView GUIDES, with the test chart),
  *   the Size / Position tabs at the top (TabListView: a pill 72 px down, the selected tab on a white slider),
  *   the dial in the middle (ZoomDialView, 640 px, the zoom ratios along its lossless part) with the shift pad inside it
  *   (ShiftRangeView, the 460 px scene: the picture in the panel, or the lens in its travel), the page in use at full
@@ -39,8 +39,8 @@ import java.util.List;
  *   \"Digital zoom\" with the size as a number, or what moves the picture on the Position page); the quiet line also
  *   carries a short note (an end, a refusal, wait) while there is one,
  *   one row of key hints 72 px up (GuideZoomMoveView: a round key cap and a short word each).
- * The keys are Lumen's own (OK = test chart, hold OK = Size / Position); the screen only draws them. With one page there
- * are no tabs, and where the volume keys change the size ({@link Pages#BOTH}) both are in use at once.
+ * OK is the other page, as in the stock, and a held OK the test chart of Lumen; the screen only draws them. With one page there
+ * are no tabs, OK is the chart, and where the volume keys change the size ({@link Pages#BOTH}) both are in use at once.
  * Right to left (Arabic): the tabs and the hint row follow the reading order; the dial, the pad and the edge arrows
  * stay as they are, because they stand for the remote's LEFT / RIGHT / UP / DOWN, which do not swap.
  */
@@ -283,7 +283,10 @@ public final class ZoomStage extends FrameLayout {
         showLine();
     }
 
-    /** OK: the test chart on / off. */
+    /** There are two pages now, and OK turns them. */
+    public boolean tabs() { return pages == Pages.TABS; }
+
+    /** The test chart on / off. */
     public boolean toggleChart() { return frame.toggleChart(); }
 
     public boolean chartShown() { return frame.chartShown(); }
@@ -318,8 +321,8 @@ public final class ZoomStage extends FrameLayout {
     }
 
     /**
-     * The key row: hold OK to the other page (where there is one), the arrows (zoom on Size, move on
-     * Position) and the volume keys where they change the size, OK the test chart, the held gear the reset.
+     * The key row: OK to the other page (where there is one), the arrows (zoom on Size, move on Position) and the
+     * volume keys where they change the size, OK or, beside the pages, a held OK the test chart, the held gear the reset.
      */
     private void showGuide() {
         List<Integer> keys = new ArrayList<>();
@@ -328,10 +331,10 @@ public final class ZoomStage extends FrameLayout {
             hint(keys, words, KeyCap.OK, R.string.lumen_reset);
             hint(keys, words, KeyCap.MENU, R.string.lumen_cancel);
         } else {
-            if (pages == Pages.TABS) hint(keys, words, KeyCap.HOLD_OK, position ? R.string.lumen_size : R.string.lumen_position);
+            if (tabs()) hint(keys, words, KeyCap.OK, position ? R.string.lumen_size : R.string.lumen_position);
             if (position || pages == Pages.BOTH) hint(keys, words, KeyCap.ARROWS, R.string.lumen_move);
             if (!position) hint(keys, words, pages == Pages.BOTH ? KeyCap.VOLUME : KeyCap.LEFT_RIGHT, R.string.lumen_qpd_zoom);
-            hint(keys, words, KeyCap.OK, R.string.lumen_test_chart);
+            hint(keys, words, tabs() ? KeyCap.HOLD_OK : KeyCap.OK, R.string.lumen_test_chart);
             if (resets) hint(keys, words, KeyCap.HOLD_MENU, R.string.lumen_reset);
         }
         int[] caps = new int[keys.size()];

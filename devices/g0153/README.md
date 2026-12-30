@@ -58,9 +58,16 @@ and the motion compensation send the same vendor calls with the same values. So 
 - Same contrast and DBLE everywhere: its picture database keeps these values for each input and picture mode, as those of the Flagships.
 - The stop of the vendor's parts before a power off and a restart (`halt_stop`): its services.jar sends the calls of the X50.
 
-Two things differ from the G0171:
+Four things differ from the G0171:
 - The original frame always comes with the timing step (`original_timing`): this app does not know the feature `real_cinema_mode`.
 - The projection settings open an app of Dangbei (`com.dangbei.lerad.etna`). The settings app has the put modes of the family beside it, and Lumen uses those.
+- The lens shift has a row of its own (`optics_move`, its TiltShiftOnlyView), beside the shift of the picture in the panel (`digital_move`) and the zoom
+  (`optics_zoom_and_zoom`). Its reset is 88 (13, 0f) alone. In beta 6 the lens shift was only the second page of the zoom, behind a held OK. A tester pressed a
+  short OK there, as in the stock, got the test chart, and then took "Screen shift" for the lens (report LR-1KKG47): with the whole panel in use nothing moves there.
+- Nothing in its stock sends the flag of the shift page (`getUitiltShiftSwithStatus`), so Lumen does not either.
+
+Its stand is moved by hand: `support_pantilt_type` 1, and the stock calls 2 and 3 electric. Beta 6 sent the turns of a head with motors all the same and said that the
+projector turns. The vendor took 38 of them, and the angle stayed where it was.
 
 Off with the reason in `menu.json`: the lens memory, the level angles, the remote focus picture, the automatic mode switch and the style filter (not in its
 stock). The signal panel has no line for the colour space, IMAX, FreeSync and Filmmaker Mode (`signal.model.tsv`).

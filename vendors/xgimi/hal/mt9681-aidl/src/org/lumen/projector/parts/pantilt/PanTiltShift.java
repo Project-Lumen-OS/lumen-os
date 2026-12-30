@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 /**
  * The screen shift (menu row zoom.move), as the stock OnlyDisplacementView: the arrows move the picture in the panel, and past its edge
- * the head of an RS30 turns the projector while the arrow is held ({@link PanTiltMove}). Plain Java, on the thread of the cards; one for the
+ * a head with motors turns the projector while the arrow is held ({@link PanTiltMove}). Plain Java, on the thread of the cards; one for the
  * process, because a head whose stop got lost outlives the screen.
  *
  * <p>The picture is drawn where the vendor has it, read at the opening and after each move. The head has no position, so its turning is a

@@ -26,7 +26,7 @@ public final class MotorsTakenTest {
     public void theMenuMovesNothingUnderAnAutoKeystone() {
         assertThat(Mt9681Rules.taken(FeatureId.ZOOM)).isNull();
         GeometryOwner.keystone(() -> true);                             // the vendor started it by itself
-        for (FeatureId f : new FeatureId[] {FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_MANUAL,
+        for (FeatureId f : new FeatureId[] {FeatureId.ZOOM, FeatureId.ZOOM_SHIFT, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_MANUAL,
                 FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_RESTORE, FeatureId.KEYSTONE_AK_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_AF_NOW}) {
             assertThat(Mt9681Rules.taken(f)).isEqualTo("lumen_auto_keystone_is_running_try");
         }

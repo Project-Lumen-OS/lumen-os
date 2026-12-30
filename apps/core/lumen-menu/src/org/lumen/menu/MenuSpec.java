@@ -159,7 +159,7 @@ public final class MenuSpec {
             section(KEYSTONE,                   // each profile names its stock order (sections.keystone)
                     group(null, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
                             FeatureId.FOCUS_SETTINGS, FeatureId.ZOOM,
-                            FeatureId.ZOOM_DIGITAL, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION,
+                            FeatureId.ZOOM_DIGITAL, FeatureId.ZOOM_SHIFT, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION,
                             FeatureId.KEYSTONE_WALL_COLOR, FeatureId.KEYSTONE_COLOR_UNIFORMITY, FeatureId.ZOOM_MEMORY),
                     group("auto_correction", FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_ON_MOVE,
                             FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_CURTAIN),

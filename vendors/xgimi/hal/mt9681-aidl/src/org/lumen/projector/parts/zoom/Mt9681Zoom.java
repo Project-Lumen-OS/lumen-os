@@ -25,7 +25,8 @@ import java.util.function.Consumer;
  *
  * <p>Opening: 147(1), 104 setTiltShiftKstAlgInfo, 112(false), 93 zoomStart. As in the stock, each call stands alone: a lens shift call that
  * the vendor refuses does not keep the zoom shut. The first key of a page but OK and BACK: 185(true, 2) for the size, 185(true, 1) for the
- * lens; the page that goes takes it back. The page of the lens sends 112(true), the way back 94, 93, 112(false).
+ * lens; the page that goes takes it back. The page of the lens sends 112(true), the way back 94, 93, 112(false); the stock of the Dangbei
+ * models has no 112.
  *
  * <p>The dial: 97 the range, 98 the step, 63(12, 10) the limit positions and 190 where they stand, all read again around every press; 189
  * at the limit, 95 on the lens, 96 past its end. At the two ends nothing is sent, where the stock sends the next step all the same.
@@ -34,7 +35,9 @@ import java.util.function.Consumer;
  * then 94 zoomFinish, 185(false), 147(0), each tried whatever became of the others. Not sent: 56 generateLogoByTrapezoid, the vendor
  * draws its boot logo by itself.
  *
- * <p>The reset is the stock's MENU, the whole keystone reset ({@link GeometrySequences#keystoneReset}): the lens travels home.
+ * <p>The reset is the stock's MENU, the whole keystone reset ({@link GeometrySequences#keystoneReset}): the lens travels home. On the page
+ * of the lens shift alone (the Dangbei models: TiltShiftOnlyView, KeyStoneManager.resetOpticalMove) it is 88 (13, 0f), the way home of the
+ * shift, and nothing else.
  */
 public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     /**
@@ -231,6 +234,13 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
         hold.forget();
         follow.begin(LensFollow.AFTER_A_RESET);
         return AFTER_RESET_MS;
+    }
+
+    @Override public long home() throws Exception {
+        h.lensShiftHome();
+        hold.forget();
+        follow.begin(LensFollow.AFTER_A_RESET);
+        return -1;
     }
 
     // ------------------------------------------------------------------ the lens

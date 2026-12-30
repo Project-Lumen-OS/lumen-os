@@ -424,4 +424,18 @@ public final class Mt9681ZoomTest {
         for (int i = 1; i < LensFollow.AFTER_A_RESET; i++) assertThat(zoom.look().again).isGreaterThan(0L);
         assertThat(zoom.look().again).isLessThan(0L);
     }
+
+    /** The page of the lens shift alone, as the stock of the Dangbei has it: no size, no zoom session, and its reset leaves the keystone and the zoom as they are. */
+    @Test public void theLensShiftOnAPageOfItsOwn() throws Exception {
+        zoom.open("test");
+        assertThat(zoom.page(true, null)).isNull();
+        zoom.press(Way.LEFT, false);
+        zoom.release(Way.LEFT);
+        assertThat(zoom.home()).isLessThan(0L);
+        for (int i = 1; i < LensFollow.AFTER_A_RESET; i++) assertThat(zoom.look().again).isGreaterThan(0L);
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
+        assertThat(zoom.close("test", false)).isTrue();
+        assertThat(vendor.sent).containsExactly("pushPullScreenState[1]", "shiftKstAlgInfo[]", "shiftPage[false]", "shiftPage[true]", "kstPrepare[true, 1]", "shiftMove[3]", "shiftMove[5]",
+                "shiftCompensation[]", "lensShiftHome[]", "kstPrepare[false, 1]", SCREEN_OFF).inOrder();
+    }
 }
