@@ -66,7 +66,7 @@ Lumen OS comes without Google. A Lumen OS newer than 1.0.11-beta1 can add the Pl
 
 To remove them, open the same page, press **Remove** and restart. The Google apps go with their data. Everything else stays.
 
-- This is new and nobody has tried it on a projector yet. We do not know yet whether Google accepts the sign-in there, and how much slower the projector gets. It has little memory.
+- On one Play 6 the sign-in and the install of an app from the Play Store worked. Nobody has tried it on other projectors yet. Google keeps about 100 MB of memory for itself, and the projector has little of it, so it may get slower.
 - An update of Lumen OS keeps the Google services. A factory reset removes them, and you can add them again.
 - If the projector does not start properly with them, it should turn them off by itself. The page then says why, and you can add them again or remove them there.
 - In Lumen OS Live they cannot be added.

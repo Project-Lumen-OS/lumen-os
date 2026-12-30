@@ -72,8 +72,9 @@ class NotesTest {
         assertThat(notes(good, *rows).problems(changed + "c.md")).containsExactly("changes/c.md is in no note and not in [left_out]")
         assertThat(notes(good, *rows).problems(setOf("a.md"))).containsExactly("there is no changes/b.md")
         assertThat(notes(good.replace("b.md", "a.md"), *rows).problems(setOf("a.md"))).containsExactly("changes/a.md is told and left out")
-        assertThat(notes(good.replace("g0114", "g0155"), *rows).problems(changed)).containsExactly("[families]: g0114 is there 0 times", "g0114: nothing is new since 1.0.10-beta4")
-        assertThat(notes(good.replace("2026-12-24", "2026-12-01"), *rows).problems(changed)).containsExactly("g0111: nothing is new since 1.0.10-beta4", "g0114: nothing is new since 1.0.10-beta4")
+        assertThat(notes(good.replace("g0114", "g0155"), *rows).problems(changed)).containsExactly("[families]: g0114 is there 0 times")
+        // Behind a release nothing is new for its models. The button asks about that, see NewsTest.
+        assertThat(notes(good.replace("2026-12-24", "2026-12-01"), *rows).problems(changed)).isEmpty()
         assertThat(notes(good + "short = [\"${"x".repeat(1400)}.\", \"ы.\"]\n", *rows).problems(changed).single()).contains("there is room for 1400")
         val stable = NextRelease("g0111", version("1.0.10-beta4"), LocalDate.of(2026, 12, 19), version("1.0.10"), Way.OTA, 1, null)
         assertThat(notes(good.replace("rs30 = \"g0114\"\n", ""), stable).problems(changed).single()).contains("1.0.10 is no beta")

@@ -248,15 +248,6 @@ ru = "Зум: OK теперь переключает размер и полож�
 short = ["Zoom: OK switches size and position.", "Зум: OK переключает размер и положение."]
 
 [[note]]
-id = "s9-lens-shift"
-day = "2026-12-30"
-for = "dangbei"
-from = "lens-shift-1230.md"
-en = "The lens shift has its own row: Keystone, Lens shift. The arrows move the lens at once. Before, it was hidden on the second page of the zoom. Nobody has tried the new row on this projector yet, so please write how it went."
-ru = "У сдвига объектива появился свой пункт: «Трапеция», «Сдвиг объектива». Стрелки сразу двигают объектив. Раньше он прятался на второй странице зума. Новый пункт на этом проекторе ещё никто не пробовал, поэтому напишите, как всё прошло."
-short = ["Lens shift has its own row. Not tried yet.", "Сдвиг объектива отдельным пунктом. Ещё не проверено."]
-
-[[note]]
 id = "screen-shift-stand"
 day = "2026-12-30"
 for = "rs30 dangbei"
@@ -316,33 +307,6 @@ en = "Each HDMI input should now be in the list once, and it says \"Connected\" 
 ru = "Каждый вход HDMI теперь должен стоять в списке один раз, а «Подключено» появляется, только если к нему что-то подключено. Раньше оба входа были в списке дважды и всегда как подключённые. На проекторе это ещё никто не проверял. Изображение с HDMI в Lumen OS на этом проекторе пока не работает."
 
 [[note]]
-id = "play6-for-good"
-day = "2026-12-30"
-for = "play6"
-from = "play6-for-good-1230.md"
-en = "The permanent installation on the Play 6 got safer. It is refused while an XGIMI update is waiting, which would remove Lumen OS at the next restart. If Lumen OS does not get through three first starts, the projector should go back to the XGIMI system by itself. This was tested on a computer and not on a projector yet, so have the XGIMI recovery USB stick for your model ready."
-ru = "Установка насовсем на Play 6 стала безопаснее. Она не начнётся, пока ждёт обновление XGIMI, которое при следующем перезапуске стёрло бы Lumen OS. Если Lumen OS три раза подряд не запустится после установки, проектор должен сам вернуться к системе XGIMI. Это проверено на компьютере, а на проекторе ещё нет, поэтому держите наготове флешку восстановления XGIMI для вашей модели."
-short = ["A safer permanent installation on the Play 6.", "Установка насовсем на Play 6 стала безопаснее."]
-
-[[note]]
-id = "play6-family-for-good"
-day = "2026-12-30"
-for = "play6"
-from = "play6-for-good-1230.md"
-en = "Lumen OS can now be installed for good on the Play 6 Speed (G0080) with XGIMI firmware 1.1.10, the Play 6e (G0066) with 1.7.116 and the Play 6 with 1.8.127 too. Start Lumen OS Live first and check the remote, Wi-Fi and the sound. Nobody has made the installation on these three yet, so have the XGIMI recovery USB stick for exactly your model ready, and please write how it went."
-ru = "Насовсем Lumen OS теперь ставится и на Play 6 Speed (G0080) с прошивкой XGIMI 1.1.10, и на Play 6e (G0066) с 1.7.116, и на Play 6 с 1.8.127. Сначала запустите Lumen OS Live и проверьте пульт, Wi-Fi и звук. На этих трёх установку ещё никто не делал, поэтому приготовьте флешку восстановления XGIMI именно для своей модели и напишите, как всё прошло."
-short = ["For good on the Play 6 Speed and Play 6e too.", "Насовсем и на Play 6 Speed, и на Play 6e."]
-
-[[note]]
-id = "play6-google"
-day = "2026-12-30"
-for = "play6"
-from = "play6-google-1230.md"
-en = "You can add Google services to the installed Lumen OS if you want them: Settings, Device Preferences, About, Google services. They are off until you add them, and you can remove them there again. On one Play 6 the sign-in and an app from Google Play worked. Google keeps about 100 MB of memory for itself, so the projector has less room for other apps."
-ru = "В установленную Lumen OS можно добавить сервисы Google, если они вам нужны: Настройки, Настройки устройства, Об устройстве, Сервисы Google. Пока вы их не добавите, их нет, и там же их можно убрать. На одном Play 6 вход в аккаунт и установка приложения из Google Play сработали. Сервисы Google постоянно занимают около 100 МБ памяти, поэтому другим приложениям её остаётся меньше."
-short = ["Google services if you want them.", "Сервисы Google по желанию."]
-
-[[note]]
 id = "home-paints-less"
 day = "2026-12-30"
 for = "all"
@@ -350,15 +314,6 @@ from = "home-smooth-1230.md"
 en = "Lumen Home and its search should scroll more smoothly: the projector paints the big picture behind them once and no longer with every frame. Nobody has measured it on a projector yet."
 ru = "Lumen Home и поиск в нём должны прокручиваться плавнее: большую картинку на фоне проектор рисует один раз, а не в каждом кадре. На проекторе это ещё не замеряли."
 short = ["Lumen Home should scroll more smoothly.", "Lumen Home должен стать плавнее."]
-
-[[note]]
-id = "play6-light-installs"
-day = "2026-12-30"
-for = "play6"
-from = "home-smooth-1230.md"
-en = "Installing a large app should no longer slow the projector down for up to a minute. It now prepares the app only lightly and does the rest later, while nobody uses it. The first start of a new app can therefore take about a second longer."
-ru = "Установка большого приложения больше не должна тормозить проектор почти минуту. Теперь он готовит приложение только в общих чертах, а остальное делает позже, когда проектором не пользуются. Поэтому первый запуск нового приложения может длиться примерно на секунду дольше."
-short = ["Installing an app should slow it down less.", "Установка приложений должна меньше тормозить."]
 
 [[note]]
 id = "store-blink"
