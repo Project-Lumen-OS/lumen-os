@@ -47,3 +47,11 @@ ro.config.density_override=240
 # a Z9X and an RS30 Pro Flagship stood there. By its use, as every other app, it is compiled at rest, in the background.
 # Started without the code it was ready as fast: 2.2 s, with it 2.3 and 2.4 (measured on a Play 6, 2026-12-29)
 dalvik.vm.systemuicompilerfilter=speed-profile
+# ---- No files over Bluetooth, as on the stock systems
+# The base switches their profile on (OPP, bluetooth.profile.opp.enabled=true in its product build.prop). A phone then offers the projector as a place
+# for a file, and Android asks in a notification whether to take it. Lumen OS shows no notifications, so the file waited for an answer that nobody could
+# give and was dropped after 50 s. On a Z9X HB with a Bluetooth chip of AIC the driver lost data of such a file, and Bluetooth ended, remote included.
+# The stock systems of Android 14 whose properties were read for this have it off: Z9X v6.15.19, v6.15.58 and v6.15.62, RS 30 Pro Highlight v1.2.5. The
+# others were not read. Bluetooth asks when its process starts (Config.java and BluetoothOppService.isEnabled in packages/modules/Bluetooth), and
+# without the profile a phone finds no service for files. The same profile sends files from the projector to a phone, so that ends too.
+bluetooth.profile.opp.enabled=false
