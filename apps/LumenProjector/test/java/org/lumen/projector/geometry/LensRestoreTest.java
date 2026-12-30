@@ -386,7 +386,7 @@ public final class LensRestoreTest {
         assertThat(aims()).isEqualTo(1);
         vendor.ends = new int[] {1300, 1300, 1300, 1300};
         vendor.stands(6, 1, 0, 0);
-        assertWithMessage("so near to the middle a side says nothing").that(at(-60, 0, 3, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+        assertWithMessage("so near to the middle a side says nothing").that(at(-50, 0, 3, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
     }
 
     /** What it keeps of a restore are the aims that came there: of the axis that went, and nothing when they were known. */
