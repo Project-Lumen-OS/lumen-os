@@ -30,7 +30,8 @@ class StoreAfterTest {
         val out = scene.signed(scene.own(scene.lab.next { said -> for (model in org.lumen.imageplan.storelist.StoreLab.MODELS) with(org.lumen.imageplan.storelist.StoreLab) { said.build("core-host", model).apply { addProperty("version_code", code.code); addProperty("version_name", code.name) } } }))
         scene.release(106, scene.live); scene.release(110, out)
         val entry = scene.hub.of("store")
-        val row = "fan\t1.0\tfan.info fan.set\trow"
+        // A module that no real table will ever have: the tables here are those of today, and each press adds to them.
+        val row = "made-up\t1.0\tfan.info fan.set\trow"
         entry.files["published-110.tsv"] = (before.getValue(names[1]) + "$row\n").encodeToByteArray()
 
         // Until that is merged no image of these projectors is made: it could bring another Core under the same number, and Android would go on with the one of the Store.
