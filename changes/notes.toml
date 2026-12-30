@@ -195,6 +195,15 @@ en = "Auto keystone, the four corners, picture rotation and digital zoom should 
 ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
+id = "zoom-names"
+day = "2026-12-30"
+for = "x50 titan rs30 dangbei"
+from = "zoom-names-1230.md"
+en = "Two rows have clearer names: \"Optical zoom\" is now \"Optical zoom and shift\", and \"Screen shift\" is \"Digital shift\". The first one moves the lens. The second one moves a corrected picture inside the panel."
+ru = "Два пункта названы понятнее: «Оптический зум» теперь «Оптический зум и сдвиг», а «Сдвиг изображения» теперь «Цифровой сдвиг». Первый двигает объектив, второй сдвигает откорректированную картинку внутри матрицы."
+short = ["Clearer names for the zoom and the digital shift.", "Понятнее названия зума и цифрового сдвига."]
+
+[[note]]
 id = "module-tiles"
 day = "2026-12-30"
 for = "all"

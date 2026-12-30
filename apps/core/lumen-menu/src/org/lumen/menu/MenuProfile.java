@@ -15,6 +15,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.lumen.projector.R;
 
 /**
  * One device's menu profile, devices/&lt;codename&gt;/menu.json. It says which features the
@@ -61,8 +62,10 @@ public final class MenuProfile {
     public static final String STOCK = "stock";
     /** picture.pq: the end of the sharpness slider where the stock has another one than for brightness, contrast and saturation. */
     private static final String SHARPNESS_MAX = "sharpness_max";
+    /** zoom: the screen of this model changes the size alone. Where the word is not, a second page moves the picture. */
+    private static final String SHIFT = "shift", NO_SHIFT = "none";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "summary", "support", "jack",
-            "name", "iface", "chart", ORDERED, STOCK, SHARPNESS_MAX);
+            "name", "iface", "chart", SHIFT, ORDERED, STOCK, SHARPNESS_MAX);
     /** The jack of sound.output: the kernel reports a plug, or the headphones are chosen by hand. */
     private static final String SENSED = "sensed", MANUAL = "manual";
 
@@ -77,6 +80,7 @@ public final class MenuProfile {
             "chart", new Own(FeatureId.FOCUS_MANUAL, false, "\"short\" or \"off\" (FocusChart)", v -> FocusChart.SHORT.equals(v) || FocusChart.OFF.equals(v)),
             "jack", new Own(FeatureId.SOUND_OUTPUT, false, "\"sensed\" or \"manual\"", v -> SENSED.equals(v) || MANUAL.equals(v)),
             "summary", new Own(FeatureId.BOOST, false, "one of " + BOOST_SUMMARIES, BOOST_SUMMARIES::contains),
+            SHIFT, new Own(FeatureId.ZOOM, false, "\"none\"", NO_SHIFT::equals),
             SHARPNESS_MAX, new Own(FeatureId.PICTURE_PQ, false, "a whole number", v -> whole(v) != null),
             "name", new Own(FeatureId.NETWORK_HOTSPOT, true, "the default hotspot name, 1 to 32 bytes",
                     v -> v instanceof String n && !n.isBlank() && n.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 32),
@@ -411,6 +415,11 @@ public final class MenuProfile {
     public boolean has(FeatureId feature) { return ok() && features.containsKey(feature); }
 
     public Set<FeatureId> features() { return ok() ? Collections.unmodifiableSet(features.keySet()) : Collections.emptySet(); }
+
+    /** What the row of {@code feature} is called on this model, a string: "Optical zoom and shift" only where its screen moves the picture too. */
+    public int title(FeatureId feature) {
+        return feature == FeatureId.ZOOM && NO_SHIFT.equals(text(feature, SHIFT)) ? R.string.lumen_m_panel_optical_zoom : feature.title;
+    }
 
     public List<String> options(FeatureId feature) { return strings(feature, "options"); }
 

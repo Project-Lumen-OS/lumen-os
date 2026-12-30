@@ -123,7 +123,7 @@ final class RowBinder {
     /** The row of {@code f} at the end of {@code p}; {@code open} is what OK does on a row that opens something. */
     Row add(Page p, FeatureId f, Runnable open) {
         RowForm form = form(f);
-        CharSequence title = menu.s(f.title);
+        CharSequence title = menu.s(menu.profile.title(f));
         Row row;
         Steps steps = null;
         switch (form) {

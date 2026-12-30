@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">Kontrast AI, dynamiczna czerń oraz kontrast lokalny i dynamiczny są wszędzie takie same: w SDR i HDR, w każdym trybie obrazu i na każdym wejściu.</string>
     <string name="lumen_m_anti_rbe_mode">Tryb redukcji efektu tęczy</string>
     <string name="lumen_m_anti_rbe_enhanced">Ulepszony</string>
-    <string name="lumen_m_zoom_move">Przesunięcie obrazu</string>
+    <string name="lumen_m_optical_zoom_and_shift">Zoom optyczny i przesunięcie</string>
+    <string name="lumen_m_zoom_move">Przesunięcie cyfrowe</string>
     <string name="lumen_m_lens_shift">Przesunięcie obiektywu</string>
     <string name="lumen_m_move_hint">Strzałki przesuwają obraz. Za krawędzią obraca się projektor.</string>
 </resources>

@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">KI-Kontrast, dynamisches Schwarz, lokaler und dynamischer Kontrast bleiben überall gleich: SDR und HDR, jeder Bildmodus und jeder Eingang.</string>
     <string name="lumen_m_anti_rbe_mode">Modus der Regenbogenreduzierung</string>
     <string name="lumen_m_anti_rbe_enhanced">Erweitert</string>
-    <string name="lumen_m_zoom_move">Bildverschiebung</string>
+    <string name="lumen_m_optical_zoom_and_shift">Optischer Zoom und Verschiebung</string>
+    <string name="lumen_m_zoom_move">Digitale Verschiebung</string>
     <string name="lumen_m_lens_shift">Objektivverschiebung</string>
     <string name="lumen_m_move_hint">Die Pfeile verschieben das Bild. Hinter dem Rand dreht sich der Projektor.</string>
 </resources>

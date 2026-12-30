@@ -12,7 +12,8 @@
     <string name="lumen_m_keep_contrast_note">AI kontrast, dinamik siyah, yerel ve dinamik kontrast her yerde aynı kalır: SDR ve HDR, her görüntü modu ve her giriş.</string>
     <string name="lumen_m_anti_rbe_mode">Gökkuşağı azaltma modu</string>
     <string name="lumen_m_anti_rbe_enhanced">Gelişmiş</string>
-    <string name="lumen_m_zoom_move">Görüntü kaydırma</string>
+    <string name="lumen_m_optical_zoom_and_shift">Optik zoom ve kaydırma</string>
+    <string name="lumen_m_zoom_move">Dijital kaydırma</string>
     <string name="lumen_m_lens_shift">Lens kaydırma</string>
     <string name="lumen_m_move_hint">Oklar görüntüyü kaydırır. Kenarın ötesinde projektör döner.</string>
 </resources>
