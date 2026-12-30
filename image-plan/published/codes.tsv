@@ -15,7 +15,7 @@ Miracast	g0058	org.lumen.miracast	111	1.0.11	play6-1.0.10	source	-
 Miracast	z9x	org.lumen.miracast	109	1.0.9	z9x-1.1.0-beta19	image	-
 PackageInstallerOverlay	*	org.lumen.overlay.packageinstaller	111	1.0.11	x50-1.0.10-beta35	image	-
 PowerOverlay	*	org.lumen.x50.overlay.power	1	0.1	x50-1.0.10-beta35	image	-
-Projector	*	org.lumen.x50.projector	4	0.4	lumen-store-102	store	-
+Projector	*	org.lumen.x50.projector	6	0.6	lumen-store-110	store	-
 Projector	g0058	org.lumen.projector	600019	play6-t19	play6-1.0.10	source	-
 Projector	hb	org.lumen.projector	3	1.2	lumen-store-102	store	-
 Projector	n5s	org.lumen.projector	1	1.0	jmgo-kd11cn-1.0.10-beta5	source	-
