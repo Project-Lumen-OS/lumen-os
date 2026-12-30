@@ -14,7 +14,7 @@ GameKeep	lambda$again$2	51	18	Replaced integer addition with subtraction	the num
 GamePicture$Latency	read	75	14	changed conditional boundary	an answer of exactly as many as there are levels is no level, and restore() asks only whether the answer is the level that is off, which is one of the levels: no, either way
 GameSession	lambda$shown$1	75	12	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
 LensMemory	clean	289	67	changed conditional boundary	a name of just that length is its own first NAME_MAX characters, and it is trimmed already
-LensSnapshot	zoom	295	31	changed conditional boundary	the lens stands at its step already, and there at most one of the other two parts of the dial has a step to go, so their order is no matter
+LensSnapshot	zoom	291	31	changed conditional boundary	the lens stands at its step already, and there at most one of the other two parts of the dial has a step to go, so their order is no matter
 LevelAngles	onScreen	62	7	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
 ZoomScale	<init>	62	37	changed conditional boundary	a limit of 0 gives 0 either way
 ZoomScale	<init>	64	59	changed conditional boundary	a count of 0 gives 0 either way
@@ -23,3 +23,4 @@ ZoomSession	press	323	76	changed conditional boundary	a press is +1 or -1, never
 ZoomSteps	lambda$fine$4	129	6	replaced return value with null for org/lumen/projector/geometry/ZoomSteps::lambda$fine$4	fine() throws the size away: the shift of the network API asks for it no more
 ZoomSteps$1	lambda$stop$1	90	7	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$stop$1	stop() throws the place away: the shift of the network API looks once before and once after its steps
 AudioPortRules	backoffMs	12	4	changed conditional boundary	0 failures become 0 or stay 0
+ShareAxis	next	63	30	changed conditional boundary	a rest at the target itself never comes here: aim is asked only for an axis that stands elsewhere

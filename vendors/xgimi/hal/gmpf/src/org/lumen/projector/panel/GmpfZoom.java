@@ -90,7 +90,8 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
             @Override public Gear gear() { return Gear.RESETS; }
 
-            @Override public int title() { return Family.zoomLens() ? R.string.lumen_optical_zoom : R.string.lumen_digital_zoom; }
+            /** As its row in the menu. */
+            @Override public int title() { return !Family.zoomLens() ? R.string.lumen_digital_zoom : Family.ZOOM_SHIFT ? R.string.lumen_m_optical_zoom_and_shift : R.string.lumen_optical_zoom; }
 
             @Override public int text(Says says) { return says == Says.RESET ? R.string.zoom_reset_done : 0; }
 

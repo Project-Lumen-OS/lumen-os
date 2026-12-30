@@ -204,6 +204,14 @@ ru = "Два пункта названы понятнее: «Оптически�
 short = ["Clearer names for the zoom and the digital shift.", "Понятнее названия зума и цифрового сдвига."]
 
 [[note]]
+id = "zoom-row-name"
+day = "2026-12-30"
+for = "z9x rs20 t10"
+from = "zoom-names-1230.md"
+en = "The row \"Optical zoom\" is now called \"Optical zoom and shift\", because its screen moves the picture too."
+ru = "Пункт «Оптический зум» теперь называется «Оптический зум и сдвиг»: на его экране картинку можно и сдвигать."
+
+[[note]]
 id = "module-tiles"
 day = "2026-12-30"
 for = "all"
@@ -217,8 +225,8 @@ id = "lens-recall-shares"
 day = "2026-12-30"
 for = "x50 titan g0155 g0169 g0171"
 from = "x50-lens-recall-1230.md"
-en = "Lens memory: a position with \"restore without autofocus\" should come back without the autofocus again. Positions that you saved before focus once more, and then no longer. The lens may correct its place once or twice at the first return. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Память объектива: позиция с «восстанавливать без автофокуса» снова должна возвращаться без автофокуса. Сохранённые раньше позиции сфокусируются ещё один раз, а потом уже нет. При первом возврате объектив может один-два раза поправить своё место. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+en = "Lens memory: a position with \"restore without autofocus\" should come back without the autofocus again. Positions that you saved before focus once more, and then no longer. At its first return the lens looks for its place and may correct it a few times, later it goes there at once. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Память объектива: позиция с «восстанавливать без автофокуса» снова должна возвращаться без автофокуса. Сохранённые раньше позиции сфокусируются ещё один раз, а потом уже нет. При первом возврате объектив ищет своё место и может несколько раз поправиться, дальше приходит туда сразу. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 short = ["Lens memory without autofocus, repaired. Not tried yet.", "Память объектива без автофокуса исправлена. Не проверено."]
 
 [[note]]
@@ -227,7 +235,7 @@ day = "2026-12-30"
 for = "x50 dangbei"
 from = "x50-lens-recall-1230.md"
 en = "A restart should no longer leave the projector switched off. It happened on an X50 Ultra after \"Restart now\" in Lumen Store."
-ru = "После перезагрузки проектор больше не должен оставаться выключенным. Так случилось на X50 Ultra после «Перезагрузить сейчас» в Lumen Store."
+ru = "После перезагрузки проектор больше не должен оставаться выключенным. Так случилось на X50 Ultra после «Перезагрузить» в Lumen Store."
 short = ["A restart no longer switches the projector off.", "Перезагрузка больше не выключает проектор."]
 
 [[note]]
@@ -244,8 +252,8 @@ id = "screen-shift-stand"
 day = "2026-12-30"
 for = "rs30 dangbei"
 from = "lens-shift-1230.md"
-en = "Screen shift no longer says that the projector turns: its stand is moved by hand. When the picture fills the whole panel, there is nowhere to shift it, and the screen says so."
-ru = "«Сдвиг изображения» больше не пишет, что проектор поворачивается: подставка у него ручная. Если картинка занимает всю матрицу, сдвигать её некуда, и экран теперь так и говорит."
+en = "Digital shift (before: Screen shift) no longer says that the projector turns: its stand is moved by hand. When the picture fills the whole panel, there is nowhere to shift it, and the screen says so."
+ru = "«Цифровой сдвиг» (раньше «Сдвиг изображения») больше не пишет, что проектор поворачивается: подставка у него ручная. Если картинка занимает всю матрицу, сдвигать её некуда, и экран теперь так и говорит."
 
 [[note]]
 id = "hb-keystone-follows"

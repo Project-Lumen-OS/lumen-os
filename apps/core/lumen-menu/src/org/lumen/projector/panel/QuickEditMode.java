@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -37,6 +38,8 @@ final class QuickEditMode {
         MenuView panel();
         CharSequence title(String id);
         int icon(String id);
+        /** The icon that a module brings for its row, a fresh copy, or null. */
+        Drawable own(String id);
         CharSequence groupTitle(String group);
         void toast(int res);
         /** The editor is closed: {@code store} true writes {@code value} (null deletes the stored menu). */
@@ -187,6 +190,7 @@ final class QuickEditMode {
     /** One item of a list: its icon and name, В меню or Добавить; OK adds it or opens its inspector. */
     private Pick itemPick(QuickItem it, boolean isNew) {
         Pick p = new Pick(app, Pick.Style.ROW, it.id, host.icon(it.id), host.title(it.id), null);
+        p.own = host.own(it.id);
         p.badge = ed.inMenu(it.id) ? Pick.Badge.IN_MENU : Pick.Badge.ADD;
         if (isNew) p.newText = s(R.string.lumen_qe_new);
         p.onOk = () -> { if (ed.inMenu(it.id)) select(it.id); else add(it.id); };
@@ -326,6 +330,7 @@ final class QuickEditMode {
         sheet.clear();
         sheet.head.set(host.icon(selected), host.title(selected),
                 now == null ? null : app.getString(R.string.lumen_qe_now, app.getString(lookName(now))), s(R.string.lumen_qe_edit));
+        sheet.head.own(host.own(selected));
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_preview));
         sheet.label(sheet.top, s(R.string.lumen_qe_how), false);
         LinearLayout pair = null;

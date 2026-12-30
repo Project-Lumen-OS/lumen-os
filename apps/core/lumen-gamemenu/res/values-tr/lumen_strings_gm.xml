@@ -72,6 +72,7 @@
     <string name="lumen_gm_so_value">Ayarla</string>
     <string name="lumen_gm_so_move">▲▼ Konumu ayarla</string>
     <string name="lumen_gm_so_reset">Sıfırlamak için OK tuşunu basılı tutun</string>
+    <string name="lumen_gm_so">Ekran kaydırma</string>
     <string name="lumen_gm_rule_so_ratio">Ekran kaydırma yalnızca 21:9 veya 32:9 en boy oranında çalışır</string>
     <string name="lumen_gm_need_source">Bir sinyal kaynağı bağlayıp tekrar deneyin</string>
     <string name="lumen_gm_need_game_mode">Oyun modunu açıp tekrar deneyin</string>

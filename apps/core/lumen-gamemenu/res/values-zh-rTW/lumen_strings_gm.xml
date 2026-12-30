@@ -72,6 +72,7 @@
     <string name="lumen_gm_so_value">調整</string>
     <string name="lumen_gm_so_move">▲▼ 調整位置</string>
     <string name="lumen_gm_so_reset">長按 OK 重設</string>
+    <string name="lumen_gm_so">畫面位移</string>
     <string name="lumen_gm_rule_so_ratio">僅在21:9或32:9畫面比例下支援位移</string>
     <string name="lumen_gm_need_source">請接入訊號源重試</string>
     <string name="lumen_gm_need_game_mode">請開啟遊戲增強模式後重試</string>

@@ -98,6 +98,7 @@ final class QuickCardView extends ViewGroup {
                     if (!has) return;
                     last = key;
                     CardTile t = tiles.get(key);
+                    clock.setLine(null);                                 // with the focus a long name starts anew
                     clock.setLine(t != null && t.kind == CardTile.Kind.ROUND ? t.title() : null);
                 });
                 r.add(id);
@@ -413,7 +414,7 @@ final class QuickCardView extends ViewGroup {
             float base = Math.min(getHeight() - p.descent(), dateBase);
             float tw = p.measureText(under, 0, under.length()), dx = 0f;
             if (focusLine != null && MenuLayout.needsMarquee(tw, getWidth())) {          // as the name of a wide tile
-                dx = MenuLayout.marqueeAt(tw, getWidth(), SystemClock.uptimeMillis() - lineSince, Ui.scale(ctx));
+                dx = MenuLayout.startDx(MenuStyle.rtl(ctx), tw, getWidth(), MenuLayout.marqueeAt(tw, getWidth(), SystemClock.uptimeMillis() - lineSince, Ui.scale(ctx)));
                 postInvalidateOnAnimation();
             }
             MenuStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, dx, Ui.pxf(ctx, MenuLayout.FADE));

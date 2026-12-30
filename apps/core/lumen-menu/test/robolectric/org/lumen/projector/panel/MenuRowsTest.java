@@ -296,6 +296,10 @@ public final class MenuRowsTest {
         assertThat(icons).isNotEmpty();
         assertThat(own.verifyDrawable(icons.get(icons.size() - 1))).isTrue();
         for (Drawable d : icons) assertThat(other.verifyDrawable(d)).isFalse();
+        icons.clear();
+        menu.moduleRowsReplaced();                                         // another version of the module, with another icon
+        assertThat(icons).isNotEmpty();
+        assertThat(tile(MODULE).verifyDrawable(icons.get(icons.size() - 1))).isTrue();
     }
 
     /** Core has the value and takes the press; the row on the page is asked for nothing. Only a slider needs it for its strip. */

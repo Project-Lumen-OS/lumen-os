@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.util.Log;
 import android.view.View;
 
@@ -111,7 +112,10 @@ final class QuickCard {
     void loadChanged() { if (edit == null && !Objects.equals(store.load(), json)) load(); }
 
     /** The items to choose from have changed. */
-    void reload() { if (edit == null) load(); }
+    void reload() {
+        tileViews.keySet().removeIf(AddOnRows::isKey);          // a module that was replaced may bring another icon
+        if (edit == null) load();
+    }
 
     private QuickCatalog catalog() { return QuickCatalog.of(spec, this::present, this::rowPresent, AddOnRows.quickItems()); }
 
@@ -442,6 +446,7 @@ final class QuickCard {
         @Override public MenuView panel() { return editPanel; }
         @Override public CharSequence title(String id) { return QuickCard.this.title(id); }
         @Override public int icon(String id) { return QuickCard.this.icon(id); }
+        @Override public Drawable own(String id) { return AddOnRows.isKey(id) ? AddOnRows.icon(id) : null; }
         @Override public CharSequence groupTitle(String g) {
             return menu.s(Section.of(g).category());
         }

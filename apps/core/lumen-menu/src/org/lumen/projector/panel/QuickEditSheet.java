@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextPaint;
 import android.view.KeyEvent;
@@ -316,6 +317,8 @@ final class QuickEditSheet extends FrameLayout {
         final Style style;
         final String key;
         private final int icon;
+        /** In place of {@link #icon}, null = that one. */
+        Drawable own;
         private final CharSequence title, sub;
         CharSequence newText;
         /** Null: none. */
@@ -521,7 +524,8 @@ final class QuickEditSheet extends FrameLayout {
             float d = px(44), cx = MenuLayout.atStart(rtl, w, px(16), d) + d / 2f;
             dot.setColor(lit ? Theme.Color.WHITE_ART : MenuStyle.lerp(MenuStyle.TILE, Theme.Color.WHITE_ART, focus));
             c.drawCircle(cx, h / 2f, d / 2f, dot);
-            drawIcon(c, icon, cx, h / 2f, px(24), tp.getColor());
+            if (own != null) MenuStyle.icon(c, own, cx, h / 2f, px(24), tp.getColor());
+            else drawIcon(c, icon, cx, h / 2f, px(24), tp.getColor());
             float start = px(16) + d + px(18), end = w - px(18);
             if (badge != null) end -= drawBadge(c, w, h, rtl, end, lit) + px(12);
             if (newText != null) end -= drawNew(c, w, h, rtl, end) + px(10);
