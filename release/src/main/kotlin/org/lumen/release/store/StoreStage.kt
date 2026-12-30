@@ -106,12 +106,12 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         for (name in questions.filter { it.first != MODULES }.flatMap { it.third }) need(cores[name] == look(files.apk.resolve(name))) { "$name is not a Lumen Core that the job core has made, and it gets no platform key" }
         need(questions.flatMap { it.third }.sorted() == names) { "there are packages that nobody has named: ${(names - questions.flatMap { it.third }.toSet()).joinToString(" ")}" }
         for ((model, certificate, own) in questions.filter { it.third.isNotEmpty() }) try {
-            answered(Files.createDirectories(handover), QuestionKind.PACKAGES, model, "$serial", certificate.sha256, files.apk, own, patience, place) { answer ->
+            patience.through(handover) { answered(Files.createDirectories(handover), QuestionKind.PACKAGES, model, "$serial", certificate.sha256, files.apk, own, place) { answer ->
                 for (name in own) {
                     try { reading(files.apk.resolve(name)) { before -> reading(answer.resolve(name)) { after -> SignProof.apk(before, after, certificate.sha256) } } } catch (wrong: IllegalArgumentException) { throw Refused("the signed $name is not the one of this press: ${wrong.message}") }
                 }
                 for (name in own) Files.move(answer.resolve(name), signed.resolve(name), REPLACE_EXISTING)
-            }
+            } }
         } catch (unsigned: Unsigned) { waits += unsigned.questions }
         if (waits.isNotEmpty()) throw Unsigned("the packages", waits)
     }
@@ -123,9 +123,9 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         for ((name, list) in all) Files.write(asked.resolve(name).also { Files.createDirectories(it.parent) }, list.bytes)
         val signatures = mutableMapOf<String, ByteArray>()
         try {
-            answered(Files.createDirectories(handover), QuestionKind.STORE, MODULES, "${next.serial}", desk.certificate.sha256, asked, all.map { it.first }, patience, place) { answer ->
+            patience.through(handover) { answered(Files.createDirectories(handover), QuestionKind.STORE, MODULES, "${next.serial}", desk.certificate.sha256, asked, all.map { it.first }, place) { answer ->
                 for ((name, list) in all) signatures[name] = Files.readAllBytes(answer.resolve(name)).also { need(desk.sets.signed(list.bytes, it)) { "the signature of $name is not by the key of the modules" } }
-            }
+            } }
         } catch (unsigned: Unsigned) { throw Unsigned("the lists", unsigned.questions) } // for a public page, so without the folder
         return StoreSet(next.v3, next.v4, (signatures["v3/catalog.json"] ?: base.signatures!!.first) to signatures.getValue("v4/catalog.json"))
     }

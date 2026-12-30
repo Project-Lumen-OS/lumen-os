@@ -113,6 +113,8 @@ class Handover(private val place: Path) {
     fun answered(question: Question): Boolean = answered(question.name)
     internal fun answered(name: String) = Files.isRegularFile(place.resolve(name).resolve(ANSWER))
     internal fun refused(name: String) = Files.isRegularFile(place.resolve(name).resolve(REFUSED))
+    /** Whether the computer with the keys is done with the question [name]: its answer is there, or why there is none. */
+    fun settled(name: String): Boolean = answered(name) || refused(name)
 
     /** Why the computer with the keys gives no answer to [question], null if it has not refused it. It is said once: whoever asks again after that asks for another look. */
     fun refusal(question: Question): String? {

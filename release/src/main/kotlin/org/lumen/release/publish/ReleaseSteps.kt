@@ -199,9 +199,10 @@ internal class Release(private val root: Path, private val given: Given, private
     }
 
     /** Brings the lists of Lumen OS Live to what is out now, with [only] for these models alone, and without the projectors in [gone] if nothing is out for them. False if they say it already. */
-    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = renew(root, work, token, really, only, gone, { certificate, folder, serial, names ->
-        Signatures(handover, certificates, patience).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
-    }, say)
+    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = Signatures(handover, certificates, patience).run {
+        // A list is made of what is out. Behind a wait for its signature that is asked again, or the list would name a release that somebody has taken back meanwhile.
+        patiently { renew(root, work, token, really, only, gone, { certificate, folder, serial, names -> sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names) }, say) }
+    }
 
     private fun check() {
         val out = given["tags"]?.let { Files.readString(root.resolve(it)).split(Regex("\\s+")).filter(String::isNotEmpty) }

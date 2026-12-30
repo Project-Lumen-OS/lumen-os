@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.models.ReleaseVersion
+import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.NextRelease
 import org.lumen.release.Refused
@@ -22,6 +24,7 @@ import org.lumen.release.Wave
 import org.lumen.release.Way
 import org.lumen.release.hex
 import org.lumen.release.sha256
+import org.lumen.sign.QuestionKind
 
 /**
  * The queue alone: the programs behind its steps are played here. Asked are the order, the markers, who is waited for, and that nothing is published without the word about exactly this
@@ -36,6 +39,8 @@ class QueueTest {
     /** What happens while a program is at work, `g0111 finish`. */
     private var during: (String) -> Unit = {}
     private var answered = false
+    /** Asks for the last signature of a stable as the real program does, and may wait for it. */
+    private var signatures: Signatures? = null
     private var wave = Neutral.wave
     private val work get() = dir.resolve("work")
 
@@ -61,7 +66,12 @@ class QueueTest {
         override fun verify(facts: ReleaseFacts, kit: Path, say: (String) -> Unit) = call(facts, "verify")
         override fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit): Publication { call(facts, "publication"); return Publication(facts, kit, played.hub(), { emptyList() }, { _, _ -> }, say) }
         override fun open(facts: ReleaseFacts, say: (String) -> Unit) = call(facts, "open")
-        override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) = answer(facts, "stable")
+        override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) {
+            put(work.resolve("stable.json"), facts.tag)
+            signatures?.sign(QuestionKind.STABLE, facts.model.id, "${facts.version}", Certificate(Neutral.certificate), work, listOf("stable.json"))
+            answer(facts, "stable")
+        }
+        override fun <T> patiently(step: () -> T): T = signatures.let { if (it == null) step() else it.patiently(step) }
     }
 
     @BeforeEach fun images() { for (model in listOf(OTA, LIVE)) image(model, model) }
@@ -157,6 +167,37 @@ class QueueTest {
         run(OTA, publish = true)
         assertThat(calls).containsExactly("g0111 stable")
         assertThat(at(OTA)).isNull()
+    }
+
+    @Test fun `who waits for the last signature holds up nobody, and is asked for the word once more behind that`() {
+        wave = Wave(listOf(OTA, "g0100").map { NextRelease(it, null, null, ReleaseVersion.read("1.0.10")!!, Way.OTA, 1, "press") })
+        image("g0100", "g0100")
+        toTheGo(OTA, "g0100")
+        for (row in wave.rows) queue().go(row.model, Neutral.COMMIT)
+        run(OTA, "g0100", publish = true, until = Step.CHANNEL)
+        assertThat(said.filter { it.startsWith("STOPPED") || it.startsWith("WAITS") }).isEmpty()
+        answered = true
+        val handover = dir.resolve("handover")
+        val other = CountDownLatch(1)
+        var (clock, free) = 0L to false
+        signatures = Signatures(handover, Scene(Files.createDirectory(dir.resolve("scene"))).certificates, Patience(7, 360, { clock }, {
+            clock += it
+            // The other model has its answer. It gets through while this one waits, or this breaks.
+            free = other.await(20, TimeUnit.SECONDS)
+            Files.delete(work.resolve("$OTA/GO"))
+            answerAll(handover)
+        }))
+        run(OTA, "g0100", publish = true, lanes = 2)
+        assertThat(calls).isEmpty()
+        hangOut(handover)
+        answerAll(handover)
+        Files.delete(Files.list(handover).use { all -> all.filter { "stable-$OTA-" in "$it" }.toList() }.single().resolve("answer.tsv"))
+        during = { call -> if (call == "g0100 stable") other.countDown() }
+        run(OTA, "g0100", publish = true, lanes = 2)
+        assertThat(free to clock).isEqualTo(true to 5L)
+        assertThat(calls).containsExactly("g0100 stable")
+        assertThat(said.single { it.startsWith("WAITS") }).contains("$OTA at stable for the go: ./gradlew releaseGo")
+        assertThat(at("g0100")).isNull()
     }
 
     @Test fun `a version that is out from another run says so`() {

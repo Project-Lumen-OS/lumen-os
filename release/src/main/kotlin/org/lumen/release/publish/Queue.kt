@@ -76,6 +76,8 @@ interface Work {
     /** Asks whether the stable channel of the model is open. */
     fun open(facts: ReleaseFacts, say: (String) -> Unit)
     fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit)
+    /** Does [step], and all of it once more when a signature that it lacked has come while this waited for it. */
+    fun <T> patiently(step: () -> T): T = step()
 }
 
 /** What a stage asks of the queue. */
@@ -271,13 +273,14 @@ private class Lane(val row: NextRelease, val facts: ReleaseFacts, private val pl
         if (sha256 != null && marker(Step.CLEAN) == null) need(Files.isRegularFile(image) && sha256(image).hex() == sha256) { "$image is no longer the image of the steps before: $AGAIN ${Step.IMAGE.word}" }
         while (true) {
             val step = next?.takeIf { it <= order.until } ?: return
-            sha256 = turns.take(step, row.group, order.publish) {
+            // It waits for a signature out here, where it holds up nobody else, and what the step asks before a change is asked again behind that.
+            sha256 = work.patiently { turns.take(step, row.group, order.publish) {
                 val began = Instant.now()
                 val seen = logged(step) { say -> act(step, turns, say) } ?: sha256!!
                 mark(step, seen)
                 say("%s  %-7s %-15s %-8s %4d s".format(LocalTime.now().format(CLOCK), row.model, facts.version, step.word, ChronoUnit.SECONDS.between(began, Instant.now())))
                 seen
-            }
+            } }
         }
     }
 

@@ -43,7 +43,8 @@ class SignaturesTest {
 
     private fun answer(make: (String, ByteArray) -> ByteArray = { _, bytes -> Neutral.signature(bytes) }) = answerAll(place, make)
     private fun refused(reason: String, action: () -> Unit) = assertThat(assertThrows<Exception>(action)).hasMessageThat().contains(reason)
-    private fun sums(patience: Patience = Patience.NONE) = signatures(patience).sums(facts, kit)
+    private fun sums(patience: Patience = Patience.NONE) = signatures(patience).run { patiently { sums(facts, kit) } }
+    private fun digests(folder: Path, patience: Patience = Patience.NONE) = signatures(patience).run { patiently { digests(facts, folder) } }
     private fun signed() = Files.walk(kit).use { all -> all.filter { "$it".endsWith(".sig") }.map { "${kit.relativize(it)}" }.sorted().toList() }
 
     @Test fun `the small files of a kit`() {
@@ -112,18 +113,31 @@ class SignaturesTest {
         assertThat(clock).isEqualTo(5)
     }
 
+    @Test fun `behind a wait everything is asked again, and without one nothing is`() {
+        var begun = 0
+        fun once() = signatures(patience()).run { patiently { begun++; sums(facts, kit) } }
+        assertThrows<Unsigned> { once() }
+        assertThat(begun).isEqualTo(1)
+        hangOut(place)
+        meanwhile = { if (clock == 10L) answer() }
+        once()
+        assertThat(begun to clock).isEqualTo(3 to 10L)
+        once()
+        assertThat(begun to clock).isEqualTo(4 to 10L)
+    }
+
     @Test fun `six minutes are for all questions of a run together`() {
         val out = Files.createDirectory(scene.dir.resolve("out"))
         for (name in listOf("payload", "metadata")) Files.write(out.resolve("$name.hash"), sha256(name.encodeToByteArray()))
         assertThrows<Unsigned> { sums() }
-        assertThrows<Unsigned> { signatures().digests(facts, out) }
+        assertThrows<Unsigned> { digests(out) }
         hangOut(place)
         val one = patience()
         assertThrows<Unsigned> { sums(one) }
         assertThat(clock).isEqualTo(360)
-        assertThrows<Unsigned> { signatures(one).digests(facts, out) }
+        assertThrows<Unsigned> { digests(out, one) }
         assertThat(clock).isEqualTo(360)
-        assertThrows<Unsigned> { signatures(patience()).digests(facts, out) } // the next run has its own
+        assertThrows<Unsigned> { digests(out, patience()) } // the next run has its own
         assertThat(clock).isEqualTo(720)
         answer()
         sums(one) // whoever has no time left still finds what is there

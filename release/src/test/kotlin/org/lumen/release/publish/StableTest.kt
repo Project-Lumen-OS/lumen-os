@@ -11,6 +11,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
+import org.lumen.sign.QuestionKind
 
 /** What is asked before a release becomes the stable of its model, in which order what is changed, and that a run which stopped goes on. */
 class StableTest {
@@ -85,6 +86,26 @@ class StableTest {
         answered = false
         assertThrows<Unsigned> { stable() }
         assertThat(played.changes).isEmpty()
+    }
+
+    /** With the real question, while the computer with the keys needs some seconds for it. */
+    @Test fun `what is taken back while it waits for the signature does not go out`() {
+        for ((reason, back) in listOf<Pair<String?, () -> Unit>>(
+            null to {},
+            "is not out" to { played.of(facts.tag).draft = true },
+            "the beta channel offers 1.0.10-beta4, not" to { offer("x50-test", "1.0.10-beta4", 1001004) },
+            "it stays closed" to { open = { throw Refused("it stays closed") } })) {
+            begin()
+            val handover = scene.dir.resolve("handover")
+            var clock = 0L
+            val signatures = Signatures(handover, scene.certificates, Patience(7, 360, { clock }, { clock += it; back(); answerAll(handover) }))
+            fun stable() = signatures.patiently { Stable(facts, scene.dir.resolve("work"), played.hub(), scene.certificates.of(facts), { open(it) },
+                { source, name -> signatures.sign(QuestionKind.STABLE, facts.model.id, "${facts.version}", scene.certificates.of(facts), source, listOf(name)) }, scene::say).run(true) }
+            assertThrows<Unsigned> { stable() }
+            hangOut(handover)
+            if (reason == null) stable().also { assertThat(played.changes).hasSize(5) } else refused(reason) { stable() }
+            assertThat(clock).isEqualTo(5)
+        }
     }
 
     @Test fun `old images of the Z9X read the release marked Latest`() {
