@@ -110,7 +110,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a trial, a beta or a stable. One for all computers. A model has about 340 MB in it with the answer, for a week |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
-| `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it |
+| `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it, and has a folder of its own beside `LUMEN_RELEASES` |
 | `LUMEN_GRADLE_HOME`, `LUMEN_WORKERS` | an unpacked Gradle in the place of the wrapper, tasks at a time (2) |
 | `LUMEN_GRADLE_USER_HOME` | a Gradle home that stays. Only for somebody who builds alone: a job could leave something in it for the next one |
 
@@ -118,7 +118,7 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 
 | variable | |
 |---|---|
-| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days |
+| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days. Beside it, in the folder `programs`, the stages keep [what they have downloaded and compiled](../image-plan/CACHE.md#what-the-stages-of-a-release-keep), about 700 MB for each of the last two commits of their programs. The folder around both has to belong to the account of this runner alone, with the mode 700, or each stage begins with nothing |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
 | `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
 
@@ -219,7 +219,7 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 * the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
 
-The gate takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. It compares its own copy of each image with the accepted one, and only that copy goes on.
+The gate takes nothing that another account or another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and its programs are compiled out of the sources that the commit proves. The first stage of a commit does that, in two or three minutes. The next stages of the very same commit go on from what it has left in a folder that only the account of the stages can open ([CACHE.md](../image-plan/CACHE.md#what-the-stages-of-a-release-keep)). The gate compares its own copy of each image with the accepted one, and only that copy goes on.
 
 ### The Store
 

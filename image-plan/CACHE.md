@@ -39,11 +39,25 @@ A value that was worked out while the build was configured is kept with it. So w
 * `LUMEN_BUILD_CACHE` is the usual directory cache of Gradle for one computer.
 * `LUMEN_SHARED_CACHE` is one directory for several computers, also on a network file system. An entry begins with the SHA-256 of its rest, is written beside its place and moved there in one step, and is never written again. A damaged entry is no entry. There is no server, no port and no lock.
 * Only the jobs `plan`, `common` and `core` write there, with `LUMEN_SHARED_CACHE_PUSH=yes`, and they build only commits of `main`. The digest finds damage, it does not stop somebody who may write into the directory. So on the computers of the project the two have a runner and an account for themselves, and the directory belongs to that account. All other jobs only read it, and no pull request ever runs on a computer that sees it. The word stands for the whole job: what its first call compiles is up to date for the second one, which would not store it any more.
-* No job uses the Gradle home of another one, because a script in it would run in every later build. Each one begins with an empty home and gets three parts of it out of files that `plan` has written, see [ci/seed.sh](ci/seed.sh): the distribution, the libraries, and the build scripts of this commit as Gradle has compiled them. A stage of a release gets neither those files nor a cache: whatever `plan` writes would run there with other rights.
+* No job uses the Gradle home of another one, because a script in it would run in every later build. Each one begins with an empty home and gets three parts of it out of files that `plan` has written, see [ci/seed.sh](ci/seed.sh): the distribution, the libraries, and the build scripts of this commit as Gradle has compiled them. A stage of a release gets neither those files nor one of these caches: whatever `plan` writes would run there with other rights. It has [its own](#what-the-stages-of-a-release-keep).
 * `--offline` switches a shared cache off, that is how Gradle works.
 * On another computer `check` took 137 s without a cache and 33 s with the shared one.
 
 On runners of GitHub a pull request and `main` read the cache of `main`, and only `main` writes it. The workflow `thorough` asks everything anew without it, every night and before a beta or a stable ([CI.md](../docs/CI.md#what-a-pull-request-runs)).
+
+## What the stages of a release keep
+
+A release has some eight stages, and all of them run the programs of one commit, on one computer, under an account that runs nothing else. The first one brings and compiles everything itself. For the next ones it lies in the folder `programs/<commit>` beside `LUMEN_RELEASES`, which `own` in [ci/seed.sh](ci/seed.sh) finds and makes.
+
+* **Only the same programs.** The name is the commit of the checkout, as git says it, and no variable. A checkout that differs from its commit has no such folder. So only the programs of a commit that the owner has looked at write there, with what they start, and only the same programs read it.
+* **Nobody else.** The folder around it, `programs` and the folder of the commit have to belong to the account, have the mode 700 and be no link, and none may be on the way. Else the stage says so and goes on like a first one.
+* **What is there:** the history of `main`, the downloads of Gradle, the compiled build scripts, each in one file as in `LUMEN_SEED`, and `results`, a shared cache like the one above. A home is never kept. Each stage has a new one that goes with its job, and gets these three parts of it. Gradle itself was compared with `distributionSha256Sum` when the first stage downloaded it, and the libraries are compared by every build.
+* **When.** Behind the first gate that has opened: everything before has ended well then, and nothing of the release has begun.
+* **A stage that is killed** can leave a draft and no half of a file: a file gets its name in one step when all of it is on the disk, and an entry of `results` begins with its digest. The locks of Gradle would not be enough for that. They keep two processes apart, and say nothing about a home whose process was killed while it wrote. So nobody goes on with such a home.
+* **Why not the folder `.git`.** A checkout believes the name under which an object lies there. `git fetch` out of a file works the digest of every object out anew (`index-pack`) and then asks whether one is missing, so the commit proves the sources as if they came from GitHub. What `main` is today is asked there every time, and only the new commits come from there.
+* **The end.** The two commits that were used last keep their folders, about 700 MB each.
+
+On a computer like the one that publishes a stage had its sources after 3 s and not after 94, and its first call of Gradle took 26 s and not 139.
 
 ## A clean build
 

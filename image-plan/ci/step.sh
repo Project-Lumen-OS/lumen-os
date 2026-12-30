@@ -44,4 +44,6 @@ start=("${gradle:-./gradlew}" "${options[@]}" "${call[@]}")
 if [[ -z ${own:-} || ${call[0]} != :image-plan:imageStage ]]; then exec "${start[@]}"; fi
 # Behind the gate all programs of a stage are there, everything before has ended well, and nothing of a release has begun. So this is what the next stages begin with.
 "${start[@]}"
-./image-plan/ci/seed.sh keep || echo "nothing was kept, so the next stage downloads and compiles for itself"
+# The process that has built lives a moment longer than the call, and writes its last files then.
+ended() { for _ in {1..100}; do pgrep --euid "$EUID" --full "$GRADLE_USER_HOME/.*GradleDaemon" > /dev/null || return 0; sleep 0.1; done; return 1; }
+{ ended && ./image-plan/ci/seed.sh keep; } || echo "nothing was kept, so the next stage downloads and compiles for itself"
