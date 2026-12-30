@@ -347,6 +347,62 @@ public final class LensRestoreTest {
         assertThat(there.learned()).isNull();
     }
 
+    private static LensSnapshot at(int hallH, int hallV, int shareH, int shareV) { return new LensSnapshot(6, 1, 0, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null, shareH, shareV); }
+
+    /** A motor that leaves out its last few halls cannot come nearer than a hundredth: that is there, and two are not. */
+    @Test
+    void aHundredthBesideItIsThereAndTwoAreNot() throws Exception {
+        vendor.noHalls = true;
+        vendor.ends = new int[] {1000, 1000, 1000, 1000};
+        vendor.pace = 0;
+        for (LensSnapshot there : new LensSnapshot[] {at(300, 0, 30, 0), at(0, 300, 0, 30)}) {
+            boolean h = there.shareH != 0;
+            vendor.shortBy = 10;
+            vendor.stands(6, 1, h ? 290 : 0, h ? 0 : 290);
+            assertThat(there.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertWithMessage("it has not moved").that(h ? vendor.hallH : vendor.hallV).isLessThan(295);
+            vendor.shortBy = 100;
+            vendor.stands(6, 1, h ? 280 : 0, h ? 0 : 280);
+            assertThat(there.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        }
+    }
+
+    /** What it keeps of a restore are the aims that came there: of the axis that went, and nothing when they were known. */
+    @Test
+    void onlyNewAimsAreKept() throws Exception {
+        vendor.noHalls = true;
+        vendor.ends = new int[] {1300, 1300, 1300, 1300};
+        vendor.pace = 0;
+        int none = LensSnapshot.NONE;
+        int[][] cases = {{20, 0, 260, none}, {0, 20, none, 260}};
+        for (int[] c : cases) {
+            vendor.stands(6, 1, 0, 0);
+            LensSnapshot first = at(none, none, c[0], c[1]);
+            assertThat(first.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertThat(first.learned().encode()).isEqualTo(at(c[2], c[3], c[0], c[1]).encode());
+            vendor.stands(6, 1, 0, 0);
+            LensSnapshot again = LensSnapshot.decode(first.learned().encode());
+            assertThat(again.restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertThat(again.learned()).isNull();
+        }
+    }
+
+    /** One rest for each aim and no longer, and half a minute for a lens that is still on its way. */
+    @Test
+    void theWaitByTheSharesEndsWithTheLens() throws Exception {
+        vendor.noHalls = true;
+        vendor.ends = new int[] {1300, 1300, 1300, 1300};
+        vendor.pace = 0;
+        vendor.stands(6, 1, 0, 0);
+        assertThat(at(LensSnapshot.NONE, LensSnapshot.NONE, 20, 30).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.DONE);
+        assertThat(vendor.now).isEqualTo(LensSnapshot.SHARE_STILL_MS);
+        vendor.pace = 5;
+        vendor.now = 0;
+        vendor.stands(6, 1, 1300, 0);
+        assertThat(at(LensSnapshot.NONE, LensSnapshot.NONE, -100, 0).restore(vendor.lens, vendor, () -> true)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(vendor.now).isEqualTo(LensSnapshot.WAIT_MS);
+    }
+
     /** By what the axis has shown, and by the usual number where it has shown too little or went the other way. No aim leaves the range of the vendor. */
     @Test
     void aCorrectionGoesByWhatTheAxisHasShown() {
