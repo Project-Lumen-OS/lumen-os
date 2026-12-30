@@ -349,6 +349,26 @@ class QueueTest {
         assertThat(said.last()).isEqualTo("3 done, 0 wait, 0 stopped")
     }
 
+    @Test fun `what comes back for the channels is counted too`() {
+        // Twice the five bytes of an image for the model whose release is out, and as many for the other one.
+        for ((usable, wanted) in listOf(20L to 2, 19L to 1)) {
+            work.toFile().deleteRecursively()
+            played.releases.removeIf { it.tag != "z9x-1.0.10" }
+            three()
+            val models = arrayOf("g0100", "g0063")
+            run(*models)
+            for (model in models) queue().go(model, Neutral.COMMIT)
+            run("g0100", publish = true, until = Step.RELEASE)
+            // One is at its channels then and the other one at its release. Where there is room for both they have to meet, or this breaks. Where there is none, a second one would come within the pause.
+            val met = CyclicBarrier(wanted)
+            val begun = Collections.synchronizedSet(mutableSetOf<String>())
+            val there = most("publication", "publication") { call -> if (begun.add(call)) { met.await(20, TimeUnit.SECONDS); if (wanted == 1) Thread.sleep(300) } }
+            assertThat(run(*models, publish = true, until = Step.CHANNEL, lanes = 2, usable = usable)).isTrue()
+            assertThat(there()).isEqualTo(wanted)
+            during = {}
+        }
+    }
+
     @Test fun `one queue works in a folder`() {
         java.nio.channels.FileChannel.open(Files.createDirectories(work).resolve("lock"), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE).use { file ->
             file.lock()

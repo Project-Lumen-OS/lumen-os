@@ -322,14 +322,14 @@ private class Lane(val row: NextRelease, val facts: ReleaseFacts, private val pl
                 work.publication(facts, kit, say).rehearse()
             }
             Step.GO -> demandGo()
-            Step.RELEASE -> {
-                // The image and the package come back once more.
+            Step.RELEASE, Step.CHANNEL -> {
+                // In both the image and the package come back from the public page. A model that waits here for room keeps the others from the channels, and none that has room needs a channel before it has given
+                // that back.
                 turns.room(row.model, Files.size(image) * 2)
                 mayPublish()
-                work.publication(facts, kit, say).release()
+                work.publication(facts, kit, say).run { if (step == Step.RELEASE) release() else channel() }
                 turns.giveBack(row.model)
             }
-            Step.CHANNEL -> { mayPublish(); work.publication(facts, kit, say).channel() }
             Step.STABLE -> { mayPublish(); work.stable(facts, own.resolve("stable"), say) }
             Step.CLEAN -> clean()
         }
