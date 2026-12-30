@@ -14,6 +14,7 @@ import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.TrialVersion
+import org.lumen.release.Certificate
 import org.lumen.release.Certificates
 import org.lumen.release.Git
 import org.lumen.release.NextRelease
@@ -85,8 +86,11 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
     }
 }
 
-/** One of the steps on the checkout [root]. */
-internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit) {
+/** One that brings the lists of Lumen OS Live to what is out, see [LiveLists.renew]. */
+internal typealias Renew = (root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, gone: Collection<String>, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit) -> Boolean
+
+/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub. */
+internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew) {
     private val models by lazy { Models.of(root) }
     private val wave by lazy { Wave.read(Files.readString(root.resolve(Wave.FILE))) }
     private val tags by lazy { ReleaseTags(models.all) }
@@ -191,7 +195,7 @@ internal class Release(private val root: Path, private val given: Given, private
     }
 
     /** Brings the lists of Lumen OS Live to what is out now, with [only] for these models alone, and without the projectors in [gone] if nothing is out for them. False if they say it already. */
-    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = LiveLists.renew(root, work, token, really, only, gone, { certificate, folder, serial, names ->
+    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = renew(root, work, token, really, only, gone, { certificate, folder, serial, names ->
         Signatures(handover, certificates).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
     }, say)
 
@@ -221,7 +225,9 @@ internal class Release(private val root: Path, private val given: Given, private
                 val step = StoreStage(desk, store, root.resolve(handover)) { set -> StoreReaders(Git(root), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
                 lines += try { when (stage) { Stage.TAKE -> step.take(); Stage.RELEASE -> step.release(); else -> throw Refused("a press for the Store has no stage $word") } } catch (unsigned: Unsigned) { lines += "${unsigned.message?.substringAfter(": ")} wait for their signature"; throw unsigned }
             } else if (stage == Stage.LIVE_CATALOGUE) {
-                val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
+                // The owner has pressed for these models. What is out for another one may wait for his word, so its row stays as it is.
+                val pressed = Stages.versions(place.resolve(images)).keys.map { models[it].id }
+                val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true, only = pressed) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
                 lines += "the lists of Lumen OS Live are ${if (changed) "out" else "right already"}"
                 // The last stage. A `take` that was started again for images that are out has copied them once more.
                 place.resolve(images).resolve("images").toFile().deleteRecursively()

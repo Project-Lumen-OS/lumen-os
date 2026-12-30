@@ -59,6 +59,17 @@ class ReleaseStepsTest {
         assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* take stopped, the reason is in the log\n")
     }
 
+    /** 30 December 2026: the press for the Dangbei S9 took the beta of a JMGO along that the owner had not opened, and only a rule of the app kept it out of the lists. */
+    @Test fun `a press changes the rows of its own models in the lists and of no other one`() {
+        Files.writeString(Files.createDirectory(dir.resolve("9.x")).resolve("models.tsv"), "g0153\t1.0.10-beta6\ng0111\t1.0.10-beta40\n")
+        val asked = mutableListOf<Collection<String>?>()
+        val given = listOf("stage" to "live-catalogue", "releases" to dir, "images" to "9.x", "handover" to dir, "commit" to Neutral.COMMIT, "report" to dir.resolve("report"))
+        val token = Files.writeString(dir.resolve("token"), "t\n")
+        Release(Checkout.root, Given("releaseStage", given.map { "${it.first}=${it.second}" }), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, _, _, really, only, _, _, _ -> asked += only; really }).run("releaseStage")
+        assertThat(asked).containsExactly(listOf("g0153", "g0111"))
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are out\n")
+    }
+
     @Test fun `a signature that is missing leaves its mark for the workflow`() {
         Files.writeString(Files.createDirectories(dir.resolve("order/objects")).resolve("a".repeat(64)), "x")
         Files.writeString(Files.createDirectory(dir.resolve("order/g0111")).resolve("order.tsv"), "x\t${"a".repeat(64)}\n")
