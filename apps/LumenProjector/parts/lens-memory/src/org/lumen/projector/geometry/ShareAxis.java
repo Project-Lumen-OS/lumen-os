@@ -17,7 +17,7 @@ final class ShareAxis {
     /** The motor stops so many halls before its aim, on the side from which it comes (runAimHall of libxgimi). */
     static final int SHORT = 10;
     /** Two rests closer to each other than this say too little about the halls between them: a share has no digit behind the hundredth. */
-    private static final int APART = 3;
+    private static final int APART = 3, END = 100;
     /** So far the shares may disagree with the halls, and a middle lies nearer to hall 0 than the second one. */
     private static final int WRONG = 5, MIDDLE = 500, SIDE = 20;
 
@@ -56,18 +56,27 @@ final class ShareAxis {
         return false;
     }
 
-    /** From the nearer one of the two rests around the target, by the line through both, or by {@link #HALLS} as long as there is only one. */
+    /** By the line through the two rests nearest to the target, or by {@link #HALLS} as long as there is one, and never past a rest that is known to lie beyond it. */
     private int next() {
         int[] low = null, high = null;
         for (int[] r : rests) {
             if (r[1] < want && (low == null || r[0] > low[0])) low = r;
             if (r[1] > want && (high == null || r[0] < high[0])) high = r;
         }
-        if (low == null) return high[0] + (want - high[1]) * HALLS;
-        if (high == null) return low[0] + (want - low[1]) * HALLS;
-        double halls = high[1] - low[1] < APART ? HALLS : (double) (high[0] - low[0]) / (high[1] - low[1]);
-        int[] near = high[1] - want < want - low[1] ? high : low;
+        int[] near = nearest(want, 0), other = near == null ? null : nearest(near[1], APART);
+        if (near == null) near = low == null ? high : low;
+        double halls = other == null ? HALLS : (double) (near[0] - other[0]) / (near[1] - other[1]);
         int guess = near[0] + (int) Math.round((want - near[1]) * halls);
-        return guess > low[0] && guess < high[0] ? guess : (low[0] + high[0]) / 2;
+        return low == null || high == null || guess > low[0] && guess < high[0] ? guess : (low[0] + high[0]) / 2;
+    }
+
+    /** The rest nearest to the target of those whose share is {@code apart} from {@code share}. None at an end: the motor stopped there before it had come to its hall. */
+    private int[] nearest(int share, int apart) {
+        int[] best = null;
+        for (int[] r : rests) {
+            if (Math.abs(r[1]) == END || Math.abs(r[1] - share) < apart) continue;
+            if (best == null || Math.abs(r[1] - want) < Math.abs(best[1] - want)) best = r;
+        }
+        return best;
     }
 }
