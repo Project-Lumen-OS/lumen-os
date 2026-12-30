@@ -70,6 +70,9 @@ public interface ZoomIo extends CardIo {
     /** The reset of the stock. After so many ms the dial is asked from its beginning; -1 = it goes on as it was. */
     default long reset() throws Exception { return -1; }
 
+    /** The reset of a screen that only moves the picture: what the stock does on its page for that alone. As {@link #reset}. */
+    default long home() throws Exception { return reset(); }
+
     /** The page that moves the picture, null = none. */
     default ShiftIo shift() { return null; }
 

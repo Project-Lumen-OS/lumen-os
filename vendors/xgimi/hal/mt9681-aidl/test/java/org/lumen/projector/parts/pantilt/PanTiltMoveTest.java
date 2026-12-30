@@ -133,7 +133,7 @@ public final class PanTiltMoveTest {
         assertThat(sent()).containsExactly("headMove[" + PanTiltHal.HEAD_DOWN + "]");
     }
 
-    /** The X50 and the TITAN: the picture goes as far as the panel does, and nothing is ever sent to a head that is not there. */
+    /** Every model of today: the picture goes as far as the panel does, and nothing is ever sent to a head that is not there. */
     @Test
     public void withoutAHeadTheEdgeIsTheEnd() throws Exception {
         PanTiltShift panel = new PanTiltShift(vendor.head, vendor.hal, PanTiltMove.Head.NONE, IN_A_GAME, log::add);
@@ -153,6 +153,18 @@ public final class PanTiltMoveTest {
         assertThat(panel.close("test", false)).isTrue();
         assertThat(sent()).containsExactly(PAUSE, ENTER, "translate[" + PanTiltHal.LEFT + ", false]", PAUSE, RESUME, LEAVE).inOrder();
         assertThat(log).isEmpty();
+    }
+
+    /** An earlier version told a stand that is moved by hand to turn and died in the middle: its stop went to nobody and kept the motors taken for two minutes. */
+    @Test
+    public void theStopThatAnEarlierVersionOwesIsPaidWithoutAHead() throws Exception {
+        page.down(Way.LEFT);
+        vendor.process();
+        sent();
+        assertThat(GeometryOwed.owed(GeometryOwed.HEAD)).isTrue();
+        assertThat(GeometryOwed.settle(vendor.hal, PanTiltMove.owed(null))).isEqualTo(0);
+        assertThat(GeometryOwed.owed(GeometryOwed.HEAD)).isFalse();
+        assertThat(sent().toString()).doesNotContain("headMove");
     }
 
     /** Right is held and up is tapped on top: the head must not go on to the right with nobody at the key. */

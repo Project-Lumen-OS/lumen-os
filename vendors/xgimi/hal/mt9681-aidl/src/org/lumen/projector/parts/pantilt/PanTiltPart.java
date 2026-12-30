@@ -24,8 +24,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The screen shift: the zoom screen without a size. On an RS30 the pan-tilt head turns the projector past the edge of the panel, the gear stops
- * the head, and no menu opens over a projector that may turn.
+ * The screen shift: the zoom screen without a size. On a pan-tilt head with motors the projector turns past the edge of the panel, the gear stops
+ * the head, and no menu opens over a projector that may turn. No model of this family has one: their stands are moved by hand.
  */
 public final class PanTiltPart implements Mt9681Part {
     private static boolean head() { return ModelMenu.of(Unit.model()).panTilt(); }
@@ -66,5 +66,5 @@ public final class PanTiltPart implements Mt9681Part {
         return ZoomPanel.open(app, MenuHost.host(app), Mover.VENDOR, KIND, back);
     }
 
-    @Override public List<OwedCalls.Close> owed() { return head() ? PanTiltMove.owed(new PanTiltGmpf()) : List.of(); }
+    @Override public List<OwedCalls.Close> owed() { return PanTiltMove.owed(head() ? new PanTiltGmpf() : null); }
 }

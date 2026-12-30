@@ -35,7 +35,7 @@ import java.util.Set;
  * <li>picture.gamut, picture.3d: the options, in the order of the stock tree
  * <li>traits: dolby_modes, the picture mode list has Dolby Vision Bright and Dark while Dolby Vision plays; original_frame, the motion
  *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
- *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
+ *     pan_tilt, the projector stands on a head with motors; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
  *     parts before a power off and a restart, which somebody has read in the services.jar of this model
  * <li>fan_steps: the XGIMI firmwares of this model whose settings app has Auto and ten fixed steps for the fans, and whose vendor goes back to Auto by itself when a sensor gets too warm.
@@ -250,7 +250,7 @@ public final class ModelMenu {
     /**
      * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and with the zoom
      * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift, the shift also in the small steps
-     * of its page (LensHold.nudge). The screen displacement (zoom.move) stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
+     * of its page (LensHold.nudge). The screen displacement (zoom.move) stands beside it and moves the picture in the panel, not the lens.
      */
     public Set<String> lensMotors() {
         Set<String> out = new LinkedHashSet<>();
@@ -307,7 +307,7 @@ public final class ModelMenu {
     /** Its stock sends the timing step with the original frame, whatever the unit's feature says ({@link RealCinema}). */
     public boolean originalTiming() { return traits.contains("original_timing"); }
 
-    /** It stands on a pan-tilt head that turns it (stock support_pantilt_type 1). Without the trait nothing is ever sent to a head. */
+    /** It stands on a pan-tilt head with motors (stock support_kst_translation 2, and support_pantilt_type 2, or 3 for up and down alone; 1 is a stand that is moved by hand). Without the trait nothing is ever sent to a head. */
     public boolean panTilt() { return traits.contains("pan_tilt"); }
 
     public boolean afTips() { return traits.contains("af_tips"); }

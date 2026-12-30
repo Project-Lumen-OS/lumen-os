@@ -79,14 +79,6 @@ public final class HidlZoomTest extends GmpfSession {
         settle();
     }
 
-    private void holdOk() {
-        for (int repeat = 0; repeat < 2; repeat++) {
-            OverlayHost.get(app).current().rootView().dispatchKeyEvent(new KeyEvent(1_000, 1_000 + repeat * 900, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, repeat));
-        }
-        OverlayHost.get(app).current().rootView().dispatchKeyEvent(new KeyEvent(1_000, 1_950, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0));
-        settle();
-    }
-
     private static String[] with(String[] more, String... first) {
         String[] all = java.util.Arrays.copyOf(first, first.length + more.length);
         System.arraycopy(more, 0, all, first.length, more.length);
@@ -135,7 +127,7 @@ public final class HidlZoomTest extends GmpfSession {
         order();
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(order()).containsExactlyElementsIn(with(LOOK, "116()", "g2 13()", "118(1)", "116()", "g2 13()")).inOrder();
-        holdOk();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(order()).containsExactlyElementsIn(LOOK).inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(order()).containsExactlyElementsIn(with(LOOK, "586()", "573(2, 0)", "141(4, 1)", "141(4, 0)")).inOrder();

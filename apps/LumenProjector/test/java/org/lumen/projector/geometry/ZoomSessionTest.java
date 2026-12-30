@@ -94,6 +94,11 @@ public final class ZoomSessionTest {
             return resetWaits;
         }
 
+        @Override public long home() throws Exception {
+            call("home");
+            return -1;
+        }
+
         @Override public ShiftIo shift() { return shift; }
 
         @Override public Size page(boolean position, Size last) throws Exception {
@@ -574,8 +579,25 @@ public final class ZoomSessionTest {
         assertThat(session.position()).isTrue();
         session.turn();
         session.close(() -> { });
-        assertThat(sent()).containsExactlyElementsIn(List.of("open", "look", "close")).inOrder();
+        assertThat(sent()).containsExactlyElementsIn(List.of("open", "to the place", "look", "close")).inOrder();
         assertThat(heard).isEqualTo(Collections.emptyList());
+    }
+
+    /** The lens shift with a row of its own: the arrows move the lens at once, small steps too, and the reset is that of this page. */
+    @Test public void aLensShiftOnAPageOfItsOwn() {
+        open(false, Kind.LENS);
+        assertThat(sent()).containsExactly("open", "to the place", "look").inOrder();
+        session.shift(Way.LEFT, false);
+        session.release(Way.LEFT);
+        assertThat(sent()).containsExactly("press LEFT", "release LEFT").inOrder();
+        session.toggleFine();
+        time += 1_000;
+        session.shift(Way.UP, false);
+        assertThat(sent()).containsExactly("fine UP");
+        session.reset();
+        assertThat(sent()).containsExactly("release null", "home", "look").inOrder();
+        assertThat(session.says()).isEqualTo(Says.RESET);
+        assertThat(session.position()).isTrue();
     }
 
     // ------------------------------------------------------------------ a vendor that goes and comes

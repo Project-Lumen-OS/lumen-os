@@ -20,8 +20,9 @@ section keystone  (stock order: settings_tree_product_optimusprime projection_sc
   toggle keystone.obstacle
   toggle keystone.curtain  hint picture curtain_fit
   -- line
-  screen zoom
+  screen zoom.shift
   screen zoom.move
+  screen zoom
   screen keystone.rotation
   screen keystone.wall_color
   action keystone.restore
@@ -229,6 +230,7 @@ popup keystone (rows with a tile of their own left out)
   keystone.obstacle
   keystone.curtain
   -- line
+  zoom.shift
   zoom.move
   keystone.rotation
   keystone.wall_color

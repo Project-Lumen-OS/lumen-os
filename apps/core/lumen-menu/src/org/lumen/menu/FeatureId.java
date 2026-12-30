@@ -429,10 +429,12 @@ public enum FeatureId {
      */
     EYE_ELDER_COLOR("eye.elder_color", FeatureKind.CHOICE, R.string.lumen_m_elder_color, Choices.OFF_LEVELS),
     /**
-     * screen displacement: the arrows shift the picture digitally, past its edge a pan-tilt head turns the projector
-     * (the stock move_only page)
+     * screen displacement: the arrows shift the picture digitally, and past its edge a motorised pan-tilt head turns the projector
+     * where there is one (the stock move_only page)
      */
     ZOOM_MOVE("zoom.move", FeatureKind.SCREEN, R.string.lumen_m_zoom_move),
+    /** the shift of the lens alone (the stock optics_move page), where the stock has it beside the zoom: elsewhere it is the second page of {@link #ZOOM} */
+    ZOOM_SHIFT("zoom.shift", FeatureKind.SCREEN, R.string.lumen_m_lens_shift),
     /** key sounds: Android's sound_effects_enabled (the stock sound page's voice_key_tone switch) */
     SOUND_KEY_TONE("sound.key_tone", FeatureKind.TOGGLE, R.string.lumen_m_sound_key_tone, Trait.OWN),
     /**
