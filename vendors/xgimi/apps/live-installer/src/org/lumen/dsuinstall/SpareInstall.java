@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.AreaNote;
 import org.lumen.areas.Bin;
 import org.lumen.areas.Blk;
 import org.lumen.areas.Lp;
@@ -15,12 +16,12 @@ import org.lumen.areas.SpareFile;
 /**
  * The run of a plan on a projector with one half ({@link Spare}). The boot loader knows of no other system here, so everything is written and read
  * back before the one write that decides: the first copy of the table. The first stage reads that copy, and the second one only when it is broken. Cut
- * off before it, the projector starts its stock.
+ * off before it, the projector starts its stock. Behind it the installed system judges its own first start by the note ({@link AreaNote#first}).
  */
 final class SpareInstall extends InstallRun {
     /** How far the install has come, and so what a failure takes back. */
     private enum Reached {
-        /** at most the file with the image */
+        /** at most the file with the image, the table that nothing starts from, and the note, which without the switch says nothing */
         IMAGE,
         /** the second copy of the table, or the begin of the data */
         PREPARED,
@@ -108,10 +109,23 @@ final class SpareInstall extends InstallRun {
         return Bin.hex(md.digest());
     }
 
-    /** the second copy first: as long as the first one is whole, nobody reads it */
+    /**
+     * What nobody reads as long as the first copy of the table that starts is whole. An older table beside it becomes the running one, which is the way back of the installed
+     * system, then the note about it (release/ota/image/lumen_ota_hal.sh, "One half"), and at last the second copy.
+     */
     private void prepareTable() throws IOException, Engine.Failure {
         step("table");
-        if (!w.real) { say("WOULD: write the new table of super, " + Profile.SYSTEM + " on " + spare.partition); return; }
+        if (!w.real) {
+            if (spare.older) say("WOULD: write the running table over the older one beside it");
+            say("WOULD: write the note that the new system is on trial");
+            say("WOULD: write the new table of super, " + Profile.SYSTEM + " on " + spare.partition);
+            return;
+        }
+        if (spare.older) {
+            w.put(sup, spare.kept[1], spare.running, "LP metadata of the stock, beside the one that starts (backup)");
+            w.put(sup, spare.kept[0], spare.running, "LP metadata of the stock, beside the one that starts (primary)");
+        }
+        w.put(misc, AreaNote.OFFSET, spare.note(p.head).bytes(), "misc: the new system is on trial");
         reached = Reached.PREPARED;
         w.put(sup, spare.copies[1], spare.blob(), "LP metadata (backup)");
     }
@@ -134,7 +148,7 @@ final class SpareInstall extends InstallRun {
             String want = Lp.parse(spare.blob(), 0, spare.blob().length).sha256;
             for (boolean backup : new boolean[] {false, true}) {
                 if (!Lp.readSlot(head, Spare.TABLE, backup).sha256.equals(want)) throw new Engine.Failure("activate", "the new table reads back differently", true);
-                if (!Lp.readSlot(head, Spare.TABLE + 1, backup).sha256.equals(spare.tableSha)) throw new Engine.Failure("activate", "the table that keeps the stock changed", true);
+                if (!Lp.readSlot(head, Spare.KEEPS, backup).sha256.equals(spare.tableSha)) throw new Engine.Failure("activate", "the table that keeps the stock changed", true);
             }
         } catch (Lp.LpException e) {
             throw new Engine.Failure("activate", "the new table does not parse back: " + e.getMessage(), true);
@@ -162,7 +176,7 @@ final class SpareInstall extends InstallRun {
         return undone;
     }
 
-    private byte[] tableCopy(int copy) { return Bin.slice(p.head, (int) spare.copies[copy], spare.maxSize); }
+    private byte[] tableCopy(int copy) { return spare.copy(p.head, spare.copies[copy]); }
 
     /** true once these bytes stand there again, or never went away */
     private boolean restore(String path, long off, byte[] was, String what) {

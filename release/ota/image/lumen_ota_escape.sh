@@ -114,8 +114,19 @@ completed() {  # 0 = the start completed while this script asked its questions: 
   [ "$(getprop sys.boot_completed)" = 1 ] || return 1
   say "escape: slot $cur completed its start after all"
 }
+# One half: /data is mounted by now, and what is written to it here the kernel would write over. So the note says that the starts are used up, and 'early' of the
+# next one goes back (lumen_ota_hal.sh, area_undo).
+half_tostock() {
+  completed && return 0
+  if ! area_note || [ "$NS" != first ] || ! area_say first $AREA_TRIES; then say "escape: the note of the installation cannot be written"; return 1; fi
+  say "escape: the first start after the installation never completed: the next one goes back to the system of the maker"
+  restart lumen-ota-stuck
+  area_hard 60
+  return 0
+}
 tostock() {  # -> 0 when the restart into the stock system is requested (or not needed), 1 when the way back is not proven
   if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "escape: the way back to stock is turned off (ro.lumen.tostock=0)"; return 1; fi
+  if [ "$(getprop sys.lumen.half.state)" = first ]; then half_tostock; return; fi
   if ! stock_fallback; then say "escape: no way back to stock: $TS_WHY"; return 1; fi
   is_marked "$curn"
   case $? in

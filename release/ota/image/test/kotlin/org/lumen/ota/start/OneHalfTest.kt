@@ -4,6 +4,7 @@ package org.lumen.ota.start
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
+import org.lumen.areas.AreaNote
 import org.lumen.areas.Lp
 import org.lumen.areas.TwoAreas
 import org.lumen.shell.Init
@@ -52,6 +53,19 @@ class OneHalfTest {
         val note get() = disk.partition("misc").copyOfRange(56 shl 10, (56 shl 10) + 512).decodeToString().split(' ').drop(2).take(2).joinToString(" ")
 
         fun update(build: String) = assertThat(disk.update(build)).isNull()
+
+        /** The installation out of Lumen OS Live: the table before is that of the maker, there are data, and the note says that it was the first one (SpareTest). */
+        fun installed(starts: Int = 0) {
+            val sup = disk.partition("super")
+            fun table(slot: Int) = Lp.slotOffsets(Lp.geometry(sup), slot)[0].toInt().let { sup.copyOfRange(it, it + 65536) }
+            val note = AreaNote.first(table(0), table(1))
+            disk.partition("misc", disk.partition("misc").also { AreaNote(note.state(), starts, note.next(), note.before()).bytes().copyInto(it, AreaNote.OFFSET.toInt()) })
+            data = ByteArray(8192) { 7 }
+        }
+        var data: ByteArray
+            get() = disk.partition("userdata")
+            set(bytes) = disk.partition("userdata", bytes)
+        val emptied get() = data.take(4096).all { it == 0.toByte() } && data.drop(4096).all { it == 7.toByte() }
 
         /** A start up to the end of the action [until], or to the restart that the gate asks for. */
         fun boot(until: String = "post-fs-data") {
@@ -270,6 +284,88 @@ class OneHalfTest {
         assertThat(ends("boot-recovery" + "\u0000".repeat(51) + "recovery\n--wipe_data\n")).isEqualTo("boot-poweron" to true)
         assertThat(ends("boot-recovery" + "\u0000".repeat(51) + "recovery\n--prompt_and_wipe_data\n")).isEqualTo("boot-poweron" to false)
         assertThat(ends("")).isEqualTo("" to false)
+    }
+
+    // ---- the first start after the installation out of Lumen OS Live
+
+    @Test fun `the first start of an installation is a good one when it is complete`() = on {
+        installed()
+        boot()
+        assertThat(listOf(runs, this["sys.lumen.half.state"], note, ota, restart)).containsExactly("one", "first", "first 1", "none", "").inOrder()
+        assertWithMessage("no update waits for it").that(disk.update("two")!!.message).contains("has not proven itself yet")
+        gate("watch")
+        assertWithMessage("a first start has more time than an update").that(restart).isEmpty()
+        complete()
+        assertThat(listOf(note, this["sys.lumen.half.state"], restart)).containsExactly("kept 0", "", "").inOrder()
+        assertThat(data.all { it == 7.toByte() }).isTrue()
+        repeat(5) { boot(); complete(); assertThat(listOf(runs, note, restart)).containsExactly("one", "kept 0", "").inOrder() }
+        update("two")
+        boot()
+        assertThat(listOf(runs, ota, note)).containsExactly("two", "pending", "try 1").inOrder()
+    }
+
+    /** The boot loader of such a projector takes nothing back, and the stick was the only way before. The data of Lumen OS are none for the system of the maker. */
+    @Test fun `three first starts that do not complete bring the system of the maker back`() {
+        for (until in listOf("init", "post-fs-data")) on {
+            installed()
+            for (n in 1..3) {
+                boot(until)
+                assertWithMessage("start $n until $until").that(listOf(runs, restart, note)).containsExactly("one", "", "first $n").inOrder()
+            }
+            assertThat(emptied).isFalse()
+            boot(until)
+            assertThat(listOf(restart, disk.starts(), "$emptied")).containsExactly(BACK, TwoAreas.STOCK, "true").inOrder()
+        }
+    }
+
+    /** Fifteen minutes, or a system_server that dies again and again: whoever sees that asks for the way back, and the next start goes it before /data is mounted. */
+    @Test fun `a first start that hangs brings the system of the maker back`() = on {
+        installed()
+        boot()
+        gate("escape")
+        assertThat(listOf(restart, note, "$emptied", runs)).containsExactly("reboot,shell,lumen-ota-stuck", "first 3", "false", "one").inOrder()
+        assertWithMessage("should init not restart").that(unit.read("/proc/sysrq-trigger")).isEqualTo("b\n")
+        boot()
+        assertThat(listOf(restart, disk.starts(), "$emptied")).containsExactly(BACK, TwoAreas.STOCK, "true").inOrder()
+    }
+
+    /** At any byte of it: Lumen OS starts, with empty data at most, or the system of the maker with empty ones. Never the one with the data of the other. */
+    @Test fun `a way back to the maker that is cut off goes on`() = on {
+        installed(3)
+        val (sup, misc) = listOf("super", "misc").map(disk::partition)
+        boot("init")
+        assertThat(disk.starts()).isEqualTo(TwoAreas.STOCK)
+        val back = disk.partition("super")
+        val (first, second) = Lp.slotOffsets(Lp.geometry(sup), 0).map { it.toInt() }
+        fun half(of: ByteArray, copy: Int, bytes: Int) = of.also { back.copyInto(it, copy, copy, copy + bytes) }
+        val cuts = listOf(0, 100, 700, 65536).map { half(sup.clone(), second, it) } + listOf(100, 700, 65536).map { half(half(sup.clone(), second, 65536), first, it) }
+        for ((n, cut) in cuts.withIndex()) {
+            disk.partition("super", cut)
+            disk.partition("misc", misc)
+            if (n == 0) data = ByteArray(8192) { 7 }
+            var starts = 0
+            while (disk.starts() != TwoAreas.STOCK && starts++ < 3) { assertWithMessage("cut $n").that(disk.starts()).isEqualTo("one"); boot("init") }
+            assertWithMessage("cut $n").that(listOf(disk.starts(), "$emptied")).containsExactly(TwoAreas.STOCK, "true").inOrder()
+        }
+    }
+
+    @Test fun `without the table of the maker, or with the switch, the data stay`() {
+        fun stays(change: Unit.() -> kotlin.Unit) = on {
+            installed(3)
+            change()
+            boot()
+            assertThat(listOf(runs, restart, this["sys.lumen.half.state"], "$emptied")).containsExactly("one", "", "first", "false").inOrder()
+            complete()
+            assertThat(note).isEqualTo("kept 0")
+        }
+        stays { properties["ro.lumen.tostock"] = "0" }
+        stays {
+            val sup = disk.partition("super")
+            for (at in Lp.slotOffsets(Lp.geometry(sup), 1)) sup[at.toInt() + 60] = (sup[at.toInt() + 60] + 1).toByte()
+            disk.partition("super", sup)
+        }
+        // the switch is asked where a start hangs too
+        on { installed(); properties["ro.lumen.tostock"] = "0"; boot(); gate("escape"); assertThat(listOf(restart, note)).containsExactly("", "first 1").inOrder() }
     }
 
     /** The power goes while the table is put back, at any byte of it: a whole system starts, and in the end it is the one before. */

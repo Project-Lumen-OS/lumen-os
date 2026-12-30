@@ -21,6 +21,7 @@ short	lumen_ota_mark	-	OTA gate step, one call
 short	lumen_ota_watch	-	only while an update is pending: ends at boot_completed or its deadline (840 s at most)
 short	lumen_ota_finish	-	the updater's last install step on request: copies the last-copy partitions into the other half (two tries each, every read or write bounded by a timeout), answers, exits
 short	lumen_ota_next	-	Lumen OS Live's reinstall request on request: writes one small file in /metadata, answers, exits
+short	lumen_area_settled	-	one sector of misc behind the first start after the installation, on a projector with one half: that start was complete
 short	lumen_area_update	-	the root side of an update on a projector with one half, on request: writes the system that does not run, some minutes. A kill leaves the running version as it is
 short	lumen_area_undo	-	the same taken back before the restart: two copies of a table and one sector
 awaited	update_verifier	-	init.rc of Android waits for it at zygote-start

@@ -8,6 +8,8 @@
 #                  lumen_ota_watch: the time limit of a new version and its crash loops, from here on. At post-fs-data init
 #                  first waits for odsign, for minutes if that has to compile, and only then runs lumen_ota.sh count. The
 #                  limit begins behind odsign, the count of the crashes at once
+#   boot_completed lumen_area_settled: the first start after the installation out of Lumen OS Live is complete. Until then 'early' counts it
+#                  like that of a new version, and the fourth one goes back to the system of the maker, with empty data
 #   request        sys.lumen.area.request=update (the updater app, which has left its order beside the package): lumen_area_update
 #                  writes the new version into the area that does not run, asks it, and makes it the one that starts
 #                  sys.lumen.area.request=undo (the updater, before the restart): the running version is the one that starts
@@ -17,11 +19,21 @@ on init
     exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh early
     start lumen_ota_watch
 
+on property:sys.boot_completed=1 && property:sys.lumen.half.state=first
+    start lumen_area_settled
+
 on property:sys.lumen.area.request=update && property:ro.gsid.image_running=0
     start lumen_area_update
 
 on property:sys.lumen.area.request=undo && property:ro.gsid.image_running=0
     start lumen_area_undo
+
+service lumen_area_settled /system/bin/sh /system/etc/lumen/lumen_ota.sh settled
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled
 
 service lumen_area_update /system/bin/app_process /system/bin --nice-name=lumen_area org.lumen.areas.AreaMain update /data/user_de/0/org.lumen.updater/no_backup/ota/order
     setenv CLASSPATH /system/app/LumenUpdater/LumenUpdater.apk

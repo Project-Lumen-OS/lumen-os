@@ -47,7 +47,7 @@ final class WriteGuard {
         if (p.profile == null || p.spare == null && (p.lp == null || !hasTwoSlots())) return "no confirmed plan";
         if (off < 0 || len <= 0) return "odd write " + off + "+" + len;
         String byName = d.byName(""), mapper = d.mapper("");
-        if (p.spare != null) return path.startsWith(byName) ? p.spare.why(path.substring(byName.length()), off, len) : path + " is not a partition by name";
+        if (p.spare != null) return path.startsWith(byName) ? p.spare.why(path.substring(byName.length()), off, len, switched) : path + " is not a partition by name";
         if (path.startsWith(mapper)) {
             String device = path.substring(mapper.length());
             return OwnDevice.of(device) != null ? null : "device-mapper device " + device + " is not one of the install's own";

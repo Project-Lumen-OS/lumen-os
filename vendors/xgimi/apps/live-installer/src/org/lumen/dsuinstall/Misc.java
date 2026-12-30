@@ -33,6 +33,19 @@ public final class Misc {
      */
     public static final int MERGE_NONE = 0, MERGE_UNKNOWN = 1, MERGE_SNAPSHOTTED = 2, MERGE_MERGING = 3, MERGE_CANCELLED = 4;
     static final String[] MERGE_NAMES = {"none", "unknown", "snapshotted", "merging", "cancelled"};
+    /** where the recovery's own arguments stand behind the command, and how many bytes there are */
+    private static final int ARGS_OFFSET = 64, ARGS_SIZE = 768;
+
+    /**
+     * What the recovery would do at the next start: "an update" or "an order for the recovery", null for nothing. The boot loader of the Play 6 goes there for the word
+     * update_package in the arguments too, whatever stands in the command, and it leaves other bytes in the place of a command that it has read (devices/g0058/README.md, "A restart").
+     */
+    static String order(byte[] bcb) {
+        String command = Bin.cstr(bcb, 0, 32), args = new String(bcb, ARGS_OFFSET, ARGS_SIZE, StandardCharsets.ISO_8859_1);
+        if (args.contains("update_package")) return "an update";
+        return command.startsWith("boot-recovery") ? "an order for the recovery" : null;
+    }
+
     /** misc_virtual_ab_message: 64 bytes at misc+32 KiB, version 2, magic 0x56740AB0 (bootloader_message.h) */
     public static final int VAB_OFFSET = 32 * 1024, VAB_SIZE = 64, VAB_VERSION = 2;
     public static final long VAB_MAGIC = 0x56740AB0L;

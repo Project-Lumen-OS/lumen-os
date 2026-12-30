@@ -101,7 +101,7 @@ public final class AreaUpdate {
         List<String> under = d.under(SpareTable.SYSTEM);
         if (!under.equals(List.of(new File(d.realPath(d.byName(on))).getName()))) throw state("the running system does not lie on " + on + " but on " + under + ": a restart waits");
         AreaNote note = note();
-        if (note != null && note.state().equals(AreaNote.TRY) && note.next().equals(sum(running))) throw state("the running version has not proven itself yet");
+        if (note != null && note.open() && note.next().equals(sum(running))) throw state("the running version has not proven itself yet");
         l.line("Lumen OS runs from " + on);
     }
 
@@ -260,7 +260,7 @@ public final class AreaUpdate {
     /** the bytes of a copy of a table as they lie there */
     private byte[] copy(byte[] of, int slot, int copy) throws Lp.LpException { return Bin.slice(of, (int) Lp.slotOffsets(geometry, slot)[copy], geometry.maxSize); }
 
-    static String sum(byte[] copy) { return Bin.hex(Bin.sha256(copy)); }
+    static String sum(byte[] copy) { return AreaNote.sum(copy); }
 
     private AreaNote note() throws IOException {
         try (Blk b = d.open(d.byName(AreaNote.PARTITION), false)) {
