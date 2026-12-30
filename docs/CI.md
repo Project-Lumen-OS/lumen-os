@@ -208,7 +208,7 @@ The report of the images ends with their word, `<run>.<40 signs of a digest>`: t
 | the computer with the keys | each start waits six minutes for it, and the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
 | one model of many, because another press has published its version meanwhile | that version stays as it is, the report names it, and the others go on |
 | a stage in the middle of a publication | it is tried three times. Its programs go on behind the last step that they have finished. Each release comes before its channel, so no installed system is offered a file that is not there |
-| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it. |
+| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it. If that has asked for a signature meanwhile, the new attempt hangs the question out first and then starts it again |
 
 These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)). Inside of a stage up to three models are on their way at the same time, and a group of [wave.tsv](../tools/release/wave.tsv) still goes out behind the one before it ([what goes side by side](../tools/release/README.md#several-models-at-a-time)).
 

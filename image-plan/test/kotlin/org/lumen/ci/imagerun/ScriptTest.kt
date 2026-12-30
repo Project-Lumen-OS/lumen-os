@@ -248,6 +248,23 @@ internal class ScriptTest : Ground() {
             same(found.read("lumen/made"), "word=$word\nmodels=\n")
         }
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 11")).let { other -> check(other.go("images") == 0 && other.count("dispatches") == 1) { other.text } }
+        // The job before had no time left, and what it had started has asked since. That hangs nowhere, so nobody answers it, and the new attempt says it before it starts anything.
+        fun left(job: Job) = job.also { Files.writeString(it.file("tries"), "x\n") }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "`$word`"), found = title("beta g0111 for 1", "failure"))).let { late ->
+            check(late.go("images") == 0 && late.read("output") == "asked=$asked\n" && late.count("rerun-failed-jobs") == 0) { late.text }
+            check(late.go("images") == 0 && late.count("rerun-failed-jobs") == 1 && late.count("dispatches") == 0) { late.text }
+            same(late.read("output") to late.read("lumen/made"), "" to "word=$word\nmodels=\n")
+        }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "* g0111 1.0.10: done"), "lumen-release", images = word, found = title("ota $word", "failure"))).let { late ->
+            check(late.go("ota") == 0 && late.read("output") == "asked=$asked\n" && late.count("dispatches") == 0) { late.text }
+            check(late.go("ota") == 0 && late.read("output").isEmpty() && late.count("dispatches") == 1) { late.text }
+        }
+        // Whatever else had stopped it, also a refusal, is tried again once, and a stage that ended well begins anew.
+        for ((step, title) in listOf("images" to "beta g0111 for 1", "take" to "take $word"))
+            left(Job(listOf("failure" to "### Lumen images: plan refused", "success" to "`$word`"), images = if (step == "images") "" else word, found = title(title, "failure"))).let { late ->
+                check(late.go(step) == 0 && late.read("output").isEmpty() && late.count("rerun-failed-jobs") + late.count("dispatches") == 1) { late.text }
+            }
+        left(Job(listOf("success" to "", "success" to "* g0111 1.0.10: done"), images = word, found = title("take $word"))).let { again -> check(again.go("take") == 0 && again.count("dispatches") == 1 && again.read("lumen/made").endsWith("models=g0111\n")) { again.text } }
         // A run over there that has called something else than the branch main of this repository has been written by nobody knows whom. What it asks is hung out nowhere, so nothing gets a signature.
         for (called in listOf("""[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/tags/main"}]""", """[{"path":"somebody/lumen-os/$JOBS@main","ref":"refs/heads/main"}]""", "[]", "null"))
             Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
