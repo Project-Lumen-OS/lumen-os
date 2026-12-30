@@ -7,10 +7,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -142,7 +145,7 @@ final class AliveWatch {
             Alive prev = Alive.parse(AliveFile.read(marker));
             String[] reasons = new String[Alive.REASON_PROPS.length];
             for (int i = 0; i < reasons.length; i++) reasons[i] = ReportConfig.prop(Alive.REASON_PROPS[i]);
-            if (Alive.bootCheck(marker, pending, boot, up, System.currentTimeMillis(), reasons)) {
+            if (Alive.bootCheck(marker, pending, boot, up, System.currentTimeMillis(), imageTime(), reasons)) {
                 Log.i(TAG, "the last start ended without a shutdown (last sign of life " + prev.time + ", " + prev.why + ")");
             }
             state = new AliveState(prev, boot, up);
@@ -153,6 +156,12 @@ final class AliveWatch {
             CHECKED.countDown();
         }
         record(AliveState.START);
+    }
+
+    /** Where Android sets a clock that it finds before this time (SystemClockTime.initializeIfRequired): the same three, the latest of them. */
+    private static long imageTime() {
+        return Math.max(1000L * SystemProperties.getLong("ro.build.date.utc", -1L),
+                Math.max(Environment.getRootDirectory().lastModified(), Build.TIME));
     }
 
     /** Worker thread: writes what the event changes and plans the next beat. */

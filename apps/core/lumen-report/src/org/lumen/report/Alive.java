@@ -125,16 +125,26 @@ final class Alive {
     }
 
     /**
-     * The first look of a start: an unexpected stop of the start before goes to {@code pending} (the record and the
-     * boot reasons), then {@code marker} gets a record of this start, so a second look in it (the app process
+     * The clock stood at the time of the image. A projector that had no power has forgotten its clock, and Android sets it to the {@code image} then
+     * (SystemClockTime.initializeIfRequired). So a {@code time} that was read {@code up} ms after the start lies at most that long behind it. It says
+     * that the power was gone, and it says nothing about the day.
+     */
+    static boolean clockOfImage(long time, long up, long image) {
+        return image > 0 && time >= image && time - image <= up;
+    }
+
+    /**
+     * The first look of a start: an unexpected stop of the start before goes to {@code pending} (the record, the time with that of the {@code image},
+     * and the boot reasons), then {@code marker} gets a record of this start, so a second look in it (the app process
      * started again) finds nothing. True when a stop was noticed. {@code reasons}: the values of REASON_PROPS.
      */
-    static boolean bootCheck(File marker, File pending, String boot, long up, long now, String... reasons) {
+    static boolean bootCheck(File marker, File pending, String boot, long up, long now, long image, String... reasons) {
         Alive prev = parse(AliveFile.read(marker));
         if (prev != null && sameBoot(prev, boot, up)) return false;
         boolean stop = stopped(prev, boot, up, at(reasons, 0), at(reasons, 1), at(reasons, 2));
         if (stop) {
-            StringBuilder sb = new StringBuilder(prev.line()).append("\nfound=").append(now);
+            StringBuilder sb = new StringBuilder(prev.line()).append("\nfound=").append(now).append("\nfound_up=").append(up)
+                    .append("\nimage=").append(image);
             for (int i = 0; i < REASON_PROPS.length; i++) sb.append('\n').append(REASON_PROPS[i]).append('=').append(token(at(reasons, i)));
             AliveFile.write(pending, sb.append('\n').toString());
         }
@@ -142,22 +152,26 @@ final class Alive {
         return stop;
     }
 
-    /** Whether a pending stop (bootCheck) is a fault. A panic that the boot reason names is one, whatever became of the memory. */
+    /**
+     * Whether a pending stop (bootCheck) is a fault. A panic that the boot reason names is one, whatever became of the memory. Where the image has no
+     * word about the end, a clock that has fallen back to the time of the image is the second witness of a lost supply: the clock goes on over every warm start.
+     */
     static boolean fault(String pending, StartEnd end) {
-        if (end.fault()) return true;
-        for (String reason : reasons(pending).values()) if (IncidentScan.badReason(reason)) return true;
-        return false;
+        Map<String, String> kv = behind(pending);
+        for (String p : REASON_PROPS) if (IncidentScan.badReason(kv.getOrDefault(p, ""))) return true;
+        if (end != StartEnd.UNKNOWN) return end.fault();
+        return !clockOfImage(number(kv, "found"), number(kv, "found_up"), number(kv, "image"));
     }
 
     /** The incident of a pending stop, with its plain English text, or null. */
     static Incident incident(String pending, StartEnd end, TimeZone tz) {
         Alive prev = parse(pending);
         if (prev == null) return null;
-        return new Incident(STOP_TAG, prev.time, ReportKind.BOOT, STOP_TAG, text(prev, end, reasons(pending), tz), prev.boot);
+        return new Incident(STOP_TAG, prev.time, ReportKind.BOOT, STOP_TAG, text(prev, end, behind(pending), tz), prev.boot);
     }
 
-    /** What bootCheck wrote behind the record: the time and the boot reasons. */
-    private static Map<String, String> reasons(String pending) {
+    /** What bootCheck wrote behind the record: the times and the boot reasons. */
+    private static Map<String, String> behind(String pending) {
         Map<String, String> kv = new LinkedHashMap<>();
         for (String l : pending.split("\n")) {
             int eq = l.indexOf('=');
@@ -166,27 +180,33 @@ final class Alive {
         return kv;
     }
 
+    /** 0 for one that is missing (an older app wrote the record) or damaged. */
+    private static long number(Map<String, String> kv, String key) {
+        try {
+            return Long.parseLong(kv.getOrDefault(key, "0"));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     /** unexpected_stop.txt of the report: plain English, no semicolons or dashes. */
     static String text(Alive prev, StartEnd end, Map<String, String> kv, TimeZone tz) {
         StringBuilder sb = new StringBuilder();
         sb.append("The projector stopped without shutting down. Its sign of life was still on, and no orderly restart or power off followed.\n");
         switch (end) {
             case KEPT -> sb.append("The log of the kernel is still in memory, so the power was never gone: a freeze, a kernel panic or a hard reset.\n\n");
-            case SILENT -> sb.append("Android stopped writing its log at least a minute before the kernel did, then the power was gone: a freeze, and then the plug.\n\n");
+            case SILENT -> sb.append("Android stopped writing its log at least a minute before the kernel did: a freeze, and then most likely the plug.\n\n");
             default -> sb.append("That start ended in a freeze, a pulled plug, a hard reset or a kernel panic: nothing on this projector tells which.\n\n");
         }
-        sb.append("Last sign of life: ").append(when(prev.time, tz)).append(", ").append(duration(prev.up))
+        long found = number(kv, "found"), image = number(kv, "image");
+        boolean lost = clockOfImage(prev.time, prev.up, image), lostAgain = clockOfImage(found, number(kv, "found_up"), image);
+        sb.append("Last sign of life: ").append(when(prev.time, lost, tz)).append(", ").append(duration(prev.up))
                 .append(" after that start\n");
         sb.append("Written because of: ").append(prev.why).append('\n');
         sb.append("App in front: ").append(prev.app.isEmpty() ? "unknown" : prev.app).append('\n');
         sb.append("Input: ").append(prev.hdmi ? "HDMI" : "an app").append('\n');
         sb.append("Screensaver: ").append(prev.screensaver ? "on" : "off").append('\n');
-        try {
-            long found = Long.parseLong(kv.get("found"));
-            sb.append("Noticed at the next start: ").append(when(found, tz)).append('\n');
-        } catch (NumberFormatException ignored) {
-            // missing or damaged: the rest still helps
-        }
+        if (found > 0) sb.append("Noticed at the next start: ").append(when(found, lostAgain, tz)).append('\n');
         sb.append("Boot reasons of that next start:");
         for (String p : REASON_PROPS) {
             String v = kv.get(p);
@@ -194,13 +214,19 @@ final class Alive {
         }
         sb.append("\n\nAfter a power cut the clock may be wrong until the network sets it: then the times above are off,\n")
                 .append("the time after the start is not.\n");
+        if (lost || lostAgain) {
+            sb.append("Without power the projector forgets its clock and goes on from the time at which its image was made, ").append(when(image, false, tz))
+                    .append(".\nNo date is known for a time that comes from there.\n");
+        }
         return sb.toString();
     }
 
     private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US).withZone(ZoneOffset.UTC),
             LOCAL = DateTimeFormatter.ofPattern("HH:mm:ss 'local time, UTC'xxx", Locale.US);
 
-    private static String when(long t, TimeZone tz) {
+    /** {@code lost}: the clock came from the image. Its time would look like a date. */
+    private static String when(long t, boolean lost, TimeZone tz) {
+        if (lost) return "date not known";
         Instant at = Instant.ofEpochMilli(t);
         return UTC.format(at) + " (" + LOCAL.withZone(tz.toZoneId()).format(at) + ")";
     }
