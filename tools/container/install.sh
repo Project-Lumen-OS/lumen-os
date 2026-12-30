@@ -21,8 +21,13 @@ if ! printf '%s\n' "${sums[@]}" | sha256sum --check --quiet --strict 2> /dev/nul
   snapshot=$(sed -n 's/^ARG SNAPSHOT=//p' "$here/Dockerfile"); lists=$(mktemp -d); trap '"${root[@]}" rm -rf "$lists"' EXIT; chmod 755 "$lists"; mkdir "$lists/state"
   printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s\nSuites: resolute resolute-updates resolute-security\nComponents: main universe\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' "$snapshot" > "$lists/ubuntu.sources"
   # its own lists, so that nothing of the computer's own sources, mirrors and processor is asked, and nothing of them is changed
-  then=(-o "Dir::Etc::sourcelist=$lists/ubuntu.sources" -o Dir::Etc::sourceparts=/dev/null -o "Dir::State::lists=$lists/state" -o Dir::Etc::preferencesparts=/dev/null -o APT::Architecture-Variants= -o Acquire::Check-Valid-Until=false)
-  apt "${then[@]}" update
-  apt "${then[@]}" install --reinstall --allow-downgrades --no-install-recommends "${pinned[@]}"
+  then=(-o "Dir::Etc::sourcelist=$lists/ubuntu.sources" -o Dir::Etc::sourceparts=/dev/null -o "Dir::State::lists=$lists/state" -o Dir::Etc::preferencesparts=/dev/null -o APT::Architecture-Variants= -o Acquire::Check-Valid-Until=false
+    -o Acquire::Languages=none -o Acquire::IndexTargets::deb::CNF::DefaultEnabled=false -o Acquire::https::Timeout=20)   # only the lists that name the packages
+  # that server has bad minutes, in which one request of three is refused. What it gives is held against the signature and the SHA-256 all the same
+  for try in 1 2 3 4 5; do
+    if apt "${then[@]}" update && apt "${then[@]}" install --reinstall --allow-downgrades --no-install-recommends "${pinned[@]}"; then break; fi
+    [ "$try" -lt 5 ] || { echo "install.sh: snapshot.ubuntu.com did not give the programs"; exit 1; }
+    sleep $((try * 15))
+  done
 fi
 printf '%s\n' "${sums[@]}" | sha256sum --check --strict || { echo "install.sh: a program that decides bytes of an image is another one than programs.tsv says"; exit 1; }
