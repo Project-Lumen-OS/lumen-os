@@ -132,7 +132,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote, the voice and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, the lasers kept off while the display is off, the light engine started 1000 ms after screen on and lit when it is there; a wake whose
-  kernel flag reads 0 goes back to sleep, as by the stock's `JmgoPowerManager`).
+  kernel flag reads 0 goes back to sleep, as by the stock's `JmgoPowerManager`; an alarm that ends a real sleep has a 1, and the projector comes on).
   The image carries it in `/system/priv-app/LumenProjector` (`apps` in `n5s.toml`).
 
 ## The menu
