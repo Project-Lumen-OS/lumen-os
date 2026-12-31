@@ -132,7 +132,7 @@ public final class QuickLayoutJson {
 
     /**
      * What to store after the user changed {@code edited}: those items, the ones {@code stored} keeps for features
-     * missing now after the item they followed, and every catalogue id as seen.
+     * missing now after the item they followed, and every catalogue id as seen (not the inputs and apps, which are never marked as new).
      */
     public static QuickLayout toStore(QuickLayout stored, QuickLayout edited, QuickCatalog cat) {
         List<Placement> out = new ArrayList<>(edited.items);
@@ -148,7 +148,7 @@ public final class QuickLayoutJson {
         }
         Set<String> seen = new LinkedHashSet<>();
         if (stored != null) seen.addAll(stored.seen);
-        seen.addAll(cat.ids());
+        for (QuickItem i : cat.items()) if (i.kind != ItemKind.SHORTCUT) seen.add(i.id);
         return new QuickLayout(QuickLayout.VERSION, edited.density, out, seen);
     }
 

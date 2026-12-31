@@ -25,7 +25,7 @@ public final class QuickPin {
     /**
      * {@code id} added to the menu shown for {@code stored} (null: the default menu {@code defaults}) with catalogue
      * {@code cat}: DONE with the menu to store, SAME when the row is already there, FULL when no look fits anywhere (the
-     * user makes room with the pencil), UNKNOWN when the catalogue has no such row (the module is gone or allows no quick
+     * editor asks which tile it replaces), UNKNOWN when the catalogue has no such row (the module is gone or allows no quick
      * place).
      */
     public static Out add(QuickCatalog cat, QuickLayout defaults, QuickLayout stored, String id) {

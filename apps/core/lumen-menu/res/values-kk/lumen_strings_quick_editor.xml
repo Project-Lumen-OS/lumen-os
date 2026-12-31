@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">Сіздің мәзіріңіз</string>
     <string name="lumen_qe_hint_select">OK: тақтаны баптау</string>
     <string name="lumen_qe_preview">Алдын ала көру</string>
-    <string name="lumen_qe_subtitle">Мұнда тек осы проектор істей алатыны бар.</string>
+    <string name="lumen_qe_subtitle">Жылдамырақ: мәзір тақтасында OK түймесін басып тұрыңыз.</string>
     <string name="lumen_qe_density">Мәзір түрі</string>
     <string name="lumen_qe_tiles">Тақталар</string>
     <string name="lumen_qe_tiles_sub">Қатарда бірнешеу</string>
     <string name="lumen_qe_list">Тізім</string>
     <string name="lumen_qe_list_sub">Қатарда біреуден</string>
-    <string name="lumen_qe_show">Нені көрсету</string>
+    <string name="lumen_qe_often">Жиі қосылады</string>
+    <string name="lumen_qe_next">Келесі бөлім</string>
     <string name="lumen_qe_in_menu">Мәзірде</string>
     <string name="lumen_qe_add">Қосу</string>
     <string name="lumen_qe_new">Жаңа</string>
@@ -30,13 +31,18 @@
     <string name="lumen_qe_round_sub">Жоғарғы қатарда</string>
     <string name="lumen_qe_footer">Төмендегі түйме</string>
     <string name="lumen_qe_footer_sub">Тақталардың астында</string>
-    <string name="lumen_qe_panel_note">Тақта, кең тақта және дөңгелек мәзірдің оң жағындағы панельді ашады.</string>
-    <string name="lumen_qe_place">Орны</string>
+    <string name="lumen_qe_panel_note">Тақта мен кең тақта мәзірдің жанындағы панельді ашады.</string>
     <string name="lumen_qe_remove">Мәзірден алып тастау</string>
     <string name="lumen_qe_moving">Жылжыту</string>
-    <string name="lumen_qe_move_hint">Дөңгелектер тек жоғарғы қатарда, тақталар тек жолдар арасында жылжиды. Тақта дөңгелек болуы үшін оның түрін өзгертіңіз.</string>
+    <string name="lumen_qe_move_hint">Тақталар жолдар арасында жылжиды. Жоғарғы қатар тек қарындаш пен баптаулар түймесіне арналған.</string>
     <string name="lumen_qe_put">Осында қою</string>
-    <string name="lumen_qe_full">Мәзір толы. Кішірек түрді немесе Тізім түрін таңдаңыз.</string>
+    <string name="lumen_qe_full">Мәзір толы. Ауыстырылатын тақтаны таңдаңыз.</string>
+    <string name="lumen_qe_replace">Ауыстыру</string>
+    <string name="lumen_qe_replace_title">Нені ауыстыру керек?</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s, «%2$s» орнына</string>
+    <string name="lumen_qe_replace_keys">Тақтаны таңдау</string>
+    <string name="lumen_qe_replace_note">Алынған тақта тізімде қалады.</string>
+    <string name="lumen_qe_no_room">Орын жетпейді. Алдымен бір тақтаны алып тастаңыз.</string>
     <string name="lumen_qe_list_full">Мұнша тармақ тізімге сыймайды. Алдымен бірнешеуін алып тастаңыз.</string>
     <string name="lumen_qe_pinned">Бұл түйме әрқашан мәзірде қалады.</string>
     <string name="lumen_m_volume">Дыбыс деңгейі</string>
@@ -46,7 +52,7 @@
     <string name="lumen_qe_move_keys">Жылжыту</string>
     <string name="lumen_qe_move_cancel">Болдырмау, бұрынғыдай қайтару</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">Баптауды табу</string>
+    <string name="lumen_qe_search_title">Іздеу</string>
     <string name="lumen_qe_search_hint">Мысалы, MEMC</string>
     <string name="lumen_qe_nothing">Ештеңе табылмады</string>
     <string name="lumen_qe_unavailable">Қазір қолжетімсіз</string>

@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">Ваше меню</string>
     <string name="lumen_qe_hint_select">OK: налаштувати плитку</string>
     <string name="lumen_qe_preview">Попередній перегляд</string>
-    <string name="lumen_qe_subtitle">Тут лише те, що вміє цей проєктор.</string>
+    <string name="lumen_qe_subtitle">Швидше: утримуйте OK на плитці меню.</string>
     <string name="lumen_qe_density">Вигляд меню</string>
     <string name="lumen_qe_tiles">Плитки</string>
     <string name="lumen_qe_tiles_sub">Кілька в ряд</string>
     <string name="lumen_qe_list">Список</string>
     <string name="lumen_qe_list_sub">По одному в ряд</string>
-    <string name="lumen_qe_show">Що показувати</string>
+    <string name="lumen_qe_often">Часто додають</string>
+    <string name="lumen_qe_next">Наступний розділ</string>
     <string name="lumen_qe_in_menu">У меню</string>
     <string name="lumen_qe_add">Додати</string>
     <string name="lumen_qe_new">Нове</string>
@@ -30,13 +31,18 @@
     <string name="lumen_qe_round_sub">У верхньому ряду</string>
     <string name="lumen_qe_footer">Кнопка внизу</string>
     <string name="lumen_qe_footer_sub">Під плитками</string>
-    <string name="lumen_qe_panel_note">Плитка, широка плитка і кружок відкривають панель праворуч від меню.</string>
-    <string name="lumen_qe_place">Місце</string>
+    <string name="lumen_qe_panel_note">Плитка і широка плитка відкривають панель поруч із меню.</string>
     <string name="lumen_qe_remove">Прибрати з меню</string>
     <string name="lumen_qe_moving">Переміщення</string>
-    <string name="lumen_qe_move_hint">Кружки рухаються лише у верхньому ряду, плитки лише між рядками. Щоб плитка стала кружком, змініть її вигляд.</string>
+    <string name="lumen_qe_move_hint">Плитки рухаються між рядками. У верхньому ряду лише олівець і кнопка налаштувань.</string>
     <string name="lumen_qe_put">Поставити сюди</string>
-    <string name="lumen_qe_full">Меню заповнене. Виберіть вигляд менший або вигляд Список.</string>
+    <string name="lumen_qe_full">Меню заповнене. Виберіть плитку, яку замінити.</string>
+    <string name="lumen_qe_replace">Замінити</string>
+    <string name="lumen_qe_replace_title">Що замінити?</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s замість «%2$s»</string>
+    <string name="lumen_qe_replace_keys">Вибрати плитку</string>
+    <string name="lumen_qe_replace_note">Прибрана плитка залишиться у списку.</string>
+    <string name="lumen_qe_no_room">Не вистачає місця. Спершу приберіть плитку.</string>
     <string name="lumen_qe_list_full">Стільки пунктів не вміщується списком. Спершу приберіть кілька.</string>
     <string name="lumen_qe_pinned">Ця кнопка завжди залишається в меню.</string>
     <string name="lumen_m_volume">Гучність</string>
@@ -46,7 +52,7 @@
     <string name="lumen_qe_move_keys">Рухати</string>
     <string name="lumen_qe_move_cancel">Скасувати, повернути як було</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">Знайти налаштування</string>
+    <string name="lumen_qe_search_title">Пошук</string>
     <string name="lumen_qe_search_hint">Наприклад, MEMC</string>
     <string name="lumen_qe_nothing">Нічого не знайдено</string>
     <string name="lumen_qe_unavailable">Зараз недоступно</string>

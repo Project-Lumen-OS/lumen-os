@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">Menünüz</string>
     <string name="lumen_qe_hint_select">OK: kutucuğu ayarla</string>
     <string name="lumen_qe_preview">Önizleme</string>
-    <string name="lumen_qe_subtitle">Yalnızca bu projektörün yapabildikleri.</string>
+    <string name="lumen_qe_subtitle">Daha hızlı: menüdeki bir kutucukta OK tuşunu basılı tutun.</string>
     <string name="lumen_qe_density">Menü görünümü</string>
     <string name="lumen_qe_tiles">Kutucuklar</string>
     <string name="lumen_qe_tiles_sub">Satırda birkaç</string>
     <string name="lumen_qe_list">Liste</string>
     <string name="lumen_qe_list_sub">Satırda bir</string>
-    <string name="lumen_qe_show">Ne gösterilsin</string>
+    <string name="lumen_qe_often">Sık eklenenler</string>
+    <string name="lumen_qe_next">Sonraki bölüm</string>
     <string name="lumen_qe_in_menu">Menüde</string>
     <string name="lumen_qe_add">Ekle</string>
     <string name="lumen_qe_new">Yeni</string>
@@ -30,13 +31,18 @@
     <string name="lumen_qe_round_sub">Üst sırada</string>
     <string name="lumen_qe_footer">Alttaki düğme</string>
     <string name="lumen_qe_footer_sub">Kutucukların altında</string>
-    <string name="lumen_qe_panel_note">Kutucuk, geniş kutucuk ve daire menünün sağındaki paneli açar.</string>
-    <string name="lumen_qe_place">Yer</string>
+    <string name="lumen_qe_panel_note">Kutucuk ve geniş kutucuk menünün yanındaki paneli açar.</string>
     <string name="lumen_qe_remove">Menüden kaldır</string>
     <string name="lumen_qe_moving">Taşınıyor</string>
-    <string name="lumen_qe_move_hint">Daireler yalnızca üst sırada, kutucuklar satırlar arasında hareket eder. Kutucuğu daire yapmak için görünümünü değiştirin.</string>
+    <string name="lumen_qe_move_hint">Kutucuklar satırlar arasında hareket eder. Üst sıra yalnızca kalem ve ayarlar düğmesi içindir.</string>
     <string name="lumen_qe_put">Buraya koy</string>
-    <string name="lumen_qe_full">Menü dolu. Daha küçük bir görünüm ya da Liste seçin.</string>
+    <string name="lumen_qe_full">Menü dolu. Değiştirilecek kutucuğu seçin.</string>
+    <string name="lumen_qe_replace">Değiştir</string>
+    <string name="lumen_qe_replace_title">Ne değiştirilsin?</string>
+    <string name="lumen_qe_replace_line" formatted="true">%2$s yerine %1$s</string>
+    <string name="lumen_qe_replace_keys">Kutucuk seç</string>
+    <string name="lumen_qe_replace_note">Çıkan kutucuk listede kalır.</string>
+    <string name="lumen_qe_no_room">Yeterli yer yok. Önce bir kutucuğu kaldırın.</string>
     <string name="lumen_qe_list_full">Bu kadar öğe listeye sığmaz. Önce birkaçını kaldırın.</string>
     <string name="lumen_qe_pinned">Bu düğme her zaman menüde kalır.</string>
     <string name="lumen_m_volume">Ses düzeyi</string>
@@ -46,7 +52,7 @@
     <string name="lumen_qe_move_keys">Taşı</string>
     <string name="lumen_qe_move_cancel">İptal, eski yerine koy</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">Ayar bul</string>
+    <string name="lumen_qe_search_title">Ara</string>
     <string name="lumen_qe_search_hint">Örneğin MEMC</string>
     <string name="lumen_qe_nothing">Hiçbir şey bulunamadı</string>
     <string name="lumen_qe_unavailable">Şu anda kullanılamıyor</string>

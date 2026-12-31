@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.view.FocusFinder;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -9,25 +10,28 @@ import android.widget.LinearLayout;
 import org.lumen.menu.Arrow;
 import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.EditResult;
+import org.lumen.menu.quick.ItemKind;
 import org.lumen.menu.quick.Presentation;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.menu.quick.QuickEditor;
 import org.lumen.menu.quick.QuickItem;
 import org.lumen.menu.quick.QuickLayout;
-import org.lumen.menu.quick.QuickLayoutJson;
 import org.lumen.projector.R;
 import org.lumen.projector.panel.QuickEditSheet.Pick;
 import org.lumen.ui.KeySound;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The editor of the quick menu (the pencil) on screen: the user's card stays on the left as a
- * live preview, the sheet is on the right. Catalogue: the menu look, the search, every item of this projector by group
- * (the card's own items and every setting of the model's full menu: В меню, Добавить, Новое),
- * Вернуть как было. OK on a card item: its inspector (looks, Переместить, Убрать из меню). Moving:
- * arrows move the item, OK puts it there, BACK puts it back. Every change goes through QuickEditor (refused when the
- * card would not fit, with a plain note); BACK in the catalogue is Готово: the menu is stored only when it changed.
+ * live preview, the sheet is on the right. Catalogue: the menu look, the search, what people add most, then every item of this projector by group
+ * (the inputs, the apps, the card's own items and every setting of the model's full menu: В меню, Добавить, Новое),
+ * Вернуть как было. OK on a card item, or a held OK on it while the menu is just open: its inspector (Переместить, Убрать из меню, its looks).
+ * Moving: arrows move the item, OK puts it there, BACK puts it back. An item that has no room on the card comes in the place of the tile that
+ * the user chooses then. Every change goes through QuickEditor; BACK in the catalogue is Готово: the menu is stored only when it changed.
  */
 final class QuickEditMode {
     interface Host {
@@ -39,8 +43,10 @@ final class QuickEditMode {
         TileIcon icon(String id);
         CharSequence groupTitle(String group);
         void toast(int res);
-        /** The editor is closed: {@code store} true writes {@code value} (null deletes the stored menu). */
-        void done(boolean store, QuickLayout value);
+        /** The list of all items shows from now on: {@link #offer} brings those that are still being read. */
+        void listed();
+        /** The editor is closed: {@code store} true writes {@code value} (null deletes the stored menu). The tile {@code focus} has the focus then. */
+        void done(boolean store, QuickLayout value, String focus);
         /** The text screen for the editor's search, {@code then} gets the text typed (false: it cannot open). */
         boolean search(String now, java.util.function.Consumer<String> then);
     }
@@ -53,11 +59,14 @@ final class QuickEditMode {
         /** the looks of one item */
         INSPECTOR,
         /** the arrows move it on the card */
-        MOVE
+        MOVE,
+        /** the arrows choose the tile whose place it takes on a full card */
+        REPLACE
     }
 
+    /** The key of a line: that of its item, with {@link #OFTEN} in the short group at the top, or one of these. */
     private static final String DENSITY = "density.", RESET = "reset", LOOK = "look.", MOVE_KEY = "move", REMOVE = "remove",
-            SEARCH = "search";
+            SEARCH = "search", OFTEN = "often.";
 
     private final Context app;
     private final Host host;
@@ -71,6 +80,17 @@ final class QuickEditMode {
     /** The list the inspector and a move go back to: the catalogue or what the search of {@link #query} found. */
     private Mode list = Mode.CATALOGUE;
     private String query;
+    /** The line that the focus comes back to from the card, a move or the inspector; null: it came from the tile. */
+    private String line;
+    /** The line for after an item was added: the next one of the short group, else its own. */
+    private String next;
+    /** The editor is there for one tile alone (a held OK, the Store): BACK from it ends the editor. */
+    private boolean single;
+    /** The tile with the focus at the end: the pencil, or the one that the editor is there for. */
+    private String home = QuickCatalog.EDIT;
+    private boolean listed;
+    /** Whether an item of the kind has room, asked once for a list. */
+    private final Map<ItemKind, Boolean> room = new EnumMap<>(ItemKind.class);
 
     QuickEditMode(Context app, Host host, QuickCatalog cat, QuickLayout defaults, QuickLayout shown, QuickLayout stored) {
         this.app = app;
@@ -81,10 +101,42 @@ final class QuickEditMode {
         this.sheet = new QuickEditSheet(app);
     }
 
+    /** The pencil: the list, on what people add most. */
     void start() {
+        open();
+        showCatalogue(null);
+        sheet.post(() -> focusSheet(sheet.nextGroup(null)));
+    }
+
+    /** A held OK on the tile {@code id}. */
+    void startOn(String id) {
+        open();
+        home = id;
+        single = true;
+        select(id, null);
+        if (selected == null) showCatalogue(SEARCH);           // it went just now, with its module
+    }
+
+    /** The Store brings {@code id} and the card has no room for it. */
+    void startReplacing(String id) {
+        open();
+        home = id;
+        single = true;
+        replaceWith(id);
+    }
+
+    private void open() {
         host.panel().showSide(sheet);
         host.preview(ed.layout());
-        showCatalogue(null);
+    }
+
+    /** Other items can be had now. The list on screen shows them, and the focus stays on its line. */
+    void offer(QuickCatalog now) {
+        ed.offer(now);
+        if (mode != Mode.CATALOGUE && mode != Mode.FOUND) return;     // the next list has them
+        String at = sheet.focused();
+        if (mode == Mode.FOUND) showRows(at);
+        else showCatalogue(at);
     }
 
     private CharSequence s(int res) { return app.getText(res); }
@@ -105,13 +157,14 @@ final class QuickEditMode {
         if (!ok && dir == null) return false;
         if (mode == Mode.MOVE) {
             if (dir != null && down) move(dir);
-            if (pressed) drop();
+            if (pressed) drop(true);
             return true;
         }
-        if (card().findFocus() != null) {
+        if (mode == Mode.REPLACE || card().findFocus() != null) {
             if (dir != null && down) cardMove(dir);
             String key = pressed ? card().focusedKey() : null;
-            if (key != null) select(key);
+            if (key != null && mode == Mode.REPLACE) replace(key);
+            else if (key != null) select(key, null);
             return true;
         }
         if (dir != null) {
@@ -119,55 +172,91 @@ final class QuickEditMode {
             return true;
         }
         if (sheet.findFocus() != null) return false;          // OK: the focused pick runs itself
-        focusSheet(null);
+        focusSheet((String) null);
         return true;
+    }
+
+    /** The lines of the card for the arrows: while a tile is chosen to go, only what can go. */
+    private List<List<String>> cells() {
+        if (mode != Mode.REPLACE) return card().rows();
+        List<List<String>> out = new ArrayList<>();
+        for (List<String> row : card().rows()) {
+            List<String> can = row.stream().filter(k -> ed.canReplace(k, selected)).toList();
+            if (out.isEmpty() || !can.isEmpty()) out.add(can);   // the top row stays the first one, also without a button
+        }
+        return out;
     }
 
     private void cardMove(Arrow dir) {
         QuickCardView c = card();
-        int[] at = c.focusedCell();
-        if (at == null) { c.focusRemembered(); return; }
-        MenuLayout.Step to = MenuLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);
-        if (to == null) {
-            if (dir.toward(right()) == Arrow.RIGHT) focusSheet(null);   // the key towards the sheet
-            return;
-        }
-        View v = c.cell(c.rows().get(to.row()).get(to.col()));
+        List<List<String>> rows = cells();
+        String key = c.focusedKey();
+        int at = 0;
+        while (at < rows.size() && !rows.get(at).contains(key == null ? "" : key)) at++;
+        if (at == rows.size()) { c.focusRemembered(); return; }
+        MenuLayout.Step to = MenuLayout.move(rows, at, rows.get(at).indexOf(key), dir, k -> false, k -> false, false, c::span);
+        if (to != null) focusTile(rows.get(to.row()).get(to.col()));
+        else if (mode != Mode.REPLACE && dir.toward(right()) == Arrow.RIGHT) focusSheet(line);   // the key towards the sheet
+    }
+
+    private void focusTile(String key) {
+        card().remember(key);
+        View v = card().cell(key);
         if (v != null) v.requestFocus();
+        if (mode == Mode.REPLACE) card().setHeading(s(R.string.lumen_qe_replace_title), app.getString(R.string.lumen_qe_replace_line, host.title(selected), host.title(key)));
     }
 
     private void sheetMove(Arrow dir) {
         View f = sheet.findFocus();
-        if (f == null) { focusSheet(null); return; }
+        if (f == null) { focusSheet((String) null); return; }
         int fd = switch (dir) {
             case UP -> View.FOCUS_UP;
             case DOWN -> View.FOCUS_DOWN;
             case LEFT -> View.FOCUS_LEFT;
             case RIGHT -> View.FOCUS_RIGHT;
         };
-        View n = android.view.FocusFinder.getInstance().findNextFocus(sheet, f, fd);   // inside the sheet only
+        View n = FocusFinder.getInstance().findNextFocus(sheet, f, fd);   // inside the sheet only
         if (n != null) { n.requestFocus(fd); return; }
         if (dir.toward(right()) == Arrow.LEFT) {         // the key towards the card
+            line = sheet.focused();
             if (selected != null && card().cell(selected) != null) card().cell(selected).requestFocus();
             else card().focusRemembered();
-        }
+        } else if (mode == Mode.CATALOGUE || mode == Mode.FOUND) focusSheet(over(dir, f));
     }
 
-    private void focusSheet(String key) {
-        View v = key == null ? null : sheet.pick(key);
-        if (v == null) v = sheet.first();
+    /** Beyond the edge of the list: UP and DOWN go round, the key away from the card goes to the next group, behind the last one to Reset. */
+    private Pick over(Arrow dir, View from) {
+        if (dir == Arrow.DOWN) return null;
+        Pick to = dir.sideways() ? sheet.nextGroup(from) : null;
+        return to != null ? to : sheet.pick(RESET);
+    }
+
+    /** Null: the first line. */
+    private void focusSheet(Pick p) {
+        View v = p != null ? p : sheet.first();
         if (v != null) v.requestFocus();
     }
 
-    /** BACK: the move goes back, the inspector closes, the catalogue is Готово. */
+    /** The line {@code key}; an item that has left the short group has its line further down. */
+    private void focusSheet(String key) {
+        Pick p = key == null ? null : sheet.pick(key);
+        focusSheet(p == null && key != null && key.startsWith(OFTEN) ? sheet.pick(key.substring(OFTEN.length())) : p);
+    }
+
+    /** BACK: the move goes back, a full card stays as it is, the inspector closes, the catalogue is Готово. */
     boolean onBack() {
         switch (mode) {
-            case MOVE -> cancelMove();
+            case MOVE -> {
+                ed.restore(beforeMove);
+                host.preview(ed.layout());
+                drop(false);
+            }
+            case REPLACE -> { if (single) finish(); else letGo(line); }
             case INSPECTOR -> {
+                if (single) { finish(); break; }
                 String was = selected;
-                letGo();
-                View v = was == null || list != Mode.CATALOGUE ? null : card().cell(was);
-                if (v != null) v.requestFocus();
+                letGo(line);
+                if (line == null) focusTile(was);
             }
             case FOUND -> showCatalogue(SEARCH);
             case CATALOGUE -> finish();
@@ -175,34 +264,35 @@ final class QuickEditMode {
         return true;
     }
 
-    /** The item is not chosen any more: the list it was taken from, on its line. */
-    private void letGo() {
-        String was = selected;
+    /** The item is not chosen any more: the list it was taken from, on the line {@code key}. */
+    private void letGo(String key) {
         card().unmark();
         selected = null;
-        backToList(was);
+        single = false;
+        if (list == Mode.FOUND) showRows(key);
+        else showCatalogue(key);
     }
 
     // ------------------------------------------------------------------ catalogue
-    /** One item of a list: its icon and name, В меню or Добавить; OK adds it or opens its inspector. */
-    private Pick itemPick(QuickItem it, boolean isNew) {
-        Pick p = new Pick(app, Pick.Style.ROW, it.id, host.icon(it.id), host.title(it.id), null);
-        p.badge = ed.inMenu(it.id) ? Pick.Badge.IN_MENU : Pick.Badge.ADD;
-        if (isNew) p.newText = s(R.string.lumen_qe_new);
-        p.onOk = () -> { if (ed.inMenu(it.id)) select(it.id); else add(it.id); };
+    /** One item of a list: its icon and name, В меню, Добавить or Заменить. OK adds it or opens its inspector; {@code then}: the line after it was added. */
+    private Pick itemPick(String key, QuickItem it, String then) {
+        Pick p = new Pick(app, Pick.Style.ROW, key, host.icon(it.id), host.title(it.id), null);
+        boolean in = ed.inMenu(it.id);
+        p.badge = in ? Pick.Badge.IN_MENU : room.computeIfAbsent(it.kind, ed::room) ? Pick.Badge.ADD : Pick.Badge.REPLACE;
+        p.onOk = () -> {
+            line = key;
+            next = then;
+            if (in) select(it.id, key);
+            else add(it.id);
+        };
         return p;
-    }
-
-    /** The list the inspector or a move came from, the focus on {@code key}. */
-    private void backToList(String key) {
-        if (list == Mode.FOUND) showRows(key);
-        else showCatalogue(key);
     }
 
     // ------------------------------------------------------------------ the search
     /** The items the search of {@link #query} found, by group ("memc" finds Motion smoothing). */
     private void showRows(String focusKey) {
         mode = list = Mode.FOUND;
+        room.clear();
         sheet.clear();
         List<QuickItem> items = ed.catalog().find(query, host::title);
         sheet.head.set(TileIcon.of(R.drawable.lumen_ic_search), s(R.string.lumen_qe_search_title), query, s(R.string.lumen_qe_edit));
@@ -211,10 +301,10 @@ final class QuickEditMode {
         String shown = null;
         for (QuickItem it : items) {
             if (!it.group.equals(shown)) sheet.label(sheet.list, host.groupTitle(shown = it.group), true);
-            sheet.add(sheet.list, itemPick(it, false));
+            sheet.add(sheet.list, itemPick(it.id, it, it.id));
         }
         keys(s(R.string.lumen_qe_back));
-        sheet.post(() -> focusSheet(focusKey));
+        if (focusKey != null) sheet.post(() -> focusSheet(focusKey));
     }
 
     /** The text screen; the words typed show the items they find (nothing typed: the whole list again). */
@@ -223,7 +313,10 @@ final class QuickEditMode {
             if (host.panel() == null || !host.panel().hasSide() || mode != Mode.CATALOGUE && mode != Mode.FOUND) return;   // the editor closed meanwhile
             query = text == null || text.trim().isEmpty() ? null : text.trim();
             if (query == null) showCatalogue(SEARCH);
-            else showRows(null);
+            else {
+                showRows(null);
+                sheet.post(() -> focusSheet((String) null));
+            }
         })) host.toast(R.string.lumen_m_toast_failed);
     }
 
@@ -234,6 +327,11 @@ final class QuickEditMode {
 
     private void showCatalogue(String focusKey) {
         mode = list = Mode.CATALOGUE;
+        if (!listed) {
+            listed = true;
+            host.listed();
+        }
+        room.clear();
         sheet.clear();
         sheet.head.set(TileIcon.NONE, s(R.string.lumen_qe_edit), s(R.string.lumen_qe_subtitle), null);
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_hint_select));
@@ -248,14 +346,19 @@ final class QuickEditMode {
             p.onOk = () -> density(d);
             sheet.add(pair, p);
         }
-        sheet.label(sheet.top, s(R.string.lumen_qe_show), false);
+        sheet.legend(sheet.top, s(R.string.lumen_qe_next), right() ? R.drawable.lumen_ic_key_left : R.drawable.lumen_ic_key_right);
         Pick find = new Pick(app, Pick.Style.ROW, SEARCH, TileIcon.of(R.drawable.lumen_ic_search),
                 s(R.string.lumen_qe_search_title), query);
         find.onOk = this::search;
         sheet.add(sheet.list, find);
+        often(ed.often(stored));
         for (String g : ed.catalog().groups()) {           // every setting of the full menu, by category
             sheet.label(sheet.list, host.groupTitle(g), true);
-            for (QuickItem it : ed.catalog().group(g)) sheet.add(sheet.list, itemPick(it, QuickEditor.isNew(stored, it.id)));
+            for (QuickItem it : ed.catalog().group(g)) {
+                Pick p = itemPick(it.id, it, it.id);
+                if (QuickEditor.isNew(stored, it)) p.newText = s(R.string.lumen_qe_new);
+                sheet.add(sheet.list, p);
+            }
         }
         Pick reset = new Pick(app, Pick.Style.PILL, RESET, TileIcon.of(R.drawable.lumen_ic_restore),
                 s(R.string.lumen_qe_reset), null);
@@ -265,9 +368,18 @@ final class QuickEditMode {
         if (focusKey != null) sheet.post(() -> focusSheet(focusKey));
     }
 
+    /** The short group. An added item leaves it, so the focus goes on to the one behind it: several come on the card one after the other. */
+    private void often(List<QuickItem> items) {
+        if (!items.isEmpty()) sheet.label(sheet.list, s(R.string.lumen_qe_often), true);
+        for (int i = 0; i < items.size(); i++) {
+            int behind = i + 1 < items.size() ? i + 1 : i > 0 ? i - 1 : i;
+            sheet.add(sheet.list, itemPick(OFTEN + items.get(i).id, items.get(i), OFTEN + items.get(behind).id));
+        }
+    }
+
     private void density(Density d) {
         EditResult r = ed.setDensity(d);
-        if (r == EditResult.FULL) { host.toast(d == Density.LIST ? R.string.lumen_qe_list_full : R.string.lumen_qe_full); return; }
+        if (r == EditResult.FULL) { host.toast(d == Density.LIST ? R.string.lumen_qe_list_full : R.string.lumen_qe_no_room); return; }
         host.preview(ed.layout());
         showCatalogue(DENSITY + d.token);
     }
@@ -281,22 +393,55 @@ final class QuickEditMode {
     private void add(String id) {
         QuickLayout before = ed.layout();
         EditResult r = ed.add(id);
-        if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_full); return; }
+        if (r == EditResult.FULL) { replaceWith(id); return; }
         if (r != EditResult.DONE) return;
         host.preview(ed.layout());
         selected = id;
-        beforeMove = before;
         moveFromAdd = true;
         startMove(before);
     }
 
+    // ------------------------------------------------------------------ a full card
+    /** The card has no room for {@code id}: it comes in the place of the tile that the user chooses, from the last one on. Nothing changes before OK. */
+    private void replaceWith(String id) {
+        Mode was = mode;
+        selected = id;
+        mode = Mode.REPLACE;
+        String last = null;
+        for (List<String> row : cells()) for (String k : row) if (last == null || !card().isSlider(k)) last = k;
+        if (last == null) {                                    // nothing on the card is as tall as it needs
+            mode = was;
+            selected = null;
+            host.toast(R.string.lumen_qe_no_room);
+            if (single) finish();
+            return;
+        }
+        sheet.clear();
+        sheet.head.set(host.icon(id), host.title(id), null, s(R.string.lumen_qe_edit));
+        sheet.note(sheet.top, s(R.string.lumen_qe_full));
+        sheet.legend(sheet.top, s(R.string.lumen_qe_replace_keys), R.drawable.lumen_ic_key_left, R.drawable.lumen_ic_key_right,
+                R.drawable.lumen_ic_key_up, R.drawable.lumen_ic_key_down);
+        sheet.legend(sheet.top, s(R.string.lumen_qe_replace), "OK");
+        sheet.legend(sheet.top, s(R.string.lumen_cancel), R.drawable.lumen_ic_arrow_back);
+        sheet.note(sheet.top, s(R.string.lumen_qe_replace_note));
+        focusTile(last);
+    }
+
+    private void replace(String old) {
+        if (ed.replace(old, selected) != EditResult.DONE) return;
+        host.preview(ed.layout());
+        if (single) finish();
+        else letGo(next);
+    }
+
     // ------------------------------------------------------------------ inspector
-    private void select(String id) {
+    /** {@code from}: the line of the list, null: the tile itself. */
+    private void select(String id, String from) {
         if (ed.catalog().get(id) == null) return;
         selected = id;
-        mode = Mode.INSPECTOR;
+        line = from;
         card().setMark(id, CardTile.Mark.SELECTED);
-        showInspector(null);
+        showInspector(MOVE_KEY);
     }
 
     private static int lookName(Presentation p) {
@@ -320,14 +465,26 @@ final class QuickEditMode {
     }
 
     private void showInspector(String focusKey) {
-        mode = Mode.INSPECTOR;
         QuickItem it = ed.catalog().get(selected);
+        if (it == null) { letGo(line); return; }               // an app that was removed in between
+        mode = Mode.INSPECTOR;
         Presentation now = ed.look(selected);
         sheet.clear();
         sheet.head.set(host.icon(selected), host.title(selected),
                 now == null ? null : app.getString(R.string.lumen_qe_now, app.getString(lookName(now))), s(R.string.lumen_qe_edit));
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_preview));
-        sheet.label(sheet.top, s(R.string.lumen_qe_how), false);
+        Pick mv = new Pick(app, Pick.Style.ROW, MOVE_KEY, TileIcon.of(R.drawable.lumen_ic_move), s(R.string.lumen_qe_move), null);
+        mv.onOk = () -> { moveFromAdd = false; startMove(ed.layout()); };
+        sheet.add(sheet.list, mv);
+        if (it.pinned()) {
+            sheet.note(sheet.list, s(R.string.lumen_qe_pinned));
+        } else {
+            Pick rm = new Pick(app, Pick.Style.ROW, REMOVE, TileIcon.of(R.drawable.lumen_ic_remove),
+                    s(R.string.lumen_qe_remove), null);
+            rm.onOk = this::remove;
+            sheet.add(sheet.list, rm);
+        }
+        sheet.label(sheet.list, s(R.string.lumen_qe_how), false);
         LinearLayout pair = null;
         int n = 0;
         for (Presentation p : it.allowed()) {
@@ -340,39 +497,27 @@ final class QuickEditMode {
         }
         sheet.endPair(pair);
         if (it.allows(Presentation.SLIDER)) sheet.note(sheet.list, s(R.string.lumen_qe_panel_note));
-        sheet.label(sheet.list, s(R.string.lumen_qe_place), false);
-        Pick mv = new Pick(app, Pick.Style.ROW, MOVE_KEY, TileIcon.of(R.drawable.lumen_ic_move), s(R.string.lumen_qe_move), null);
-        mv.onOk = () -> { moveFromAdd = false; startMove(ed.layout()); };
-        sheet.add(sheet.list, mv);
-        if (it.pinned()) {
-            sheet.note(sheet.list, s(R.string.lumen_qe_pinned));
-        } else {
-            Pick rm = new Pick(app, Pick.Style.ROW, REMOVE, TileIcon.of(R.drawable.lumen_ic_remove),
-                    s(R.string.lumen_qe_remove), null);
-            rm.onOk = this::remove;
-            sheet.add(sheet.list, rm);
-        }
-        keys(s(R.string.lumen_qe_back));
-        String want = focusKey != null ? focusKey : now == null ? null : LOOK + now.token;
-        sheet.post(() -> focusSheet(want));
+        keys(s(single ? R.string.lumen_qe_done : R.string.lumen_qe_back));
+        sheet.post(() -> focusSheet(focusKey));
     }
 
     private void look(Presentation p) {
         EditResult r = ed.setLook(selected, p);
-        if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_full); return; }
+        if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_no_room); return; }
         if (r != EditResult.DONE) return;
         host.preview(ed.layout());
         card().setMark(selected, CardTile.Mark.SELECTED);
         showInspector(LOOK + p.token);
     }
 
+    /** The item leaves the card, and the list opens on it: one more OK brings it back. */
     private void remove() {
         String was = selected;
-        if (ed.remove(selected) != EditResult.DONE) return;
-        card().unmark();
-        selected = null;
+        int at = ed.layout().indexOf(was);
+        if (ed.remove(was) != EditResult.DONE) return;
+        if (single) home = ed.layout().items.get(Math.min(at, ed.layout().items.size() - 1)).id;       // the one in its place
         host.preview(ed.layout());
-        backToList(was);
+        letGo(OFTEN + was);
     }
 
     // ------------------------------------------------------------------ move
@@ -400,34 +545,26 @@ final class QuickEditMode {
 
     private void move(Arrow dir) {
         EditResult r = ed.move(selected, dir);
-        if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_full); return; }
+        if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_no_room); return; }
         if (r != EditResult.DONE) return;
         host.preview(ed.layout());
         markMoving();
     }
 
-    private void drop() {
+    /** The move ends, on its new place or ({@code there} false) where it was. */
+    private void drop(boolean there) {
         if (moveFromAdd) {
-            letGo();
+            letGo(there ? next : line);
             return;
         }
         card().setMark(selected, CardTile.Mark.SELECTED);
         showInspector(MOVE_KEY);
     }
 
-    private void cancelMove() {
-        ed.restore(beforeMove);
-        host.preview(ed.layout());
-        drop();
-    }
-
     // ------------------------------------------------------------------ done
     /** The menu window closes while editing: a move goes back, the rest is kept as with Готово. */
     void close() {
-        if (mode == Mode.MOVE) {
-            ed.restore(beforeMove);
-            mode = Mode.INSPECTOR;
-        }
+        if (mode == Mode.MOVE) ed.restore(beforeMove);
         finish();
     }
 
@@ -435,18 +572,8 @@ final class QuickEditMode {
         host.panel().hideSide();
         card().setHeading(null, null);
         card().unmark();
-        if (ed.wasReset()) {
-            host.done(stored != null, null);
-            return;
-        }
-        if (!ed.layout().sameMenu(start)) {
-            host.done(true, ed.toStore(stored));
-            return;
-        }
-        if (stored != null && !stored.seen.containsAll(ed.catalog().ids())) {   // the Новое marks were seen
-            host.done(true, QuickLayoutJson.toStore(stored, ed.layout(), ed.catalog()));
-            return;
-        }
-        host.done(false, null);
+        if (ed.wasReset()) host.done(stored != null, null, home);
+        else if (ed.layout().sameMenu(start)) host.done(false, null, home);
+        else host.done(true, ed.toStore(stored), home);
     }
 }

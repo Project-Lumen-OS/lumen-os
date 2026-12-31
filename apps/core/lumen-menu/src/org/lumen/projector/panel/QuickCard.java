@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * The card of the quick menu: its tiles and sliders in the order the user gave them with the pencil, and the editor behind the
@@ -85,10 +86,14 @@ final class QuickCard implements QuickSource.Card {
      * the gear). Read again at every open, so another user's or a reset menu shows at once.
      */
     void load() {
+        read();
+        look(false);
+    }
+
+    private void read() {
         json = store.load();
         stored = QuickLayoutJson.parse(json);
         arrange();
-        look(false);
     }
 
     /** What is stored with the items that there are now. */
@@ -117,7 +122,11 @@ final class QuickCard implements QuickSource.Card {
     }
 
     @Override public void replaced() {
-        if (edit != null) return;
+        if (edit != null) {
+            catalog = sources.catalog();
+            edit.offer(catalog);
+            return;
+        }
         boolean focused = card.findFocus() != null;
         arrange();
         if (focused) card.focusRemembered();                   // the view that had it may be a new one
@@ -164,7 +173,8 @@ final class QuickCard implements QuickSource.Card {
         if (s == null) return t;
         t.is(s.title(id), icon(id));
         t.setChevron(kind == CardTile.Kind.LIST && s.leads(id));
-        t.setOnLongOk(s.held(id));
+        Runnable held = s.held(id);
+        t.setOnLongOk(held != null || catalog.get(id).pinned() ? held : () -> menu.window.editTile(id));
         return t;
     }
 
@@ -231,12 +241,12 @@ final class QuickCard implements QuickSource.Card {
      */
     private MenuView editPanel;
 
-    /** The pencil: the editor beside the card (the card is its live preview). */
-    void edit(MenuView in) {
-        load();
+    /** The editor beside the card (the card is its live preview); {@code start} says what it begins with. */
+    void edit(MenuView in, Consumer<QuickEditMode> start) {
+        read();
         editPanel = in;
         edit = new QuickEditMode(app, editHost, catalog, defaults, shown, stored);
-        edit.start();
+        start.accept(edit);
     }
 
     /** The editor that shows in {@code in} (its sheet beside the card) and takes OK itself, else null. */
@@ -264,10 +274,9 @@ final class QuickCard implements QuickSource.Card {
         @Override public TileIcon icon(String id) { return QuickCard.this.icon(id); }
         @Override public CharSequence groupTitle(String g) { return menu.s(MenuLabels.group(g)); }
         @Override public void toast(int res) { menu.host.toast(res); }
-        @Override public boolean search(String now, java.util.function.Consumer<String> then) {
-            return QuickSearch.open(app, now, then);
-        }
-        @Override public void done(boolean save, QuickLayout value) {
+        @Override public void listed() { look(true); }
+        @Override public boolean search(String now, Consumer<String> then) { return QuickSearch.open(app, now, then); }
+        @Override public void done(boolean save, QuickLayout value, String focus) {
             MenuView own = editPanel;
             edit = null;
             editPanel = null;
@@ -275,15 +284,15 @@ final class QuickCard implements QuickSource.Card {
                 menu.host.toast(R.string.lumen_m_toast_failed);
             }
             load();
-            card.remember(QuickCatalog.EDIT);
-            if (own != null && menu.window.holds(own)) card.focusRemembered();   // Готово: back on the pencil
+            card.remember(focus);
+            if (own != null && menu.window.holds(own)) card.focusRemembered();
         }
     };
 
     /**
      * The Lumen Store's "To the quick menu" (MenuRequest.PIN_QUICK): the module row joins the user's quick menu as the
-     * pencil adds it (QuickPin, where the card has room), the menu is stored and the card shows it; a full card says so
-     * (the pencil makes room), a row already there just shows the card. The store is read fresh, as every open does.
+     * pencil adds it (QuickPin, where the card has room), the menu is stored and the card shows it; on a full card the editor asks which
+     * tile it replaces, a row already there just shows the card. The store is read fresh, as every open does.
      */
     void pin(String key) {
         QuickCatalog now = sources.catalog();
@@ -291,6 +300,6 @@ final class QuickCard implements QuickSource.Card {
         Log.i(TAG, "pin " + key + " to the quick menu: " + out.result);
         if (out.store != null && !store.save(QuickLayoutJson.write(out.store))) Log.w(TAG, "pin " + key + ": not stored");
         menu.show(null);
-        if (out.result == EditResult.FULL) menu.host.toast(R.string.lumen_qe_full);
+        if (out.result == EditResult.FULL && !menu.window.edit(e -> e.startReplacing(key))) menu.host.toast(R.string.lumen_qe_no_room);
     }
 }

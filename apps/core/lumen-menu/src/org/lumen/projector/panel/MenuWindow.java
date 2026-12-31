@@ -530,11 +530,18 @@ final class MenuWindow {
         p.setInitialFocus(focus);
     }
 
-    /** The pencil: the editor beside the card (the card is its live preview). */
-    void openEditor() {
-        if (!showing() || panel.isBar()) return;
+    /** The pencil. */
+    void openEditor() { edit(QuickEditMode::start); }
+
+    /** A held OK on the tile {@code id}, which does nothing else with it: move it, remove it, give it another look. */
+    void editTile(String id) { if (runs(id)) edit(e -> e.startOn(id)); }
+
+    /** The editor beside the card (the card is its live preview). False: no card is on screen. */
+    boolean edit(Consumer<QuickEditMode> start) {
+        if (!showing() || panel.isBar()) return false;
         while (panel.depth() > 1 && panel.pop()) { /* the editor takes the panel's place */ }
-        quick.edit(panel);
+        quick.edit(panel, start);
+        return true;
     }
 
     /** The picture strip on {@code row} from its tile. */

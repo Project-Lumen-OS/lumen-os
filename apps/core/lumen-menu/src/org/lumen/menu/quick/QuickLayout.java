@@ -9,8 +9,8 @@ import java.util.List;
 
 /**
  * A quick menu as the user arranged it (Settings.Secure lumen_quick_menu, one JSON per Android user): the look of the
- * card, the items in menu order with their looks, and every catalogue id the user has seen in the editor (ids not seen
- * get the "Новое" mark there, nothing is added by itself). Immutable.
+ * card, the items in menu order with their looks, and every catalogue id that there was when he changed it last (others
+ * get the "Новое" mark in the editor, nothing is added by itself). Immutable.
  */
 public final class QuickLayout {
     public static final int VERSION = 1;

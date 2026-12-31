@@ -26,8 +26,8 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The pencil editor's sheet in the side panel's place: a header, then the catalogue
- * (the menu look Плитки / Список, every item grouped by section with В меню / Добавить and the Новое mark, Вернуть как
- * было) or the inspector of one item (its looks with a preview, Переместить, Убрать из меню) or the move hint, and the
+ * (the menu look Плитки / Список, every item grouped by section with В меню / Добавить / Заменить and the Новое mark, Вернуть как
+ * было) or the inspector of one item (Переместить, Убрать из меню, its looks with a preview) or the keys of a move and of a choice on the card, and the
  * key hints at the bottom. Only views; QuickEditMode decides what it shows and what a press does.
  */
 final class QuickEditSheet extends FrameLayout {
@@ -96,7 +96,7 @@ final class QuickEditSheet extends FrameLayout {
 
     private int px(float d) { return Ui.px(getContext(), d); }
 
-    /** A section label ("Вид меню", "Что показывать", "Место") or a group label of the catalogue (small). */
+    /** A section label ("Вид меню", "Как показывать") or a group label of the catalogue (small). */
     View label(LinearLayout into, CharSequence t, boolean small) {
         Label l = new Label(getContext(), t, small, false);
         into.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -163,6 +163,20 @@ final class QuickEditSheet extends FrameLayout {
         }
         return null;
     }
+
+    /** The first line of the group behind the one that {@code from} stands in; from outside of the list, or null, that of the first group. Null behind the last one. */
+    Pick nextGroup(View from) {
+        boolean other = false;
+        for (int i = list.indexOfChild(from) + 1; i < list.getChildCount(); i++) {
+            View v = list.getChildAt(i);
+            if (v instanceof Label) other = true;
+            else if (other && v instanceof Pick p) return p;
+        }
+        return null;
+    }
+
+    /** The key of the pick with the focus, null: none has it. */
+    String focused() { return findFocus() instanceof Pick p ? p.key : null; }
 
     /** The pick showing {@code key}, or null. */
     Pick pick(String key) { return find(this, key); }
@@ -307,7 +321,9 @@ final class QuickEditSheet extends FrameLayout {
         }
 
         enum Badge {
-            IN_MENU(R.string.lumen_qe_in_menu), ADD(R.string.lumen_qe_add);
+            IN_MENU(R.string.lumen_qe_in_menu), ADD(R.string.lumen_qe_add),
+            /** the card is full: it comes in the place of another one */
+            REPLACE(R.string.lumen_qe_replace);
 
             final int text;
 
@@ -536,7 +552,7 @@ final class QuickEditSheet extends FrameLayout {
             line(c, title, tp, start, Math.max(1f, end - start), middle(tp));
         }
 
-        /** "In the menu" always says so, "Add" only on the row with the focus. Returns the width it took before {@code end}. */
+        /** "In the menu" always says so, the others only on the row with the focus. Returns the width it took before {@code end}. */
         private float drawBadge(Canvas c, int w, int h, boolean rtl, float end, boolean lit) {
             boolean in = badge == Badge.IN_MENU;
             int ink = tp.getColor(), color = in ? MenuStyle.lerp(MenuStyle.SELECTED, Theme.Color.WHITE, focus) : ink;

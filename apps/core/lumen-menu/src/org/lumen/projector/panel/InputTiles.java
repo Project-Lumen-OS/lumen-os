@@ -10,6 +10,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.quick.ItemKind;
+import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.menu.quick.QuickItem;
 import org.lumen.ui.Newest;
 
@@ -26,7 +27,7 @@ import java.util.function.Consumer;
  * does ({@link SourcePage}). The ports are read only for somebody who has such a tile or has the list of the editor open.
  */
 final class InputTiles implements QuickSource {
-    private static final String PREFIX = "input:";
+    private static final String PREFIX = QuickCatalog.INPUT;
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-input-tiles"));
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** The last answer of the HDMI app, also for the next menu: its first picture has the tiles then. */

@@ -18,6 +18,8 @@ public final class QuickCatalog {
     public static final String EDIT = "edit";
     /** What is always in the menu, in the order of the top row. */
     public static final List<String> PINS = List.of(EDIT, MenuSpec.GENERAL);
+    /** What the ids of the inputs and of the apps begin with. */
+    public static final String INPUT = "input:", APP = "app:";
     /** The group of the installed apps, before the settings: no page of the menu has them. */
     public static final String APPS = "apps";
     /** Groups of card items that are no All settings category (their rows sit on another page), after the categories. */

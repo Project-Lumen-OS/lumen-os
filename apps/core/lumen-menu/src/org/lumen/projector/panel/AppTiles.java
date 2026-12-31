@@ -34,7 +34,7 @@ import java.util.function.Consumer;
  * asked first). Android is asked for the apps of the user's menu when the card opens, and for all of them only while the editor lists them.
  */
 final class AppTiles implements QuickSource {
-    private static final String PREFIX = "app:";
+    private static final String PREFIX = QuickCatalog.APP;
     /** The side of the picture that is kept of an icon, design px: the largest one drawn is a little smaller. */
     private static final int PICTURE = 56;
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-app-tiles"));
