@@ -7,7 +7,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/** The short group at the top of the editor's list: what people put on the card most, only what this projector has and the card has not. */
+/**
+ * The short group at the top of the editor's list: what people put on the card most, only what this projector has and the card has not. The apps
+ * have the group behind it to themselves.
+ */
 final class QuickOften {
     /** Lines of the group at most, and how many of them are for what has just left the card. */
     static final int MOST = 8, LEFT = 2;
@@ -20,8 +23,7 @@ final class QuickOften {
     }
 
     private static final List<Often> LIST = List.of(new Often(FeatureId.NETWORK), new Often(FeatureId.THEME), new Often(QuickCatalog.INPUT, 3),
-            new Often(FeatureId.SETTINGS_SLEEP_TIMER), new Often(QuickCatalog.APP, 2), new Often(FeatureId.SOUND_VOLUME), new Often(FeatureId.LAMP_OFF),
-            new Often(FeatureId.MIRRORING));
+            new Often(FeatureId.SETTINGS_SLEEP_TIMER), new Often(FeatureId.SOUND_VOLUME), new Often(FeatureId.LAMP_OFF), new Often(FeatureId.MIRRORING));
 
     private QuickOften() {}
 

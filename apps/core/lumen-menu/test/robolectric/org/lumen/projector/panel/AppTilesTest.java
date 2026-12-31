@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.projector.panel.MenuOnScreen.OK;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -148,9 +149,9 @@ public final class AppTilesTest {
         assertThat(sheet.pick("app:a.film")).isNotNull();
         assertThat(sheet.pick("app:b.music")).isNotNull();
         assertThat(sheet.pick("app:org.lumen.setup")).isNull();
-        assertThat(sheet.pick("often.app:a.film")).isNotNull();
+        assertWithMessage("the short group is for the rest").that(sheet.pick("often.app:a.film")).isNull();
         assertThat(sheet.focused()).startsWith("often.");
-        assertThat(sheet.pick("often.app:b.music").requestFocus()).isTrue();
+        assertThat(sheet.pick("app:b.music").requestFocus()).isTrue();
         screen.press(OK, OK, MenuOnScreen.BACK);
         read();
         assertThat(card()).contains("app:b.music");

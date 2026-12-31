@@ -120,14 +120,15 @@ final class QuickMenuOfModelsTest {
     /** The list begins with what the card of nobody's making lacks and people ask for: network where 3D has its place, and the theme. */
     @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
     void theListBeginsWithWhatPeopleAddMost(Model model) {
-        QuickCatalog cat = Catalogs.with(model.spec, List.of(Catalogs.input(1), Catalogs.input(2), Catalogs.app("a.film"), Catalogs.app("b.music"), Catalogs.app("c.game")));
+        QuickCatalog cat = Catalogs.with(model.spec, List.of(Catalogs.input(1), Catalogs.input(2), Catalogs.app("a.film")));
         QuickLayout d = QuickDefaults.of(model.spec, QuickEditorTest.ALL);
         List<String> often = new QuickEditor(cat, d, d).often(null).stream().map(i -> i.id).toList();
         assertWithMessage(model + ": a short group " + often).that(often.size()).isAtMost(QuickOften.MOST);
         for (String id : often) assertWithMessage(model + ": " + id + " is on the card").that(d.has(id)).isFalse();
         assertWithMessage(model + ": network where the card has not").that(often.contains("network")).isEqualTo(!d.has("network"));
-        assertWithMessage(model + ": " + often).that(often).containsAtLeast("theme", "input:1", "input:2", "app:a.film", "app:b.music").inOrder();
-        assertWithMessage(model + ": two apps are enough here").that(often).doesNotContain("app:c.game");
+        assertWithMessage(model + ": " + often).that(often).containsAtLeast("theme", "input:1", "input:2", "settings.sleep_timer").inOrder();
+        assertWithMessage(model + ": the apps have the group behind this one").that(often.stream().anyMatch(id -> id.startsWith(QuickCatalog.APP))).isFalse();
+        assertWithMessage(model + ": the groups").that(cat.groups().get(0)).isEqualTo(QuickCatalog.APPS);
     }
 
     private static String zone(QuickPacker.Card c, String id) {
