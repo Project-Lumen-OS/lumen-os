@@ -222,6 +222,11 @@ public final class ThreeDBlack extends LentValue {
         });
     }
 
+    /** HAL thread: the user has reset the setting in every picture, and what he had there before is not his value any more. */
+    public synchronized void choseEverywhere() {
+        for (int s = 0; s < SLOTS; s++) if (owed(s)) put(slot(s), PictureHold.NONE);
+    }
+
     /**
      * HAL thread: the user has set the level or the mode beside the switch. It is what comes back with it, and outside 3D also the held one of Same
      * contrast and DBLE everywhere, whose check follows the way back. The switch is not taken from the screen: an add-on may have it off.

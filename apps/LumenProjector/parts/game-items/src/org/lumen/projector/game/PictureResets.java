@@ -7,7 +7,8 @@ package org.lumen.projector.game;
  * <ul>
  *   <li>It turns the dynamic black off and puts its level to low before it looks at what is to be reset (DispDispatchV4 calls
  *       resetDynamicBlackToDefault first). Unless the reset is of the
- *       settings that the dynamic black belongs to, it comes back as it was.</li>
+ *       settings that the dynamic black belongs to, it comes back as it was. If it is, nothing of it is owed to the user any more
+ *       ({@link PictureValues#blackReset}).</li>
  *   <li>In a game it stores the defaults and keeps the picture: its loading of a picture mode refuses the game picture ("Independent Game mode
  *       should NOT use this API"). So the values go out once more over their own setters, which it takes in a game: those of the
  *       style where the style has some, the others as they read now.</li>
@@ -59,6 +60,7 @@ public final class PictureResets {
             if (black != null) attempt(writes, "the dynamic black after a reset", () -> p.setBlack(black));
         }
         if (!took) return false;
+        if (part.professional()) attempt(writes, "the owed dynamic black after a reset", () -> p.blackReset(part == Part.ALL));
         int port = game(h);
         if (port > 0) inGame(part, h, p, port, writes);
         attempt(writes, "the HDR screen after a reset", p::screenAgain);

@@ -67,6 +67,8 @@ final class GameVendor implements GameHal {
         /** The style that the vendor put on the screen last; it does not take the same one twice. */
         int last = NO_STYLE;
         boolean hdrScreen = true, noWhite;
+        /** Where nothing of the dynamic black is owed to the user any more. */
+        final List<String> settled = new ArrayList<>();
         final List<String> calls = new ArrayList<>();
 
         /** The vendor loads the picture mode: what it keeps is on the screen. */
@@ -118,6 +120,7 @@ final class GameVendor implements GameHal {
         @Override public void setColors(int kind, int[] all) { calls.add("colours " + kind + "=" + java.util.Arrays.toString(all)); }
         @Override public int[] black() { return black == null ? null : black.clone(); }
         @Override public void setBlack(int[] was) { black = was.clone(); }
+        @Override public void blackReset(boolean everywhere) { settled.add(everywhere ? "everywhere" : "on screen"); }
         @Override public void screenAgain() { hdrScreen = true; }
     }
 

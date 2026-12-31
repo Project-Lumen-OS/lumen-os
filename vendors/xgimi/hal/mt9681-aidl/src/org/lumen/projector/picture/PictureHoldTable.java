@@ -153,6 +153,13 @@ public final class PictureHoldTable {
         if (d != null) PictureHolds.chose(PictureHolds.threeD().chosen(d));
     }
 
+    /** HAL thread: the user has reset the dynamic black, in the picture on screen or {@code everywhere}: nothing of it is owed there any more. */
+    public static void blackReset(PictureHal p, StereoGmpf td, boolean everywhere) {
+        ThreeDBlack.Setting d = lentDble(p, td);
+        if (everywhere) PictureHolds.threeD().choseEverywhere();
+        else if (d != null) PictureHolds.threeD().chose(d);
+    }
+
     /** HAL thread: the user has set the level alone ({@link ThreeDBlack#choseLevel}). While the switch is lent it is the one that comes back with it. */
     public static void blackLevelChosen(PictureHal p, StereoGmpf td) {
         ThreeDBlack.Setting d = lentDble(p, td);

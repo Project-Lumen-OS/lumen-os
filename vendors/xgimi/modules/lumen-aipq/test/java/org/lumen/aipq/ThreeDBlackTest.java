@@ -488,6 +488,20 @@ final class ThreeDBlackTest {
         p.is(1, 3);
     }
 
+    /** The vendor has put it off in every picture for the user. */
+    @Test
+    void afterAResetNothingIsOwed() {
+        takes();
+        p.input = 1;
+        takes();
+        option.choseEverywhere();
+        assertThat(option.owesAny()).isFalse();
+        assertThat(letsGo()).isEqualTo(SKIPPED);
+        p.is(0, 3);
+        assertThat(shows(0, 9, 0)).isEqualTo(SKIPPED);
+        p.is(0, 3);
+    }
+
     /** The level is his value in every picture from then on. The switch that he sees beside it is the off of the add-on, or that of the vendor. */
     @Test
     void aLevelSetWhileTheSwitchIsLentIsHeldEverywhere() {

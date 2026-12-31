@@ -148,6 +148,13 @@ public final class ContrastHold {
         return r;
     }
 
+    /** HAL thread: the user has reset the dynamic black, in the picture on screen or {@code everywhere}: Turn off DBLE in 3D owes nothing of it there any more. */
+    public static void blackReset(GmpfBase<?> g, Gmpf2Base<?> g2, boolean everywhere) {
+        ThreeDBlack.Setting d = ContrastFields.dble3d(g, g2, ContrastModes::writable);
+        if (everywhere) s3d.choseEverywhere();
+        else if (d != null) s3d.chose(d);
+    }
+
     /** HAL thread: the 3D now (IGmpf 192 / 193 as stock get3dModeToResult), null when a read fails. */
     public static ThreeDMode read3d(GmpfBase<?> g) {
         try {

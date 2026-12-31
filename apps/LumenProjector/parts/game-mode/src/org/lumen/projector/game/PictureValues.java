@@ -36,6 +36,12 @@ public interface PictureValues {
     /** {@link #black} as it was before: only what is another one now is sent. */
     void setBlack(int[] was) throws Exception;
 
+    /**
+     * The user has reset the dynamic black, in the picture on screen or {@code everywhere}, and the vendor has done it: what Lumen owes him of it there (a
+     * switch that an option or an add-on has off, org.lumen.aipq.ThreeDBlack) is from before the reset, and does not come back.
+     */
+    void blackReset(boolean everywhere) throws Exception;
+
     /** The size and the gain of the screen that an HDR picture is made for go out again; nothing on a projector without them. */
     default void screenAgain() throws Exception {}
 

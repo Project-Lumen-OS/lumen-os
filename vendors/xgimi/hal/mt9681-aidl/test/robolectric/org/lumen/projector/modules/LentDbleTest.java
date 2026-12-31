@@ -185,6 +185,29 @@ public final class LentDbleTest extends Mt9681Evening {
         }
     }
 
+    /** The user resets his picture while an add-on has DBLE off in two of them. What he had there before is not to come back after it. */
+    @Test public void aResetIsTheLastWordOfTheUser() {
+        for (FeatureId reset : new FeatureId[] {FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL}) {
+            boolean all = reset == FeatureId.PICTURE_RESET_ALL;
+            evening("h0063");
+            also("ResetPictureToDefault", () -> {
+                if (all) stored.replaceAll((picture, on) -> 0);
+                stored.put(picture(), 0);
+                FakeVendor.answers("getDynamicBlackType", 0);
+            });
+            seconds(1, true);
+            shows(HDMI_2, SPORT, SDR);
+            seconds(2, true);
+            assertWithMessage(reset + "").that(run(reset).kind).isEqualTo(ResultKind.DONE);
+            lease.back(ADD_ON);
+            seconds(12, false);
+            assertWithMessage(reset + ", on screen").that(now()).isEqualTo(0);
+            shows(APPS, SPORT, SDR);
+            seconds(3, false);
+            assertWithMessage(reset + ", the other picture").that(now()).isEqualTo(all ? 0 : 1);
+        }
+    }
+
     /** Same contrast and DBLE everywhere brings the value of the user into each new picture, and switched DBLE on against the add-on twice at each. */
     @Test public void theSameValueEverywhereDoesNotFightTheAddOn() {
         evening("h0063");
