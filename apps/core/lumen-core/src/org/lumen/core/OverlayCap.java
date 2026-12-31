@@ -108,7 +108,7 @@ public final class OverlayCap implements CoreCalls.Capability {
 
     @Override public synchronized void clientGone(Object client) {
         boolean held = client.equals(holder);
-        if (CoreProtocol.HIDDEN_SCREEN.equals(hiddenBy)) replaced.stream().filter(r -> held || r.equals(client)).map(CoreCalls::app).forEach(behind::add);
+        if (CoreProtocol.HIDDEN_SCREEN.equals(hiddenBy)) replaced.forEach(r -> behind.add(CoreCalls.app(r)));
         else if (held) behind.clear();
         else behind.remove(CoreCalls.app(client));
         lastShow.remove(client);
