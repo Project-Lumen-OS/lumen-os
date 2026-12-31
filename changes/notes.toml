@@ -355,8 +355,8 @@ id = "dynamic-laser-dims"
 day = "2026-12-31"
 for = "x50 titan rs30 mira aura dangbei"
 from = "light-way-back-1231.md"
-en = "Dynamic laser from Lumen Store never dimmed the light on this projector. That was our fault: Lumen OS took an ordinary picture for 3D and paused the add-on. It should work with this version and the next version of the add-on, and only in SDR: in HDR, in 3D and in game mode it stays paused. Nobody has tried it on a projector yet."
-ru = "Dynamic laser из Lumen Store на этом проекторе ни разу не менял яркость. Это была наша ошибка: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. С этой версией и следующей версией модуля он должен заработать, но только в SDR: в HDR, 3D и игровом режиме он остаётся на паузе. На проекторе это ещё никто не пробовал."
+en = "Dynamic laser from Lumen Store never dimmed the light on this projector. That was our fault: Lumen OS took an ordinary picture for 3D and paused the add-on. If you have it installed, it should start to dim dark scenes with this version. If you do not want that, set its row to Off or remove it. The next version of the add-on holds the dim better. It works in SDR only, and it stays paused in HDR, in 3D, in game mode, with Boost, and with the iris at Dynamic, F5, F5.5 or F7. Nobody has tried it on a projector yet."
+ru = "Dynamic laser из Lumen Store на этом проекторе ни разу не менял яркость. Это была наша ошибка: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. Если он у вас установлен, с этой версией он должен начать приглушать тёмные сцены. Если вам это не нужно, выключите его строку в меню или удалите модуль. Следующая версия модуля будет держать приглушённый свет надёжнее. Работает он только в SDR, а в HDR, 3D, игровом режиме, с Boost и при диафрагме Dynamic, F5, F5.5 или F7 остаётся на паузе. На проекторе это ещё никто не пробовал."
 
 [[note]]
 id = "dble-after-add-on"
