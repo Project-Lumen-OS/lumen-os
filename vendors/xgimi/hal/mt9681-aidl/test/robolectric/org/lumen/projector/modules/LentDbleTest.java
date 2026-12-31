@@ -229,6 +229,20 @@ public final class LentDbleTest extends Mt9681Evening {
         assertWithMessage("what he chose while the add-on held it").that(now()).isEqualTo(0);
     }
 
+    /** No add-on has anything to do with it, and the lease that looks for what is owed gives nothing back in the middle of the film. */
+    @Test public void theOptionSwitchedOffInTheFilmPaysAtItsEnd() {
+        evening("g0111");
+        goes(FeatureId.PICTURE_DBLE_OFF_3D, "on");
+        goes(FeatureId.PICTURE_3D, "sbs");
+        assertThat(now()).isEqualTo(0);
+        goes(FeatureId.PICTURE_DBLE_OFF_3D, "off");
+        seconds(30, false);
+        assertThat(now()).isEqualTo(0);
+        goes(FeatureId.PICTURE_3D, "off");
+        seconds(2, false);
+        assertThat(now()).isEqualTo(1);
+    }
+
     /** Glasses need DBLE off and so does the add-on: it comes back when both are done, whichever is the last. */
     @Test public void with3dForGlassesItComesBackOnce() {
         for (boolean addOnFirst : new boolean[] {true, false}) {

@@ -488,6 +488,28 @@ final class ThreeDBlackTest {
         p.is(1, 3);
     }
 
+    /** The add-ons ask for whatever is owed, and the option has gone off in the film. */
+    @Test
+    void theEndOfItsFilmPaysAlsoWhenTheOptionIsOffByThen() {
+        starts();
+        option.option(false);
+        assertThat(letsGo()).isEqualTo(SKIPPED);
+        p.is(0, 3);
+        assertThat(ends()).isEqualTo(WRITTEN);
+        p.is(1, 3);
+        assertThat(starts()).isEqualTo(SKIPPED);                                   // the next film is without the option
+        takes();
+        assertThat(letsGo()).isEqualTo(WRITTEN);
+        p.is(1, 3);
+        ends();
+        option.option(true);
+        starts();
+        option.option(false);
+        p.format3d = 1;                                                            // over, and nobody has looked yet
+        assertThat(letsGo()).isEqualTo(WRITTEN);
+        p.is(1, 3);
+    }
+
     /** The vendor has put it off in every picture for the user. */
     @Test
     void afterAResetNothingIsOwed() {

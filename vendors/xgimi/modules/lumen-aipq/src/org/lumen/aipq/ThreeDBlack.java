@@ -74,6 +74,8 @@ public final class ThreeDBlack extends LentValue {
     private final String prefix;
     /** The glasses 3D of the last look (HAL thread), null before the first one and after the option came on. */
     private volatile Boolean glasses;
+    /** The option had the setting off in that 3D: its end gives it back, also when the option went off meanwhile. */
+    private boolean film;
     /** An add-on holds the setting off now ({@link #lend}). */
     private volatile boolean lent;
 
@@ -175,8 +177,10 @@ public final class ThreeDBlack extends LentValue {
         this.glasses = glasses;
         if (glasses) {
             if (Boolean.TRUE.equals(was) || !on()) return PictureHold.SKIPPED;
+            film = true;
             return safely(() -> enter(d, false));
         }
+        film = false;
         return lent ? PictureHold.SKIPPED : back(d, Boolean.TRUE.equals(was));
     }
 
@@ -199,7 +203,7 @@ public final class ThreeDBlack extends LentValue {
 
     /**
      * HAL thread: the add-on has let go. The setting goes back on the key on screen (as {@link #look} says it), and on every other one when that is
-     * on screen again. In glasses 3D with the option on it stays off, and the end of the 3D gives it back.
+     * on screen again. In a glasses 3D that the option had it off for it stays off, and the end of the 3D gives it back.
      */
     public synchronized int giveBack(Setting d) {
         boolean was = lent;
@@ -208,10 +212,7 @@ public final class ThreeDBlack extends LentValue {
     }
 
     /** The option has the setting off now. Before the first look any 3D counts: that look knows whether it is one for glasses. */
-    private boolean forGlasses(Setting d) throws Exception {
-        Boolean now = glasses;
-        return on() && (now != null ? now : d.in3d.open());
-    }
+    private boolean forGlasses(Setting d) throws Exception { return (glasses == null ? on() : film) && d.in3d.open(); }
 
     /** HAL thread: the user has set the switch on its own row. That is his value of this picture now, so nothing is owed there any more. */
     public synchronized void chose(Setting d) {
