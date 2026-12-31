@@ -34,6 +34,8 @@ final class DynamicLightRunTest {
         /** When the light of the user was read, and whether it was ever owed. */
         final List<Long> read = Collections.synchronizedList(new ArrayList<>());
         volatile boolean everOwed;
+        /** When the light was asked whether it is the user's. */
+        final List<Long> asked = Collections.synchronizedList(new ArrayList<>());
         /** The threads of the option, in a test that starts them, and the time that each capture takes, 0 when there is none left. */
         Sleepers threads;
         final Queue<Long> takes = new ConcurrentLinkedQueue<>();
@@ -71,7 +73,10 @@ final class DynamicLightRunTest {
             heard.add("back");
         }
 
-        @Override public boolean paused() { return paused; }
+        @Override public boolean paused() {
+            asked.add(now);
+            return paused;
+        }
         @Override public boolean owed() { return owed; }
         @Override public void owe(boolean dimmed) {
             owed = dimmed;
@@ -127,7 +132,7 @@ final class DynamicLightRunTest {
         r.hears();
     }
 
-    /** A capture every 20 ms with a cut in each frame: the light is told at most ten times a second, and nothing twice. */
+    /** A capture every 20 ms with a cut in each frame: the light is told at most ten times a second, and in a still scene once in a second. */
     @Test
     void theLightIsNotTalkedToAllTheTime() {
         Room fast = new Room(DynamicLight.Tuning.parse(List.of("frame_ms 20", "min_step 1"), null));
@@ -137,8 +142,29 @@ final class DynamicLightRunTest {
         r.dimmed();
         int told = r.levels.size();
         r.shows(NIGHT, 40);
-        assertThat(r.levels.size()).isAtMost(told + 1);
-        for (int i = 2; i < told - 1; i++) assertThat(Math.abs(r.levels.get(i)[1] - r.levels.get(i - 1)[1])).isAtLeast(4);
+        assertThat(r.levels.size()).isAtMost(told + 5);
+        for (int i = 2; i < told - 1; i++) {
+            if (r.levels.get(i)[0] - r.levels.get(i - 1)[0] < 1_000) assertThat(Math.abs(r.levels.get(i)[1] - r.levels.get(i - 1)[1])).isAtLeast(4);
+        }
+    }
+
+    /** The vendor sends a level of its own when the laser has become warmer. In a still scene nobody told the light the level of the scene again. */
+    @Test
+    void aLevelThatStaysIsToldOnceInASecond() {
+        Room room = jumping(1000);
+        room.shows(plain(51, 1), 1);
+        room.levels.clear();
+        room.shows(plain(51, 1), 35);
+        assertThat(room.levels.stream().map(l -> l[0] - 1_000_100).toList()).containsExactly(1_000, 2_000, 3_000).inOrder();
+        assertThat(told(room)).containsExactly(200, 200, 200);
+        room.paused = true;
+        room.shows(plain(51, 1), 5);
+        assertThat(told(room)).isEmpty();                                          // never against a pause
+        room.paused = false;
+        room.shows(plain(255, 9), 2);
+        room.levels.clear();
+        room.shows(plain(255, 9), 35);
+        assertThat(told(room)).isEmpty();                                          // the light of the user is his own
     }
 
     /** The lowest light that the lamp takes, but never more than the user has set. */
@@ -230,11 +256,11 @@ final class DynamicLightRunTest {
         assertThat(told(room)).containsExactly(1000, 0).inOrder();
         room.light = 900;
         room.shows(plain(0, 0), 30);
-        assertThat(told(room)).containsExactly(0);
+        assertThat(told(room)).containsExactly(0, 0, 0, 0);                        // at once for his new light, and in each second
         assertThat(room.read).containsExactly(1_000_000L, 1_002_000L, 1_004_000L).inOrder();       // every two seconds is enough
         room.light = 0;
         room.shows(plain(0, 0), 20);
-        assertThat(told(room)).containsExactly(0);
+        assertThat(told(room)).containsExactly(0, 0);
         assertThat(room.owed).isFalse();
         room.light = 900;
         room.shows(plain(0, 0), 20);
@@ -257,7 +283,7 @@ final class DynamicLightRunTest {
         Room room = jumping(1000);
         room.lightBreaks = true;
         room.shows(plain(51, 1), 20);
-        assertThat(told(room)).containsExactly(1000, 200).inOrder();
+        assertThat(told(room)).containsExactly(1000, 200, 200).inOrder();
         room.says("dynamic light: user light: java.lang.IllegalStateException: vendor");
     }
 
@@ -268,8 +294,12 @@ final class DynamicLightRunTest {
         r.dimmed();
         r.paused = true;
         int told = r.levels.size();
-        assertThat(r.shows(NIGHT, 6)).isEqualTo(100);
-        r.hears("back");
+        assertThat(r.shows(NIGHT, 1)).isEqualTo(1000);
+        r.hears("close", "back");
+        r.asked.clear();
+        r.shows(NIGHT, 5);
+        r.hears();                                                                 // no frame is captured for a film in HDR
+        assertThat(r.asked).hasSize(5);
         assertThat(r.owed).isFalse();
         assertThat(r.levels).hasSize(told);
         assertThat(r.run.rule().level()).isEqualTo(1000);
@@ -277,7 +307,17 @@ final class DynamicLightRunTest {
         r.paused = false;
         r.shows(NIGHT, 40);
         assertThat(r.level()).isLessThan(300);
+        r.hears("open");
+    }
+
+    /** It starts in HDR: whoever holds the dynamic black off while the rule acts would switch it off and on again for nothing. */
+    @Test
+    void aStartInAPauseCapturesNothing() {
+        r.paused = true;
+        r.shows(NIGHT, 3);
         r.hears();
+        assertThat(r.levels).isEmpty();
+        r.says();
     }
 
     /** The vendor's service starts again right when HDR begins: the light is told once more, not with every frame. */
@@ -285,13 +325,17 @@ final class DynamicLightRunTest {
     void aLightThatDoesNotComeBackInAPauseIsToldAgain() {
         r.dimmed();
         r.paused = r.backBreaks = true;
-        r.shows(NIGHT, 3);
+        r.shows(NIGHT, 1);
         r.says("dynamic light: light back (pause): java.lang.IllegalStateException: vendor");
+        r.hears("close");
         assertThat(r.owed).isTrue();
         r.backBreaks = false;
-        r.shows(NIGHT, 2);
-        r.hears();
-        r.shows(NIGHT, 1);                                                          // half a second after the first time
+        long next = r.now;
+        r.now = next - 501;
+        r.shows(NIGHT, 1);
+        r.hears();                                                                 // not half a second after the first time
+        r.now = next - 500;
+        r.shows(NIGHT, 1);
         r.hears("back");
         assertThat(r.owed).isFalse();
         r.shows(NIGHT, 6);
@@ -522,8 +566,12 @@ final class DynamicLightRunTest {
         room.run.start();
         room.run.start();
         assertThat(waits.await(60, TimeUnit.SECONDS)).isTrue();
-        assertThat(room.run.active()).isTrue();
+        assertThat(room.run.active()).isFalse();                                   // no frame yet
         room.shows(NIGHT, 20);
+        assertThat(room.run.active()).isTrue();
+        room.shows(null, 5);
+        assertThat(room.run.active()).isFalse();                                   // a film that nobody may capture is not dimmed
+        room.shows(NIGHT, 1);
         assertThat(room.run.active()).isTrue();
         room.paused = true;
         room.shows(NIGHT, 1);
@@ -536,6 +584,9 @@ final class DynamicLightRunTest {
         assertThat(room.run.active()).isFalse();
         assertThat(room.run.running()).isFalse();
         assertThat(over.await(60, TimeUnit.SECONDS)).isTrue();
+        room.run.start();
+        assertThat(room.run.active()).isFalse();                                   // the next session knows nothing of this one
+        room.run.stop(true);
     }
 
     /** The capture hangs in the vendor. The user switches the option off and has his light at once. */
