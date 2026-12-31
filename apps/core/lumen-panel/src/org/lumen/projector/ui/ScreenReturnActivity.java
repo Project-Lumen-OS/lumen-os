@@ -56,6 +56,9 @@ public final class ScreenReturnActivity extends Activity {
         }
     }
 
+    /** Asked right after an open, whoever made it: BACK on the screen that comes now runs {@code back}, so this holds what {@code back} leads to. */
+    public static boolean leadsTo(Runnable back) { return back != null && nextBack == back; }
+
     /** The Android settings home (the menu's Android settings row on every model), BACK there runs {@code back}. */
     public static boolean androidSettings(Context c, Runnable back) {
         return open(c, java.util.Collections.singletonList(new Intent(android.provider.Settings.ACTION_SETTINGS)), back);

@@ -143,7 +143,7 @@ public final class MenuController {
     /** This menu asked for the values, or it missed some while it was closed. */
     private boolean asked, behind;
     private boolean attached;
-    /** A screen is open that leads back here. That way holds this menu in any case, so it stays whole for it, with the rows of the modules: not idle. */
+    /** A screen is open whose way back holds this menu ({@link ScreenReturnActivity#leadsTo}). So it stays whole, with the rows of the modules, and is not idle. */
     private boolean away;
     private ProKeys proKeys;
 
@@ -368,7 +368,7 @@ public final class MenuController {
         closeThen(() -> {
             boolean opened = open.test(back);
             if (!opened) host.toast(R.string.lumen_m_toast_failed);
-            away = opened && back != null;
+            away = opened && ScreenReturnActivity.leadsTo(back);
         });
     }
 
