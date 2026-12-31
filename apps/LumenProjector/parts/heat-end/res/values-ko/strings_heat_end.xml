@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">프로젝터가 너무 뜨겁습니다</string>
+    <string name="heat_off_text">%1$d초 후 꺼집니다. 통풍구가 막혀 있지 않은지 확인하세요.</string>
+    <string name="heat_fan">팬에 문제가 있습니다</string>
+    <string name="heat_unread">온도를 읽을 수 없습니다</string>
+    <string name="heat_fan_text">너무 뜨거워지기 전에 프로젝터가 %1$d초 후 꺼집니다.</string>
+    <string name="heat_was_off">프로젝터가 저절로 꺼졌습니다</string>
+    <string name="heat_was_off_text">너무 뜨거웠습니다. 더운 곳에 두지 말고 통풍구가 막혀 있지 않은지 확인하세요.</string>
+    <string name="heat_was_off_unread">온도를 읽을 수 없었습니다.</string>
+    <string name="heat_was_off_fan">팬에 문제가 있었습니다. 다시 발생하면 프로젝터를 점검받으세요.</string>
+</resources>

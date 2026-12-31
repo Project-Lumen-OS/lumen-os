@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">O projetor está quente demais</string>
+    <string name="heat_off_text">Ele será desligado em %1$d s. Verifique se as saídas de ar não estão bloqueadas.</string>
+    <string name="heat_fan">Há um problema com uma ventoinha</string>
+    <string name="heat_unread">Não foi possível ler a temperatura</string>
+    <string name="heat_fan_text">O projetor será desligado em %1$d s, antes de esquentar demais.</string>
+    <string name="heat_was_off">O projetor se desligou sozinho</string>
+    <string name="heat_was_off_text">Ele estava quente demais. Não o deixe em um lugar quente e verifique se as saídas de ar não estão bloqueadas.</string>
+    <string name="heat_was_off_unread">Não foi possível ler a temperatura dele.</string>
+    <string name="heat_was_off_fan">Houve um problema com uma ventoinha. Se acontecer de novo, leve o projetor para uma revisão.</string>
+</resources>

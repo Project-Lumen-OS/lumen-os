@@ -10,7 +10,7 @@ module    jmgo-tv
 module    lumen-voice
 base      vendors/jmgo/hal/jmgo-hidl
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
-feature   overlay-host icon menu-requests setup-bridge placement power-key screensaver picture-modes diagnostics equalizer voice
+feature   overlay-host icon menu-requests setup-bridge placement power-key screensaver picture-modes diagnostics equalizer voice heat-end
 # the data of the model: its menu, its picture modes, the currents of its light levels, its thermistors, the numbers of the guard over the heat and the rows of the sensor card
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/hal/light.tsv assets/lumen_jmgo/light.tsv

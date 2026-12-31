@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Le projecteur est trop chaud</string>
+    <string name="heat_off_text">Il s\'éteint dans %1$d s. Vérifiez que ses aérations ne sont pas obstruées.</string>
+    <string name="heat_fan">Un ventilateur a un problème</string>
+    <string name="heat_unread">La température est illisible</string>
+    <string name="heat_fan_text">Le projecteur s\'éteint dans %1$d s, avant de trop chauffer.</string>
+    <string name="heat_was_off">Le projecteur s\'est éteint tout seul</string>
+    <string name="heat_was_off_text">Il était trop chaud. Ne le laissez pas dans un endroit chaud et vérifiez que ses aérations ne sont pas obstruées.</string>
+    <string name="heat_was_off_unread">Sa température était illisible.</string>
+    <string name="heat_was_off_fan">Un ventilateur a eu un problème. Si cela se reproduit, faites vérifier le projecteur.</string>
+</resources>

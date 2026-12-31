@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Der Projektor ist zu heiß</string>
+    <string name="heat_off_text">Er schaltet sich in %1$d s aus. Prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_fan">Mit einem Lüfter stimmt etwas nicht</string>
+    <string name="heat_unread">Die Temperatur lässt sich nicht lesen</string>
+    <string name="heat_fan_text">Der Projektor schaltet sich in %1$d s aus, bevor er zu heiß wird.</string>
+    <string name="heat_was_off">Der Projektor hat sich ausgeschaltet</string>
+    <string name="heat_was_off_text">Er war zu heiß. Stellen Sie ihn nicht an einen heißen Ort und prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_was_off_unread">Seine Temperatur ließ sich nicht lesen.</string>
+    <string name="heat_was_off_fan">Mit einem Lüfter stimmte etwas nicht. Wenn das wieder passiert, lassen Sie den Projektor prüfen.</string>
+</resources>

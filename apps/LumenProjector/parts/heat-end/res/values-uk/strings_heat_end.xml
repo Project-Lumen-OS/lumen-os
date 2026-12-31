@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Проєктор перегрівся</string>
+    <string name="heat_off_text">Вимкнення через %1$d с. Перевірте, чи не закриті вентиляційні отвори.</string>
+    <string name="heat_fan">Несправність вентилятора</string>
+    <string name="heat_unread">Не вдається дізнатися температуру проєктора</string>
+    <string name="heat_fan_text">Проєктор вимкнеться через %1$d с, щоб не перегрітися.</string>
+    <string name="heat_was_off">Проєктор вимкнувся сам</string>
+    <string name="heat_was_off_text">Він перегрівся. Не тримайте його в спекотному місці й перевірте, чи не закриті вентиляційні отвори.</string>
+    <string name="heat_was_off_unread">Не вдалося дізнатися його температуру.</string>
+    <string name="heat_was_off_fan">Була несправність вентилятора. Якщо це повториться, віддайте проєктор у ремонт.</string>
+</resources>

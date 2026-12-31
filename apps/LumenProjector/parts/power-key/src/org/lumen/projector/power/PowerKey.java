@@ -44,10 +44,13 @@ public final class PowerKey {
         if (sPress == null) {
             sApp = c.getApplicationContext();
             sPress = new PowerPress(PowerActions.path().lampOff(sApp), () -> PowerKeyPrefs.choice(sApp),
-                    () -> sMenu != null && sMenu.isShowing(), PowerKey::refuse);
+                    PowerKey::menuOpen, PowerKey::refuse);
         }
         return sPress;
     }
+
+    /** The power menu is on the screen. */
+    static boolean menuOpen() { return sMenu != null && sMenu.isShowing(); }
 
     /** One event of the key; {@code beganAsleep}: its press went down while the projector was asleep. */
     public static void on(Context ctx, KeyEvent ev, boolean beganAsleep) {
@@ -56,7 +59,10 @@ public final class PowerKey {
         if (p.isAsleep() && ScreenState.now(sApp).isOn()) wake();                  // its SCREEN_ON is still on the way
         switch (p.on(ev.getAction() == KeyEvent.ACTION_DOWN, ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(),
                 ev.isCanceled(), beganAsleep)) {
-            case MENU: menu(); return;
+            case MENU:
+                if (SleepRule.noMoreSleep() == null) menu();
+                else PowerActions.sleep("power key");               // the projector is about to turn itself off: the key does it now, as in the stock
+                return;
             case SLEEP: if (!SleepTimer.finishNow("power key")) PowerActions.sleep("power key"); return;
             case MENU_SLEEP: sMenu.sleepNow("power key again"); return;
             case RELIGHT: Log.i(TAG, "the light back (turn off screen ends)"); return;

@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
-import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
@@ -33,20 +32,25 @@ import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.power.FakeShark;
 import org.lumen.menu.Model;
 import org.lumen.projector.R;
-import org.lumen.projector.SafeHandler;
+import org.lumen.projector.power.HeatEnd;
+import org.lumen.projector.power.HeatFault;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.power.SleepRule;
+import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.AndroidCalls;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** The guard over the heat in the app, with the tables that the finished app of the model has: when it looks, what it says, and what waits for it. */
 @RunWith(RobolectricTestRunner.class)
@@ -73,12 +77,15 @@ public final class JmgoGuardTest {
         return new JmgoGuard(app, light, new LightWish(app, boot), thread, then -> {
             dark.add("dark");
             then.run();
-        }, host -> new HeatGuard(hal, heat, dmd, numbers, light, host, hal.log::add));
+        }, HeatEnd.get(app), host -> new HeatGuard(hal, heat, dmd, numbers, light, host, hal.log::add));
     }
 
     @Before public void aCoolProjector() {
         NamedResources.use(R.class);
         NewProcess.start();
+        AppProcess.quit("lumen-heat");
+        ReflectionHelpers.setStaticField(HeatEnd.class, "sEnd", null);
+        PowerActions.install(app, new JmgoSleep());                // the windows are those of its way to sleep
         noPowerAction();
         for (int channel : new int[] {0, 2, 3, 4, 5}) hal.volts.put(channel, COOL);
         hal.currents = START;
@@ -89,6 +96,7 @@ public final class JmgoGuardTest {
         OverlayHost.get(app).onScreenOff();
         after(1_000);
         noPowerAction();
+        ReflectionHelpers.setStaticField(SleepRule.class, "sEnd", null);
     }
 
     /** One that a test before began never ends, for nothing turns off here. */
@@ -309,8 +317,8 @@ public final class JmgoGuardTest {
         Notify.setHeld(false);
     }
 
+    /** What follows it is the end of every projector (HeatEndTest). */
     @Test public void theLightGoesOffBeforeTheProjector() throws Exception {
-        PowerActions.install(app, new JmgoSleep());
         AndroidCalls.reset();
         guard("boot 1").start();
         hal.volts.put(5, HOT);
@@ -318,44 +326,26 @@ public final class JmgoGuardTest {
         assertThat(dark).isEmpty();
         after(12_000);
         assertThat(dark).containsExactly("dark");
-        SafeHandler halt = ReflectionHelpers.getStaticField(PowerActions.class, "sWorker");
-        shadowOf(halt.getLooper()).idle();
+        AppProcess.settle();
         List<String> asked = AndroidCalls.calls();
         assertThat(asked).hasSize(1);
         assertThat(asked.get(0)).endsWith("shutdown userrequested");
     }
 
-    @Test public void theNextStartSaysThatItWasTooHot() throws Exception {
-        JmgoGuard guard = guard("boot 1");
-        guard.bootCompleted();
+    /** Whoever presses the button of the warning does not leave the lasers on until Android is down. */
+    @Test public void theButtonOfTheWarningTakesTheLightFirstToo() throws Exception {
+        AndroidCalls.reset();
+        guard("boot 1").warn(HeatGuard.Fault.HOT, 12);
         after(500);
-        assertThat(onScreen()).doesNotContain("heat_was_off");
-        app.createDeviceProtectedStorageContext().getSharedPreferences("jmgo_heat", 0).edit().putString("turned_off", "the boot before").commit();
-        guard.bootCompleted();
-        after(500);
-        assertThat(onScreen()).containsAtLeast("heat_was_off", "heat_was_off_text").inOrder();
-        OverlayHost.get(app).dismissAll(false);
-        after(1_000);
-        guard.bootCompleted();
-        after(500);
-        assertThat(onScreen()).doesNotContain("heat_was_off");
+        ReflectionHelpers.callInstanceMethod(DialogPanel.class, OverlayHost.get(app).current(), "finish", ClassParameter.from(boolean.class, true));
+        assertThat(dark).containsExactly("dark");
+        AppProcess.settle();
+        assertThat(AndroidCalls.calls()).hasSize(1);
     }
 
-    /** It was not hot: nobody knew whether it was. A fan has told it before the end, as in the stock. */
-    @Test public void theNextStartSaysWhatItWas() throws Exception {
-        nothingTurnsOff();
-        SharedPreferences prefs = app.createDeviceProtectedStorageContext().getSharedPreferences("jmgo_heat", 0);
-        JmgoGuard guard = guard("boot 1");
-        for (HeatGuard.Fault why : HeatGuard.Fault.values()) {
-            guard.turnOff(why);
-            assertThat(prefs.contains("turned_off")).isEqualTo(why != HeatGuard.Fault.FAN);
-            if (why == HeatGuard.Fault.FAN) continue;
-            prefs.edit().putString("turned_off", "the boot before").commit();
-            guard.bootCompleted();
-            after(500);
-            assertThat(onScreen()).containsAtLeast("heat_was_off", why == HeatGuard.Fault.HOT ? "heat_was_off_text" : "heat_was_off_unread").inOrder();
-            OverlayHost.get(app).dismissAll(false);
-            after(1_000);
-        }
+    /** The guard counts by the names of its faults, the end by its own. */
+    @Test public void eachFaultHasItsEnd() throws Exception {
+        for (HeatGuard.Fault why : HeatGuard.Fault.values()) assertThat(HeatFault.valueOf(why.name())).isNotNull();
+        assertThat(HeatFault.values()).hasLength(HeatGuard.Fault.values().length);
     }
 }

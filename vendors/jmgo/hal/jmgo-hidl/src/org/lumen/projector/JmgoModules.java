@@ -16,6 +16,7 @@ import org.lumen.projector.light.JmgoGuard;
 import org.lumen.projector.light.JmgoHeat;
 import org.lumen.projector.panel.JmgoSensorReader;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.projector.power.HeatEnd;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
@@ -76,7 +77,7 @@ final class JmgoModules implements ProjectorModules {
     @Override public void bootCompleted(Context c) {
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("volume", () -> StockVolume.onBootCompleted(c));
-        ModuleStep.run("heat guard", () -> guard(c, JmgoGuard::bootCompleted));
+        ModuleStep.run("heat end", () -> HeatEnd.get(c).bootCompleted());
     }
 
     /** The panels close, then the light goes off (stock: before Android sleeps). From here on the sleep has it, and its wake lights it. */
