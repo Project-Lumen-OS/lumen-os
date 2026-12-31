@@ -36,8 +36,8 @@ public class UnitIris implements FormatIris.Iris {
     }
 
     /**
-     * The picture modes in which the row of the iris is closed, the game picture of the vendor, a game mode that runs and 3D. The vendor tells of
-     * every other picture mode, and of the end of 3D hears {@link IrisLooks#free}.
+     * The picture modes in which the row of the iris is closed, the game picture of the vendor, a game mode that runs, and 3D. The vendor has an
+     * event for every new picture mode. For the end of 3D it has none, so whoever reads the 3D calls {@link IrisLooks#free}.
      */
     @Override public boolean held(int stop) throws Exception {
         int mode = picture.pictureMode();
