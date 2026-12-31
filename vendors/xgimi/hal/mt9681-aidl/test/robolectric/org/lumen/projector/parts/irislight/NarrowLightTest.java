@@ -283,7 +283,7 @@ public final class NarrowLightTest extends Mt9681Evening {
         assertWithMessage("another level is stored than the option holds").that(own()).isEqualTo(HELD);
         FakeVendor.answers("getDlpLumensLevel", 6);
         goes(IRIS, "dynamic");
-        assertThat(own()).isNotNull();
+        assertThat(own()).isEqualTo(HELD);
         goes(IRIS, "f4");
         assertThat(own()).isNull();
         FakeVendor.answers("getLensDispMode", 1);

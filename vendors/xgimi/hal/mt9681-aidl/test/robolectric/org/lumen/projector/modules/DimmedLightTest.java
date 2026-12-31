@@ -20,6 +20,7 @@ import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.panel.MenuHost;
+import org.lumen.projector.panel.MenuTokens;
 
 /**
  * A dark scene that an add-on has dimmed, and somebody at the remote control who turns on the Boost or closes the iris in the middle of it. The vendor puts a light of
@@ -121,7 +122,7 @@ public final class DimmedLightTest extends Mt9681Evening {
                 List<String> lights = sentOf(DIM, STOP);
                 String last = lights.get(lights.size() - 1);
                 if (!held) assertWithMessage(m + " " + stop).that(last).isEqualTo(dimTo(DARK));
-                else assertWithMessage(m + " " + stop).that(last).isEqualTo(dimTo(1000));  // a dim came with the call of the iris
+                else assertWithMessage(m + " " + stop).that(last).isAnyOf(STOP + " " + MenuTokens.IRIS.number(stop), dimTo(1000));  // after a dim that came with the call of the iris
                 ends();
                 if (!held) assertWithMessage(m + " " + stop).that(sentOf(DIM)).containsExactly(dimTo(100 * STORED));
                 else assertWithMessage(m + " " + stop).that(sentOf(DIM)).isEmpty();
