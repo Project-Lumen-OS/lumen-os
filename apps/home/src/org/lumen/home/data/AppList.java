@@ -11,6 +11,7 @@ import org.lumen.home.model.HomeLayout;
 import org.lumen.parental.Parental;
 import org.lumen.parental.ParentalRules;
 import org.lumen.parental.ParentalState;
+import org.lumen.system.HelperApps;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,8 +55,8 @@ public final class AppList {
         }
         HomeLayout lay = app.layout().get();
         Locale loc = Locale.getDefault();
-        for (AppOrder.App a : AppOrder.order(all, lay.order, lay.hidden, lay.shown, AppOrder.DEFAULT_HIDDEN, FIRST, loc)) out.shown.add(card(byPkg.get(a.pkg)));
-        for (AppOrder.App a : AppOrder.hiddenOnes(all, lay.hidden, lay.shown, AppOrder.DEFAULT_HIDDEN, loc)) out.hidden.add(card(byPkg.get(a.pkg)));
+        for (AppOrder.App a : AppOrder.order(all, lay.order, lay.hidden, lay.shown, HelperApps.PACKAGES, FIRST, loc)) out.shown.add(card(byPkg.get(a.pkg)));
+        for (AppOrder.App a : AppOrder.hiddenOnes(all, lay.hidden, lay.shown, HelperApps.PACKAGES, loc)) out.hidden.add(card(byPkg.get(a.pkg)));
         return out;
     }
 

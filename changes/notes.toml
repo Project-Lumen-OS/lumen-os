@@ -341,3 +341,12 @@ from = "auto-colorspace-1231.md"
 en = "Auto color space 1.2 from Lumen Store can now work in game mode too. It also notices when an SDR source changes only its color space, for which {maker} sends no event: about every 10 seconds it looks at what the source says. Checked by tests, not on a projector yet. Please write whether the color space stays in game mode, and whether you feel that look in a game."
 ru = "«Авто: цветовое пространство» 1.2 из Lumen Store теперь может работать и в игровом режиме. Модуль также замечает, когда источник SDR меняет только цветовое пространство, о чём система {maker} не сообщает: примерно раз в 10 секунд он смотрит, что указывает источник. Проверено тестами, на проекторе ещё нет. Напишите, пожалуйста, сохраняется ли цветовое пространство в игровом режиме и заметна ли эта проверка в игре."
 short = ["Auto color space in game mode. Not tried yet.", "Авто цветовое пространство в играх. Не проверено."]
+
+[[note]]
+id = "quick-menu-own-tiles"
+day = "2027-01-01"
+for = "all"
+from = "quick-menu-1231.md"
+en = "Quick menu: only the pencil and the settings button are round now, and you choose everything else. Each HDMI input and each installed app can be a tile, beside every setting. Hold OK on a tile to move or remove it; where that opens a list, it is the last line. The list behind the pencil begins with what people add most, and on a full card you choose which tile the new one replaces. Network and theme are in that list and in All settings. If you arranged the menu yourself, your round buttons become small tiles where there is room. Nobody has tried it on a projector yet."
+ru = "Быстрое меню: круглыми остались только карандаш и кнопка настроек, всё остальное выбираете вы. Плиткой может быть каждый вход HDMI и каждое установленное приложение, а не только настройка. Удерживайте OK на плитке, чтобы переместить её или убрать; если открылся список, это его последняя строка. Список за карандашом начинается с того, что добавляют чаще всего, а на заполненной карточке вы выбираете, какую плитку заменит новая. Сеть и тема есть в этом списке и во «Всех настройках». Если вы сами собирали меню, ваши круглые кнопки станут маленькими плитками там, где есть место. На проекторе это ещё никто не проверял."
+short = ["Quick menu: apps and inputs as tiles. Not tried yet.", "Быстрое меню: приложения и входы. Не проверено."]

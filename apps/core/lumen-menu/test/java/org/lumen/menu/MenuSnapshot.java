@@ -25,9 +25,6 @@ public final class MenuSnapshot {
         }
         MenuSpec m = MenuSpec.of(p);
         b.append("card\n");
-        StringBuilder r0 = new StringBuilder();
-        for (MenuSpec.Tile t : m.round) r0.append(r0.length() == 0 ? "" : " | ").append(t);
-        b.append("  top: ").append(r0).append('\n');
         int n = 1;
         for (List<MenuSpec.Tile> row : m.rows) {
             StringBuilder r = new StringBuilder();

@@ -80,8 +80,8 @@ final class MenuView extends Panel {
         String anchorFor(Page sectionPage);
         boolean hasPopup(String key);
         void openPopup(String key);
-        /** The icon of a page's panel header (its tile's icon), 0 for none. */
-        int iconFor(Page p);
+        /** The icon of a page's panel header (its tile's icon). */
+        TileIcon iconFor(Page p);
         /** The value line under a page's panel title (its tile's value), or null. */
         CharSequence valueFor(Page p);
         /** BACK while the pencil editor shows: its own step back (true), false when it is not shown. */
@@ -644,7 +644,7 @@ final class MenuView extends Panel {
     /** This window holds the card (the quick menu's tiles are pressed in it). */
     boolean holdsCard() { return root != null && card.getParent() == root; }
 
-    /** This window's theme follower (null before the window exists): the theme button switches through it. */
+    /** This window's theme follower (null before the window exists): a theme that the user chooses here comes through it. */
     ThemeFade fade() { return fade; }
 
     /** The theme changed while the panel shows: the card, the popup and their rows redraw in the new colours. */

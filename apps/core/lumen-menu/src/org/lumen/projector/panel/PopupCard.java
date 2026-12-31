@@ -79,7 +79,7 @@ final class PopupCard extends ViewGroup {
     }
 
     /** Shows the rows of {@code page} under its header: the icon of its tile, its title, its value; {@code newTip}: its hint, or null. */
-    void fill(Page page, View newTip, int icon, CharSequence value) {
+    void fill(Page page, View newTip, TileIcon icon, CharSequence value) {
         if (tip != null && tip != newTip) body.removeView(tip);
         if (newTip != null && newTip.getParent() != body) {
             if (newTip.getParent() instanceof ViewGroup) ((ViewGroup) newTip.getParent()).removeView(newTip);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package android.content.pm;
 
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 
@@ -21,6 +22,8 @@ public abstract class PackageManager {
     public abstract Intent getLaunchIntentForPackage(String pkg);
 
     public abstract ApplicationInfo getApplicationInfo(String pkg, int flags) throws NameNotFoundException;
+
+    public abstract ActivityInfo getActivityInfo(ComponentName c, int flags) throws NameNotFoundException;
 
     public abstract CharSequence getApplicationLabel(ApplicationInfo ai);
 

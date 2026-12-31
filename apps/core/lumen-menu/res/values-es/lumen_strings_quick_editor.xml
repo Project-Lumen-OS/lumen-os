@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">Tu menú</string>
     <string name="lumen_qe_hint_select">OK: ajustar un mosaico</string>
     <string name="lumen_qe_preview">Vista previa</string>
-    <string name="lumen_qe_subtitle">Solo lo que este proyector sabe hacer.</string>
+    <string name="lumen_qe_subtitle">Más rápido: mantén OK sobre un mosaico del menú.</string>
     <string name="lumen_qe_density">Aspecto del menú</string>
     <string name="lumen_qe_tiles">Mosaicos</string>
     <string name="lumen_qe_tiles_sub">Varios por fila</string>
     <string name="lumen_qe_list">Lista</string>
     <string name="lumen_qe_list_sub">Uno por fila</string>
-    <string name="lumen_qe_show">Qué mostrar</string>
+    <string name="lumen_qe_often">Se añaden a menudo</string>
+    <string name="lumen_qe_next">Sección siguiente</string>
     <string name="lumen_qe_in_menu">En el menú</string>
     <string name="lumen_qe_add">Añadir</string>
     <string name="lumen_qe_new">Nuevo</string>
@@ -30,13 +31,19 @@
     <string name="lumen_qe_round_sub">En la fila de arriba</string>
     <string name="lumen_qe_footer">Botón abajo</string>
     <string name="lumen_qe_footer_sub">Bajo los mosaicos</string>
-    <string name="lumen_qe_panel_note">Un mosaico, un mosaico ancho y un círculo abren el panel a la derecha del menú.</string>
-    <string name="lumen_qe_place">Lugar</string>
+    <string name="lumen_qe_panel_note">Un mosaico y un mosaico ancho abren el panel junto al menú.</string>
     <string name="lumen_qe_remove">Quitar del menú</string>
+    <string name="lumen_qe_this_tile">Mover o quitar el mosaico</string>
     <string name="lumen_qe_moving">Moviendo</string>
-    <string name="lumen_qe_move_hint">Los círculos solo se mueven en la fila de arriba, los mosaicos entre las filas. Para que un mosaico sea un círculo, cambia su aspecto.</string>
+    <string name="lumen_qe_move_hint">Los mosaicos se mueven entre las filas. La fila de arriba es solo para el lápiz y el botón de ajustes.</string>
     <string name="lumen_qe_put">Dejar aquí</string>
-    <string name="lumen_qe_full">El menú está lleno. Elige un aspecto más pequeño o la lista.</string>
+    <string name="lumen_qe_full">El menú está lleno. Elige el mosaico que se sustituye.</string>
+    <string name="lumen_qe_replace">Sustituir</string>
+    <string name="lumen_qe_replace_title">¿Qué sustituir?</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s en lugar de %2$s</string>
+    <string name="lumen_qe_replace_keys">Elegir un mosaico</string>
+    <string name="lumen_qe_replace_note">El mosaico sustituido sigue en la lista.</string>
+    <string name="lumen_qe_no_room">No hay sitio. Quita antes un mosaico.</string>
     <string name="lumen_qe_list_full">Tantos elementos no caben en una lista. Quita algunos primero.</string>
     <string name="lumen_qe_pinned">Este botón siempre se queda en el menú.</string>
     <string name="lumen_m_volume">Volumen</string>
@@ -46,7 +53,7 @@
     <string name="lumen_qe_move_keys">Mover</string>
     <string name="lumen_qe_move_cancel">Cancelar, dejar como estaba</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">Buscar un ajuste</string>
+    <string name="lumen_qe_search_title">Buscar</string>
     <string name="lumen_qe_search_hint">Por ejemplo, MEMC</string>
     <string name="lumen_qe_nothing">No se encontró nada</string>
     <string name="lumen_qe_unavailable">No disponible ahora</string>

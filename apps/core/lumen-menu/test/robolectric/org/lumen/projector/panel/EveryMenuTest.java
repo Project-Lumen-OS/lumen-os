@@ -26,6 +26,7 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
 import org.lumen.menu.RowForm;
+import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
@@ -114,7 +115,7 @@ public final class EveryMenuTest {
             tiles.add(t.key);
             assertWithMessage(t.key + ": its title").that(t.title().toString()).isNotEmpty();
         }
-        assertThat(tiles).containsAtLeast(MenuSpec.GENERAL, MenuSpec.THEME);
+        assertThat(tiles).containsAtLeast(QuickCatalog.EDIT, MenuSpec.GENERAL).inOrder();
         assertThat(tiles.contains(MenuSpec.PICTURE)).isEqualTo(model.spec.hasSection(MenuSpec.PICTURE));
         for (String key : tiles) {
             if (!screen.menu.isShowing()) screen.show(null);
@@ -126,6 +127,18 @@ public final class EveryMenuTest {
             if (screen.menu.isShowing() && screen.panel().depth() > 1) assertWithMessage(key + ": its popup").that(screen.panel().currentPage().rows()).isNotEmpty();
             screen.show(null);
         }
+    }
+
+    /** Everything that can be a tile has its line behind the pencil, with a name. */
+    @Test
+    public void theEditorNamesEverything() {
+        screen.show(null);
+        assertThat(screen.tile(QuickCatalog.EDIT).requestFocus()).isTrue();
+        screen.press(MenuOnScreen.OK);
+        MenuOnScreen.idle(500);
+        QuickEditSheet sheet = MenuOnScreen.all(screen.root(), QuickEditSheet.class).get(0);
+        for (QuickEditSheet.Pick p : MenuOnScreen.all(sheet, QuickEditSheet.Pick.class)) assertWithMessage(p.key).that(p.getContentDescription().toString()).isNotEmpty();
+        for (FeatureId f : List.of(FeatureId.NETWORK, FeatureId.THEME, FeatureId.NETWORK_WIFI, FeatureId.SOUND_VOLUME)) assertWithMessage(f.id).that(sheet.pick(f.id)).isNotNull();
     }
 
     /** A word to the voice assistant opens its page. For an input, the focus and the keystone it asks first whether the projector has them (AssistantTest). */

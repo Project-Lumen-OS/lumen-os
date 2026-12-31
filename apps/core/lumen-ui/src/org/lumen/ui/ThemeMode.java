@@ -11,11 +11,6 @@ public enum ThemeMode {
         this.id = id;
     }
 
-    /** The next mode of the gear menu's theme button: Светлая, Тёмная, Авто, then Светлая again. */
-    public ThemeMode next() {
-        return values()[(ordinal() + 1) % values().length];
-    }
-
     /** The stored value back to a mode: anything unknown or missing is LIGHT, the default. */
     public static ThemeMode parse(String s) {
         if (s != null) for (ThemeMode m : values()) if (m.id.equals(s.trim())) return m;

@@ -49,7 +49,7 @@
     "sound.leveling": "the sound page of this stock has no such row (jmgo.option.audio=souEff,spOut,audioMode,bootMusic,reduceBass, avc is not among them)",
     "sound.earc sound.format": {"state": "adapter", "why": "the calls are known (a_mtktvapi_set_earc_enable with g_earc__earc_switch, g_audio__spdif with g_audio__aud_out_port), and both say what goes out over ARC, which Lumen has no way to here: see sound.output"},
     "sound.output": {"state": "adapter", "why": "jmgo.mode.audioOut=local,bt,arc: Android goes to Bluetooth by itself. The way to ARC is a function that JMGO added to Android's own sound service (setForceUseForMedia 100), not a call of the vendor, and Android of Lumen does not have it"},
-    "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": "the settings of the stock have Wi-Fi alone (jmgo.option.net=wlan). Without a hotspot the tile Network opens the page of Android",
+    "network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": "the settings of the stock have Wi-Fi alone (jmgo.option.net=wlan)",
     "settings.update": "Lumen OS Live has no updates: it starts from the memory of the projector, and the next version is started like the first",
     "settings.temperature": "the settings of the stock have no such row. The temperature of the lasers is in the sensor card",
     "settings.high_altitude settings.quiet settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "the settings of the stock have no such row (jmgo.option.sys, general and advance)",

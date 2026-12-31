@@ -3,25 +3,33 @@ package org.lumen.menu.quick;
 
 import org.lumen.menu.Arrow;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * The pencil editor's changes as plain steps: add, remove, look, move, density, reset. Every
+ * The pencil editor's changes as plain steps: add, replace, remove, look, move, density, reset. Every
  * step keeps the card on the screen: a change that would make it taller than the screen is refused ({@link
- * EditResult#FULL}: a smaller look or the list is suggested, the card never scrolls). All settings and
+ * EditResult#FULL}, the card never scrolls), and a new item can take the place of another one then. All settings and
  * the pencil are never removed. Nothing is stored here; {@link #toStore} says what the store gets when done.
  */
 public final class QuickEditor {
-    private final QuickCatalog cat;
+    /** The catalogue at the start: an item of the stored menu that it lacks is not on the card, so no step of the user took it away. */
+    private final QuickCatalog first;
+    private QuickCatalog cat;
     private final QuickLayout defaults;
     private QuickLayout work;
     private boolean changed, reset;
+    /** What went out of the menu here, the last one first. */
+    private final Deque<String> gone = new ArrayDeque<>();
 
     public QuickEditor(QuickCatalog cat, QuickLayout defaults, QuickLayout shown) {
-        this.cat = cat;
+        this.first = this.cat = cat;
         this.defaults = defaults;
         this.work = shown == null ? defaults : shown;
     }
@@ -29,6 +37,16 @@ public final class QuickEditor {
     public QuickLayout layout() { return work; }
 
     public QuickCatalog catalog() { return cat; }
+
+    /** There are other items than at the start: the apps were read, an input came. The menu stays as it is. */
+    public void offer(QuickCatalog now) { cat = now; }
+
+    /** What the list begins with, nothing that is in the menu: what left it, also on the way from {@code stored} to the card, then what people add most. */
+    public List<QuickItem> often(QuickLayout stored) {
+        Set<String> left = new LinkedHashSet<>(gone);
+        if (stored != null) for (Placement p : stored.items) left.add(p.id);
+        return QuickOften.of(cat, work, left);
+    }
 
     /** True once a step changed the menu. */
     public boolean changed() { return changed; }
@@ -41,8 +59,10 @@ public final class QuickEditor {
         return p == null ? null : p.as;
     }
 
-    /** "Новое" in the catalogue: the user has a menu of his own and never saw this item in the editor. */
-    public static boolean isNew(QuickLayout stored, String id) { return stored != null && !stored.seen.contains(id); }
+    /** "Новое" in the catalogue: the user has a menu of his own, and there was no such item when he changed it last. */
+    public static boolean isNew(QuickLayout stored, QuickItem it) {
+        return stored != null && it.kind != ItemKind.SHORTCUT && !stored.seen.contains(it.id);
+    }
 
     private EditResult apply(QuickLayout next) {
         if (next.sameMenu(work)) return EditResult.SAME;
@@ -56,61 +76,71 @@ public final class QuickEditor {
     /**
      * Adds {@code id} where the card has room (the editor then moves it): its preferred look first, then each smaller
      * look it allows; per look first after the last tile, then into a free place of an earlier tile line (the gap a
-     * removed tile left), a circle into a free place of the top row. FULL only when no look fits anywhere, so one free
+     * removed tile left), the lowest line first. FULL only when no look fits anywhere, so one free
      * small place takes a new item whatever its preferred look.
      */
     public EditResult add(String id) {
         QuickItem it = cat.get(id);
         if (it == null) return EditResult.UNKNOWN;
         if (work.has(id)) return EditResult.SAME;
-        for (Presentation as : it.allowed()) {
-            if (as == Presentation.FOOTER) continue;          // All settings and the pencil only, never added
-            for (int at : places(work, as)) {
-                List<Placement> l = new ArrayList<>(work.items);
-                l.add(at, new Placement(id, as));
-                QuickLayout next = work.with(l);
-                if (QuickPacker.pack(next).fits()) return apply(next);
+        QuickLayout next = with(id, it.kind);
+        return next == null ? EditResult.FULL : apply(next);
+    }
+
+    /** One more item of this kind has room on the card. */
+    public boolean room(ItemKind kind) { return with("", kind) != null; }
+
+    /** The menu with one more item, null when no look of its kind fits anywhere. */
+    private QuickLayout with(String id, ItemKind kind) {
+        for (Presentation as : Presentations.of(kind)) {
+            List<Integer> places = QuickPlaces.gaps(work, as);
+            places.add(QuickPlaces.end(work, as));
+            for (int i = places.size() - 1; i >= 0; i--) {
+                QuickLayout next = QuickPlaces.with(work, places.get(i), new Placement(id, as));
+                if (QuickPacker.pack(next).fits()) return next;
             }
         }
-        return EditResult.FULL;
+        return null;
+    }
+
+    /** {@code id} could stand where {@code old} is. */
+    public boolean canReplace(String old, String id) { return instead(old, id) != null; }
+
+    /** Puts {@code id} exactly where {@code old} is, on a card that has no other place for it. */
+    public EditResult replace(String old, String id) {
+        QuickLayout next = instead(old, id);
+        if (next == null) return EditResult.FULL;
+        left(old);
+        return apply(next);
     }
 
     /**
-     * Where an added item of look {@code as} may go, in this order: a tile after the last tile (above the sliders),
-     * then after the last cell of every tile line with units left, the lowest line first (a tile put there fills the
-     * gap and leaves every other line as it was); anything else at the end.
+     * The menu with {@code id} in the place and the look of {@code old}, or in the first look of its own that fits there (a tile for a
+     * slider). A tile for a tile moves nothing else. Null: {@code old} stays always, or {@code id} does not fit there.
      */
-    private static List<Integer> places(QuickLayout l, Presentation as) {
-        List<Integer> out = new ArrayList<>();
-        out.add(at(l.items, as));
-        if (as != Presentation.WIDE && as != Presentation.SMALL || l.density == Density.LIST) return out;
-        List<QuickPacker.Line> lines = QuickPacker.pack(l).lines;
-        for (int i = lines.size() - 1; i >= 0; i--) {
-            QuickPacker.Line ln = lines.get(i);
-            if (ln.kind != LineKind.TILES || !ln.takes(as)) continue;
-            int after = indexOf(l.items, ln.cells.get(ln.cells.size() - 1).id) + 1;
-            if (!out.contains(after)) out.add(after);
+    private QuickLayout instead(String old, String id) {
+        QuickItem it = cat.get(id), was = cat.get(old);
+        if (it == null || was != null && was.pinned() || work.has(id) || !work.has(old)) return null;
+        List<Presentation> looks = new ArrayList<>(it.allowed());
+        if (looks.remove(look(old))) looks.add(0, look(old));
+        for (Presentation as : looks) {
+            List<Placement> l = new ArrayList<>(work.items);
+            l.set(work.indexOf(old), new Placement(id, as));
+            if (QuickPacker.pack(work.with(l)).fits()) return work.with(l);
         }
-        return out;
+        return null;
     }
 
-    /**
-     * Where an added item goes first: a tile after the last tile (above the sliders, so a free place of the last tile
-     * line takes it), anything else at the end.
-     */
-    private static int at(List<Placement> l, Presentation as) {
-        if (as != Presentation.WIDE && as != Presentation.SMALL) return l.size();
-        for (int i = l.size() - 1; i >= 0; i--) {
-            if (l.get(i).as == Presentation.WIDE || l.get(i).as == Presentation.SMALL) return i + 1;
-        }
-        for (int i = 0; i < l.size(); i++) if (l.get(i).as == Presentation.SLIDER || l.get(i).as == Presentation.FOOTER) return i;
-        return l.size();
+    private void left(String id) {
+        gone.remove(id);
+        gone.addFirst(id);
     }
 
     public EditResult remove(String id) {
         QuickItem it = cat.get(id);
         if (it == null || !work.has(id)) return EditResult.UNKNOWN;
         if (it.pinned()) return EditResult.PINNED;
+        left(id);
         List<Placement> l = new ArrayList<>(work.items);
         l.remove(work.indexOf(id));
         return apply(work.with(l));
@@ -190,10 +220,11 @@ public final class QuickEditor {
         return -1;
     }
 
-    /** The menu as it was before a move (BACK while moving): no check, it was shown before. */
+    /** The menu as it was before a move (BACK while moving): no check, it was shown before. The default one is a reset again. */
     public void restore(QuickLayout before) {
         if (before == null) return;
         work = before;
+        reset = before == defaults;
     }
 
     /** Back to today's menu: when done without a later change the stored value is deleted. */
@@ -208,6 +239,6 @@ public final class QuickEditor {
 
     /** The value to store when done: null = delete it (a reset), else the menu with the hidden items kept. */
     public QuickLayout toStore(QuickLayout stored) {
-        return reset ? null : QuickLayoutJson.toStore(stored, work, cat);
+        return reset ? null : QuickLayoutJson.toStore(stored, work, first);
     }
 }

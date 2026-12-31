@@ -1,6 +1,5 @@
 device g0086 model G0086
 card
-  top: round network | round theme | round general
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
@@ -103,6 +102,7 @@ section general
   -- display_menu
   choice eye [off, on] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice theme [light, dark, auto]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.menu_arrows [at_once, after_ok]

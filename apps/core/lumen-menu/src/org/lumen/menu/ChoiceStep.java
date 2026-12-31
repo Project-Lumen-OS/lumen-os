@@ -20,6 +20,7 @@ public final class ChoiceStep {
 
     /** The rest before a step of {@code feature} is sent, on its page row and on its card slider alike. */
     public static long commitMs(FeatureId feature, long usual) {
+        if (FeatureId.THEME == feature) return 0;                // nothing starts but new colours, and they are the answer to the press
         return FeatureId.PICTURE_MODE == feature || FeatureId.PICTURE_IRIS == feature ? SLOW_COMMIT_MS : usual;
     }
 }

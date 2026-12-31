@@ -35,6 +35,10 @@ public class Intent {
 
     public Intent setPackage(String p) { pkg = p; return this; }
 
+    public Intent setClassName(String p, String c) { pkg = p; cls = c; return this; }
+
+    public ComponentName getComponent() { return cls == null ? null : new ComponentName(pkg, cls); }
+
     public Intent addFlags(int f) { flags |= f; return this; }
 
     public Intent putExtra(String k, int v) { ints.put(k, v); return this; }

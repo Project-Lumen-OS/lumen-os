@@ -1,89 +1,91 @@
 quick menu of kd21cn (every runtime check passing)
 catalogue
   general
-    theme theme round/small/wide
     general pinned round/footer
     edit pinned round/footer
-    network action wide/small/round
-    mirroring action wide/small/round
-    lamp.off action wide/small/round
-    settings.language action wide/small/round
-    settings.date_time action wide/small/round
-    voice.language choice wide/small/round
-    settings.power_key choice wide/small/round
-    settings.sleep_timer action wide/small/round
-    settings.colour_vision choice wide/small/round
-    settings.menu_side choice wide/small/round
-    settings.menu_density choice wide/small/round
-    settings.menu_arrows choice wide/small/round
-    settings.anim_speed choice wide/small/round
-    settings.screensaver toggle small/wide/round
-    settings.screensaver_delay choice wide/small/round
-    settings.screensaver_light choice wide/small/round
-    settings.screensaver_standby choice wide/small/round
-    settings.screensaver_show choice wide/small/round
-    settings.screensaver_photos action wide/small/round
-    settings.screensaver_now action wide/small/round
-    settings.remote action wide/small/round
-    settings.remote_keys action wide/small/round
-    settings.remote_reminder toggle small/wide/round
-    settings.gear_key choice wide/small/round
-    voice.speak toggle small/wide/round
-    voice.key action wide/small/round
-    settings.launcher choice wide/small/round
-    settings.recents action wide/small/round
-    settings.casting action wide/small/round
-    settings.parental action wide/small/round
-    settings.advanced action wide/small/round
-    settings.power_on_off action wide/small/round
-    power.on_music toggle small/wide/round
-    settings.storage action wide/small/round
-    settings.about action wide/small/round
-    settings.report action wide/small/round
-    settings.stats toggle small/wide/round
-    settings.no_contact toggle small/wide/round
-    settings.licences action wide/small/round
-    settings.system action wide/small/round
+    mirroring action wide/small
+    lamp.off action wide/small
+    settings.language action wide/small
+    settings.date_time action wide/small
+    voice.language choice wide/small
+    settings.power_key choice wide/small
+    settings.sleep_timer action wide/small
+    settings.colour_vision choice wide/small
+    theme choice wide/small
+    settings.menu_side choice wide/small
+    settings.menu_density choice wide/small
+    settings.menu_arrows choice wide/small
+    settings.anim_speed choice wide/small
+    settings.screensaver toggle small/wide
+    settings.screensaver_delay choice wide/small
+    settings.screensaver_light choice wide/small
+    settings.screensaver_standby choice wide/small
+    settings.screensaver_show choice wide/small
+    settings.screensaver_photos action wide/small
+    settings.screensaver_now action wide/small
+    settings.remote action wide/small
+    settings.remote_keys action wide/small
+    settings.remote_reminder toggle small/wide
+    settings.gear_key choice wide/small
+    voice.speak toggle small/wide
+    voice.key action wide/small
+    settings.launcher choice wide/small
+    settings.recents action wide/small
+    settings.casting action wide/small
+    settings.parental action wide/small
+    settings.advanced action wide/small
+    settings.power_on_off action wide/small
+    power.on_music toggle small/wide
+    settings.storage action wide/small
+    settings.about action wide/small
+    settings.report action wide/small
+    settings.stats toggle small/wide
+    settings.no_contact toggle small/wide
+    settings.licences action wide/small
+    settings.system action wide/small
   keystone
-    projection.mode choice wide/small/round
-    projection.rear toggle small/wide/round
+    projection.mode choice wide/small
+    projection.rear toggle small/wide
   picture
-    picture section wide/small/round
-    page:picture section wide/small/round
-    lamp slider slider/wide/small/round
-    picture.mode choice wide/small/round
-    picture.dv_screen action wide/small/round
-    picture.dv_screen.size choice wide/small/round
-    picture.dv_screen.gain choice wide/small/round
-    picture.settings action wide/small/round
-    picture.pq.brightness slider slider/wide/small/round
-    picture.pq.contrast slider slider/wide/small/round
-    picture.pq.saturation slider slider/wide/small/round
-    picture.pq.sharpness slider slider/wide/small/round
-    picture.memc choice wide/small/round
-    picture.color_temp choice wide/small/round
-    picture.gamut choice wide/small/round
-    picture.cc action wide/small/round
-    picture.cc.color choice wide/small/round
-    picture.cc.hue slider slider/wide/small/round
-    picture.cc.saturation slider slider/wide/small/round
-    picture.gamma_index choice wide/small/round
-    picture.hdr_auto toggle small/wide/round
-    picture.local_contrast choice wide/small/round
-    picture.dynamic_contrast choice wide/small/round
-    picture.ai_contrast choice wide/small/round
-    picture.noise choice wide/small/round
-    picture.super_res toggle small/wide/round
-    picture.reset action wide/small/round
+    picture section wide/small
+    page:picture section wide/small
+    lamp slider slider/wide/small
+    picture.mode choice wide/small
+    picture.dv_screen action wide/small
+    picture.dv_screen.size choice wide/small
+    picture.dv_screen.gain choice wide/small
+    picture.settings action wide/small
+    picture.pq.brightness slider slider/wide/small
+    picture.pq.contrast slider slider/wide/small
+    picture.pq.saturation slider slider/wide/small
+    picture.pq.sharpness slider slider/wide/small
+    picture.memc choice wide/small
+    picture.color_temp choice wide/small
+    picture.gamut choice wide/small
+    picture.cc action wide/small
+    picture.cc.color choice wide/small
+    picture.cc.hue slider slider/wide/small
+    picture.cc.saturation slider slider/wide/small
+    picture.gamma_index choice wide/small
+    picture.hdr_auto toggle small/wide
+    picture.local_contrast choice wide/small
+    picture.dynamic_contrast choice wide/small
+    picture.ai_contrast choice wide/small
+    picture.noise choice wide/small
+    picture.super_res toggle small/wide
+    picture.reset action wide/small
+  network
+    network action wide/small
+    network.wifi action wide/small
   bluetooth
-    bluetooth action wide/small/round
-    bluetooth.add action wide/small/round
-    bluetooth.abs_volume toggle small/wide/round
+    bluetooth action wide/small
+    bluetooth.add action wide/small
+    bluetooth.abs_volume toggle small/wide
   sound
-    sound section wide/small/round
-    sound.volume slider slider/wide/small/round
-    sound.eq action wide/small/round
-    sound.key_tone toggle small/wide/round
+    sound section wide/small
+    sound.volume slider slider/wide/small
+    sound.eq action wide/small
+    sound.key_tone toggle small/wide
   developer
     sensors.panel action wide/small
     settings.diagnostics action wide/small
@@ -91,9 +93,9 @@ catalogue
     dev.network_adb toggle small/wide
     dev.android action wide/small
   projection
-    projection section wide/small/round
-default tiles [theme round, edit round, general round, picture wide, sound small, bluetooth small, network small, projection small, mirroring small, lamp slider]
-top [theme round, edit round, general round]
+    projection section wide/small
+default tiles [edit round, general round, picture wide, sound small, bluetooth small, network small, projection small, mirroring small, lamp slider]
+top [edit round, general round]
 148+120 tiles [picture wide, sound small, bluetooth small]
 284+120 tiles [network small, projection small, mirroring small]
 426+96 slider [lamp slider]

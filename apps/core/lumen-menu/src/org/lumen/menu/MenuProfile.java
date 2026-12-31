@@ -204,8 +204,9 @@ public final class MenuProfile {
     private void checkTogether() {
         Set<FeatureId> hotspot = new HashSet<>(MenuSpec.HOTSPOT_ROWS);
         hotspot.retainAll(features.keySet());
-        if (!hotspot.isEmpty() && hotspot.size() != MenuSpec.HOTSPOT_ROWS.size()) problem("the Network popup rows come together: " + MenuSpec.HOTSPOT_ROWS);
-        if (!hotspot.isEmpty()) needs(hotspot.iterator().next(), FeatureId.NETWORK);
+        if (!hotspot.isEmpty() && hotspot.size() != MenuSpec.HOTSPOT_ROWS.size()) problem("the hotspot rows come together: " + MenuSpec.HOTSPOT_ROWS);
+        if (!hotspot.isEmpty()) needs(hotspot.iterator().next(), FeatureId.NETWORK_WIFI);
+        needs(FeatureId.NETWORK_WIFI, FeatureId.NETWORK);
         needs(FeatureId.BLUETOOTH_ADD, FeatureId.BLUETOOTH);
         needs(FeatureId.SOURCE_LIST, FeatureId.INPUT);
         if (needs(FeatureId.BOOST, FeatureId.LAMP)
@@ -214,10 +215,10 @@ public final class MenuProfile {
         }
     }
 
-    /** Both are there; {@code f} without {@code other}, its tile, is a problem. */
+    /** Both are there; {@code f} without {@code other} is a problem. */
     private boolean needs(FeatureId f, FeatureId other) {
         if (!features.containsKey(f)) return false;
-        if (!features.containsKey(other)) problem(f + " needs " + other + " (its tile)");
+        if (!features.containsKey(other)) problem(f + " needs " + other);
         return features.containsKey(other);
     }
 

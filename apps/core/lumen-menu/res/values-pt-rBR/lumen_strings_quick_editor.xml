@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">Seu menu</string>
     <string name="lumen_qe_hint_select">OK: ajustar um bloco</string>
     <string name="lumen_qe_preview">Prévia</string>
-    <string name="lumen_qe_subtitle">Só o que este projetor sabe fazer.</string>
+    <string name="lumen_qe_subtitle">Mais rápido: segure OK em um bloco do menu.</string>
     <string name="lumen_qe_density">Aparência do menu</string>
     <string name="lumen_qe_tiles">Blocos</string>
     <string name="lumen_qe_tiles_sub">Vários por linha</string>
     <string name="lumen_qe_list">Lista</string>
     <string name="lumen_qe_list_sub">Um por linha</string>
-    <string name="lumen_qe_show">O que mostrar</string>
+    <string name="lumen_qe_often">Adicionados com frequência</string>
+    <string name="lumen_qe_next">Próxima seção</string>
     <string name="lumen_qe_in_menu">No menu</string>
     <string name="lumen_qe_add">Adicionar</string>
     <string name="lumen_qe_new">Novo</string>
@@ -30,13 +31,19 @@
     <string name="lumen_qe_round_sub">Na linha de cima</string>
     <string name="lumen_qe_footer">Botão embaixo</string>
     <string name="lumen_qe_footer_sub">Abaixo dos blocos</string>
-    <string name="lumen_qe_panel_note">Um bloco, um bloco largo e um círculo abrem o painel à direita do menu.</string>
-    <string name="lumen_qe_place">Lugar</string>
+    <string name="lumen_qe_panel_note">Um bloco e um bloco largo abrem o painel ao lado do menu.</string>
     <string name="lumen_qe_remove">Tirar do menu</string>
+    <string name="lumen_qe_this_tile">Mover ou tirar o bloco</string>
     <string name="lumen_qe_moving">Movendo</string>
-    <string name="lumen_qe_move_hint">Os círculos só se movem na linha de cima, os blocos entre as linhas. Para um bloco virar círculo, mude a aparência.</string>
+    <string name="lumen_qe_move_hint">Os blocos se movem entre as linhas. A linha de cima é só para o lápis e o botão de configurações.</string>
     <string name="lumen_qe_put">Colocar aqui</string>
-    <string name="lumen_qe_full">O menu está cheio. Escolha uma aparência menor ou a lista.</string>
+    <string name="lumen_qe_full">O menu está cheio. Escolha o bloco a substituir.</string>
+    <string name="lumen_qe_replace">Substituir</string>
+    <string name="lumen_qe_replace_title">O que substituir?</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s no lugar de %2$s</string>
+    <string name="lumen_qe_replace_keys">Escolher um bloco</string>
+    <string name="lumen_qe_replace_note">O bloco substituído continua na lista.</string>
+    <string name="lumen_qe_no_room">Não há espaço. Tire primeiro um bloco.</string>
     <string name="lumen_qe_list_full">Tantos itens não cabem em uma lista. Tire alguns primeiro.</string>
     <string name="lumen_qe_pinned">Este botão sempre fica no menu.</string>
     <string name="lumen_m_volume">Volume</string>
@@ -46,7 +53,7 @@
     <string name="lumen_qe_move_keys">Mover</string>
     <string name="lumen_qe_move_cancel">Cancelar, voltar como estava</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">Encontrar uma configuração</string>
+    <string name="lumen_qe_search_title">Pesquisar</string>
     <string name="lumen_qe_search_hint">Por exemplo, MEMC</string>
     <string name="lumen_qe_nothing">Nada encontrado</string>
     <string name="lumen_qe_unavailable">Indisponível agora</string>

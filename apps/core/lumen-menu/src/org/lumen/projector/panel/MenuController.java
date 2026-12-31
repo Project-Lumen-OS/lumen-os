@@ -193,6 +193,7 @@ public final class MenuController {
         BtPairing.gone(pairing);
         outputWatch.stop();
         stopHotspotWatch();
+        quick.live(false);
         window.live(null);
     }
 
@@ -241,6 +242,7 @@ public final class MenuController {
         pages.follow(st);
         rows.show(st);
         own.show(st);
+        changes.rememberEye(st);
         quick.show(st);
         window.valuesShown();
         pages.valuesShown();                                  // a remote key waiting for a page's values (ProKeys)
@@ -260,10 +262,10 @@ public final class MenuController {
     }
 
     /** A row of a Store module has another value now: its tile says so. */
-    public void moduleRowsChanged() { quick.items(now()); }
+    public void moduleRowsChanged() { quick.changed(); }
 
     /** Other rows of Store modules are there than before (one came, went, or was switched off or on): the quick menu has their tiles, and no others. */
-    public void moduleRowsReplaced() { quick.reload(); }
+    public void moduleRowsReplaced() { quick.replaced(); }
 
     /** Runs {@code then} once the values are not older than {@code maxAgeMs}. */
     void fresh(long maxAgeMs, Runnable then) {

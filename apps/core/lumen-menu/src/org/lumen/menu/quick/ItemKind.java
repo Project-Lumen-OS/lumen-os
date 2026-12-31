@@ -13,8 +13,8 @@ public enum ItemKind {
     TOGGLE,
     /** something that runs or opens at once (auto keystone, input, Bluetooth, network, mirroring, autofocus) */
     ACTION,
-    /** the theme button (light, dark, auto) */
-    THEME,
-    /** All settings and the pencil: always in the menu, never removed (else the user locks himself out) */
+    /** somewhere to go that is no part of the menu: an HDMI input, an app. They come and go by themselves, so the editor marks none of them as new */
+    SHORTCUT,
+    /** All settings and the pencil: always in the menu, never removed (else the user locks himself out), and the only circles */
     PINNED
 }

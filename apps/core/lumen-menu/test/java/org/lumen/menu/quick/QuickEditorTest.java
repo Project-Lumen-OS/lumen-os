@@ -13,6 +13,8 @@ import java.util.Random;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lumen.menu.Arrow;
 import org.lumen.menu.MenuOfModelsTest;
 import org.lumen.menu.MenuProfile;
@@ -42,7 +44,7 @@ final class QuickEditorTest {
         for (String bad : new String[]{null, "", "  ", "not json", "[]", "{}", w.substring(0, w.length() / 2),
                 w.replace("\"v\":1", "\"v\":2"), w.replace("\"v\":1", "\"v\":0"), w.replace("\"v\":1", "\"v\":\"1\""),
                 w.replace("\"density\":\"list\"", "\"density\":\"grid\""), w.replace("\"items\":[", "\"items\":[7,"),
-                w.replace("{\"id\":\"network\"", "{\"id\":\"\""), "{\"v\":1, \"density\": \"tiles\"}"}) {
+                w.replace("{\"id\":\"general\"", "{\"id\":\"\""), "{\"v\":1, \"density\": \"tiles\"}"}) {
             assertWithMessage("json: unreadable gives the default, never overwritten (" + bad + ")").that(QuickLayoutJson.parse(bad)).isNull();
         }
         QuickLayout odd = QuickLayoutJson.parse(w.replace("\"as\":\"round\"}", "\"as\":\"hexagon\"}"));
@@ -81,10 +83,108 @@ final class QuickEditorTest {
                 .that(QuickPacker.pack(tall).fits() && tall.has("general") && tall.has("edit") && tall.items.size() < many.size()).isTrue();
         QuickLayout list = QuickLayoutJson.reconcile(new QuickLayout(1, Density.LIST, d.items, Collections.emptyList()), cat, d);
         assertWithMessage("repair: a list too long is cut until it fits").that(QuickPacker.pack(list).fits() && list.has("general")).isTrue();
-        assertWithMessage("new: nothing stored, nothing marked").that(QuickEditor.isNew(null, "sound.volume")).isFalse();
-        assertWithMessage("new: a stored menu marks what the user never saw")
-                .that(QuickEditor.isNew(kept.seen(Collections.singletonList("lamp")), "sound.volume")
-                        && !QuickEditor.isNew(kept.seen(Collections.singletonList("sound.volume")), "sound.volume")).isTrue();
+        QuickItem volume = cat.get("sound.volume");
+        assertWithMessage("new: nothing stored, nothing marked").that(QuickEditor.isNew(null, volume)).isFalse();
+        assertWithMessage("new: a stored menu marks what came after it")
+                .that(QuickEditor.isNew(kept.seen(List.of("lamp")), volume) && !QuickEditor.isNew(kept.seen(List.of("sound.volume")), volume)).isTrue();
+        assertWithMessage("new: an app comes and goes by itself, it is never marked").that(QuickEditor.isNew(kept, Catalogs.app("a.film"))).isFalse();
+    }
+
+    // ------------------------------------------------------------------ circles of a menu that was stored before only the gear and the pencil were ones
+    private static final List<Placement> OLD_TOP = List.of(new Placement("network", Presentation.ROUND), new Placement("theme", Presentation.ROUND),
+            new Placement("edit", Presentation.ROUND), new Placement("general", Presentation.ROUND));
+
+    /** The default card of an older image, without {@code gone}: network and theme stand beside the clock. */
+    private static QuickLayout oldCard(MenuSpec spec, String... gone) {
+        List<Placement> items = new ArrayList<>(OLD_TOP);
+        for (Placement p : QuickDefaults.of(spec, ALL).items) if (p.as != Presentation.ROUND && !Arrays.asList(gone).contains(p.id)) items.add(p);
+        return new QuickLayout(1, Density.TILES, items, List.of("eye"));
+    }
+
+    private static QuickLayout shown(MenuSpec spec, QuickLayout stored) {
+        return QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), Catalogs.of(spec, ALL), QuickDefaults.of(spec, ALL));
+    }
+
+    /** Everything but {@code but}, in its order with its look. */
+    private static List<Placement> rest(QuickLayout l, String... but) { return l.items.stream().filter(p -> !Arrays.asList(but).contains(p.id)).toList(); }
+
+    @Test void aCircleOfAnOlderMenuFillsTheFirstGap() {
+        QuickLayout stored = oldCard(z9x, "sound", "mirroring"), now = shown(z9x, stored);
+        QuickPacker.Card c = QuickPacker.pack(now);
+        assertWithMessage("only the pencil and the gear are left " + c).that(c.round.stream().map(p -> p.id).toList()).containsExactly("edit", "general").inOrder();
+        assertWithMessage("network in the topmost gap, theme in the next one " + c)
+                .that(c.lineOf("network") == 1 && c.lineOf("theme") == 3 && now.get("network").as == Presentation.SMALL && now.get("theme").as == Presentation.SMALL).isTrue();
+        assertWithMessage("everything else is as he left it").that(rest(now, "network", "theme")).isEqualTo(rest(stored, "network", "theme"));
+        List<List<String>> was = lines(QuickPacker.pack(stored)), is = lines(c);
+        for (int i = 0; i < was.size(); i++) assertWithMessage("line " + i).that(is.get(i)).containsAtLeastElementsIn(was.get(i)).inOrder();
+        assertWithMessage("the height too").that(c.height).isEqualTo(QuickPacker.pack(stored).height);
+        assertWithMessage("a second look gives the same").that(shown(z9x, stored).sameMenu(now)).isTrue();
+    }
+
+    @Test void withoutAGapTheCirclesHaveALineOfTheirOwnIfItFits() {
+        QuickLayout stored = oldCard(z9x), now = shown(z9x, stored);
+        QuickPacker.Card c = QuickPacker.pack(now);
+        assertWithMessage("side by side behind the last tile, above the slider " + c)
+                .that(c.lineOf("network") == 4 && c.lineOf("theme") == 4 && c.lineOf("lamp") == 5 && c.fits()).isTrue();
+        assertWithMessage("nothing else moved in the order").that(rest(now, "network", "theme")).isEqualTo(rest(stored, "network", "theme"));
+    }
+
+    @Test void onAFullCardTheCirclesAreInTheListAlone() {
+        QuickLayout stored = oldCard(x50), now = shown(x50, stored);
+        assertWithMessage("two sliders leave no room for a line, and no tile goes for them " + now).that(now.items).isEqualTo(rest(stored, "network", "theme"));
+        QuickEditor e = new QuickEditor(Catalogs.of(x50, ALL), QuickDefaults.of(x50, ALL), now);
+        assertWithMessage("the list begins with them").that(e.often(stored).stream().map(i -> i.id).toList().subList(0, 2)).containsExactly("network", "theme").inOrder();
+        QuickLayout list = shown(x50, stored.with(Density.LIST));
+        assertWithMessage("a list that is full too").that(QuickPacker.pack(list).fits() && !list.has("network") && !list.has("theme")).isTrue();
+    }
+
+    @Test void aCircleOfAnotherItemBecomesATileToo() {
+        List<Placement> items = new ArrayList<>(List.of(new Placement("sound.volume", Presentation.ROUND), new Placement("eye", Presentation.ROUND)));
+        items.addAll(List.of(new Placement("general", Presentation.FOOTER), new Placement("picture", Presentation.WIDE)));
+        QuickLayout now = shown(z9x, new QuickLayout(1, Density.TILES, items, List.of()));
+        assertWithMessage("volume and eye beside the picture " + now).that(QuickPacker.pack(now).lines).hasSize(1);
+        assertWithMessage("in that order").that(now.items.stream().map(p -> p.id).toList()).containsExactly("general", "picture", "sound.volume", "eye", "edit").inOrder();
+    }
+
+    /** What nobody has now stays stored in its place, also when it comes while the editor is open: the apps are read a moment later. */
+    @Test void anAppThatIsGoneKeepsItsPlace() {
+        QuickLayout d = QuickDefaults.of(z9x, ALL);
+        List<Placement> items = new ArrayList<>(QuickEditorTest.topOnly(d).items);
+        items.addAll(List.of(new Placement("app:a.film", Presentation.WIDE), new Placement("picture", Presentation.WIDE)));
+        QuickLayout stored = new QuickLayout(1, Density.TILES, items, List.of());
+        QuickCatalog without = Catalogs.of(z9x, ALL), with = Catalogs.with(z9x, List.of(Catalogs.app("a.film")));
+        QuickLayout now = QuickLayoutJson.reconcile(stored, without, d);
+        assertWithMessage("not shown").that(now.has("app:a.film")).isFalse();
+        QuickEditor e = new QuickEditor(without, d, now);
+        e.offer(with);
+        assertWithMessage("another change").that(e.add("sound")).isEqualTo(EditResult.DONE);
+        QuickLayout kept = e.toStore(stored);
+        assertWithMessage("still before the picture " + kept).that(kept.indexOf("app:a.film") == kept.indexOf("picture") - 1).isTrue();
+        assertWithMessage("installed again, it is back").that(QuickLayoutJson.reconcile(kept, with, d).get("app:a.film").as).isEqualTo(Presentation.WIDE);
+        assertWithMessage("no app is written down as seen").that(kept.seen).doesNotContain("app:a.film");
+    }
+
+    /** He took an app off the projector, filled its place, and installs it again: what he put there stays, and so do the sliders below it. */
+    @Test void whatComesBackTakesNoPlaceFromTheOthers() {
+        QuickLayout d = QuickDefaults.of(z9x, ALL);
+        List<Placement> items = new ArrayList<>(d.items);
+        items.add(d.indexOf("lamp"), new Placement("app:a.film", Presentation.WIDE));
+        QuickLayout stored = d.with(items);
+        List<QuickItem> inputs = List.of(Catalogs.input(1), Catalogs.input(2));
+        QuickCatalog without = Catalogs.with(z9x, inputs), with = Catalogs.with(z9x, List.of(inputs.get(0), inputs.get(1), Catalogs.app("a.film")));
+        QuickEditor e = new QuickEditor(without, d, QuickLayoutJson.reconcile(stored, without, d));
+        assertWithMessage("two inputs fill the line").that(e.add("input:1") == EditResult.DONE && e.add("input:2") == EditResult.DONE).isTrue();
+        QuickLayout full = QuickLayoutJson.parse(QuickLayoutJson.write(e.toStore(stored)));
+        assertWithMessage("the app is kept, and known as away").that(full.has("app:a.film") && full.away.equals(List.of("app:a.film"))).isTrue();
+        QuickLayout now = QuickLayoutJson.reconcile(full, with, d);
+        assertWithMessage("the card is as he left it " + now).that(now.items).isEqualTo(e.layout().items);
+        QuickEditor again = new QuickEditor(with, d, now);
+        assertWithMessage("the list begins with the app").that(again.often(full).get(0).id).isEqualTo("app:a.film");
+        assertWithMessage("another change").that(again.remove("sound")).isEqualTo(EditResult.DONE);
+        assertWithMessage("does not cost him the brightness").that(again.toStore(full).has("lamp")).isTrue();
+        List<Placement> room = new ArrayList<>(full.items);
+        room.removeIf(p -> p.id.equals("input:2"));
+        assertWithMessage("with room the app is back in its place").that(QuickLayoutJson.reconcile(full.with(room), with, d).has("app:a.film")).isTrue();
     }
 
     @Test void aFullCardTakesNoMore() {
@@ -94,27 +194,58 @@ final class QuickEditorTest {
         assertWithMessage("capacity: the volume slider fits the Z9X card")
                 .that(e.add("sound.volume") == EditResult.DONE && e.look("sound.volume") == Presentation.SLIDER
                         && QuickPacker.pack(e.layout()).height == 948).isTrue();
-        assertWithMessage("capacity: a second slider does not fit as a slider, it takes the free circle of the top row")
-                .that(e.add("picture.pq.contrast") == EditResult.DONE && e.look("picture.pq.contrast") == Presentation.ROUND
-                        && QuickPacker.pack(e.layout()).height == 948).isTrue();
-        assertWithMessage("capacity: five circles, full tile lines, no room for a slider: a third item is refused")
-                .that(e.add("picture.pq.saturation") == EditResult.FULL && !e.inMenu("picture.pq.saturation")).isTrue();
+        assertWithMessage("capacity: full tile lines, no room for a slider: a second one is refused")
+                .that(e.room(ItemKind.SLIDER) || e.add("picture.pq.contrast") != EditResult.FULL || e.inMenu("picture.pq.contrast")).isFalse();
         assertWithMessage("capacity: the list does not take 17 items").that(e.setDensity(Density.LIST)).isEqualTo(EditResult.FULL);
         assertWithMessage("capacity: a smaller look still works").that(e.setLook("sound.volume", Presentation.SMALL)).isEqualTo(EditResult.DONE);
         assertWithMessage("capacity: the volume as a small tile opens a new row of its own").that(QuickPacker.pack(e.layout()).lineOf("sound.volume") == 5).isTrue();
         assertWithMessage("capacity: no room for the sharpness slider, it fills the volume's line as a wide tile")
                 .that(e.add("picture.pq.sharpness") == EditResult.DONE && e.look("picture.pq.sharpness") == Presentation.WIDE
                         && QuickPacker.pack(e.layout()).lineOf("picture.pq.sharpness") == 5 && QuickPacker.pack(e.layout()).height == 972).isTrue();
-        assertWithMessage("capacity: without the volume, the sharpness and the contrast circle the contrast slider fits")
+        assertWithMessage("capacity: without the volume and the sharpness the contrast slider fits")
                 .that(e.remove("sound.volume") == EditResult.DONE && e.remove("picture.pq.sharpness") == EditResult.DONE
-                        && e.remove("picture.pq.contrast") == EditResult.DONE && e.add("picture.pq.contrast") == EditResult.DONE
+                        && e.add("picture.pq.contrast") == EditResult.DONE
                         && e.look("picture.pq.contrast") == Presentation.SLIDER).isTrue();
     }
 
-    @Test void theVolumeTakesTheFreeCircleOfTheX50() {
-        QuickEditor x = new QuickEditor(Catalogs.of(x50, ALL), QuickDefaults.of(x50, ALL), QuickDefaults.of(x50, ALL));
-        assertWithMessage("capacity: X50 (light and iris sliders) has no room for the volume slider, the volume takes the free circle")
-                .that(x.add("sound.volume") == EditResult.DONE && x.look("sound.volume") == Presentation.ROUND).isTrue();
+    /** On a full card a new item stands exactly where the old one was, whatever both are: nothing else moves for a tile, and the card fits always. */
+    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    void aNewItemTakesThePlaceOfAnotherOne(Model model) {
+        QuickCatalog cat = Catalogs.with(model.spec, List.of(Catalogs.input(2)));
+        QuickLayout d = QuickDefaults.of(model.spec, ALL);
+        for (QuickItem it : cat.items()) {
+            if (d.has(it.id) || !List.of("sound.volume", "theme", "input:2", "settings.sleep_timer").contains(it.id)) continue;
+            for (Placement old : d.items) {
+                QuickEditor e = new QuickEditor(cat, d, d);
+                String what = model + ": " + it.id + " for " + old;
+                boolean pinned = cat.get(old.id).pinned();
+                if (pinned) assertWithMessage(what).that(e.canReplace(old.id, it.id) || e.replace(old.id, it.id) == EditResult.DONE).isFalse();
+                if (pinned || !e.canReplace(old.id, it.id)) {
+                    assertWithMessage(what + ": a tile always gives its place").that(pinned || old.as == Presentation.SLIDER).isTrue();
+                    continue;
+                }
+                assertWithMessage(what).that(e.replace(old.id, it.id)).isEqualTo(EditResult.DONE);
+                assertWithMessage(what + ": in its place").that(e.layout().items.get(d.indexOf(old.id)).id).isEqualTo(it.id);
+                assertWithMessage(what + ": the card fits").that(QuickPacker.pack(e.layout()).fits()).isTrue();
+                assertWithMessage(what + ": one OK brings the old one back").that(e.often(null).get(0).id).isEqualTo(old.id);
+                if (old.as == Presentation.SLIDER) continue;
+                assertWithMessage(what + ": with its look").that(e.look(it.id)).isEqualTo(old.as);
+                List<List<String>> want = new ArrayList<>();
+                for (List<String> line : lines(QuickPacker.pack(d))) want.add(line.stream().map(id -> id.equals(old.id) ? it.id : id).toList());
+                assertWithMessage(what + ": nothing else moves").that(lines(QuickPacker.pack(e.layout()))).isEqualTo(want);
+            }
+        }
+    }
+
+    @Test void aListGivesItsPlacesToo() {
+        QuickCatalog cat = Catalogs.of(z9x, ALL);
+        QuickLayout d = QuickDefaults.of(z9x, ALL);
+        List<Placement> items = new ArrayList<>(topOnly(d).items);
+        for (String id : List.of("sound", "focus", "input", "bluetooth", "eye", "zoom", "keystone", "game", "picture")) items.add(new Placement(id, Presentation.WIDE));
+        QuickEditor e = new QuickEditor(cat, d, new QuickLayout(1, Density.LIST, items, List.of()));
+        assertWithMessage("nine lines are all " + QuickPacker.pack(e.layout()).height).that(e.add("theme")).isEqualTo(EditResult.FULL);
+        assertWithMessage("the theme for the zoom").that(e.replace("zoom", "theme") == EditResult.DONE && QuickPacker.pack(e.layout()).lineOf("theme") == 5).isTrue();
+        assertWithMessage("one that is there already takes no other place").that(e.canReplace("game", "theme")).isFalse();
     }
 
     @Test void aShortMenuBecomesAListAndThePinnedItemsStay() {
@@ -122,7 +253,7 @@ final class QuickEditorTest {
         QuickLayout d = QuickDefaults.of(z9x, ALL);
         QuickEditor s = new QuickEditor(cat, d, d);
         for (String id : new String[]{"keystone.ak_now", "keystone", "zoom", "focus", "bluetooth", "picture.3d", "game",
-                "mirroring", "network", "theme"}) assertWithMessage("remove " + id).that(s.remove(id)).isEqualTo(EditResult.DONE);
+                "mirroring"}) assertWithMessage("remove " + id).that(s.remove(id)).isEqualTo(EditResult.DONE);
         assertWithMessage("remove: projection gave its place to mirroring, not in the menu").that(s.remove("projection")).isEqualTo(EditResult.UNKNOWN);
         assertWithMessage("capacity: a short menu becomes a list").that(s.setDensity(Density.LIST)).isEqualTo(EditResult.DONE);
         assertWithMessage("list: one item per row").that(QuickPacker.pack(s.layout()).lines.size()).isEqualTo(5);
@@ -130,11 +261,7 @@ final class QuickEditorTest {
         assertWithMessage("pinned: All settings may be a footer button, never a tile")
                 .that(s.setLook("general", Presentation.FOOTER) == EditResult.DONE && s.setLook("general", Presentation.WIDE) == EditResult.UNKNOWN
                         && QuickPacker.pack(s.layout()).footer.size() == 1).isTrue();
-        QuickEditor circles = new QuickEditor(cat, d, d);
-        EditResult five = circles.setLook("eye", Presentation.ROUND), six = circles.setLook("bluetooth", Presentation.ROUND);
-        assertWithMessage("capacity: five circles fit, a sixth is refused")
-                .that(five == EditResult.DONE && six == EditResult.FULL
-                        && circles.layout().items.stream().filter(p -> p.as == Presentation.ROUND).count() == 5).isTrue();
+        assertWithMessage("no other item can be a circle").that(new QuickEditor(cat, d, d).setLook("eye", Presentation.ROUND)).isEqualTo(EditResult.UNKNOWN);
     }
 
     @Test void aRowHoldsFourUnits() {
@@ -374,7 +501,7 @@ final class QuickEditorTest {
 
     /**
      * A free place anywhere takes a new item (a TITAN user saw the menu called full beside a free place): the gap a
-     * removed tile left, the free circle, whatever look the item prefers; a full card refuses.
+     * removed tile left, whatever look the item prefers; a full card refuses.
      */
     @Test void aFreePlaceAnywhereTakesANewItem() {
         QuickCatalog cat = Catalogs.of(x50, ALL);
@@ -395,11 +522,7 @@ final class QuickEditorTest {
                 .that(a.add("keystone.manual") == EditResult.DONE && a.look("keystone.manual") == Presentation.SMALL
                         && QuickPacker.pack(a.layout()).lineOf("keystone.manual") == 0 && QuickPacker.pack(a.layout()).height == h).isTrue();
         QuickEditor c = new QuickEditor(cat, d, d);
-        assertWithMessage("gap: with full tile lines an action takes the free circle")
-                .that(c.add("keystone.manual") == EditResult.DONE && c.look("keystone.manual") == Presentation.ROUND
-                        && QuickPacker.pack(c.layout()).height == h).isTrue();
-        assertWithMessage("gap: the circles full too, a developer tool (never a circle) is refused")
-                .that(c.add("dev.android") == EditResult.FULL && !c.inMenu("dev.android")).isTrue();
+        assertWithMessage("gap: with full tile lines an action is refused").that(c.add("keystone.manual") == EditResult.FULL && !c.inMenu("keystone.manual")).isTrue();
         QuickEditor m = new QuickEditor(cat, d, d);
         assertWithMessage("move on a full card: the last small tile of a line trades places with the next small tile")
                 .that(m.move("zoom", Arrow.RIGHT) == EditResult.DONE && QuickPacker.pack(m.layout()).lineOf("zoom") == 1
@@ -450,7 +573,7 @@ final class QuickEditorTest {
         assertWithMessage("move: a circle only among circles")
                 .that(r.move("general", Arrow.LEFT) == EditResult.DONE && r.layout().indexOf("general") < r.layout().indexOf("edit")
                         && r.move("general", Arrow.UP) == EditResult.SAME).isTrue();
-        assertWithMessage("move: the first circle stays first").that(r.move("network", Arrow.LEFT)).isEqualTo(EditResult.SAME);
+        assertWithMessage("move: the first circle stays first").that(r.move("general", Arrow.LEFT)).isEqualTo(EditResult.SAME);
         QuickEditor back = new QuickEditor(cat, d, r.layout());
         back.reset();
         assertWithMessage("reset: back to the default, the stored value goes")
@@ -459,6 +582,12 @@ final class QuickEditorTest {
         again.reset();
         again.remove("eye");
         assertWithMessage("reset then a change: stored again").that(again.toStore(null) != null && !again.toStore(null).has("eye")).isTrue();
+        QuickEditor taken = new QuickEditor(cat, d, r.layout());
+        taken.reset();
+        QuickLayout reset = taken.layout();
+        taken.add("theme");
+        taken.restore(reset);
+        assertWithMessage("reset, then an item added and taken back: still a reset").that(taken.wasReset() && taken.toStore(r.layout()) == null).isTrue();
         QuickEditor none = new QuickEditor(cat, d, d);
         assertWithMessage("no change: nothing to store").that(none.changed()).isFalse();
     }

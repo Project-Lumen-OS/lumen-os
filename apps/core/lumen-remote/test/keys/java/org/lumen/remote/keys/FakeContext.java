@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.remote.keys;
 
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -183,21 +184,27 @@ final class FakePm extends PackageManager {
         return out;
     }
 
-    private static ResolveInfo info(String pkg) {
+    private ResolveInfo info(String pkg) {
         ResolveInfo r = new ResolveInfo();
         r.activityInfo = new ActivityInfo();
         r.activityInfo.packageName = pkg;
+        r.activityInfo.label = apps.containsKey(pkg) ? apps.get(pkg).label : null;
         return r;
+    }
+
+    @Override public ActivityInfo getActivityInfo(ComponentName c, int flags) throws NameNotFoundException {
+        if (!apps.containsKey(c.getPackageName())) throw new NameNotFoundException(c.getPackageName());
+        return info(c.getPackageName()).activityInfo;
     }
 
     @Override public Intent getLeanbackLaunchIntentForPackage(String pkg) {
         App a = apps.get(pkg);
-        return a != null && a.leanback ? new Intent(Intent.ACTION_MAIN).setPackage(pkg).addCategory("tv") : null;
+        return a != null && a.leanback ? new Intent(Intent.ACTION_MAIN).setClassName(pkg, pkg + ".Main").addCategory("tv") : null;
     }
 
     @Override public Intent getLaunchIntentForPackage(String pkg) {
         App a = apps.get(pkg);
-        return a != null && a.launcher ? new Intent(Intent.ACTION_MAIN).setPackage(pkg).addCategory("phone") : null;
+        return a != null && a.launcher ? new Intent(Intent.ACTION_MAIN).setClassName(pkg, pkg + ".Main").addCategory("phone") : null;
     }
 
     @Override public ApplicationInfo getApplicationInfo(String pkg, int flags) throws NameNotFoundException {

@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
-import org.lumen.menu.MenuSpec;
-
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * One entry of the editor's catalogue: an id of this menu, its kind, the group the editor lists it under and the All
+ * One entry of the editor's catalogue: an id, its kind, the group the editor lists it under and the All
  * settings category whose page has it as a row (any setting of the full menu can be on the card).
  */
 public final class QuickItem {
@@ -18,37 +14,41 @@ public final class QuickItem {
     public final String group;
     /** The All settings category whose page lists it (a row of a page counts for the page's category), or null. */
     public final String section;
-    /** A Store module's row: the menu rows it stands beside (ModuleRows places), first shown wins; else empty. */
+    /** What the search finds it by besides its name. */
+    public final String words;
+    /** A Store module's row: the menu rows it stands beside (ModuleRows places), first shown wins; null for everything else. */
     public final List<String> beside;
 
-    QuickItem(String id, ItemKind kind, String group, String section) {
-        this(id, kind, group, section, Collections.emptyList());
-    }
-
-    QuickItem(String id, ItemKind kind, String group, String section, List<String> beside) {
+    private QuickItem(String id, ItemKind kind, String group, String section, String words, List<String> beside) {
         this.id = id;
         this.kind = kind;
         this.group = group;
         this.section = section;
-        this.beside = beside == null ? Collections.emptyList() : beside;
+        this.words = words;
+        this.beside = beside;
     }
+
+    /** Something that is no row of All settings, in {@code group} of the editor. */
+    public static QuickItem of(String id, ItemKind kind, String group, String words) { return new QuickItem(id, kind, group, null, words, null); }
+
+    /** A row or a section of the menu: the last word of its id finds it in every language ("memc"). */
+    static QuickItem ofMenu(String id, ItemKind kind, String group, String section) { return new QuickItem(id, kind, group, section, lastWord(id), null); }
 
     /**
      * A menu row of a Store module (lumen-menu AddOnRows, key PACKAGE/ID): listed right after the first of the rows it stands beside that
      * the catalogue has (QuickCatalog.of), else under the category of its page (or General), with the looks of its kind.
      */
     public static QuickItem addOn(String key, ItemKind kind, String section, List<String> beside) {
-        return new QuickItem(key, kind, section, section, beside);
+        return new QuickItem(key, kind, section, section, lastWord(key), beside == null ? List.of() : beside);
     }
 
-    /** The looks of its kind; a developer tool never a circle of the open top row. */
-    public List<Presentation> allowed() {
-        List<Presentation> all = Presentations.of(kind);
-        if (!MenuSpec.DEVELOPER.equals(section) || !all.contains(Presentation.ROUND)) return all;
-        List<Presentation> out = new ArrayList<>(all);
-        out.remove(Presentation.ROUND);
-        return Collections.unmodifiableList(out);
-    }
+    private static String lastWord(String id) { return id.substring(id.lastIndexOf('.') + 1).replace('_', ' '); }
+
+    /** The same item somewhere else in the list. */
+    QuickItem in(String group, String section) { return new QuickItem(id, kind, group, section, words, beside); }
+
+    /** The looks of its kind. */
+    public List<Presentation> allowed() { return Presentations.of(kind); }
 
     public Presentation preferred() { return allowed().get(0); }
 

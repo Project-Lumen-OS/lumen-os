@@ -139,14 +139,15 @@ public final class QuickEditModeTest {
         assertThat(stored() == null || !stored().has(MEMC)).isTrue();
     }
 
-    /** No card of a look is squeezed and none lies over another one, also when it is alone in its line. */
+    /** No card of a look is squeezed and none lies over another one, also when it is alone in its line: a slider has three. */
     @Test
     public void theLooksStandSideBySide() {
+        String volume = FeatureId.SOUND_VOLUME.id;
         edit();
-        ok(MEMC);
+        ok(volume);
         screen.press(OK);
         MenuOnScreen.idle(500);
-        ok(MEMC);
+        ok(volume);
         List<android.graphics.Rect> cards = new ArrayList<>();
         for (Presentation p : Presentation.values()) {
             QuickEditSheet.Pick look = sheet().pick("look." + p.token);

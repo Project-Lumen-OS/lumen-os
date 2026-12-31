@@ -1,6 +1,5 @@
 device kd11cn model KD11CN
 card
-  top: round theme | round general
   row 1: wide picture | small sound
   row 2: small bluetooth | small network
   row 3: small projection (yields) | small mirroring
@@ -20,6 +19,8 @@ section sound
 section projection
   choice projection.mode [table, ceiling]
   toggle projection.rear  hint picture rear_projection
+section network
+  screen network.wifi
 section bluetooth
   screen bluetooth.add
   toggle bluetooth.abs_volume
@@ -33,6 +34,7 @@ section general
   screen settings.sleep_timer
   -- display_menu
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice theme [light, dark, auto]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.menu_arrows [at_once, after_ok]
@@ -105,6 +107,6 @@ page picture.settings
   toggle picture.super_res
   -- image_more
   action picture.reset
-all settings: general keystone picture bluetooth sound developer
+all settings: general keystone picture network bluetooth sound developer
 keys: gear short quick_menu, gear long none, eye_gear_short restore
 game menu: none

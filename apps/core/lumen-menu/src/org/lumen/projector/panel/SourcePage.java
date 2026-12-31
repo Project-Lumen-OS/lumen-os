@@ -2,8 +2,6 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 
 import org.lumen.hdmiports.HdmiPort;
 import org.lumen.hdmiports.HdmiPorts;
@@ -11,13 +9,9 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.TextRow;
-import org.lumen.ui.Newest;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 /**
  * The input picker of every projector: what the quick menu's Input tile and All settings, Input source, Sources open
@@ -40,56 +34,38 @@ final class SourcePage {
         void closeThen(Runnable r);
     }
 
-    /** org.lumen.tvinput's reason of an open from here: the viewer shows its own banner with the input's name. */
-    static final String REASON = "source_page";
-
-    private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-source-page"));
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
-
     private final Context app;
     private final Host host;
     final Page page;
     private final List<PortRow> rows = new ArrayList<>();
     private String sig;
     private String painted;
-    private HdmiPorts.Watch watch;
-    private final Newest reads = new Newest();
+    private final InputPorts ports;
 
     SourcePage(Context c, Host host) {
         app = c.getApplicationContext();
         this.host = host;
+        ports = new InputPorts(app, this::apply);
         page = new Page(app.getString(R.string.lumen_m_source_list));
         page.setOnShown(this::shown);
         page.setOnHidden(() -> {
-            reads.drop();                                      // a late one would count as painted
+            ports.drop();                                      // a late answer would count as painted
             painted = null;                                    // the next open places the focus again
-            stopWatch();
+            ports.follow(null);
         });
     }
 
     /** Shown: read now, and again on every port change while the page is up (stopped by the next change off it). */
     private void shown() {
-        if (watch == null) watch = HdmiPorts.watch(app, MAIN, () -> {
+        ports.follow(() -> {
             if (!page.rows().isEmpty() && page.rows().get(0).isAttachedToWindow()) reload();
-            else stopWatch();
+            else ports.follow(null);
         });
         reload();
     }
 
-    private void stopWatch() {
-        if (watch != null) watch.close();
-        watch = null;
-    }
-
     /** Reads the ports again. */
-    void reload() {
-        Consumer<Runnable> newest = reads.only(Runnable::run);
-        BG.execute(() -> {
-            List<HdmiPort> ports = HdmiPorts.read(app);
-            int[] open = HdmiPorts.shown(app);
-            MAIN.post(() -> newest.accept(() -> apply(ports == null ? new ArrayList<>() : ports, open)));
-        });
-    }
+    void reload() { ports.read(); }
 
     /** The row of the port on screen, else the first row (where the picker opens). */
     int focusIndex() {
@@ -97,7 +73,8 @@ final class SourcePage {
         return 0;
     }
 
-    private void apply(List<HdmiPort> ports, int[] open) {
+    private void apply(InputPorts.Now now) {
+        List<HdmiPort> ports = now.all() == null ? List.of() : now.all();
         String s = sig(ports);
         if (!s.equals(sig)) {
             sig = s;
@@ -106,27 +83,18 @@ final class SourcePage {
             for (HdmiPort p : ports) rows.add(page.add(new PortRow(app, p.port, p.line(), this::pick)));
             if (ports.isEmpty()) page.add(new TextRow(app, app.getString(R.string.lumen_m_hdmi_none)));
         }
-        StringBuilder now = new StringBuilder(s);
+        StringBuilder shown = new StringBuilder(s);
         for (int i = 0; i < rows.size() && i < ports.size(); i++) {
-            boolean on = onScreen(open, ports.get(i).port);
+            boolean on = now.onScreen(ports.get(i).port);
             rows.get(i).show(ports.get(i), on);
-            now.append(ports.get(i).state).append(on ? '*' : '.');
+            shown.append(ports.get(i).state).append(on ? '*' : '.');
         }
-        if (now.toString().equals(painted)) return;
-        painted = now.toString();
+        if (shown.toString().equals(painted)) return;
+        painted = shown.toString();
         host.refreshPage(page, host.untouched() ? focusIndex() : -1);
     }
 
-    private void pick(PortRow r) {
-        final int port = r.port;
-        boolean shown = r.isChecked();
-        host.closeThen(() -> { if (!shown) org.lumen.source.SourceKey.openPort(app, port, REASON); });
-    }
-
-    static boolean onScreen(int[] open, int port) {
-        if (open != null) for (int p : open) if (p == port) return true;
-        return false;
-    }
+    private void pick(PortRow r) { InputPorts.choose(app, host::closeThen, r.port); }
 
     private static String sig(List<HdmiPort> ports) {
         StringBuilder b = new StringBuilder();

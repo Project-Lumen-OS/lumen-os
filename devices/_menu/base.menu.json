@@ -103,6 +103,7 @@
     "signal.panel": {},
     "settings.licences": {},
     "settings.casting": {},
+    "theme": {"options": ["light", "dark", "auto"]},
     "settings.menu_side": {"options": ["left", "right"], "ordered": true},
     "settings.menu_density": {"options": ["normal", "compact"]},
     "settings.menu_arrows": {"options": ["at_once", "after_ok"]},

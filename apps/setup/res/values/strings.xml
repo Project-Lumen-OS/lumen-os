@@ -138,7 +138,7 @@
     <string name="google_help_sub">What to do if Google asks you to register</string>
     <!-- theme step (after the language): the names reuse the quick menu's lumen_qpd_theme* and Lumen Home's theme_auto_sub translations -->
     <string name="theme_title">@string/lumen_theme</string>
-    <string name="theme_subtitle">How Lumen looks. You can change it later in the quick menu.</string>
+    <string name="theme_subtitle">How Lumen looks. You can change it later in All settings, section General.</string>
     <string name="theme_light">@string/lumen_light</string>
     <string name="theme_dark">@string/lumen_dark</string>
     <string name="theme_auto">@string/lumen_auto_2</string>

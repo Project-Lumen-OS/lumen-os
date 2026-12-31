@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.system.HelperApps;
 import org.lumen.ui.FocusRing;
 import org.lumen.ui.Grid;
 
@@ -236,7 +237,7 @@ public final class HomeModelTest {
 
     /** The real default list: Google's Android TV Remote Service tile is off Home, the user decides. */
     static void defaultHidden() {
-        Set<String> d = AppOrder.DEFAULT_HIDDEN, none = new HashSet<>();
+        Set<String> d = HelperApps.PACKAGES, none = new HashSet<>();
         String remote = "com.google.android.tv.remote.service";
         for (String p : new String[] {remote, "org.lumen.home", "org.lumen.setup", "org.lumen.updater",
                 "org.lumen.projector", "org.lumen.x50.projector",
