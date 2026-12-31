@@ -51,8 +51,8 @@
     <string name="lumen_m_iris_lamp_dynamic">Com a abertura dinâmica não é possível alterar o brilho.</string>
     <string name="lumen_m_iris_lamp_held">Com esta definição de abertura não é possível alterar o brilho.</string>
     <string name="lumen_m_iris_format">Abertura separada para SDR e HDR</string>
-    <string name="lumen_m_iris_format_sdr">Abertura em SDR: %1$s</string>
-    <string name="lumen_m_iris_format_hdr">Abertura em HDR: %1$s</string>
+    <string name="lumen_m_iris_format_sdr">Em SDR: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">Em HDR: %1$s</string>
     <string name="lumen_m_iris_light">Permitir reduzir o brilho em F5.5 e F7</string>
     <string name="lumen_m_elder_mode_lock">Indisponível neste modo de imagem</string>
 </resources>

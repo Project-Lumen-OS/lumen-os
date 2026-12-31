@@ -51,8 +51,8 @@
     <string name="lumen_m_iris_lamp_dynamic">При динамической диафрагме яркость не меняется.</string>
     <string name="lumen_m_iris_lamp_held">При этом значении диафрагмы яркость не меняется.</string>
     <string name="lumen_m_iris_format">Отдельная диафрагма для SDR и HDR</string>
-    <string name="lumen_m_iris_format_sdr">Диафрагма в SDR: %1$s</string>
-    <string name="lumen_m_iris_format_hdr">Диафрагма в HDR: %1$s</string>
+    <string name="lumen_m_iris_format_sdr">В SDR: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">В HDR: %1$s</string>
     <string name="lumen_m_iris_light">Разрешить уменьшать яркость на F5.5 и F7</string>
     <string name="lumen_m_elder_mode_lock">Недоступно в этом режиме изображения</string>
 </resources>
