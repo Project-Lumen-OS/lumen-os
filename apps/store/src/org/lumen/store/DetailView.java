@@ -82,7 +82,7 @@ final class DetailView extends FrameLayout {
 
         for (int i = getChildCount() - 1; i >= 0; i--) if (getChildAt(i) != block) removeViewAt(i);
         addView(crumb(c, p, m), 0, ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.SAFE_Y, StoreStyle.CONTENT_W, StoreStyle.HEADER_H));
-        addView(hero(c, p, card, lang, steps), 1, ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H));
+        addView(hero(c, p, card, lang, steps, extras.released(card.offer)), 1, ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H));
 
         if (block.getChildAt(0) != buttons) block.removeViewAt(0);
         if (steps) {
@@ -126,7 +126,7 @@ final class DetailView extends FrameLayout {
     }
 
     /** The tile, the name, who made it, and what is installed or offered. While an operation runs, the version and the size in place of that. */
-    private static LinearLayout hero(Context c, Palette p, Card card, String lang, boolean steps) {
+    private static LinearLayout hero(Context c, Palette p, Card card, String lang, boolean steps, Released released) {
         Catalog.Module m = card.module();
         LinearLayout hero = Widgets.row(c);
         int hs = Ui.px(c, StoreStyle.HERO_ICON);
@@ -153,7 +153,7 @@ final class DetailView extends FrameLayout {
         by.setText(byLine);
         by.setSingleLine(true);
         names.addView(by, Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
-        if (!steps) names.addView(chips(c, p, card), Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
+        if (!steps) names.addView(chips(c, p, card, released), Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
         hero.addView(names, Widgets.after(c, 0, Widgets.WRAP, StoreStyle.HERO_GAP));
         ((LinearLayout.LayoutParams) names.getLayoutParams()).weight = 1f;
         hero.setGravity(Gravity.CENTER_VERTICAL);
@@ -170,8 +170,8 @@ final class DetailView extends FrameLayout {
         return true;
     }
 
-    /** "Installed 1.1" and "Available 1.2 · 58 kB", or the state line of an entry that is not installed. */
-    private static LinearLayout chips(Context c, Palette p, Card card) {
+    /** "Installed 1.1" and "Available 1.2 · 58 kB", or the state line of an entry that is not installed; then when the newest version came out. */
+    private static LinearLayout chips(Context c, Palette p, Card card, Released released) {
         LinearLayout l = Widgets.row(c);
         Catalog.Build b = card.offer.build;
         boolean installed = card.installed();
@@ -186,6 +186,9 @@ final class DetailView extends FrameLayout {
                     Widgets.WRAP) : Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CHIPS_GAP));
         } else if (l.getChildCount() == 0) {
             l.addView(Widgets.state(c, p, card, true));
+        }
+        if (released != null) {
+            l.addView(Widgets.line(c, 0, 0, 0, Looks.day(c, released), StoreStyle.META, p.text3, 0), Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CHIPS_GAP));
         }
         return l;
     }

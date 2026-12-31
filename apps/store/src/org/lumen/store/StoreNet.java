@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
 import org.lumen.download.HttpRequest;
@@ -39,7 +40,7 @@ final class StoreNet {
 
     /** What {@code url} answers, at most {@code max} bytes. */
     static byte[] fetch(String url, int max) throws IOException {
-        HttpURLConnection c = open(url);
+        HttpURLConnection c = open(url, x -> { }, 200);
         try (InputStream in = c.getInputStream()) {
             return HttpRequest.read(in, max);
         } finally {
@@ -47,18 +48,28 @@ final class StoreNet {
         }
     }
 
-    /** A GET of {@code url} that answered 200, by the one request of every Lumen app (lumen-download). */
-    private static HttpURLConnection open(String url) throws IOException {
-        HttpURLConnection c = HttpRequest.request(https(url, null, false), url, x -> { }, null);
+    /** When the file at {@code url} came to the server, in its own words, 0 when it does not say. One byte is asked for and not read: the server refuses HEAD. */
+    static long date(String url) throws IOException {
+        HttpURLConnection c = open(url, x -> x.setRequestProperty("Range", "bytes=0-0"), 206);
+        try {
+            return c.getLastModified();
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** A GET of {@code url} that answered {@code good}, by the one request of every Lumen app (lumen-download). */
+    private static HttpURLConnection open(String url, Consumer<HttpURLConnection> setup, int good) throws IOException {
+        HttpURLConnection c = HttpRequest.request(https(url, null, false), url, setup, null);
         int code = c.getResponseCode();
-        if (code == 200) return c;
+        if (code == good) return c;
         c.disconnect();
         throw new IOException("HTTP " + code + " " + url);
     }
 
     /**
      * How the Store connects for {@code url}. {@code follow}: an app's file may live on its developer's release page, which answers with a redirect to its file host (Lumen Play on
-     * GitHub releases). The catalog and the pictures never follow one, and the file still has to match the signed catalog's sha256, size, package, version and signer
+     * GitHub releases). The catalog, the pictures and the question for a date never follow one, and the file still has to match the signed catalog's sha256, size, package, version and signer
      * (Access.check). {@code token}: an entitlement sent in its header (Entitlement.HEADER) to {@code url} only, never on to where it redirects.
      */
     private static HttpRequest.Opener https(String url, String token, boolean follow) {

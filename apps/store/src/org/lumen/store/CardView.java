@@ -12,19 +12,24 @@ import android.view.ViewOutlineProvider;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Objects;
+
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * One card of the showcase grid: the module's tile and beta tag, its name (two lines at most), its state line at the
- * bottom. Focused it grows by the card focus scale, lifts and wears the focus ring outside a clear gap (the parents
- * do not clip). TalkBack reads the name and the state. It stays the view of its package for as long as the grid has it.
+ * One card of the showcase grid: the module's tile and beta tag, its name (two lines at most), and at the bottom the day
+ * of its newest version, in colour while that is new, over its state line. Focused it grows by the card focus scale,
+ * lifts and wears the focus ring outside a clear gap (the parents do not clip). TalkBack reads the name, the day and the
+ * state. It stays the view of its package for as long as the grid has it.
  */
 final class CardView extends LinearLayout {
     /** What it shows now. */
     Card card;
+    private Released released;
     private final Palette pal;
     private final String lang;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -56,10 +61,11 @@ final class CardView extends LinearLayout {
         ring.setStyle(Paint.Style.STROKE);
     }
 
-    /** Shows {@code now}. The view itself, its focus and its size stay: only what is written on it changes. */
-    void show(Card now) {
-        boolean same = card != null && now.module() == card.module() && now.state == card.state && now.percent == card.percent;
+    /** Shows {@code now} and when its newest version came out (null: not known). The view itself, its focus and its size stay: only what is written on it changes. */
+    void show(Card now, Released day) {
+        boolean same = card != null && now.module() == card.module() && now.state == card.state && now.percent == card.percent && Objects.equals(day, released);
         card = now;
+        released = day;
         if (same) return;
         removeAllViews();
         Context c = getContext();
@@ -74,16 +80,26 @@ final class CardView extends LinearLayout {
         if (Shelf.beta(m.name(lang))) top.addView(Widgets.tag(c, p), new LayoutParams(Widgets.WRAP, Widgets.WRAP));
         addView(top, new LayoutParams(Widgets.MATCH, Widgets.WRAP));
 
-        TextView name = StoreStyle.text(c, StoreStyle.NAME, p.text1);
         String plain = Looks.name(m, lang);
-        name.setText(plain);
-        name.setMaxLines(2);
-        name.setEllipsize(TextUtils.TruncateAt.END);
+        TextView name = text(StoreStyle.NAME, p.text1, plain, 2);
         addView(name, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.NAME_GAP));
         addView(Widgets.fill(c));
+        String when = day == null ? "" : Looks.dayShort(c, day);
+        if (day != null) addView(text(StoreStyle.DAY, day.recent() ? p.accentOnBg : p.text3, when, 1), new LayoutParams(Widgets.MATCH, Widgets.WRAP));
         LinearLayout state = Widgets.state(c, p, card, false);
+        ((TextView) state.getChildAt(state.getChildCount() - 1)).setFallbackLineSpacing(false);
         addView(state, new LayoutParams(Widgets.MATCH, Widgets.WRAP));
-        setContentDescription(plain + ", " + Looks.state(c, card));
+        setContentDescription(plain + ", " + (day == null ? "" : when + ", ") + Looks.state(c, card));
+    }
+
+    /** A text of at most {@code lines} lines, each as high as those of Inter: with the taller ones of a Chinese or Japanese font a name of two lines leaves no room for the day. */
+    private TextView text(TextStyle s, int color, String words, int lines) {
+        TextView t = StoreStyle.text(getContext(), s, color);
+        t.setFallbackLineSpacing(false);
+        t.setText(words);
+        t.setMaxLines(lines);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
     }
 
     @Override

@@ -40,8 +40,8 @@ final class StoreStyle {
     static final int GRID_Y = 246, GRID_W = 1040, GRID_H = 780, GRID_GAP = Theme.Space.ITEM_GAP_STORE_GRID;
     static final int CARD_PAD_H = Theme.Space.CARD_PAD_H_STORE, CARD_PAD_V = Theme.Space.CARD_PAD_V,
             CARD_RADIUS = Theme.Radius.CARD_STORE, CARD_ICON = 64, CARD_ICON_RADIUS = Theme.Radius.TILE_STORE_CARD,
-            NAME_GAP = Theme.Space.TEXT_GAP;
-    static final TextStyle NAME = Theme.Text.TITLE, STATE = Theme.Text.STORE_STATE;
+            NAME_GAP = Theme.Space.TEXT_GAP_STORE_BY;     // a name of two lines, the day and the state fill the card
+    static final TextStyle NAME = Theme.Text.TITLE, DAY = Theme.Text.CAPTION, STATE = Theme.Text.STORE_STATE;
     static final int STATE_ICON = 28, STATE_GAP = Theme.Space.ICON_GAP_STORE_STATE;
     static final int TAG_H = 34, TAG_PAD = Theme.Space.CHIP_PAD_H, TAG_RADIUS = Theme.Radius.CHIP,
             TAG_STROKE = Theme.Stroke.W2;
