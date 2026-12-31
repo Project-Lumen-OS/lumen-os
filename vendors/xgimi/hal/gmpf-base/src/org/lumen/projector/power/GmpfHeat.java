@@ -15,7 +15,7 @@ public final class GmpfHeat {
     /** The start of the process, before the vendor is connected: also while the user has not unlocked the projector yet, and in the first setup. */
     public static void install(Context app) {
         HeatEvents.install(app);
-        VendorCallback.keep(HeatLog.TAG, "the callback for the heat events", (g, g2) -> {
+        VendorCallback.insist(HeatLog.TAG, "the callback for the heat events", (g, g2) -> {
             if (!g.hasTemperatureListener()) {
                 HeatEvents.missing("this firmware has no such callback");
                 return;

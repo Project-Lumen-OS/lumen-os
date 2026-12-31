@@ -46,6 +46,23 @@ public abstract class HeatSession extends GmpfSession implements HeatQuestions.W
 
     @Test public final void noOtherEventOfTheGuardEndsAnything() { HeatQuestions.noOtherEventEndsAnything(app, model, this); }
 
+    /** A vendor whose heat service comes long after the others, or refuses it for minutes. */
+    @Test public final void theCallbackIsGivenHoweverLongTheVendorTakes() {
+        String last = calls.get(calls.size() - 1);
+        Vendor.lose(last, 15);
+        order();
+        family.die();
+        settle();
+        Vendor.up = true;
+        run(60_000);
+        assertThat(diagnostics()).contains("Heat callback: not registered");
+        run(130_000);
+        assertThat(diagnostics()).contains("Heat callback: registered");
+        assertThat(order().stream().filter(c -> c.startsWith(last)).toList()).hasSize(16);
+        run(60_000);
+        assertThat(order()).containsNoneIn(calls);
+    }
+
     /** One for each process of the vendor, given again until it takes it: without it nobody hears of the heat. */
     @Test public final void theVendorHasTheCallbackInEachOfItsProcesses() {
         assertThat(diagnostics()).contains("Heat callback: registered");
