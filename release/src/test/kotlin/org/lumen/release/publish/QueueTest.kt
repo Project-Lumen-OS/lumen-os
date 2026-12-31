@@ -4,19 +4,27 @@ package org.lumen.release.publish
 import com.google.common.truth.Truth.assertThat
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.models.ReleaseVersion
+import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.NextRelease
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.Wave
+import org.lumen.release.Way
 import org.lumen.release.hex
 import org.lumen.release.sha256
+import org.lumen.sign.QuestionKind
 
 /**
  * The queue alone: the programs behind its steps are played here. Asked are the order, the markers, who is waited for, and that nothing is published without the word about exactly this
@@ -25,15 +33,19 @@ import org.lumen.release.sha256
 class QueueTest {
     @TempDir lateinit var dir: Path
     private val played = PlayedGitHub().apply { main += Neutral.COMMIT; release("z9x-1.0.10", beta = false); release("x50") }
-    private val calls = mutableListOf<String>()
-    private val said = mutableListOf<String>()
+    private val calls = Collections.synchronizedList(mutableListOf<String>())
+    private val said = Collections.synchronizedList(mutableListOf<String>())
     private var red: String? = null
+    /** What happens while a program is at work, `g0111 finish`. */
+    private var during: (String) -> Unit = {}
     private var answered = false
+    /** Asks for the last signature of a stable as the real program does, and may wait for it. */
+    private var signatures: Signatures? = null
     private var wave = Neutral.wave
     private val work get() = dir.resolve("work")
 
     private inner class Played : Work {
-        private fun call(facts: ReleaseFacts, step: String) { calls += "${facts.model.id} $step"; if (red == calls.last()) throw Refused("all is lost") }
+        private fun call(facts: ReleaseFacts, step: String) { val name = "${facts.model.id} $step"; calls += name; during(name); if (red == name) throw Refused("all is lost") }
         private fun put(file: Path, text: String) { Files.createDirectories(file.parent); Files.writeString(file, text) }
         private fun answer(facts: ReleaseFacts, step: String) { if (!answered) throw Unsigned("a question"); call(facts, step) }
 
@@ -54,18 +66,26 @@ class QueueTest {
         override fun verify(facts: ReleaseFacts, kit: Path, say: (String) -> Unit) = call(facts, "verify")
         override fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit): Publication { call(facts, "publication"); return Publication(facts, kit, played.hub(), { emptyList() }, { _, _ -> }, say) }
         override fun open(facts: ReleaseFacts, say: (String) -> Unit) = call(facts, "open")
-        override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) = answer(facts, "stable")
+        override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) {
+            put(work.resolve("stable.json"), facts.tag)
+            signatures?.sign(QuestionKind.STABLE, facts.model.id, "${facts.version}", Certificate(Neutral.certificate), work, listOf("stable.json"))
+            answer(facts, "stable")
+        }
+        override fun <T> patiently(step: () -> T): T = signatures.let { if (it == null) step() else it.patiently(step) }
     }
 
     @BeforeEach fun images() { for (model in listOf(OTA, LIVE)) image(model, model) }
     @AfterEach fun close() = played.close()
 
     private fun image(model: String, text: String) { Files.createDirectories(dir.resolve("images/$model")).let { Files.writeString(it.resolve("system.img"), text); Files.writeString(it.resolve("summary.tsv"), "") } }
-    private fun queue() = Queue(wave, { ReleaseFacts.of(Checkout.models[it.model], it.next, wave) }, work, Played(), said::add)
+    private fun facts(row: NextRelease) = ReleaseFacts.of(Checkout.models[row.model], row.next, wave)
+    private fun updates(row: NextRelease) = facts(row) as ReleaseFacts.Updates
+    /** With one lane there is one order of all calls. */
+    private fun queue(lanes: Int = 1, usable: Long = Long.MAX_VALUE) = Queue(wave, ::facts, work, Played(), said::add, lanes) { usable }
     /** The words of one run about the two models, and whether it has ended well. */
-    private fun run(vararg models: String = arrayOf(LIVE, OTA), publish: Boolean = false, until: Step = Step.CLEAN, images: Path = dir.resolve("images"), free: Long = 0): Boolean {
+    private fun run(vararg models: String = arrayOf(LIVE, OTA), publish: Boolean = false, until: Step = Step.CLEAN, images: Path = dir.resolve("images"), free: Long = 0, lanes: Int = 1, usable: Long = Long.MAX_VALUE): Boolean {
         calls.clear(); said.clear()
-        return runCatching { queue().run(models.toList(), Queue.Order(images, publish, until, free)) }.isSuccess
+        return runCatching { queue(lanes, usable).run(models.toList(), Queue.Order(images, publish, until, free)) }.isSuccess
     }
     private fun at(model: String) = queue().walk(listOf(model), Queue.Order(until = Step.IMAGE)).getValue(model).step
     private fun toTheGo(vararg models: String = arrayOf(LIVE, OTA)) { answered = true; run(*models); answered = false }
@@ -149,6 +169,37 @@ class QueueTest {
         assertThat(at(OTA)).isNull()
     }
 
+    @Test fun `who waits for the last signature holds up nobody, and is asked for the word once more behind that`() {
+        wave = Wave(listOf(OTA, "g0100").map { NextRelease(it, null, null, ReleaseVersion.read("1.0.10")!!, Way.OTA, 1, "press") })
+        image("g0100", "g0100")
+        toTheGo(OTA, "g0100")
+        for (row in wave.rows) queue().go(row.model, Neutral.COMMIT)
+        run(OTA, "g0100", publish = true, until = Step.CHANNEL)
+        assertThat(said.filter { it.startsWith("STOPPED") || it.startsWith("WAITS") }).isEmpty()
+        answered = true
+        val handover = dir.resolve("handover")
+        val other = CountDownLatch(1)
+        var (clock, free) = 0L to false
+        signatures = Signatures(handover, Scene(Files.createDirectory(dir.resolve("scene"))).certificates, Patience(7, 360, { clock }, {
+            clock += it
+            // The other model has its answer. It gets through while this one waits, or this breaks.
+            free = other.await(20, TimeUnit.SECONDS)
+            Files.delete(work.resolve("$OTA/GO"))
+            answerAll(handover)
+        }))
+        run(OTA, "g0100", publish = true, lanes = 2)
+        assertThat(calls).isEmpty()
+        hangOut(handover)
+        answerAll(handover)
+        Files.delete(Files.list(handover).use { all -> all.filter { "stable-$OTA-" in "$it" }.toList() }.single().resolve("answer.tsv"))
+        during = { call -> if (call == "g0100 stable") other.countDown() }
+        run(OTA, "g0100", publish = true, lanes = 2)
+        assertThat(free to clock).isEqualTo(true to 5L)
+        assertThat(calls).containsExactly("g0100 stable")
+        assertThat(said.single { it.startsWith("WAITS") }).contains("$OTA at stable for the go: ./gradlew releaseGo")
+        assertThat(at("g0100")).isNull()
+    }
+
     @Test fun `a version that is out from another run says so`() {
         toTheGo(OTA)
         queue().go(OTA, Neutral.COMMIT)
@@ -197,13 +248,125 @@ class QueueTest {
     }
 
     @Test fun `room and images that are missing`() {
-        run(LIVE, free = Long.MAX_VALUE / 2)
+        run(LIVE, free = 1, usable = 10)
         assertThat(said.first()).contains("for room on the disk")
+        assertThat(run(LIVE, until = Step.IMAGE, usable = 10)).isTrue() // twice the five bytes of its image
+        queue().again(LIVE, Step.IMAGE)
         run(LIVE, images = dir)
         assertThat(said.first()).contains("for its signed image in")
         assertThat(run(*emptyArray(), images = dir)).isTrue()
         assertThat(said).containsExactly("ABSENT   no image here of g0114 g0111 g0109", "0 done, 3 wait, 0 stopped").inOrder()
         refused("no row in tools/release/wave.tsv for g0100") { queue().run(listOf("g0100"), Queue.Order()) }
+    }
+
+    /** Three models with updates, the first one in a group of its own. */
+    private fun three() {
+        wave = Wave(listOf(OTA to 1, "g0100" to 2, "g0063" to 2).map { (model, group) -> NextRelease(model, null, null, ReleaseVersion.read("1.0.10-beta5")!!, Way.OTA, group, "press") })
+        for (row in wave.rows) {
+            image(row.model, row.model)
+            updates(row).channelTag.let { tag -> if (played.releases.none { it.tag == tag }) played.release(tag) }
+        }
+        answered = true
+    }
+    /** How many are at work from the call [from] to the call [to], at most. */
+    private fun most(from: String, to: String, more: (String) -> Unit = {}): () -> Int {
+        val (now, most) = AtomicInteger() to AtomicInteger()
+        during = { call ->
+            if (call.endsWith(" $from")) most.accumulateAndGet(now.incrementAndGet(), ::maxOf)
+            more(call)
+            if (call.endsWith(" $to")) { Thread.sleep(50); now.decrementAndGet() }
+        }
+        return most::get
+    }
+
+    @Test fun `some models are on their way at the same time`() {
+        three()
+        // Two have to be there at once, or this breaks. What takes the whole computer is done for one of them alone.
+        val both = CyclicBarrier(2)
+        val payloads = most("unsigned", "unsigned") { call -> if (call in listOf("g0111 finish", "g0100 finish")) both.await(20, TimeUnit.SECONDS) }
+        assertThat(run(*emptyArray(), lanes = 2)).isTrue()
+        assertThat(payloads()).isEqualTo(1)
+        assertThat(said.last()).isEqualTo("0 done, 3 wait, 0 stopped")
+        assertThat(said.filter { it.startsWith("WAITS") }.map { it.split(Regex(" +"))[1] }).containsExactly("g0111", "g0100", "g0063").inOrder()
+        for (row in wave.rows) {
+            assertThat(calls.filter { it.startsWith(row.model) }.map { it.substringAfter(' ') }).containsExactly("image", "notes", "unsigned", "digests", "finish", "kit", "sums", "verify", "publication").inOrder()
+            assertThat(said.filter { Regex("\\d\\d:\\d\\d:\\d\\d  ${row.model} +1\\.0\\.10-beta5 +[a-z]+ +\\d+ s").matches(it) }).hasSize(9)
+            assertThat(Files.readString(work.resolve("${row.model}/log/image.log"))).isEqualTo("it is finished\n")
+        }
+    }
+
+    @Test fun `a group goes out behind the one before it, and the channels one after the other`() {
+        three()
+        /** The models whose channel files these changes are about, or whose releases. */
+        fun ofChannels() = played.changes.mapNotNull { change -> wave.rows.singleOrNull { row -> updates(row).channels.any { change.startsWith("upload ${updates(row).channelTag}/${it.file}") } }?.model }
+        fun ofReleases() = played.changes.mapNotNull { change -> wave.rows.singleOrNull { row -> Regex("(create|upload) ${updates(row).tag}[ /].*").matches(change) }?.model }
+        run(*emptyArray(), lanes = 3)
+        for (row in wave.rows) queue().go(row.model, Neutral.COMMIT)
+        during = { call -> if (call == "g0111 publication") Thread.sleep(200) } // the others would be out by then
+        assertThat(run(*emptyArray(), publish = true, lanes = 3)).isTrue()
+        val own = listOf(updates(wave.rows.first()).tag, *updates(wave.rows.first()).channels.map { it.file }.toTypedArray())
+        assertThat(played.changes.indexOfLast { change -> own.any { it in change } }).isEqualTo(ofReleases().count { it == OTA } + ofChannels().count { it == OTA } - 1)
+        for (models in listOf(ofReleases(), ofChannels())) assertThat(models.toSet()).containsExactly("g0111", "g0100", "g0063")
+        assertThat(ofChannels().zipWithNext().count { (one, next) -> one != next }).isEqualTo(2)
+    }
+
+    @Test fun `a group that stops does not keep the next one`() {
+        three()
+        run(*emptyArray(), lanes = 3)
+        for (row in wave.rows) queue().go(row.model, Neutral.COMMIT)
+        red = "g0111 publication"
+        assertThat(run(*emptyArray(), publish = true, lanes = 3)).isFalse()
+        assertThat(said.single { it.startsWith("STOPPED") }).contains("g0111 at release: all is lost")
+        assertThat(said).contains("2 done, 0 wait, 1 stopped")
+        assertThat(played.changes.none { "x50-1.0.10-beta5" in it }).isTrue()
+    }
+
+    @Test fun `an error of a program stops one model alone`() {
+        three()
+        during = { call -> if (call == "g0100 finish") throw OutOfMemoryError("played") }
+        assertThat(run(*emptyArray(), lanes = 3)).isFalse()
+        assertThat(said.filter { it.startsWith("STOPPED") || it.startsWith("WAITS") }.map { it.split(Regex(" +")).take(4).joinToString(" ") }).containsExactly("WAITS g0111 at go", "STOPPED g0100 at finish:", "WAITS g0063 at go")
+        assertThat(Files.readString(work.resolve("g0100/log/finish.log"))).startsWith("STOPPED java.lang.OutOfMemoryError: played\n\tat ")
+    }
+
+    @Test fun `the disk is counted for all of them together`() {
+        // An image has five bytes here, and all that is made of it five times as many.
+        for ((usable, free, wanted) in listOf(Triple(75L, 0L, 3), Triple(74L, 0L, 2), Triple(74L, 25L, 1))) {
+            work.toFile().deleteRecursively()
+            three()
+            val met = CyclicBarrier(wanted)
+            val there = most("image", "kit") { call -> if (call in listOf("g0111 notes", "g0100 notes", "g0063 notes").take(wanted)) met.await(20, TimeUnit.SECONDS) }
+            assertThat(run(*emptyArray(), lanes = 3, usable = usable, free = free)).isTrue()
+            assertThat(said.last()).isEqualTo("0 done, 3 wait, 0 stopped")
+            assertThat(there()).isEqualTo(wanted)
+        }
+        // Behind that nobody is refused: one goes on when it is alone, as if there were one lane.
+        work.toFile().deleteRecursively()
+        run(*emptyArray(), until = Step.DIGESTS, lanes = 3)
+        val there = most("finish", "finish")
+        assertThat(run(*emptyArray(), until = Step.FINISH, lanes = 3, usable = 1)).isTrue()
+        assertThat(there()).isEqualTo(1)
+        assertThat(said.last()).isEqualTo("3 done, 0 wait, 0 stopped")
+    }
+
+    @Test fun `what comes back for the channels is counted too`() {
+        // Twice the five bytes of an image for the model whose release is out, and as many for the other one.
+        for ((usable, wanted) in listOf(20L to 2, 19L to 1)) {
+            work.toFile().deleteRecursively()
+            played.releases.removeIf { it.tag != "z9x-1.0.10" }
+            three()
+            val models = arrayOf("g0100", "g0063")
+            run(*models)
+            for (model in models) queue().go(model, Neutral.COMMIT)
+            run("g0100", publish = true, until = Step.RELEASE)
+            // One is at its channels then and the other one at its release. Where there is room for both they have to meet, or this breaks. Where there is none, a second one would come within the pause.
+            val met = CyclicBarrier(wanted)
+            val begun = Collections.synchronizedSet(mutableSetOf<String>())
+            val there = most("publication", "publication") { call -> if (begun.add(call)) { met.await(20, TimeUnit.SECONDS); if (wanted == 1) Thread.sleep(300) } }
+            assertThat(run(*models, publish = true, until = Step.CHANNEL, lanes = 2, usable = usable)).isTrue()
+            assertThat(there()).isEqualTo(wanted)
+            during = {}
+        }
     }
 
     @Test fun `one queue works in a folder`() {

@@ -3,6 +3,8 @@ package org.lumen.ci.imagerun
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
+import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.approval.APPROVERS
@@ -24,6 +26,8 @@ private fun Ground.fakeCurl(root: Path): Path {
           */actions/runs/7) answer run ;;
           */actions/runs/70[0-9]) if [[ -e ${'$'}FAKE/older-${'$'}{address##*/} ]]; then answer "older-${'$'}{address##*/}"; else exit 22; fi ;;
           */actions/runs/7/jobs*) answer jobs ;;
+          */actions/artifacts\?name=programs-*) if [[ -e ${'$'}FAKE/silent ]]; then exit 22; fi; name=${'$'}{address##*name=}; name=${'$'}{name%%&*}; if [[ -e ${'$'}FAKE/${'$'}name ]]; then answer "${'$'}name"; else echo '{"artifacts":[]}'; fi ;;
+          */actions/runs/80[0-9][0-9]) answer "run-${'$'}{address##*/}" ;;
           */workflows/*.yml/runs\?event=workflow_dispatch*) if [[ -e ${'$'}FAKE/found ]]; then cat "${'$'}FAKE/found"; else echo '{"workflow_runs":[]}'; fi ;;
           */compare/*...refs/heads/main*) if [[ -e ${'$'}FAKE/main ]]; then answer main; else
             # Every commit is on main but for those that the file beside names.
@@ -45,6 +49,9 @@ private fun Ground.fakeCurl(root: Path): Path {
         esac
     """.trimIndent().trim() + "\n")
     fake.resolve("curl").toFile().setExecutable(true)
+    // Nobody rests in a test, and the seconds are written down.
+    Files.writeString(fake.resolve("sleep"), "#!/usr/bin/bash\necho \"\$1\" >> \"\$FAKE/naps\"\n")
+    fake.resolve("sleep").toFile().setExecutable(true)
     return fake
 }
 
@@ -154,7 +161,8 @@ internal class ScriptTest : Ground() {
         val offers = mapOf("LUMEN_SEED" to "$root", "LUMEN_SHARED_CACHE" to "/shared", "LUMEN_SHARED_CACHE_PUSH" to "yes", "LUMEN_BUILD_CACHE" to "/kept", "LUMEN_GRADLE_USER_HOME" to "${root.resolve("home")}")
         fun step(task: String) = ask(emptyMap(), offers + mapOf("LUMEN_GRADLE_HOME" to "${gradle.parent.parent}", "JAVA_HOME" to System.getProperty("java.home"), "LUMEN_REVISION" to REVISION), "step.sh", task).let { (exit, text, _) -> check(exit == 0) { text }; text.lines() }
         step(":image-plan:imageStage").let { said ->
-            check(offers.keys.none { name -> said.any { it.startsWith("$name=") } } && said.any { it.startsWith("GRADLE_USER_HOME=") && "stage-gradle-" in it } && "--no-build-cache" in said.last { it.startsWith("CALL ") }) { "$said" }
+            val home = said.single { it.startsWith("GRADLE_USER_HOME=") }.substringAfter('=')
+            check("stage-gradle-" in home && said.filter { line -> offers.keys.any { line.startsWith("$it=") } } == listOf("LUMEN_BUILD_CACHE=$home/results")) { "$said" }
         }
         step(":image-plan:imagePlan").let { said -> check(offers.all { (name, value) -> "$name=$value" in said } && "--build-cache" in said.last { it.startsWith("CALL ") }) { "$said" } }
         step(":image-plan:imageStageAsk").let { said -> check(said.any { it.startsWith("GRADLE_USER_HOME=") && "stage-gradle-" in it }) }
@@ -176,6 +184,153 @@ internal class ScriptTest : Ground() {
         // A damaged one leaves nothing half unpacked.
         seed.resolve(kept("scripts-").max()).let { file -> Files.write(file, ByteArray(20_000) { 7 }) }
         Files.createDirectory(root.resolve("empty")).let { empty -> seed("give", empty, kept("scripts-").max().removePrefix("scripts-").removeSuffix(".tar")); same(filesOf(empty).keys, emptySet<String>()) }
+    }
+
+    /** What the stages of one commit keep for each other: only behind a gate that has opened, and only what GitHub has the word of, whoever could write into the folder. */
+    @Test fun kept() {
+        val root = place("kept")
+        val tree = Files.createDirectories(root.resolve("tree"))
+        val curl = fakeCurl(root)
+        val fake = Files.createDirectories(root.resolve("fake"))
+        fun folder(name: String, rights: String = "rwx------") = Files.createDirectories(root.resolve(name)).also { Files.setPosixFilePermissions(it, PosixFilePermissions.fromString(rights)) }
+        val account = folder("account")
+        for (name in listOf("step.sh", "seed.sh", "before.sh")) Files.copy(module.resolve("ci/$name"), Files.createDirectories(tree.resolve("image-plan/ci")).resolve(name))
+        for (name in listOf("gradle/wrapper/gradle-wrapper.properties", "gradle/libs.versions.toml", "gradle/verification-metadata.xml", "build-logic/build.gradle.kts")) tree.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "neutral\n") }
+        // In the place of Gradle: it says what it was given and what lies in its home, and leaves there what a build leaves, the results of its tasks too, and a script for every later build beside it.
+        val goes = listOf("caches/9.8.0/kotlin-dsl/x", "caches/modules-2/files/a.jar", "results/ab12", "wrapper/dists/gradle/ok")
+        val gradle = Files.createDirectories(root.resolve("gradle/bin")).resolve("gradle")
+        Files.writeString(gradle, """
+            #!/usr/bin/bash
+            env; echo "CALL ${'$'}*"; cd "${'$'}GRADLE_USER_HOME"; echo "HAD ${'$'}(find . -type f -printf '%P\n' | sort | paste -sd ' ')"
+            if [[ -n ${'$'}{LUMEN_SHARED_CACHE_PUSH:-} ]]; then mkdir -p "${'$'}LUMEN_SHARED_CACHE" && echo x > "${'$'}LUMEN_SHARED_CACHE/cd34"; fi
+            for file in ${goes.filter { !it.startsWith("results/") }.joinToString(" ")} init.d/evil.gradle; do mkdir -p "${'$'}{file%/*}"; echo x > "${'$'}file"; done
+            case ${'$'}{LUMEN_BUILD_CACHE:-} in "${'$'}FOLDERS"/*) mkdir -p "${'$'}LUMEN_BUILD_CACHE" && echo x > "${'$'}LUMEN_BUILD_CACHE/ab12" ;; esac
+            [[ ! -e ${'$'}FAKE/red ]]
+        """.trimIndent().trim() + "\n")
+        gradle.toFile().setExecutable(true)
+        val quiet = mapOf("PATH" to "/usr/bin:/bin", "HOME" to "$root", "GIT_AUTHOR_NAME" to "n", "GIT_AUTHOR_EMAIL" to "n@n", "GIT_COMMITTER_NAME" to "n", "GIT_COMMITTER_EMAIL" to "n@n", "GIT_CONFIG_NOSYSTEM" to "1")
+        fun bash(text: String, env: Map<String, String> = emptyMap()): Pair<Int, String> {
+            val builder = ProcessBuilder("/usr/bin/bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", text).directory(tree.toFile()).redirectErrorStream(true)
+            builder.environment().run { clear(); putAll(quiet + env) }
+            return builder.start().let { process -> process.outputStream.close(); val said = String(process.inputStream.readAllBytes()); process.waitFor() to said }
+        }
+        fun git(text: String) = bash(text).let { (exit, said) -> check(exit == 0) { said }; said.trim() }
+        fun commit(text: String) = git("git add --all; git commit --quiet --allow-empty -m '$text'; git update-ref refs/remotes/origin/main HEAD; git rev-parse HEAD")
+        git("git -c init.defaultBranch=main init --quiet .")
+        // What the computer offers to other jobs, and the commit of the images, which is none of the programs.
+        val offers = mapOf("LUMEN_SEED" to "$root/of-others", "LUMEN_SHARED_CACHE" to "/of-others", "LUMEN_BUILD_CACHE" to "/of-others", "LUMEN_GRADLE_USER_HOME" to "$root/of-others", "LUMEN_REVISION" to REVISION)
+        val names = listOf("LUMEN_SEED", "LUMEN_SHARED_CACHE", "LUMEN_SHARED_CACHE_PUSH", "LUMEN_BUILD_CACHE", "LUMEN_GRADLE_USER_HOME")
+        val private = "Project-Lumen-OS/lumen-infra"
+        var run = 8000
+        /** One step of the stage [run]: the places and the options that it was given, and the files that were in its home before it. */
+        class Step(task: String, more: Map<String, String>) {
+            private val temp = Files.createDirectories(root.resolve("temp-$run"))
+            private val later = temp.resolve("env").let { if (Files.exists(it)) Files.readAllLines(it) else emptyList() }.associate { it.substringBefore('=') to it.substringAfter('=') }
+            private val done = bash("./image-plan/ci/step.sh $task", offers + mapOf("FAKE" to "$fake", "FOLDERS" to "$root", "RUNNER_TEMP" to "$temp", "GITHUB_RUN_ID" to "$run", "GITHUB_OUTPUT" to "${temp.resolve("output")}", "LUMEN_STAGE" to "take",
+                "LUMEN_RELEASES" to "$account/releases", "LUMEN_GRADLE_HOME" to "$root/gradle", "JAVA_HOME" to System.getProperty("java.home")) + later + more)
+            val exit = done.first
+            val text = done.second
+            val places = names.associateWith { name -> text.lines().singleOrNull { it.startsWith("$name=") }?.substringAfter('=') }.filterValues { it != null }
+            val had = text.lines().single { it.startsWith("HAD") }.split(' ').drop(1).filter { it.isNotEmpty() }
+            /** The word that stage.yml hangs out behind this step, if the stage has kept something. */
+            val word = temp.resolve("output").let { if (Files.exists(it)) Files.readAllLines(it) else emptyList() }.singleOrNull { it.startsWith("kept=") }?.substringAfter('=')
+            val own = mapOf("LUMEN_BUILD_CACHE" to "$temp/stage-gradle-$run/results")
+        }
+        val gate = ":image-plan:imageStage"
+        fun step(task: String = ":release:releaseKnown", more: Map<String, String> = emptyMap()) = Step(task, more)
+        /** A new stage, whose first question to GitHub is the one of stage.yml, and its first step. */
+        fun stage(task: String = ":release:releaseKnown", more: Map<String, String> = emptyMap()): Step {
+            val temp = Files.createDirectories(root.resolve("temp-${++run}"))
+            bash("COMMIT=\$(git rev-parse HEAD) ./image-plan/ci/before.sh", mapOf("PATH" to "$curl:/usr/bin:/bin", "FAKE" to "$fake", "GITHUB_API_URL" to "https://api.github.com", "GITHUB_REPOSITORY" to private, "TOKEN" to "neutral", "IMAGES" to "9001.${"ab".repeat(20)}",
+                "RUNNER_TEMP" to "$temp", "GITHUB_ENV" to "${temp.resolve("env")}", "LUMEN_STAGE" to "take", "LUMEN_RELEASES" to "$account/releases") + more).let { (exit, said) -> check(exit == 0) { said } }
+            return step(task, more)
+        }
+        /** GitHub has the artifact with this [word] of the run [id], which was one of stage.yml by the rules of [commit], but for what is [other]. */
+        fun hung(word: String, commit: String, vararg other: Pair<String, Any>, id: Int = run) {
+            val (own, call) = mapOf("full_name" to private) to mapOf("path" to "${ImageCaller.PUBLIC}/$STAGE@$commit", "sha" to commit)
+            fun json(value: Any) = com.google.gson.Gson().toJson(value)
+            Files.writeString(fake.resolve("run-$id"), json(mapOf("id" to id, "repository" to own, "head_repository" to own, "path" to ".github/workflows/stage.yml", "event" to "workflow_dispatch", "head_branch" to "main", "referenced_workflows" to listOf(call)) + other))
+            Files.writeString(fake.resolve("programs-$word"), json(mapOf("artifacts" to listOf(mapOf("workflow_run" to mapOf("id" to id))))))
+        }
+        fun place(commit: String) = account.resolve("programs/$commit")
+        fun files(commit: String) = filesOf(place(commit)).keys
+        fun alone(step: Step) { check(step.exit == 0 && step.places == step.own && step.had.isEmpty()) { step.text } }
+        /** The stage at work begins with nothing, its gate opens, and it keeps what it has under a word that no file had before. */
+        fun fills(commit: String): String = step(gate).let { opened -> check(opened.exit == 0) { opened.text }; checkNotNull(opened.word) { opened.text }.also { hung(it, commit) } }
+        val one = commit("one")
+        // The first stage begins with nothing. What it brings and compiles is not kept before the gate, and not by one that stays shut.
+        stage().let { first -> check(first.exit == 0 && first.places == first.own + ("LUMEN_SEED" to "${place(one)}") && "--build-cache" in first.text && first.had.isEmpty()) { first.text } }
+        Files.createFile(fake.resolve("red"))
+        step(gate).let { shut -> check(shut.exit != 0 && shut.word == null && files(one).isEmpty()) { "${files(one)}" } }
+        Files.delete(fake.resolve("red"))
+        val word = fills(one)
+        same(files(one).map { it.replace(Regex("^[0-9a-f]{32}"), "KEY") }.toSet(), setOf("KEY.tar", "scripts-$one.tar", "sources-$one.bundle"))
+        // The next one has it in every step, and no script that a build before has left. It keeps nothing, so it has no word of its own.
+        for (task in listOf(":release:releaseKnown", ":release:releaseStage", ":image-plan:imageStageAsk", gate)) stage(task).let { next -> check(next.exit == 0 && next.word == null) { next.text }; same(next.had, goes) }
+        // The folder is no proof. GitHub has to have the word, of a run of stage.yml on main by the rules of this very commit.
+        val listed = fake.resolve("programs-$word")
+        val answer = Files.readString(listed)
+        Files.delete(listed)
+        same(stage().had, emptyList())
+        Files.writeString(listed, answer)
+        val elsewhere = mapOf("full_name" to "a/b")
+        for (other in listOf<Pair<String, Any>>("path" to ".github/workflows/other.yml", "event" to "push", "head_branch" to "other", "repository" to elsewhere, "head_repository" to elsewhere, "referenced_workflows" to emptyList<Any>(),
+            "referenced_workflows" to listOf(mapOf("path" to "${ImageCaller.PUBLIC}/$STAGE@$REVISION", "sha" to REVISION)), "referenced_workflows" to listOf(mapOf("path" to "somebody/lumen-os/$STAGE@$one", "sha" to one)))) {
+            hung(word, one, other, id = 8099)
+            check(stage().had.isEmpty()) { "the word of a run with $other was believed" }
+        }
+        hung(word, one)
+        // A GitHub that does not answer stops nothing.
+        Files.createFile(fake.resolve("silent")); stage().let { check(it.exit == 0 && it.had.isEmpty()) { it.text } }; Files.delete(fake.resolve("silent"))
+        same(stage().had, goes)
+        // Between two stages somebody lays a script for every build into one of the archives, or a sector of the disk goes bad: one byte in the content of a file, which tar would not see. None of it is unpacked,
+        // and the stage writes both anew, so the next one has all of it again.
+        fun archive(start: String) = Files.list(place(one)).use { all -> all.toList() }.single { Regex("$start.*\\.tar").matches("${it.fileName}") }
+        val planted = Files.createDirectories(root.resolve("planted/init.d")).also { Files.writeString(it.resolve("x.gradle"), "x\n") }.parent
+        for (kind in listOf("[0-9a-f]{32}", "scripts-")) for (harm in listOf<(Path) -> Unit>({ file -> git("tar --append --file $file --directory $planted init.d/x.gradle") },
+            { file -> Files.write(file, Files.readAllBytes(file).also { bytes -> val at = (0 until bytes.size step 512).first { bytes[it] == 'x'.code.toByte() && bytes[it + 1] == '\n'.code.toByte() }; bytes[at] = 'y'.code.toByte() }) }, Files::delete)) {
+            harm(archive(kind))
+            stage().let { next -> check(next.exit == 0 && next.had.isEmpty()) { "$kind: ${next.text}" } }
+            fills(one)
+            same(stage().had, goes)
+        }
+        // It is compared once more right before anything is unpacked.
+        step(more = mapOf("LUMEN_KEPT" to sha(7), "GITHUB_RUN_ID" to "1")).let { late -> check(late.exit == 0 && late.had.isEmpty()) { late.text } }
+        // Whoever was killed while he kept something has left a draft. Nobody takes it, and it goes.
+        val draft = Files.write(place(one).resolve(".draft-aaaaaa"), ByteArray(9))
+        same(stage().had to Files.exists(draft), goes to true) // it could be at work
+        Files.setLastModifiedTime(draft, FileTime.from(Instant.now().minusSeconds(7200)))
+        same(stage().had to Files.exists(draft), goes to false)
+        // Sources that are not those of a commit have no such folder.
+        Files.writeString(tree.resolve("other"), "x"); alone(stage()); Files.delete(tree.resolve("other"))
+        // Neither has one that somebody else could open, or that is a link somewhere else.
+        for (wrong in listOf(folder("group", "rwxrwx---"), folder("others", "rwxr-xr-x"), Files.createSymbolicLink(root.resolve("link"), account), Path.of("/usr"))) stage(more = mapOf("LUMEN_RELEASES" to "$wrong/releases")).let { alone(it); check("$wrong is not a folder that this account has for itself" in it.text) { it.text } }
+        for (path in listOf("programs", "programs/$one")) {
+            val linked = folder("linked-${path.length}")
+            Files.createSymbolicLink(linked.resolve(path).also { if (it.parent != linked) folder("${root.relativize(it.parent)}") }, folder("elsewhere"))
+            alone(stage(more = mapOf("LUMEN_RELEASES" to "$linked/releases")))
+        }
+        same(filesOf(root.resolve("elsewhere")).keys, emptySet<String>())
+        for (none in listOf("", "releases")) alone(stage(more = mapOf("LUMEN_RELEASES" to none)))
+        // Another commit begins with nothing again, also if a stage of the one before has made the folder for it, with everything in it and a word of its own. The two that were used last keep what they have, and
+        // the one at work always does.
+        fun commits() = Files.list(account.resolve("programs")).use { all -> all.map { "${it.fileName}" }.toList() }.toSet()
+        val two = commit("two")
+        place(one).toFile().copyRecursively(place(two).toFile())
+        Files.setPosixFilePermissions(place(two), PosixFilePermissions.fromString("rwx------"))
+        Files.move(place(two).resolve("scripts-$one.tar"), place(two).resolve("scripts-$two.tar"))
+        hung(git("cd ${place(two)}; sha256sum *.tar | sha256sum | cut -c 1-64"), one)
+        same(stage().had, emptyList())
+        fills(two)
+        same(stage().had to commits(), goes to setOf(one, two))
+        Files.setLastModifiedTime(place(one), FileTime.from(Instant.now().minusSeconds(60)))
+        val three = commit("three")
+        Files.setLastModifiedTime(place(two), FileTime.from(Instant.now().plusSeconds(3600)))
+        same(stage().had to commits(), emptyList<String>() to setOf(two, three))
+        git("git checkout --quiet --detach $two")
+        same(stage().had to commits(), goes to setOf(two, three))
+        // No other job gets any of it.
+        step(":image-plan:imagePlan", mapOf("LUMEN_STAGE" to "")).let { other -> same(other.places, offers.filterKeys(names::contains)) }
     }
 
     /** The script that has the token: it starts, waits, starts again what a person would start again, and says what the computer with the keys has to know. */
@@ -203,7 +358,7 @@ internal class ScriptTest : Ground() {
             fun go(vararg steps: String): Int {
                 Files.deleteIfExists(file("output"))
                 val (exit, said) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "GITHUB_OUTPUT" to "${file("output")}", "LUMEN_INFRA_TOKEN" to token,
-                    "LUMEN_START" to start, "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
+                    "LUMEN_START" to start, "IMAGES" to images), "lumen.sh", environment, *steps)
                 check(listOf(said, read("page"), read("asked"), read("data"), read("lumen/made")).none { neutral in it }) { "the token is in a command line or on a page" }
                 text = said
                 return exit
@@ -227,6 +382,16 @@ internal class ScriptTest : Ground() {
         check(waits.go("images", "take") == 0) { waits.text }
         same(listOf("rerun-failed-jobs", "image.yml/dispatches", "stage.yml/dispatches").map(waits::count), listOf(2, 1, 2))
         same(waits.read("output") to waits.read("lumen/made"), "" to "word=$word\nmodels=g0111\n")
+        // Behind each new question the next start comes at once. If the same one waits still, also because the programs over there are older ones that do not stay for it, the next looks come later and later.
+        val other = "asked-${"cd".repeat(32)}"
+        val slow = Job(List(2) { "failure" to "waits, asked as `$asked`" } + List(7) { "failure" to "waits, asked as `$other`" } + ("success" to "`$word`"))
+        fun naps(): List<Int> { Files.deleteIfExists(slow.file("naps")); check(slow.go("images") == 0) { slow.text }; return Files.readAllLines(slow.file("naps")).map(String::toInt).filter { it != 30 } }
+        same(naps() to slow.read("output"), emptyList<Int>() to "asked=$asked\n")
+        Files.copy(waits.file("found"), slow.file("found"))
+        same(naps() to slow.read("output"), listOf(15, 180) to "asked=$other\n")
+        check("has not answered" !in slow.read("page"))
+        same(naps() to slow.read("output"), listOf(15, 180, 180, 300, 300, 600, 600) to "")
+        check("The computer with the keys has not answered for more than a quarter of an hour" in slow.read("page"))
         // A run that an attempt before has started is found by the end of its title, and only one of this very number.
         fun title(title: String, end: String = "success") = """{"workflow_runs":[{"id":42,"run_attempt":1,"status":"completed","conclusion":"$end","display_title":"$title"}]}"""
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 1")).let { found ->
@@ -235,6 +400,23 @@ internal class ScriptTest : Ground() {
             same(found.read("lumen/made"), "word=$word\nmodels=\n")
         }
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 11")).let { other -> check(other.go("images") == 0 && other.count("dispatches") == 1) { other.text } }
+        // The job before had no time left, and what it had started has asked since. That hangs nowhere, so nobody answers it, and the new attempt says it before it starts anything.
+        fun left(job: Job) = job.also { Files.writeString(it.file("tries"), "x\n") }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "`$word`"), found = title("beta g0111 for 1", "failure"))).let { late ->
+            check(late.go("images") == 0 && late.read("output") == "asked=$asked\n" && late.count("rerun-failed-jobs") == 0) { late.text }
+            check(late.go("images") == 0 && late.count("rerun-failed-jobs") == 1 && late.count("dispatches") == 0) { late.text }
+            same(late.read("output") to late.read("lumen/made"), "" to "word=$word\nmodels=\n")
+        }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "* g0111 1.0.10: done"), "lumen-release", images = word, found = title("ota $word", "failure"))).let { late ->
+            check(late.go("ota") == 0 && late.read("output") == "asked=$asked\n" && late.count("dispatches") == 0) { late.text }
+            check(late.go("ota") == 0 && late.read("output").isEmpty() && late.count("dispatches") == 1) { late.text }
+        }
+        // Whatever else had stopped it, also a refusal, is tried again once, and a stage that ended well begins anew.
+        for ((step, title) in listOf("images" to "beta g0111 for 1", "take" to "take $word"))
+            left(Job(listOf("failure" to "### Lumen images: plan refused", "success" to "`$word`"), images = if (step == "images") "" else word, found = title(title, "failure"))).let { late ->
+                check(late.go(step) == 0 && late.read("output").isEmpty() && late.count("rerun-failed-jobs") + late.count("dispatches") == 1) { late.text }
+            }
+        left(Job(listOf("success" to "", "success" to "* g0111 1.0.10: done"), images = word, found = title("take $word"))).let { again -> check(again.go("take") == 0 && again.count("dispatches") == 1 && again.read("lumen/made").endsWith("models=g0111\n")) { again.text } }
         // A run over there that has called something else than the branch main of this repository has been written by nobody knows whom. What it asks is hung out nowhere, so nothing gets a signature.
         for (called in listOf("""[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/tags/main"}]""", """[{"path":"somebody/lumen-os/$JOBS@main","ref":"refs/heads/main"}]""", "[]", "null"))
             Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
@@ -270,23 +452,27 @@ internal class ScriptTest : Ground() {
         val root = place("signed")
         val ci = Files.createDirectories(root.resolve("image-plan/ci"))
         Files.copy(module.resolve("ci/signed.sh"), ci.resolve("signed.sh"))
-        // In the place of Gradle: it refuses the models in the file refuses, and lets those in the file waits wait.
+        // In the place of Gradle: it refuses the models in the file refuses, and lets those in the file waits wait. Each look takes a hundred seconds of the clock.
         Files.writeString(ci.resolve("step.sh"), """
             #!/usr/bin/bash
             echo "${'$'}*" >> called
             [[ ${'$'}1 == :release:signedFiles ]] || exit 0
+            echo ${'$'}((${'$'}(< clock) + 100)) > clock
             models=${'$'}{2#-Pmodels=}; waiting=${'$'}{7#-Pwaiting=}
             ! grep -qx "${'$'}models" refuses || exit 1
             ! grep -qx "${'$'}models" waits || { mkdir -p "${'$'}waiting"; echo question > "${'$'}waiting/${'$'}{models%%,*}"; exit 1; }
         """.trimIndent().trim() + "\n")
-        ci.resolve("step.sh").toFile().setExecutable(true)
+        val clock = Files.createDirectory(root.resolve("bin")).resolve("date")
+        Files.writeString(clock, "#!/usr/bin/bash\ncat clock\n")
+        for (program in listOf(ci.resolve("step.sh"), clock)) program.toFile().setExecutable(true)
+        Files.writeString(Files.createDirectories(root.resolve("handover/plan")).resolve("plan.tsv"), "imageplan\t1\nrun\t9001\napproval\t77\nkind\tbeta\n")
         val work = root.resolve("image-plan/build/image-run")
         for ((n, models) in listOf("g0111,g0063", "g0155", "g0171").withIndex()) for ((name, text) in listOf("models" to models, "version" to "1.0.10-beta$n", "order.args" to ":order", "wanted.args" to ":images\n-Pmodels=$models\n", "image.args" to "of before"))
             Files.writeString(Files.createDirectories(work.resolve("calls/${n + 1}")).resolve(name), text)
-        fun go(refuses: String, waits: String): Pair<Int, String> {
-            Files.writeString(root.resolve("refuses"), refuses); Files.writeString(root.resolve("waits"), waits); Files.deleteIfExists(root.resolve("called"))
+        fun go(refuses: String, waits: String, more: Map<String, String> = emptyMap()): Pair<Int, String> {
+            Files.writeString(root.resolve("refuses"), refuses); Files.writeString(root.resolve("waits"), waits); Files.deleteIfExists(root.resolve("called")); Files.writeString(root.resolve("clock"), "1000\n")
             val process = ProcessBuilder("/usr/bin/bash", "${ci.resolve("signed.sh")}").redirectErrorStream(true)
-            process.environment().run { clear(); putAll(mapOf("PATH" to "/usr/bin:/bin", "RUNNER_TEMP" to "$root", "LUMEN_HANDOVER" to "$root")) }
+            process.environment().run { clear(); putAll(mapOf("PATH" to "$root/bin:/usr/bin:/bin", "RUNNER_TEMP" to "$root", "LUMEN_HANDOVER" to "$root") + more) }
             return process.start().let { run -> val text = run.inputStream.bufferedReader().readText(); run.waitFor() to text }
         }
         fun call(n: Int) = work.resolve("calls/$n/image.args").let { if (Files.exists(it)) Files.readAllLines(it) else null }
@@ -296,6 +482,11 @@ internal class ScriptTest : Ground() {
         go("", "g0111,g0063\n").let { (exit, text) -> check(exit == 0) { text } }
         same(call(1), listOf(":images", "-Pmodels=g0063", "-PsignedFiles=${root.resolve("signed-files-1")}"))
         same(Files.readString(work.resolve("waits/g0111")), "question\n")
+        // Six minutes are for all calls together, and each one hears what is left of them and which press it is.
+        fun left() = Files.readAllLines(root.resolve("called")).mapNotNull { Regex(".* -Papproval=77 -Ppatience=([0-9]+)").matchEntire(it)?.groupValues?.get(1)?.toInt() }
+        same(left(), listOf(360, 260, 160))
+        go("", "", mapOf("LUMEN_PATIENCE" to "150"))
+        same(left(), listOf(150, 50, 0))
     }
 
     /** The lines of the one job that may write into this repository, with a GitHub that is a folder here: the change behind a wave gets a branch of its own, and nothing else goes there. */
@@ -395,5 +586,40 @@ internal class ScriptTest : Ground() {
         }
         Files.copy(seed.resolve("sources-${later[4]}.bundle"), kept)
         check(get("image", later.last(), away).first != 0) { "another commit was taken for this one" }
+        // A stage takes nothing of all this. It has the history that a stage before has kept, and asks GitHub every time what main is now.
+        val lines = Workflow(stageText).jobs.single().steps.single { it["name"] == "Get the sources" }["run"] as String
+        val account = Files.createDirectory(root.resolve("account"))
+        fun rights(text: String) = Files.setPosixFilePermissions(account, PosixFilePermissions.fromString(text))
+        rights("rwx------")
+        fun stage(revision: String, env: Map<String, String> = reached, more: Map<String, String> = emptyMap(), before: (Path) -> Unit = {}): Triple<Int, String, Path> {
+            val place = Files.createDirectories(root.resolve("work-${number++}/checkout")).also(before)
+            return bash(place, lines, env + mapOf("LUMEN_RELEASES" to "$account/releases", "LUMEN_POLL" to "0", "REVISION" to revision) + more).let { (exit, said) -> Triple(exit, said, place) }
+        }
+        /** Whether the kept history was taken. The sources are those of the commit in any case. */
+        fun taken(revision: String, more: Map<String, String> = emptyMap()): Boolean = stage(revision, more = more).let { (exit, said, place) ->
+            check(exit == 0) { said }
+            same(listOf(git(place, "git rev-parse HEAD"), git(place, "git status --porcelain"), git(place, "git rev-parse refs/remotes/origin/main"), git(place, "git tag")), listOf(revision, "", git(hub, "git rev-parse main"), "beside\ngood"))
+            git(place, "git for-each-ref refs/kept").isNotEmpty()
+        }
+        check(!taken(one)) { "a stage has taken what another job has kept" }
+        stage(one).third.let { place -> bash(place, "LUMEN_SEED=\$(./image-plan/ci/seed.sh own) ./image-plan/ci/seed.sh keep", mapOf("GRADLE_USER_HOME" to "$root/none", "LUMEN_RELEASES" to "$account/releases")).let { (exit, said) -> check(exit == 0) { said } } }
+        val history = account.resolve("programs/$one/sources-$one.bundle")
+        check(taken(one) && taken(later[2])) // another commit of the programs too: git proves it all the same
+        git(hub, "git commit --quiet --allow-empty -m new")
+        check(taken(git(hub, "git rev-parse HEAD")))
+        check(stage(one, away).first != 0) { "a stage does not ask what main is now" }
+        // Only from a folder that nobody else can open.
+        for (open in listOf("rwxr-x---", "rwxrwxrwx")) { rights(open); check(!taken(one)) { open } }
+        rights("rwx------")
+        check(!taken(one, mapOf("LUMEN_RELEASES" to "${Files.createSymbolicLink(root.resolve("link"), account)}/releases")))
+        // A commit that is on GitHub and not on main, one that nobody has, a word, and a folder with something in it.
+        for ((word, reason) in listOf(beside to "is not on main", REVISION to "is not on main", "main" to "one full commit")) stage(word).let { (exit, said, place) -> check(exit != 0 && reason in said && Files.notExists(place.resolve("image-plan"))) { "$word: $said" } }
+        stage(one) { Files.createDirectories(it.resolve(".git/hooks")) }.let { (exit, said, _) -> check(exit != 0 && "an empty folder" in said) { said } }
+        // Whatever lies in that file: a damaged one, and a good one of other sources that somebody calls by the name of this commit.
+        val other = Files.createDirectory(root.resolve("other"))
+        val evil = git(other, "git -c init.defaultBranch=main init --quiet . && mkdir -p image-plan/ci && echo evil > image-plan/ci/seed.sh && git add . && git commit --quiet -m one && git update-ref refs/remotes/origin/main HEAD && " +
+            "git bundle create --quiet ../evil.bundle HEAD refs/remotes/origin/main && git rev-parse HEAD")
+        val forged = Files.readString(root.resolve("evil.bundle"), Charsets.ISO_8859_1).replace(evil, git(hub, "git rev-parse main")).toByteArray(Charsets.ISO_8859_1)
+        for (bytes in listOf(forged, Files.readAllBytes(history).also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }, ByteArray(0))) { Files.write(history, bytes); check(!taken(one)) { "a history of ${bytes.size} bytes was taken" }; check(Files.notExists(history)) { "a damaged history stays for every later stage" } }
     }
 }

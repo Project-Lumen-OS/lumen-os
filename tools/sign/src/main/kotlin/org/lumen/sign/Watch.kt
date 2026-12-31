@@ -19,7 +19,7 @@ internal class Watch(private val place: Handover, private val proof: Proof, priv
     fun look(far: FarPlace?, answer: (List<String>, (Question, Path) -> Unit, (String, String) -> Unit) -> Boolean): Boolean {
         val there = far?.questions() ?: place.questions()
         far?.seen() ?: place.seen()
-        val open = there.filterNot { place.answered(it) || place.refused(it) }
+        val open = there.filterNot(place::settled)
         val unread = far?.unread.orEmpty()
         tidy(open + unread.keys)
         for ((name, why) in unread) once(name, "UNREAD   $name: $why")

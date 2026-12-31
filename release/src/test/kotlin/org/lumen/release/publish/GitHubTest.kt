@@ -58,6 +58,9 @@ class GitHubTest {
         assertThat(played.hub(null).releases()).isEmpty()
         assertThat(hub.releases().single().draft).isTrue()
         assertThrows<HubFailed> { played.hub(null).makeDraft(hub.releases().single()) }
+        // The token of a job asks under its name, and no step takes it for one that may write.
+        played.hub(asksOnly = true).let { asking -> assertThat(asking.releases()).hasSize(1); assertThat(asking.mayWrite).isFalse() }
+        assertThat(listOf(hub, played.hub(null)).map { it.mayWrite }).containsExactly(true, false).inOrder()
         assertThat(played.changes).isEmpty()
     }
 

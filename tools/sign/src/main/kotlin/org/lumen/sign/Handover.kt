@@ -104,7 +104,7 @@ class Question(val kind: QuestionKind, val model: String, val version: String, v
  *     refused.tsv  lumen-sign-refused  1
  *                  why          one line
  *
- * The computer with the keys is never connected to a build. It opens the connection itself, takes the questions and brings the answers ([Answers]). Nobody waits for it: whoever asks looks whether the
+ * The computer with the keys is never connected to a build. It opens the connection itself, takes the questions and brings the answers ([Answers]). Nobody can call it: whoever asks looks whether the
  * answer is there, and goes on later. Nothing here believes the folder: each file is compared with its digest, and whoever asked holds the answer to the public certificates.
  */
 class Handover(private val place: Path) {
@@ -113,6 +113,8 @@ class Handover(private val place: Path) {
     fun answered(question: Question): Boolean = answered(question.name)
     internal fun answered(name: String) = Files.isRegularFile(place.resolve(name).resolve(ANSWER))
     internal fun refused(name: String) = Files.isRegularFile(place.resolve(name).resolve(REFUSED))
+    /** Whether the computer with the keys is done with the question [name]: its answer is there, or why there is none. */
+    fun settled(name: String): Boolean = answered(name) || refused(name)
 
     /** Why the computer with the keys gives no answer to [question], null if it has not refused it. It is said once: whoever asks again after that asks for another look. */
     fun refusal(question: Question): String? {
