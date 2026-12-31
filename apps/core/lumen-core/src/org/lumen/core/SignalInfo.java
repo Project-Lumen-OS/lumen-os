@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.signal.HdmiRxInfo;
@@ -20,6 +22,8 @@ import org.lumen.signal.SignalState;
 public final class SignalInfo {
     /** A source can change its colour format or depth without any sign: an open report is checked again this seldom. */
     static final long RECHECK_MS = 60_000L;
+    /** What is named one by one is asked for seldom, and then it has to be of now. */
+    static final long NAMED_MS = 1_000L;
 
     private SignalInfo() {}
 
@@ -29,7 +33,7 @@ public final class SignalInfo {
      */
     static Need need(boolean costly) {
         return Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.VIDEO, SignalItem.PANEL)
-                .and(4_000, SignalItem.VRR, SignalItem.ALLM, SignalItem.GAME, SignalItem.HGIG)
+                .and(4_000, SignalItem.VRR, SignalItem.ALLM, SignalItem.GAME)
                 .and(10_000, SignalItem.RANGE, SignalItem.DV_MODE, SignalItem.CHIP, SignalItem.CHIP_RATE, SignalItem.SCREEN)
                 .and(costly ? Need.ONCE : RECHECK_MS, SignalItem.HDMI_FORMAT)
                 .localHdr();
@@ -38,6 +42,15 @@ public final class SignalInfo {
     /** One answer for {@code client}, which keeps the state awake while it comes back; at the latest after {@code waitMs}. */
     public static Map<String, Object> of(SignalState s, Object client, long waitMs) throws InterruptedException {
         return of(s.follow(client, need(s.costlyReceiver()), waitMs));
+    }
+
+    /**
+     * Only the items that {@code want} names (their tokens, level 19), and what is known besides. Nothing else is read for it and nothing is kept fresh after it, so a
+     * module that wants to know one thing during a whole film costs one call of the vendor each time.
+     */
+    public static Map<String, Object> named(SignalState s, String[] want, long waitMs) throws InterruptedException {
+        SignalItem[] items = Arrays.stream(want).map(SignalItem::of).filter(Objects::nonNull).toArray(SignalItem[]::new);
+        return of(s.read(Need.of(NAMED_MS, items).localHdr(), waitMs));
     }
 
     /** The answer. Every key but port, the sizes and the two 1/100 Hz rates is there only when it is known. */

@@ -28,7 +28,7 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `hgig` in `signal.info`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -189,7 +189,12 @@ for all of them (at most two calls a second together, [README](../../apps/core/l
 
 - `port`: the HDMI input on screen, 0 = the projector's apps. `width`, `height`, `interlaced`, `dvi`, `vrr`, `allm`, `range`,
   `dv_mode`: the HDMI input's. Over the apps the sizes are 0 and the others are absent.
-- `game`: the game mode runs. `hgig` (level 19): HGiG is on in the game menu, so the console maps the tones and the projector does not. A
+- `game`: the game mode runs.
+- `want` (String[], level 19): only the items that it names are read for this answer, by their names in the limit `items` of `signal`, each at most a second old. It
+  is for a module that has to know one thing for hours. A question without it keeps the whole state fresh for 5 s, so who asks again and again costs
+  up to two calls of the vendor a second. One with it costs the calls of its items and nothing after them. What others keep fresh comes along. An older
+  Core does not know the word and answers everything, so no module has to wait for a newer one because of it (`levels.tsv`).
+- `hgig` (level 19), only for who names it in `want`: HGiG is on in the game menu, so the console maps the tones and the projector does not. A
   module with a tone curve of its own steps aside then. It is absent where the model has no HGiG or the vendor does not answer, and on an older
   Core; a module must not take that for a no that was said. The vendor drops HGiG with the game mode and with every change of the input.
 - Every answer is about the signal on screen now. A new input, a new format (the vendor's event) or another size drops what
@@ -726,7 +731,7 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
 | `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
-| `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info `hgig` every two seconds while HDR10 plays, rows.value, settings.put/remove (the line under its row) |
+| `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info want=`hgig` every four seconds while HDR10 plays or the pause lasts, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
 
