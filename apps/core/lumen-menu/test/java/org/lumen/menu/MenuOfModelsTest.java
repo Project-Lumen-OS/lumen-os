@@ -164,7 +164,8 @@ public final class MenuOfModelsTest {
         }
         assertWithMessage(dev + " -" + id + ": still has it").that(p2.has(id)).isFalse();
         String snap = MenuSnapshot.render(p2);
-        assertWithMessage(dev + " -" + id + ": the menu still shows it:\n" + snap).that(tokens(snap).contains(id.id)).isFalse();
+        String menu = snap.replaceAll("(?m)^game menu: .*$", "");              // its themes have the same word
+        assertWithMessage(dev + " -" + id + ": the menu still shows it:\n" + snap).that(tokens(menu).contains(id.id)).isFalse();
         MenuSpec m2 = MenuSpec.of(p2);
         assertWithMessage(dev + " -" + id + ": tile still there").that(m2.hasTile(id.id)).isFalse();
         for (String sec : m2.sections.keySet()) {
@@ -178,12 +179,6 @@ public final class MenuOfModelsTest {
         // (a tile that is a feature of its own, Bluetooth or Network, stays without its popup)
         for (String s : m1.popups.keySet()) {
             if (!m2.popups.containsKey(s) && (FeatureId.known(s) == null || !p2.has(FeatureId.known(s)))) wantCard = minus(wantCard, s);
-        }
-        // without the 3D tile network is back on the card
-        if (id == FeatureId.PICTURE_3D && p.has(FeatureId.NETWORK)) {
-            List<String> r0 = new ArrayList<>(Arrays.asList(wantCard.get(0).split(" ")));
-            r0.remove(FeatureId.NETWORK.id);
-            wantCard.set(0, String.join(" ", r0));
         }
         assertWithMessage(dev + " -" + id + ": the card changed beyond it: " + cardIds(m1) + " -> " + cardIds(m2)).that(cardIds(m2)).isEqualTo(wantCard);
         // Empty parent pages also disappear, including ancestors of the removed leaf.
@@ -294,7 +289,7 @@ public final class MenuOfModelsTest {
 
     /**
      * The Network popup (variant A, 2026-11-19): Wi-Fi, a line, the four stock hotspot rows, opened by the
-     * network tile and its round button; a profile names all five rows or none, with the network tile, and
+     * network tile; a profile names all four of them or none, under the connection, and
      * network.hotspot carries the default name and the vendor AP interface. Play 6 has none until a live check.
      */
     @Test void theHotspotRowsOfTheZ9x() {
@@ -312,33 +307,33 @@ public final class MenuOfModelsTest {
         for (FeatureId f : MenuSpec.HOTSPOT_ROWS) assertWithMessage("hotspot: " + f + " is a module row").that(f.own()).isTrue();
         MenuProfile p6 = Model.of("g0058").menu;
         assertWithMessage("hotspot: Play 6 has no hotspot rows until its live check")
-                .that(!p6.has(FeatureId.NETWORK_HOTSPOT) && !Model.of("g0058").spec.hasSection(MenuSpec.NETWORK)).isTrue();
+                .that(!p6.has(FeatureId.NETWORK_HOTSPOT) && Model.of("g0058").spec.rowsOf(MenuSpec.NETWORK).equals(List.of(FeatureId.NETWORK_WIFI))).isTrue();
+    }
+
+    /** Neither has a button of its own on the card any more, so somebody who has taken the tile away finds both in All settings. */
+    @ParameterizedTest @MethodSource(EVERY)
+    void networkAndThemeAreInAllSettings(Model x) {
+        assertWithMessage(x + ": light, dark, automatic").that(x.spec.rowsOf(MenuSpec.GENERAL)).contains(FeatureId.THEME);
+        assertWithMessage(x + ": its options").that(x.menu.options(FeatureId.THEME)).containsExactly("light", "dark", "auto").inOrder();
+        assertWithMessage(x + ": the network").that(x.spec.allSettings.contains(MenuSpec.NETWORK) && x.spec.rowsOf(MenuSpec.NETWORK).contains(FeatureId.NETWORK_WIFI)).isTrue();
     }
 
     /**
      * MenuSpec.cardRows (2026-11-13): eye protection is the last tile of row 4, screen mirroring takes the place
      * of projection where its receiver is installed, the row never holds more than one wide and two small tiles, no
-     * USB tile, the theme button and the gear on top.
+     * USB tile.
      */
     @Test void theCardOfTheZ9x() {
         MenuSpec m = Model.of("g0082").spec;
-        // 3D (a Z9X user, 2026-11-14): the 3D tile in the network place, network a round button left of the theme button
-        assertWithMessage("top row is network, the theme button, the gear: " + ids(m.round)).that(ids(m.round)).isEqualTo("network theme general");
+        // 3D (a Z9X user, 2026-11-14): the 3D tile in the network place
         assertWithMessage("3D takes the network place").that(ids(m.cardRows(id -> true).get(2))).isEqualTo("input bluetooth picture.3d");
-        assertWithMessage("network on top while 3D is usable").that(ids(m.roundRow(id -> true))).isEqualTo("network theme general");
-        // the signal panel (2026-11-18): a developer feature, never a round button, one row in All settings
-        assertWithMessage("no signal button on the top row: " + ids(m.roundRow(id -> true))).that(ids(m.roundRow(id -> true)).contains("signal.panel")).isFalse();
-        assertWithMessage("3D not usable now: network back in its card place, not on top")
-                .that("input bluetooth network".equals(ids(m.cardRows(id -> !"picture.3d".equals(id)).get(2)))
-                        && "theme general".equals(ids(m.roundRow(id -> !"picture.3d".equals(id))))).isTrue();
-        assertWithMessage("network not usable: no round network, 3D keeps its place")
-                .that("theme general".equals(ids(m.roundRow(id -> !"network".equals(id))))
-                        && "input bluetooth picture.3d".equals(ids(m.cardRows(id -> !"network".equals(id)).get(2)))).isTrue();
+        assertWithMessage("3D not usable now: network back in its card place")
+                .that(ids(m.cardRows(id -> !"picture.3d".equals(id)).get(2))).isEqualTo("input bluetooth network");
+        assertWithMessage("both have that place, whoever stands there now").that(m.ownTile("picture.3d") && m.ownTile("network") && !m.ownTile("lamp")).isTrue();
         for (String dev : new String[]{"g0130", "g0058"}) {
             MenuSpec o = Model.of(dev).spec;
-            assertWithMessage(dev + ": no stock 3D, the layout of today: " + ids(o.round))
-                    .that(!o.profile.has(FeatureId.PICTURE_3D) && "theme general".equals(ids(o.round))
-                            && "input bluetooth network".equals(ids(o.cardRows(id -> true).get(2)))).isTrue();
+            assertWithMessage(dev + ": no stock 3D, the layout of today")
+                    .that(!o.profile.has(FeatureId.PICTURE_3D) && "input bluetooth network".equals(ids(o.cardRows(id -> true).get(2)))).isTrue();
         }
         assertWithMessage("row 4 candidates: " + ids(m.rows.get(3))).that(ids(m.rows.get(3))).isEqualTo("game projection mirroring eye");
         assertWithMessage("only projection yields").that(m.rows.get(3).get(1).yields && !m.rows.get(3).get(2).yields && !m.rows.get(3).get(3).yields).isTrue();
@@ -386,9 +381,6 @@ public final class MenuOfModelsTest {
     /** The card as a list of rows of tile ids ("|" between the two candidates of the last slot). */
     static List<String> cardIds(MenuSpec m) {
         List<String> out = new ArrayList<>();
-        StringBuilder r0 = new StringBuilder();
-        for (MenuSpec.Tile t : m.round) r0.append(t.id).append(' ');
-        out.add(r0.toString().trim());
         for (List<MenuSpec.Tile> row : m.rows) {
             StringBuilder r = new StringBuilder();
             for (MenuSpec.Tile t : row) r.append(t.id).append(t.orElse == null ? "" : "|" + t.orElse).append(' ');
@@ -400,8 +392,7 @@ public final class MenuOfModelsTest {
     /** The same rows without one id (a tile row that becomes empty goes; a "a|b" slot keeps the other). */
     private static List<String> minus(List<String> rows, String id) {
         List<String> out = new ArrayList<>();
-        for (int i = 0; i < rows.size(); i++) {
-            String r = rows.get(i);
+        for (String r : rows) {
             if (r.equals(id)) continue;
             if (!r.contains(" ") && !r.contains("|")) { out.add(r); continue; }
             StringBuilder b = new StringBuilder();
@@ -413,7 +404,7 @@ public final class MenuOfModelsTest {
                 b.append(x).append(' ');
             }
             String s = b.toString().trim();
-            if (!s.isEmpty() || i == 0) out.add(s);
+            if (!s.isEmpty()) out.add(s);
         }
         return out;
     }

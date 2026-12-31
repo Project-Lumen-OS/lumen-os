@@ -36,13 +36,8 @@ final class QuickMenuOfModelsTest {
     private static void asOnTheCard(String dev, MenuSpec spec, Predicate<String> usable) {
         QuickLayout d = QuickDefaults.of(spec, usable);
         QuickPacker.Card c = QuickPacker.pack(d);
-        List<String> top = new ArrayList<>();
-        for (MenuSpec.Tile t : spec.roundRow(usable)) {
-            if (MenuSpec.GENERAL.equals(t.id)) top.add(QuickCatalog.EDIT);
-            top.add(t.id);
-        }
         List<List<String>> want = new ArrayList<>();
-        want.add(top);
+        want.add(List.of("edit", "general"));
         List<String> wides = new ArrayList<>(), smalls = new ArrayList<>();
         for (List<MenuSpec.Tile> row : spec.cardRows(usable)) for (MenuSpec.Tile t : row) (MenuSpec.WIDE.equals(t.size) ? wides : smalls).add(t.id);
         int s = 0;
@@ -122,6 +117,19 @@ final class QuickMenuOfModelsTest {
         }
     }
 
+    /** The list begins with what the card of nobody's making lacks and people ask for: network where 3D has its place, and the theme. */
+    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    void theListBeginsWithWhatPeopleAddMost(Model model) {
+        QuickCatalog cat = Catalogs.with(model.spec, List.of(Catalogs.input(1), Catalogs.input(2), Catalogs.app("a.film"), Catalogs.app("b.music"), Catalogs.app("c.game")));
+        QuickLayout d = QuickDefaults.of(model.spec, QuickEditorTest.ALL);
+        List<String> often = new QuickEditor(cat, d, d).often(null).stream().map(i -> i.id).toList();
+        assertWithMessage(model + ": a short group " + often).that(often.size()).isAtMost(QuickOften.MOST);
+        for (String id : often) assertWithMessage(model + ": " + id + " is on the card").that(d.has(id)).isFalse();
+        assertWithMessage(model + ": network where the card has not").that(often.contains("network")).isEqualTo(!d.has("network"));
+        assertWithMessage(model + ": " + often).that(often).containsAtLeast("theme", "input:1", "input:2", "app:a.film", "app:b.music").inOrder();
+        assertWithMessage(model + ": two apps are enough here").that(often).doesNotContain("app:c.game");
+    }
+
     private static String zone(QuickPacker.Card c, String id) {
         for (Placement p : c.round) if (p.id.equals(id)) return "round";
         for (Placement p : c.footer) if (p.id.equals(id)) return "footer";
@@ -131,6 +139,9 @@ final class QuickMenuOfModelsTest {
 
     @Test void aChoiceIsNeverASlider() {
         // the presentation table: a choice is never a slider, a pinned item only a circle or a footer button
+        for (ItemKind k : ItemKind.values()) {
+            assertWithMessage("table: only All settings and the pencil are circles " + k).that(Presentations.of(k).contains(Presentation.ROUND)).isEqualTo(k == ItemKind.PINNED);
+        }
         assertWithMessage("table: sliders slide, sections never")
                 .that(Presentations.of(ItemKind.SLIDER).get(0) == Presentation.SLIDER && !Presentations.of(ItemKind.SECTION).contains(Presentation.SLIDER)
                         && Presentations.of(ItemKind.PINNED).equals(Arrays.asList(Presentation.ROUND, Presentation.FOOTER))
@@ -142,7 +153,7 @@ final class QuickMenuOfModelsTest {
      * place. Its full menu rows equal the quick capable rows of the full menu as test/snapshots/&lt;device&gt;.txt
      * records it (MenuSpecTest holds that file to MenuSpec): each row of each All settings category, the rows of a page
      * after the page row, the picture sliders one by one, no readout and no light level; nothing else beyond the card's
-     * own items and the volume. The editor lists every item, a developer tool never as a circle of the top row.
+     * own items and the volume. The editor lists every item.
      */
     @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
     void everySettingOfTheMenuCanBeATile(Model model) {
@@ -153,11 +164,10 @@ final class QuickMenuOfModelsTest {
         List<String> missing = new ArrayList<>(), extra = new ArrayList<>(), card = new ArrayList<>(), unlisted = new ArrayList<>();
         for (String id : want) if (!cat.has(id) || cat.get(id).section == null) missing.add(id);
         QuickLayout d = QuickDefaults.of(spec, QuickEditorTest.ALL);
-        for (MenuSpec.Tile t : spec.round) card.add(t.id);
         for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(String.valueOf(t.orElse)); }
         for (MenuSpec.Tile t : spec.sliders) card.add(t.id);
         for (QuickItem i : cat.items()) {
-            boolean own = card.contains(i.id) || d.has(i.id) || QuickCatalog.PICTURE_PAGE.equals(i.id) || FeatureId.of(i.id).is(Trait.EVERY_MODEL)
+            boolean own = card.contains(i.id) || d.has(i.id) || MenuItems.PICTURE_PAGE.equals(i.id) || FeatureId.of(i.id).is(Trait.EVERY_MODEL)
                     || FeatureId.of(i.id).is(Trait.QUICK_ONLY) && spec.profile.has(FeatureId.of(i.id));
             if (!want.contains(i.id) && !own || i.section != null && !want.contains(i.id)) extra.add(i.id);
             if (!cat.group(i.group).contains(i) || !cat.groups().contains(i.group)) unlisted.add(i.id);
@@ -165,15 +175,13 @@ final class QuickMenuOfModelsTest {
         assertWithMessage(dev + ": the catalogue has every quick capable row of the full menu " + missing).that(missing.isEmpty() && !want.isEmpty()).isTrue();
         assertWithMessage(dev + ": nothing in the catalogue beyond the full menu, the card, the volume and picture off " + extra).that(extra.isEmpty()).isTrue();
         assertWithMessage(dev + ": the editor lists every item of the catalogue " + unlisted).that(unlisted.isEmpty()).isTrue();
-        assertWithMessage(dev + ": the full menu rows of the catalogue are QuickCatalog.fullMenu").that(QuickCatalog.fullMenu(spec).size()).isEqualTo(want.size());
-        boolean devRound = false, info = false, absent = false;
+        assertWithMessage(dev + ": the full menu rows of the catalogue are MenuItems.fullMenu").that(MenuItems.fullMenu(spec).size()).isEqualTo(want.size());
+        boolean info = false, absent = false;
         for (QuickItem i : cat.items()) {
             FeatureId f = FeatureId.of(i.id);
-            if (MenuSpec.DEVELOPER.equals(i.section) && i.allows(Presentation.ROUND)) devRound = true;
             if (f != null && f.kind == FeatureKind.INFO) info = true;
             if (f != null && i.section != null && !spec.profile.has(f.parent != null ? f.parent : f)) absent = true;
         }
-        assertWithMessage(dev + ": a developer tool is never a circle of the top row").that(devRound).isFalse();
         assertWithMessage(dev + ": a readout is no tile").that(info).isFalse();
         assertWithMessage(dev + ": only rows the profile has").that(absent).isFalse();
         QuickLayout top = QuickEditorTest.topOnly(d);
@@ -267,7 +275,7 @@ final class QuickMenuOfModelsTest {
         MenuSpec spec = model.spec;
         String key = "org.lumen.module.blackframe/black_frame";
         QuickItem item = QuickItem.addOn(key, ItemKind.TOGGLE, MenuSpec.PICTURE, List.of());
-        QuickCatalog with = QuickCatalog.of(spec, QuickEditorTest.ALL, QuickEditorTest.ALL, Collections.singletonList(item));
+        QuickCatalog with = Catalogs.with(spec, List.of(item));
         QuickCatalog without = Catalogs.of(spec, QuickEditorTest.ALL);
         assertWithMessage("add-on: offered").that(with.has(key)).isTrue();
         assertWithMessage("add-on: under its page's category").that(with.get(key).group).isEqualTo(MenuSpec.PICTURE);
@@ -329,7 +337,7 @@ final class QuickMenuOfModelsTest {
         QuickItem lost = QuickItem.addOn("org.lumen.module.c/y", ItemKind.TOGGLE, MenuSpec.PICTURE,
                 Arrays.asList("picture.no_such_row", "org.lumen.module.blackframe/black_frame"));
         for (List<QuickItem> in : Arrays.asList(Arrays.asList(d, plain, b, lost), Arrays.asList(lost, b, d, plain))) {
-            QuickCatalog c = QuickCatalog.of(spec, QuickEditorTest.ALL, QuickEditorTest.ALL, in);
+            QuickCatalog c = Catalogs.with(spec, in);
             List<String> ids = c.ids();
             int at = ids.indexOf(anchor);
             assertWithMessage("beside " + anchor + ": right after it, in key order")

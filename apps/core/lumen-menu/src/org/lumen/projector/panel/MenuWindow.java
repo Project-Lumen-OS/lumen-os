@@ -513,13 +513,12 @@ final class MenuWindow {
     }
 
     /** The item's row alone in the panel right of the card (a choice tile's held OK, the light level's panel). */
-    boolean openChooser(String id) {
+    void openChooser(String id) {
         Page p = pages.quickPage(FeatureId.of(id));
-        if (p == null || !showing()) return false;
+        if (p == null || !showing()) return;
         beside(id, p, 0);
         untouched = false;
         panel.push(p);
-        return true;
     }
 
     /** {@code p} comes beside the tile {@code id}, in the place of what is there. */

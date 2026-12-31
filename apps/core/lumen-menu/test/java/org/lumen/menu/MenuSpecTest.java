@@ -95,14 +95,12 @@ final class MenuSpecTest {
         }
     }
 
-    @Test void anEmptyProfileHasTheGearAndTheThemeOnly() {
+    @Test void anEmptyProfileHasNoTileAndNoPage() {
         // an empty but valid profile: only the gear (All settings with nothing but itself)
         MenuProfile empty = MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         assertWithMessage("empty profile invalid " + empty.problems()).that(empty.ok()).isTrue();
         MenuSpec me = MenuSpec.of(empty);
-        assertWithMessage("empty profile shows more than the theme button and gear")
-                .that(me.round.size() == 2 && "theme".equals(me.round.get(0).id) && "general".equals(me.round.get(1).id) && me.rows.isEmpty()
-                        && me.sections.isEmpty()).isTrue();
+        assertWithMessage("empty profile shows more than the gear").that(me.rows.isEmpty() && me.sliders.isEmpty() && me.sections.isEmpty()).isTrue();
         assertWithMessage("Boost without the feature").that(me.boostLevel() == -1).isTrue();
     }
 
@@ -192,10 +190,15 @@ final class MenuSpecTest {
                 + "\"network.hotspot_password\": {}, \"network.hotspot_reset\": {}";
         String tail = "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         MenuProfile good = MenuProfile.parse(head + "\"network\": {}, " + rows + tail);
-        assertWithMessage("hotspot: the five rows with the tile are a profile " + good.problems())
+        assertWithMessage("hotspot: its rows with the connection and the tile are a profile " + good.problems())
                 .that(good.ok() && MenuSpec.of(good).hasSection(MenuSpec.NETWORK)).isTrue();
         assertWithMessage("hotspot: the rows without the network tile are refused").that(MenuProfile.parse(head + rows + tail).ok()).isFalse();
-        assertWithMessage("hotspot: four of the five rows are refused")
+        MenuProfile alone = MenuProfile.parse(head + "\"network\": {}, \"network.wifi\": {}" + tail);
+        assertWithMessage("hotspot: the connection alone is a page of All settings " + alone.problems())
+                .that(alone.ok() && MenuSpec.of(alone).allSettings.contains(MenuSpec.NETWORK)).isTrue();
+        assertWithMessage("hotspot: the rows without the connection above them are refused")
+                .that(MenuProfile.parse(head + "\"network\": {}, " + rows.replace("\"network.wifi\": {}, ", "") + tail).ok()).isFalse();
+        assertWithMessage("hotspot: three of its four rows are refused")
                 .that(MenuProfile.parse(head + "\"network\": {}, " + rows.replace(", \"network.hotspot_reset\": {}", "") + tail).ok()).isFalse();
         assertWithMessage("hotspot: an iface without its number is refused")
                 .that(MenuProfile.parse(head + "\"network\": {}, " + rows.replace("\"iface\": \"ap0\"", "\"iface\": \"ap\"") + tail).ok()).isFalse();
@@ -341,7 +344,7 @@ final class MenuSpecTest {
     static void reachedOnce(String dev, MenuSpec m) {
         List<FeatureId> tiles = new ArrayList<>();
         List<String> sectionTiles = new ArrayList<>();
-        for (MenuSpec.Tile t : m.round) if (m.hasSection(t.id)) sectionTiles.add(t.id);
+        if (m.hasSection(MenuSpec.GENERAL)) sectionTiles.add(MenuSpec.GENERAL);        // the gear
         for (List<MenuSpec.Tile> row : m.rows) {
             for (MenuSpec.Tile t : row) {
                 if (t.feature != null) tiles.add(t.feature);
