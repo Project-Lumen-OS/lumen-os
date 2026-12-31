@@ -10,9 +10,9 @@ import java.util.concurrent.TimeUnit
  * needs no other commit there. A change of the programs does, and this says when.
  */
 internal object RulesBehind {
-    /** The programs that judge and make a release, and what builds them. */
+    /** The programs that judge and make a release, what builds them, and the list of the classes of older Stores that may run beside them. */
     private val programs = listOf(".github/workflows/stage.yml", "image-plan/ci/src", ":(glob)image-plan/ci/*.sh", ":(glob)image-plan/ci/*.kts", "image-plan/src/main", "image-plan/src/packaging", "release/src/main", "release/build.gradle.kts", "tools/models/src/main",
-        "tools/sign/src/main", "build-logic", "gradle", "settings.gradle.kts", "build.gradle.kts")
+        "tools/sign/src/main", "build-logic", "gradle", "settings.gradle.kts", "build.gradle.kts", "apps/store/readers.tsv")
     private const val MAIN = "refs/remotes/origin/main"
 
     /** How many commits between [pin] and [main] have changed one of these programs in the clone [checkout], null if Git cannot say it. */

@@ -19,6 +19,8 @@ internal class WorkflowTest : Ground() {
         // And step.sh lets them through.
         val open = Regex("=~ (\\S+) ]]").find(Files.readString(module.resolve("ci/step.sh")))!!.groupValues[1].toRegex()
         check(started.all(open::matches)) { "step.sh refuses a task of the workflows" }
+        // A runner that waits for a signature is busy: six minutes at most, in the jobs of the images and in the stages.
+        same(Regex("LUMEN_PATIENCE:-([0-9]+)").findAll(scripts).map { it.groupValues[1] }.toList(), listOf("360", "360"))
     }
 
     /** What the files have to be, and what a later change must not lose unseen. */
@@ -39,23 +41,26 @@ internal class WorkflowTest : Ground() {
             val steps = workflow.jobs.flatMap { it.steps }
             check(steps.none { "\${{" in "${it["run"]}" }) { "a value in a command" } // it reaches a job as data, whoever wrote it
             // GitHub reads the artifacts of another run with it, and asks it about earlier stages and the press.
-            same(Regex("github\\.token").findAll(text).count(), steps.count { (it["with"] as? Map<*, *>)?.containsKey("run-id") == true || (it["env"] as? Map<*, *>)?.containsKey("TOKEN") == true })
+            same(Regex("github\\.token").findAll(text).count(), steps.count { (it["with"] as? Map<*, *>)?.containsKey("run-id") == true || (it["env"] as? Map<*, *>)?.keys.orEmpty().any { name -> name == "TOKEN" || name == "LUMEN_ASK_TOKEN" } })
             for (job in workflow.jobs) {
                 check(job.minutes in 1..350)
                 val checkout = job.steps.singleOrNull { "${it["uses"]}".startsWith("actions/checkout@") }?.get("with") as Map<*, *>?
                 if (checkout == null) {
-                    // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept.
+                    // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept. A stage takes the
+                    // commit that GitHub itself says about the called file, and never the repository of its caller.
                     val own = job.steps.filter { it["name"] in listOf("Only a commit of main", "Get the sources") }.map { it["name"] to (it["env"] as Map<*, *>)["REVISION"] }
-                    same(own, listOf(if (job.name == "plan") "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}" else "Get the sources" to "\${{ needs.plan.outputs.revision }}"))
+                    same(own, listOf(when (job.name) {
+                        "plan" -> "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}"
+                        "stage" -> "Get the sources" to "\${{ job.workflow_sha }}"
+                        else -> "Get the sources" to "\${{ needs.plan.outputs.revision }}"
+                    }))
+                    if (workflow == stage) same((job.steps.single { it["name"] == "Get the sources" }["env"] as Map<*, *>)["REPOSITORY"], "\${{ job.workflow_repository }}")
                     continue
                 }
                 same(checkout["persist-credentials"], "false")
-                // The buttons take their own commit, a called workflow never the repository of its caller.
-                val from = checkout["repository"] to checkout["ref"]
-                same(from, when (job.name) {
-                    "ask", "offers", "report", "next", in behind -> null to null
-                    else -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
-                })
+                // The buttons take their own commit.
+                check(job.name in behind + listOf("ask", "offers", "report", "next")) { "${job.name} is on a computer of the project and asks an action for its sources" }
+                same(checkout["repository"] to checkout["ref"], null to null)
             }
             // One secret, and only in a job behind an environment. The steps that have it start one script and nothing of Gradle, and beside them the job only hangs out what that script gives it.
             for (job in workflow.jobs) {
@@ -108,11 +113,20 @@ internal class WorkflowTest : Ground() {
         // A stage asks who has pressed the button before its one task, and an old commit brings no old rules with it.
         stage.jobs.single().steps.let { steps ->
             val names = steps.map { it["name"] }
-            val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
+            val order = listOf("Only the main form, and only once", "Get the sources", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository who has pressed the button", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in if the owner has pressed the button for it", "Hang out the word of what is kept for the next stages", "Do the stage", "Say what the stage asks the computer with the keys").map(names::indexOf)
             check(-1 !in order && order == order.sorted()) { "$order" }
             same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageAsk"))
             // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
             same(steps.single { it["name"] == "Do the stage" }["if"], null)
+            // Without a token GitHub answers one address sixty questions an hour. This one can read and nothing else, see permissions above.
+            same((steps.single { it["name"] == "Do the stage" }["env"] as Map<*, *>)["LUMEN_ASK_TOKEN"], "\${{ github.token }}")
+            // What the next stages begin with has its word at GitHub before anything of a release starts, under the name for which before.sh asks. A stage that could not hang it out goes on.
+            same(names.indexOf("Do the stage"), names.indexOf("Hang out the word of what is kept for the next stages") + 1)
+            same(steps.filter { it["id"] == "gate" }.map { it["name"] }, listOf("Let the stage in if the owner has pressed the button for it"))
+            steps.single { it["name"] == "Hang out the word of what is kept for the next stages" }.let { step ->
+                same(listOf(step["if"], step["continue-on-error"], (step["with"] as Map<*, *>)["name"], (step["with"] as Map<*, *>)["path"]), listOf("steps.gate.outputs.kept", "true", "programs-\${{ steps.gate.outputs.kept }}", "\${{ runner.temp }}/programs.sha256"))
+            }
+            check("artifacts?name=programs-\$word&" in Files.readString(module.resolve("ci/before.sh")) && "/programs.sha256" in Files.readString(module.resolve("ci/seed.sh"))) { "a stage asks for another name than an earlier one has hung out" }
         }
         // The order of a real release: an image is packed with its signed files, and they are asked for before it is made.
         image.jobs.single { it.name == "image" }.steps.mapNotNull { it["run"] as? String }.let { runs ->

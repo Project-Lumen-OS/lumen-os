@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # apps/store/readers.tsv: the classes with which the Stores that are out read a list, and the one of this tree. Before a press for the Store gets its signature, each of them is compiled and reads the new lists
-# on the computer that publishes (StoreReaders.kt, docs/CI.md). A tag needs no pull request, so nothing runs there that is not here. No row goes as long as a release has its class.
+# on the computer that publishes (StoreReaders.kt, docs/CI.md). A tag needs no pull request, so nothing runs there that is not here, in the commit whose programs do it. That is the one in stage.yml of the
+# private repository, so after a new row it needs a newer commit there before the next press for the Store. No row goes as long as a release has its class.
 # Whoever changes one of these files adds a row: StoreReadersTest is red without it and says which one.
 #   FORMAT	BLOB	FILE    FORMAT: the list that this Catalog reads, - for a class that it needs. BLOB: git hash-object FILE. FILE: below the folder of its sources
 1	b25d411a7f5468e2629e7c2db30fb529d58d08ca	org/lumen/store/Catalog.java

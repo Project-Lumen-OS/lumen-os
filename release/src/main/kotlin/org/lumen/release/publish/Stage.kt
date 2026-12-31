@@ -27,8 +27,8 @@ enum class Stage(val until: Step?) {
  * Does one [Stage] for the images that the owner has pressed the button for. The task imageStage has asked GitHub about that before, made room here and laid the images down (ReleaseRoom.kt):
  * `models.tsv` in [place] has a model and its version in each line, and beside it lie `images` and the work folder of the queue. [commit] is the one that they were made from.
  *
- * The press stands for the word of `releaseGo`: its job names the digest of exactly these images, and the word that is written here has the digest of each. A signature that is missing holds
- * nobody. The same stage starts again when the computer with the keys has answered, and does what is left.
+ * The press stands for the word of `releaseGo`: its job names the digest of exactly these images, and the word that is written here has the digest of each. A new question ends the stage, because only the
+ * public run can say to the computer with the keys whose press it is. The same stage starts again then, waits some minutes for the answer if it is not there yet ([Patience]), and does what is left.
  *
  * Two presses may have a model in common. The version of the one that comes first stays out, and the other one goes on without this model ([Overtaken]): its other models would be out without their
  * channels and lists if it stopped. Whatever else is wrong with a model is heard before the first change.

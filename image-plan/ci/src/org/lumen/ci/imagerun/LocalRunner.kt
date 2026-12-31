@@ -288,7 +288,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             private fun ofRunner(): Map<String, String> =
                 (if (inputs == null) mapOf("LUMEN_IMAGE_REHEARSAL" to "yes") else mapOf("LUMEN_IMAGE_INPUTS" to "$inputs", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "$token")) +
                     (if (button) emptyMap() else mapOf("LUMEN_IMAGE_STORE" to "$store")) +
-                    mapOf("LUMEN_HANDOVER" to "$questions", "LUMEN_REVISION" to revision, "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1",
+                    // The neutral signer has answered before a job starts again, or it does not answer at all.
+                    mapOf("LUMEN_PATIENCE" to "0", "LUMEN_HANDOVER" to "$questions", "LUMEN_REVISION" to revision, "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1",
                         "LUMEN_GRADLE_HOME" to "$gradle", "GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "GITHUB_REF" to "refs/heads/main",
                         "GITHUB_ENV" to "${temp.resolve("github-env")}", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp")
         }

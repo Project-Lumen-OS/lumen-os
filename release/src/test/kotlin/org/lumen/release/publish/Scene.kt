@@ -6,6 +6,7 @@ import java.nio.file.Path
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.PKCS8EncodedKeySpec
+import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.pretty
 import org.lumen.release.Certificates
@@ -36,7 +37,7 @@ internal object Neutral {
 
 /** What the person at the computer with the keys does: every open question in [place] gets its answer, whose files [make] makes of those that were asked. */
 internal fun answerAll(place: Path, make: (String, ByteArray) -> ByteArray = { _, bytes -> Neutral.signature(bytes) }) {
-    for (folder in Files.list(place).use { it.toList() }.filter { Files.notExists(it.resolve("answer.tsv")) }) {
+    for (folder in Files.list(place).use { it.toList() }.filter { Files.isDirectory(it) && Files.notExists(it.resolve("answer.tsv")) }) {
         val asked = folder.resolve("ask")
         val rows = Files.walk(asked).use { it.toList() }.filter { Files.isRegularFile(it) }.map { "${asked.relativize(it)}" }.sorted().map { name ->
             val made = make(name, Files.readAllBytes(asked.resolve(name)))
@@ -45,6 +46,12 @@ internal fun answerAll(place: Path, make: (String, ByteArray) -> ByteArray = { _
         }
         Files.writeString(folder.resolve("answer.tsv"), (listOf("lumen-sign-answer\t1", "job\t${sha256(folder.resolve("job.tsv")).hex()}") + rows + "END\t${rows.size}").joinToString("") { "$it\n" })
     }
+}
+
+/** What the run before leaves: the table of all questions in [place] for the [press], whose name the public run has hung out before the next one began. */
+internal fun hangOut(place: Path, press: Long = 7) {
+    val questions = Files.list(place).use { it.toList() }.filter { Files.isDirectory(it) }.associate { "${it.fileName}" to sha256(it.resolve("job.tsv")).hex() }
+    Asked(press, Neutral.COMMIT, "42.${"ab".repeat(20)}", "take", questions).let { Files.writeString(place.resolve(it.name + Asked.ENDING), it.text) }
 }
 
 /** A place for one test, with a checkout that has nothing but certificates: the test key is that of [owner]. */
