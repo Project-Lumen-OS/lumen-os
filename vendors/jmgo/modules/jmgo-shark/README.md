@@ -19,8 +19,9 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
   the stock's "Turn off screen": light, then actuator, while Android goes on. A light that the vendor did not take is asked for again
   every second (`power/DlpLight`), until the next word about it.
 - `light/DlpBrightness`: the light level over the table of the model (`LightTable`, `devices/<code>/hal/light.tsv`). It
-  goes above the light of the first look of the boot only where the guard over the heat has opened it, and never above what the guard holds.
-- `heat/HeatGuard`: the guard over the heat, which hippo is in the stock: more fan, less light, the end. Its numbers are `hal/heat_guard.tsv` of the line
+  goes above the light of the first look of the boot only where the guard over the heat has opened it, and never above what the guard holds. A light with more than the
+  brightest level, which the stock's performance mode leaves behind, is brought down to that level.
+- `heat/HeatGuard`: the guard over the heat, which hippo is in the stock: more fan, less light, the end (`power/DlpPower.end`: off, and nothing lights it again). Its numbers are `hal/heat_guard.tsv` of the line
   (`GuardTable`), each with its source, and what it does and why is in [the README of the KD11CN](../../../../devices/kd11cn/README.md#the-guard-over-the-heat).
 - `heat/DlpHeat`, `heat/DmdHeat`: the temperatures of the lasers, of the lens and of the DMD over the tables of the model (`hal/heat.tsv`, `hal/dmd.tsv`): the
   voltage of a thermistor and the stock's formula for it, or what a newer light engine says of its DMD.

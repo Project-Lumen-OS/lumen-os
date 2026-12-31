@@ -5,6 +5,9 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +17,7 @@ import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 import org.junit.After;
 import org.junit.Before;
@@ -33,6 +37,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.ui.NewProcess;
+import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.AndroidCalls;
@@ -48,8 +53,8 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class, AndroidCalls.Power.class})
 public final class JmgoGuardTest {
     private static final String START = "R460G450B440C0", EIGHT = "R820G810B780C0";
-    /** The fourth laser at 58.5 degrees, and at 28. */
-    private static final int HOT = 245, COOL = 480;
+    /** The fourth laser at 58.5 degrees, at 58.2, and at 28. */
+    private static final int HOT = 245, WARM = 247, COOL = 480;
 
     private final Application app = RuntimeEnvironment.getApplication();
     private final FakeShark hal = new FakeShark();
@@ -58,12 +63,14 @@ public final class JmgoGuardTest {
 
     private static String table(String name) throws Exception { return Files.readString(Model.of("kd21cn").asset("lumen_jmgo/" + name)); }
 
-    private JmgoGuard guard(String boot) throws Exception {
+    private JmgoGuard guard(String boot) throws Exception { return guard(boot, Runnable::run); }
+
+    private JmgoGuard guard(String boot, Executor thread) throws Exception {
         light = new DlpBrightness(hal, LightTable.parse(table("light.tsv")), new FirstLight(app, boot), ms -> { }, hal.log::add);
         DlpHeat heat = new DlpHeat(hal, HeatTable.parse(table("heat.tsv")));
         DmdHeat dmd = new DmdHeat(hal, heat, table("dmd.tsv"));
         GuardTable numbers = GuardTable.parse(table("heat_guard.tsv"));
-        return new JmgoGuard(app, light, new LightWish(app, boot), Runnable::run, then -> {
+        return new JmgoGuard(app, light, new LightWish(app, boot), thread, then -> {
             dark.add("dark");
             then.run();
         }, host -> new HeatGuard(hal, heat, dmd, numbers, light, host, hal.log::add));
@@ -88,6 +95,9 @@ public final class JmgoGuardTest {
     private static void noPowerAction() {
         for (String of : new String[] {"sBusy", "sHaltInFlight"}) ReflectionHelpers.setStaticField(PowerActions.class, of, false);
     }
+
+    /** The test asks for the end and not for Android's part in it: another action is under way. */
+    private static void nothingTurnsOff() { ReflectionHelpers.setStaticField(PowerActions.class, "sBusy", true); }
 
     private static void after(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
@@ -128,6 +138,27 @@ public final class JmgoGuardTest {
         assertThat(looks()).isEqualTo(2);
     }
 
+    /** A call of Android that does not come back holds the main thread, and Android does not notice it in an app without an activity. */
+    @Test public void aMainThreadThatHangsStopsNoLook() throws Exception {
+        nothingTurnsOff();
+        HandlerThread worker = new HandlerThread("light engine");
+        worker.start();
+        JmgoGuard guard = guard("boot 1", new Handler(worker.getLooper())::post);
+        guard.start();
+        shadowOf(worker.getLooper()).idleFor(Duration.ofMillis(20_500));
+        assertThat(looks()).isEqualTo(3);
+        light.set(10);
+        hal.volts.put(5, HOT);
+        shadowOf(worker.getLooper()).idleFor(Duration.ofMillis(10_000));
+        assertThat(hal.duty).isEqualTo(new int[] {95, 100});
+        assertThat(light.level()).isEqualTo(7);
+        shadowOf(worker.getLooper()).idleFor(Duration.ofMillis(30_000));
+        assertThat(dark).contains("dark");
+        guard.stop();
+        shadowOf(worker.getLooper()).idle();
+        worker.quit();
+    }
+
     @Test public void theLevelOfTheUserComesBackBehindTheFirstGoodLook() throws Exception {
         new LightWish(app, "boot 1").chosen(8);
         hal.volts.remove(5);
@@ -158,6 +189,50 @@ public final class JmgoGuardTest {
         assertThat(hal.currents).isEqualTo(EIGHT);
     }
 
+    /** Less light needs neither a good look nor the iris. */
+    @Test public void aLevelBelowTheStartWaitsForNothing() throws Exception {
+        new LightWish(app, "boot 1").chosen(2);
+        hal.volts.remove(5);
+        hal.pin = "";
+        guard("boot 2").start();
+        assertThat(light.level()).isEqualTo(2);
+        assertThat(new LightWish(app, "boot 2").due()).isEqualTo(0);
+    }
+
+    @Test public void aLevelThatTheVendorDidNotTakeIsTriedAgain() throws Exception {
+        new LightWish(app, "boot 1").chosen(8);
+        hal.textWrites = 0;
+        guard("boot 2").start();
+        after(10_000);
+        assertThat(hal.currents).isEqualTo(START);
+        hal.textWrites = Integer.MAX_VALUE;
+        after(10_000);
+        assertThat(hal.currents).isEqualTo(EIGHT);
+        assertThat(new LightWish(app, "boot 2").due()).isEqualTo(0);
+    }
+
+    /** What the heat takes at the start is not all that the user gets for the rest of the day. */
+    @Test public void aHotStartKeepsTheLevelOfTheUserForLater() throws Exception {
+        new LightWish(app, "boot 1").chosen(8);
+        hal.volts.put(5, WARM);
+        guard("boot 2").start();
+        after(10_000);
+        assertThat(light.level()).isEqualTo(1);
+        hal.volts.put(5, COOL);
+        after(10_000);
+        assertThat(hal.currents).isEqualTo(EIGHT);
+    }
+
+    /** Nothing opens it while Lumen runs, so level 5 is all that will come. */
+    @Test public void aClosedIrisLeavesTheUserItsHighestLevel() throws Exception {
+        new LightWish(app, "boot 1").chosen(8);
+        hal.pin = "0";
+        guard("boot 2").start();
+        assertThat(light.level()).isEqualTo(5);
+        assertThat(new LightWish(app, "boot 2").due()).isEqualTo(0);
+        assertThat(new LightWish(app, "boot 3").due()).isEqualTo(8);
+    }
+
     @Test public void whoWaitsIsCalledBehindEachStart() throws Exception {
         JmgoGuard guard = guard("boot 1");
         List<Integer> tops = new ArrayList<>();
@@ -179,6 +254,12 @@ public final class JmgoGuardTest {
         hal.pin = "1";
         after(10_000);
         assertThat(guard.why(10)).isNull();
+        hal.refusesArrays = true;
+        guard.stop();
+        guard.start();
+        assertThat(guard.why(3)).isEqualTo("heat_limit_fans");
+        hal.refusesArrays = false;
+        after(5_000);
         hal.volts.put(5, HOT);
         after(10_000);
         assertThat(guard.why(1)).isEqualTo("heat_limit_hot");
@@ -197,6 +278,35 @@ public final class JmgoGuardTest {
         assertThat(onScreen()).doesNotContain("heat_off");
         after(30_000);
         assertThat(dark).isEmpty();
+    }
+
+    /** Each fault by its name, so that nobody looks for the wrong one. */
+    @Test public void theWarningNamesItsFault() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        String[] titles = {"heat_off", "heat_fan", "heat_unread"};
+        HeatGuard.Fault[] faults = {HeatGuard.Fault.HOT, HeatGuard.Fault.FAN, HeatGuard.Fault.UNREAD};
+        for (int i = 0; i < faults.length; i++) {
+            guard.warn(faults[i], 12);
+            after(500);
+            assertThat(onScreen()).containsAtLeast(titles[i], i == 0 ? "heat_off_text" : "heat_fan_text").inOrder();
+            guard.calm();
+            after(1_000);
+        }
+    }
+
+    @Test public void theNoteNamesItsReason() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        String[] texts = {"heat_lowered_hot", "heat_lowered_unread", "heat_lowered_fans"};
+        HeatGuard.Limit[] reasons = {HeatGuard.Limit.HOT, HeatGuard.Limit.UNREAD, HeatGuard.Limit.FANS};
+        Notify.setHeld(true);                                      // the card draws its words, so no view has them
+        for (int i = 0; i < reasons.length; i++) {
+            guard.lowered(reasons[i]);
+            after(100);
+            assertThat(String.valueOf((CharSequence) ReflectionHelpers.getStaticField(Notify.class, "sHeldTitle"))).isEqualTo("heat_lowered");
+            assertThat(String.valueOf((CharSequence) ReflectionHelpers.getStaticField(Notify.class, "sHeldDesc"))).isEqualTo(texts[i]);
+        }
+        ReflectionHelpers.setStaticField(Notify.class, "sHeldTitle", null);
+        Notify.setHeld(false);
     }
 
     @Test public void theLightGoesOffBeforeTheProjector() throws Exception {
@@ -229,5 +339,23 @@ public final class JmgoGuardTest {
         guard.bootCompleted();
         after(500);
         assertThat(onScreen()).doesNotContain("heat_was_off");
+    }
+
+    /** It was not hot: nobody knew whether it was. A fan has told it before the end, as in the stock. */
+    @Test public void theNextStartSaysWhatItWas() throws Exception {
+        nothingTurnsOff();
+        SharedPreferences prefs = app.createDeviceProtectedStorageContext().getSharedPreferences("jmgo_heat", 0);
+        JmgoGuard guard = guard("boot 1");
+        for (HeatGuard.Fault why : HeatGuard.Fault.values()) {
+            guard.turnOff(why);
+            assertThat(prefs.contains("turned_off")).isEqualTo(why != HeatGuard.Fault.FAN);
+            if (why == HeatGuard.Fault.FAN) continue;
+            prefs.edit().putString("turned_off", "the boot before").commit();
+            guard.bootCompleted();
+            after(500);
+            assertThat(onScreen()).containsAtLeast("heat_was_off", why == HeatGuard.Fault.HOT ? "heat_was_off_text" : "heat_was_off_unread").inOrder();
+            OverlayHost.get(app).dismissAll(false);
+            after(1_000);
+        }
     }
 }

@@ -107,11 +107,12 @@ class HeatGuardTest implements HeatGuard.Host {
     @Test
     void aGoodLookOpensAllLevelsAndLeavesTheFansAsTheyWere() {
         assertThat(level()).isEqualTo("3 of 3");
-        assertThat(guard.settled()).isFalse();
+        assertThat(guard.open()).isFalse();
         assertThat(look()).isEqualTo(10_000);
         assertThat(level()).isEqualTo("3 of 10");
         assertThat(guard.limit()).isEqualTo(Limit.NONE);
-        assertThat(guard.settled()).isTrue();
+        assertThat(guard.open()).isTrue();
+        assertThat(guard.irisClosed()).isFalse();
         assertThat(hal.duty).isEqualTo(new int[] {50, 50});
         assertThat(light.set(10)).isTrue();
         assertThat(look()).isEqualTo(10_000);
@@ -146,6 +147,17 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(hal.duty).isEqualTo(new int[] {50, 50});
         assertThat(heard).isEmpty();
         assertThat(guard.limit()).isEqualTo(Limit.NONE);
+    }
+
+    /** TemperaturePIDControl sends it every two seconds: a speed that the fans have lost would stay lost. */
+    @Test
+    void aFasterStepIsSentWithEachLook() throws IOException {
+        laser(57.5);
+        for (int i = 0; i < 3; i++) look();
+        assertThat(hal.calls.stream().filter(c -> c.equals("put 230 [95, 100]"))).hasSize(3);
+        cool();
+        for (int i = 0; i < 3; i++) look();
+        assertThat(hal.calls.stream().filter(c -> c.equals("put 230 [50, 50]"))).hasSize(1);
     }
 
     @Test
@@ -249,6 +261,49 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(heard()).containsExactly("warn HOT 12");
     }
 
+    /** AlarmUIController counts each fault by itself and takes it back only for a look that has read everything: a sensor that drops out hides no heat. */
+    @Test
+    void aLookThatCannotReadEverythingTakesNothingBack() throws IOException {
+        look();
+        now += 10_000;
+        for (int i = 0; i < 5; i++) {
+            if (i % 2 == 0) laser(58.5); else hal.volts.remove(LASER4);
+            assertWithMessage("look %s", i).that(heard()).doesNotContain("warn HOT 12");
+            guard.look(now += 5_000);
+        }
+        assertThat(heard()).containsExactly("warn HOT 12");
+        long warned = now;
+        hal.volts.remove(LASER4);
+        while (now < warned + 12_000) look();
+        assertThat(now).isEqualTo(warned + 12_000);
+        assertThat(heard()).doesNotContain("calm");
+        look();
+        assertThat(heard()).containsExactly("off HOT");
+    }
+
+    /** The one that ends first is the one that the user hears of, and the other one loses no time by it. */
+    @Test
+    void twoFaultsCountDownEachByItself() throws IOException {
+        look();
+        hal.tachometer = new int[] {0, 1467};
+        guard.look(now += 10_000);
+        laser(58.5);
+        guard.look(now += 5_000);
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("lowered HOT", "warn FAN 12").inOrder();
+        guard.look(now += 5_000);
+        long hot = now;
+        assertThat(heard()).isEmpty();
+        hal.tachometer = new int[] {1443, 1467};
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("calm", "warn HOT 7").inOrder();
+        while (now < hot + 12_000) look();
+        assertThat(now).isEqualTo(hot + 12_000);
+        assertThat(heard()).isEmpty();
+        look();
+        assertThat(heard()).containsExactly("off HOT");
+    }
+
     /** In the first three minutes the stock asks nine times. */
     @Test
     void afterTheStartItTakesNineLooks() throws IOException {
@@ -337,6 +392,91 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(hal.currents).isEqualTo(START);
     }
 
+    /** The light of the start needs no guard, and neither does one that is darker than every level: only the levels above are gone. */
+    @Test
+    void aDeadSensorEndsNothingWhileTheLightIsNoBrighterThanAtTheStart() throws IOException {
+        hal.volts.remove(LASER1);
+        for (String own : new String[] {START, "R300G270B260C0"}) {
+            hal.currents = own;
+            first = null;
+            app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
+            for (int i = 0; i < 20; i++) guard.look(now += 5_000);
+            assertThat(heard()).isEmpty();
+            assertThat(hal.currents).isEqualTo(own);
+        }
+    }
+
+    /** No temperature and too much light, which the vendor does not lower: nobody knows how hot it gets, and it ends as in the stock (NTC_ERROR). */
+    @Test
+    void aBrightLightThatNobodyCanLowerWithoutATemperatureEnds() throws IOException {
+        look();
+        light.set(10);
+        hal.volts.remove(LASER1);
+        hal.textWrites = 0;
+        guard.look(now += 10_000);
+        guard.look(now += 5_000);
+        assertThat(heard()).isEmpty();
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("warn UNREAD 12");
+        hal.textWrites = Integer.MAX_VALUE;
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("lowered UNREAD", "calm").inOrder();
+        assertThat(hal.currents).isEqualTo(START);
+        for (int i = 0; i < 5; i++) guard.look(now += 5_000);
+        assertThat(heard()).isEmpty();
+    }
+
+    /** With every temperature the light may be whatever it is: the heat ends it. */
+    @Test
+    void aLightThatCannotBeReadEndsNothingWhileTheTemperaturesAreGood() {
+        hal.gone.add(SharkCall.DISPLAY_GET_BRIGHTNESS);
+        for (int i = 0; i < 9; i++) guard.look(now += 5_000);
+        hal.refusesArrays = true;                                  // and the fans take no speed
+        guard.stop();
+        for (int i = 0; i < 9; i++) guard.look(now += 5_000);
+        assertThat(guard.limit()).isEqualTo(Limit.FANS);
+        assertThat(heard()).isEmpty();
+    }
+
+    /** The performance mode of each model (BRIGHTNESS_VALUE, mode 16), which the stock keeps for the next start. */
+    @Test
+    void aLightAboveEveryLevelIsBroughtDownAtTheFirstLook() throws IOException {
+        for (String[] mode : new String[][] {{"R1023G1023B1023C0", BRIGHTEST}, {"R540G1023B950C0", "R540G950B920C0"}}) {
+            hal.currents = mode[0];
+            first = null;
+            cool();
+            hal.volts.remove(LASER1);                              // it waits for no temperature
+            app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
+            look();
+            assertThat(hal.currents).isEqualTo(mode[1]);
+            assertThat(level()).isEqualTo("10 of 10");
+            cool();
+            laser(58);
+            guard.look(now += 5_000);
+            assertThat(level()).isEqualTo("7 of 7");
+            assertThat(heard()).containsExactly("lowered HOT");
+        }
+    }
+
+    @Test
+    void aLightAboveEveryLevelIsAskedForUntilItIsTaken() {
+        hal.currents = "R1023G1023B1023C0";
+        hal.textWrites = 0;
+        look();
+        look();
+        assertThat(hal.currents).isEqualTo("R1023G1023B1023C0");
+        hal.textWrites = Integer.MAX_VALUE;
+        look();
+        assertThat(hal.currents).isEqualTo(BRIGHTEST);
+        // from then on nobody but Lumen writes the light. After a sleep it is asked again
+        hal.currents = "R1023G1023B1023C0";
+        look();
+        assertThat(hal.currents).isEqualTo("R1023G1023B1023C0");
+        guard.stop();
+        look();
+        assertThat(hal.currents).isEqualTo(BRIGHTEST);
+    }
+
     @Test
     void oneBadLookIsForgotten() {
         look();
@@ -368,7 +508,7 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(light.level()).isEqualTo(1);
     }
 
-    /** BaseFanPolicy: the row in the middle of the table without a temperature. */
+    /** Our choice, the middle of the table: the stock would go to its slowest step. */
     @Test
     void withoutAnyTemperatureTheFansTurnFasterThanAtTheStart() throws IOException {
         for (int channel = LASER1; channel <= LASER4; channel++) hal.volts.remove(channel);
@@ -379,25 +519,61 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(hal.duty).isEqualTo(new int[] {50, 50});
     }
 
+    /** The lasers stay as bright as they were, and the only one who can still turn them off is Android. */
     @Test
-    void aDeadServiceOpensNothingAndGivesTheLightBackLater() {
+    void aDeadServiceEndsAfterThreeLooks() {
         look();
         light.set(10);
         hal.dead = true;
-        for (int i = 0; i < 5; i++) guard.look(now += 5_000);
+        guard.look(now += 10_000);
+        guard.look(now += 5_000);
+        assertThat(heard()).isEmpty();
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("warn UNREAD 12");
+        long warned = now;
+        while (now < warned + 12_000) look();
+        assertThat(now).isEqualTo(warned + 12_000);
+        assertThat(heard()).isEmpty();
+        look();
+        assertThat(heard()).containsExactly("off UNREAD");
+    }
+
+    /** Right after the start the service may still be on its way. */
+    @Test
+    void aServiceThatComesLateEndsNothing() {
+        now = 20_000;
+        hal.dead = true;
+        for (int i = 0; i < 8; i++) guard.look(now += 5_000);
         assertThat(heard()).isEmpty();
         hal.dead = false;
-        hal.volts.remove(LASER1);
         guard.look(now += 5_000);
-        assertThat(hal.currents).isEqualTo(START);
-        assertThat(heard()).containsExactly("lowered UNREAD");
+        assertThat(level()).isEqualTo("3 of 10");
+        assertThat(heard()).isEmpty();
+        hal.dead = true;
+        now += 5_000;                                              // the next one that counts is ten seconds behind a good one
+        for (int i = 0; i < 9; i++) guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("warn UNREAD 12");
+    }
+
+    @Test
+    void aServiceThatStartsAgainStopsTheEnd() {
+        look();
+        light.set(10);
+        hal.dead = true;
+        for (int i = 0; i < 4; i++) guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("warn UNREAD 12");
+        hal.dead = false;
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("calm");
+        assertThat(level()).isEqualTo("10 of 10");
     }
 
     @Test
     void fansThatTakeNoSpeedOpenNothing() {
         hal.refusesArrays = true;
         look();
-        assertThat(guard.limit()).isEqualTo(Limit.UNREAD);
+        assertThat(guard.limit()).isEqualTo(Limit.FANS);
+        assertThat(guard.open()).isFalse();
         assertThat(level()).isEqualTo("3 of 3");
         hal.refusesArrays = false;
         look();
@@ -431,12 +607,37 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(heard()).containsExactly("off FAN");
     }
 
+    /** They turn as they did, which is enough for the light of the start and not for more. */
     @Test
-    void aFanThatSaysNothingIsOnlyUnread() {
-        hal.tachometer = new int[] {1443};
-        for (int i = 0; i < 5; i++) guard.look(now += 5_000);
-        assertThat(heard()).isEmpty();
-        assertThat(guard.limit()).isEqualTo(Limit.UNREAD);
+    void fansThatTakeNoSpeedAnyMoreTakeTheHigherLevelsAway() {
+        look();
+        light.set(10);
+        guard.stop();
+        hal.refusesArrays = true;
+        for (int i = 0; i < 2; i++) guard.look(now += 5_000);
+        assertThat(hal.currents).isEqualTo(BRIGHTEST);
+        guard.stop();                                              // a sleep: it counts from the beginning
+        for (int i = 0; i < 2; i++) guard.look(now += 5_000);
+        assertThat(hal.currents).isEqualTo(BRIGHTEST);
+        guard.look(now += 5_000);
+        assertThat(hal.currents).isEqualTo(START);
+        for (int i = 0; i < 9; i++) guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("lowered FANS");
+    }
+
+    /** GeneralFanPolicy.getFanStatus: fewer numbers than fans, or none, are FAN_ERROR too. */
+    @Test
+    void fansThatDoNotSayWhetherTheyTurnEndAsOneThatStandsStill() throws IOException {
+        for (int[] says : new int[][] {{1443}, {}, null}) {
+            hal.tachometer = says;
+            if (says == null) hal.gone.add(SharkCall.FAN_GET_TACHOMETER);
+            app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
+            for (int i = 0; i < 2; i++) guard.look(now += 5_000);
+            assertThat(guard.limit()).isEqualTo(Limit.FANS);
+            assertThat(heard()).isEmpty();
+            guard.look(now += 5_000);
+            assertThat(heard()).containsExactly("warn FAN 12");
+        }
     }
 
     /** 44 of 100 is level 5. A start that was brighter than that had an open iris in the stock, and keeps its light. */
@@ -446,12 +647,12 @@ class HeatGuardTest implements HeatGuard.Host {
         look();
         assertThat(level()).isEqualTo("3 of 5");
         assertThat(guard.limit()).isEqualTo(Limit.IRIS);
-        assertThat(guard.settled()).isTrue();
+        assertThat(guard.irisClosed()).isTrue();
         hal.pin = "";
         app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
         look();
         assertThat(level()).isEqualTo("3 of 5");
-        assertThat(guard.settled()).isFalse();
+        assertThat(guard.irisClosed()).isFalse();
         hal.pin = "1\n";                                           // the vendor shows the pin when the start is complete
         look();
         assertThat(level()).isEqualTo("3 of 10");
@@ -459,7 +660,7 @@ class HeatGuardTest implements HeatGuard.Host {
         app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
         look();
         assertThat(level()).isEqualTo("3 of 5");
-        assertThat(guard.settled()).isFalse();
+        assertThat(guard.irisClosed()).isFalse();
         hal.gone.clear();
         first = "R820G810B780C0";
         hal.pin = "0";
@@ -485,6 +686,15 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(guard.limit()).isEqualTo(Limit.NONE);
         guard.stop();
         assertThat(heard()).isEmpty();
+        // nothing of before the sleep is counted after it
+        laser(58.5);
+        for (int i = 0; i < 2; i++) guard.look(now += 5_000);
+        heard.clear();
+        guard.stop();
+        for (int i = 0; i < 2; i++) guard.look(now += 5_000);
+        assertThat(heard()).isEmpty();
+        guard.look(now += 5_000);
+        assertThat(heard()).containsExactly("warn HOT 12");
     }
 
     /** The app died while the light was at 8: nothing changes before the guard has looked, and nothing jumps then. */
@@ -514,6 +724,22 @@ class HeatGuardTest implements HeatGuard.Host {
         List<String> seen = hal.log.stream().filter(l -> l.startsWith("lasers")).toList();
         assertThat(seen).hasSize(3);
         assertThat(seen.get(2)).matches("lasers 57\\.\\d, not all, dmd 28\\.\\d: 3 in a row");
+        hal.log.clear();
+        cool();
+        guard.look(now += 5_000);
+        assertThat(hal.log).isEmpty();
+        hal.tachometer = new int[] {1443, 0};
+        laser(58.5);
+        guard.look(now += 10_000);
+        hal.refusesArrays = true;
+        hal.gone.add(SharkCall.FAN_GET_TACHOMETER);
+        guard.look(now += 5_000);
+        seen = hal.log.stream().filter(l -> l.startsWith("lasers")).toList();
+        assertThat(seen.get(0)).matches("lasers 58\\.\\d, dmd 28\\.\\d, fans \\[1443, 0\\]: HOT 1, FAN 1");
+        assertThat(seen.get(1)).matches("lasers 58\\.\\d, dmd 28\\.\\d, fans not set, fans not read: HOT 2, FAN 2");
+        hal.dead = true;
+        guard.look(now += 5_000);
+        assertThat(hal.log.get(hal.log.size() - 1)).isEqualTo("lasers none, not all, dmd none, fans not set, fans not read: HOT 2, UNREAD 1, FAN 3");
     }
 
     @Test

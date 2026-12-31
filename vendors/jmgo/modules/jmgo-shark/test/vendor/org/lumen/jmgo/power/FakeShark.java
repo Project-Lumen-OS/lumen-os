@@ -67,7 +67,7 @@ public class FakeShark implements Shark, DlpPower.Flag {
     public int putText(SharkCall call, String value) throws SharkException {
         Shark.require(call, SharkWire.PUT_STRING);
         calls.add("put " + call.id + " " + value);
-        if (dead) throw new SharkException("not running");
+        if (dead || gone.contains(call)) throw new SharkException("not running");
         if (textWrites-- <= 0) return -1;
         currents = keeps == null ? value : keeps;
         return 0;
@@ -76,7 +76,7 @@ public class FakeShark implements Shark, DlpPower.Flag {
     @Override
     public String getText(SharkCall call) throws SharkException {
         Shark.require(call, SharkWire.GET_STRING);
-        if (dead || deadGet) throw new SharkException("not running");
+        if (dead || deadGet || gone.contains(call)) throw new SharkException("not running");
         return call == SharkCall.DISPLAY_GET_VERSION ? version : currents;
     }
 

@@ -129,7 +129,7 @@ public final class JmgoFeaturesTest {
         assertThat(set(FeatureId.LAMP, "2").kind).isEqualTo(ResultKind.DONE);
         assertThat(kept()).isEqualTo(2);
         light.room(3, 1);
-        assertThat(light.fit()).isTrue();
+        assertThat(light.fit()).isEqualTo(DlpBrightness.Fit.LOWERED);
         assertThat(set(FeatureId.LAMP, "3").kind).isEqualTo(ResultKind.FAILED);
         assertThat(kept()).isEqualTo(2);
     }

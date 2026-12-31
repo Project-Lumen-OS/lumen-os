@@ -4,13 +4,17 @@
     <string name="heat_lowered">明るさを下げました</string>
     <string name="heat_lowered_hot">プロジェクターが熱くなりすぎています。通気口がふさがれていないか確認してください。</string>
     <string name="heat_lowered_unread">温度を読み取れません。明るさを起動時の値に戻しました。</string>
+    <string name="heat_lowered_fans">ファンに問題があります。明るさを起動時の値に戻しました。</string>
     <string name="heat_off">プロジェクターが熱くなりすぎました</string>
     <string name="heat_off_text">%1$d秒後に電源が切れます。通気口がふさがれていないか確認してください。</string>
-    <string name="heat_fan">ファンが回っていません</string>
+    <string name="heat_fan">ファンに問題があります</string>
+    <string name="heat_unread">温度を読み取れません</string>
     <string name="heat_fan_text">熱くなりすぎる前に、%1$d秒後にプロジェクターの電源が切れます。</string>
     <string name="heat_was_off">プロジェクターの電源が自動的に切れました</string>
     <string name="heat_was_off_text">熱くなりすぎたためです。暑い場所に置かず、通気口がふさがれていないか確認してください。</string>
+    <string name="heat_was_off_unread">温度を読み取れなかったためです。</string>
     <string name="heat_limit_hot">プロジェクターが熱い間は%1$dまでです。冷えると、それより上のレベルも選べます。</string>
     <string name="heat_limit_unread">温度を読み取れないため、%1$dまでです。</string>
+    <string name="heat_limit_fans">ファンに問題があるため、%1$dまでです。</string>
     <string name="heat_limit_iris">絞りが全開ではないため、%1$dまでです。JMGOの設定で開くことができます。</string>
 </resources>

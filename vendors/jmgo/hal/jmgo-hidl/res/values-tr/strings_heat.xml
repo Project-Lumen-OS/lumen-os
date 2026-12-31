@@ -4,13 +4,17 @@
     <string name="heat_lowered">Parlaklık düşürüldü</string>
     <string name="heat_lowered_hot">Projektör fazla ısınıyor. Havalandırma deliklerinin kapalı olmadığını kontrol edin.</string>
     <string name="heat_lowered_unread">Sıcaklık okunamıyor. Parlaklık açılıştaki değerine döndü.</string>
+    <string name="heat_lowered_fans">Fanlarda sorun var. Parlaklık açılıştaki değerine döndü.</string>
     <string name="heat_off">Projektör çok sıcak</string>
     <string name="heat_off_text">%1$d sn içinde kapanacak. Havalandırma deliklerinin kapalı olmadığını kontrol edin.</string>
-    <string name="heat_fan">Bir fan dönmüyor</string>
+    <string name="heat_fan">Bir fanda sorun var</string>
+    <string name="heat_unread">Sıcaklık okunamıyor</string>
     <string name="heat_fan_text">Projektör fazla ısınmadan %1$d sn içinde kapanacak.</string>
     <string name="heat_was_off">Projektör kendiliğinden kapandı</string>
     <string name="heat_was_off_text">Çok sıcaktı. Onu sıcak bir yerde tutmayın ve havalandırma deliklerinin kapalı olmadığını kontrol edin.</string>
+    <string name="heat_was_off_unread">Sıcaklığı okunamadı.</string>
     <string name="heat_limit_hot">Projektör sıcakken en fazla %1$d. Daha yüksek seviyeler soğuyunca geri gelir.</string>
     <string name="heat_limit_unread">En fazla %1$d, çünkü sıcaklık okunamıyor.</string>
+    <string name="heat_limit_fans">En fazla %1$d, çünkü fanlarda sorun var.</string>
     <string name="heat_limit_iris">En fazla %1$d, çünkü diyafram tam açık değil. Onu JMGO ayarlarında açabilirsiniz.</string>
 </resources>

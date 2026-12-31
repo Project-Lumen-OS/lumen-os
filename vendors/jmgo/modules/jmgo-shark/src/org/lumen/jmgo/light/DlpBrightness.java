@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * <p><b>The limit.</b> As long as nobody looks at the heat the light never gets brighter than the projector itself had it when Lumen looked
  * first in this boot ({@link Boot}): the user may lower it and take that back, laser by laser, and nothing else. What is above that belongs
  * to the guard over the heat (org.lumen.jmgo.heat.HeatGuard), which opens it and holds the light down when it is hot ({@link #room}). Currents
- * that no level of the table holds are no light that Lumen knows: then it reads nothing and writes nothing.
+ * that no level of the table holds are no light that Lumen knows: then it reads nothing and writes nothing, but for {@link #tame}.
  */
 public final class DlpBrightness {
     /** BaseDisplayPolicy.setBrightness: one step of the fade is at most this many per cent of the range, at 30 steps a second. */
@@ -39,6 +39,15 @@ public final class DlpBrightness {
     /** Waits on the thread of the calls. */
     public interface Pause {
         void ms(long ms);
+    }
+
+    /** What became of a light that may be too bright. */
+    public enum Fit {
+        /** It has no more than it may have. */
+        KEPT,
+        LOWERED,
+        /** It cannot be read, or did not go down. */
+        FAILED
     }
 
     /** The level now and the brightest one that may be chosen. */
@@ -117,10 +126,23 @@ public final class DlpBrightness {
         return now != null && set(Math.min(level, now.top)) && (level <= now.top || open > START);
     }
 
-    /** Down to what the light may have now; true when it had a higher level and has not any more. This way needs no mark on the disk. */
-    public boolean fit() {
+    /** Down to what the light may have now. This way needs no mark on the disk. A light darker than the table is none of Lumen's, and stays. */
+    public Fit fit() {
         int[] now = currents(), limit = limit(now);
-        return limit != null && table.nearest(now) > table.nearest(limit) && go(table.nearest(limit), now, limit);
+        if (limit == null) return now != null && !table.holds(now) && LightTable.within(now, table.at(levels())) ? Fit.KEPT : Fit.FAILED;
+        if (table.nearest(now) <= table.nearest(limit)) return Fit.KEPT;
+        return go(table.nearest(limit), now, limit) ? Fit.LOWERED : Fit.FAILED;
+    }
+
+    /**
+     * No laser has more than at the brightest level: one that has goes down to that. The performance mode of the stock is such a light (BRIGHTNESS_VALUE,
+     * mode 16), and the stock keeps it for the next start. False while the light cannot be read, or was not taken.
+     */
+    public boolean tame() {
+        int[] now = currents(), top = table.at(levels());
+        if (now == null || LightTable.within(now, top)) return now != null;
+        int[] to = lower(now, top);
+        return go(table.nearest(to), now, to);
     }
 
     private boolean go(int level, int[] now, int[] to) {

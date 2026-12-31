@@ -7,8 +7,11 @@ import org.lumen.jmgo.shark.SharkCall;
 import org.lumen.jmgo.shark.SharkException;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.StringJoiner;
 import java.util.function.Consumer;
 
 /**
@@ -22,8 +25,11 @@ import java.util.function.Consumer;
  * <li>The fans are never slower than the kernel starts them. The stock lets them go down to less than half of that while it is cool.
  * <li>The stock writes the light that it has lowered into the setting of the user, who may raise it again at once. Here his wish stays what it was, and
  *     the levels above come back when the hottest laser has left the table of the fans. The light itself stays down until he chooses, as there.
- * <li>A thermistor that says nonsense ends the stock after as many looks as heat does. Here the light goes back to what it was at the start, which
- *     needs no guard, and the fans to the middle of their table, as the stock has them without a temperature.
+ * <li>A thermistor that says nonsense ends the stock after as many looks as heat does (NTC_ERROR). Here the light goes back to what it was at the start,
+ *     which needs no guard. Only where that cannot be done, or nobody knows whether it was, does it end as there.
+ * <li>Without any temperature the fans go to the middle of their table. That is our choice: the PID of the stock goes to its slowest step then.
+ * <li>A light with more than the brightest level has ({@link DlpBrightness#tame}) goes down to that level at the first look. The stock lets it shine for an
+ *     hour, with fans at 95 and 100 %.
  * <li>It looks once more before it ends.
  * </ul>
  *
@@ -31,13 +37,21 @@ import java.util.function.Consumer;
  */
 public final class HeatGuard {
     /** What ends in the projector turning off. */
-    public enum Fault { HOT, FAN }
+    public enum Fault {
+        HOT,
+        /** No temperature, and the light cannot be brought back to what it was at the start. */
+        UNREAD,
+        /** A fan stands still, or they do not say whether they turn. */
+        FAN
+    }
 
     /** Why the light has not all of its levels now. */
     public enum Limit {
         NONE,
-        /** Nobody has looked yet, or something cannot be read. */
+        /** Nobody has looked yet, or a temperature cannot be read. */
         UNREAD,
+        /** The fans do not take their speed, or do not all turn. */
+        FANS,
         /** It was too hot and has not cooled down yet. */
         HOT,
         /** The iris may be nearly closed. */
@@ -46,17 +60,25 @@ public final class HeatGuard {
 
     /** What the user hears, and the end. */
     public interface Host {
-        /** The light went down, {@link Limit#HOT} or {@link Limit#UNREAD}. */
+        /** The light went down, {@link Limit#HOT}, {@link Limit#UNREAD} or {@link Limit#FANS}. */
         void lowered(Limit why);
 
         /** The projector turns off in so many seconds. */
         void warn(Fault why, int seconds);
 
-        /** It does not: the fault has gone. */
+        /** It does not, or not for this: the fault has gone. */
         void calm();
 
         /** The light off now, then the projector. Comes again with every look that still happens. */
         void turnOff(Fault why);
+    }
+
+    /** What is known of one fault. The stock counts each by itself too. */
+    private static final class Case {
+        /** Looks in a row that found it. */
+        int looks;
+        /** When the projector turns off for it, 0 for never. */
+        long endAt;
     }
 
     /** No step of the fans. */
@@ -73,11 +95,15 @@ public final class HeatGuard {
     /** The step of the fans, and what they were told; null when that is not known. */
     private int step = COOL;
     private int[] duty;
-    /** When the next look counts, and when the projector turns off, 0 for never. */
-    private long checkAt, endAt;
-    /** Looks in a row that could not read everything, and that found a fault. */
-    private int unread, faults;
-    private Fault ending;
+    /** When the next look counts. */
+    private long checkAt;
+    /** Looks in a row that did not have every temperature, and that opened nothing. */
+    private int unread, bad;
+    private final Map<Fault, Case> cases = new EnumMap<>(Fault.class);
+    /** The end that the user was warned of, and the one that has come. */
+    private Fault warned, ending;
+    /** No laser has more than at the brightest level. Nobody but Lumen writes the light, so that is asked until it is so. */
+    private boolean tame;
     /** Null until it was read. Nothing under Lumen moves the iris, so an open one stays open. */
     private Boolean irisOpen;
     private int held;
@@ -92,23 +118,29 @@ public final class HeatGuard {
         this.host = host;
         this.log = log;
         held = light.levels();
+        for (Fault f : Fault.values()) cases.put(f, new Case());
     }
 
     public Limit limit() { return limit; }
 
-    /** The last look has opened levels, and nothing that limits them is still to be read. */
-    public boolean settled() { return limit != Limit.UNREAD && irisOpen != null; }
+    /** The last look was good: more than the light of the start is open, as far as heat and iris let it. */
+    public boolean open() { return limit != Limit.UNREAD && limit != Limit.FANS; }
+
+    /** The iris reads closed, so what it takes from the light does not come back while Lumen runs. */
+    public boolean irisClosed() { return Boolean.FALSE.equals(irisOpen); }
 
     /** The display went off: nobody looks now. The fans go back to what they had at the start. */
     public void stop() {
         close();
-        if (endAt > 0) host.calm();
+        if (warned != null) host.calm();
         if (duty != null && !Arrays.equals(duty, table.floor)) blow(table.floor);
         duty = null;
         step = COOL;
-        checkAt = endAt = 0;
-        unread = faults = 0;
-        ending = null;
+        checkAt = 0;
+        unread = bad = 0;
+        cases.replaceAll((f, was) -> new Case());
+        warned = ending = null;
+        tame = false;
     }
 
     private void close() {
@@ -119,28 +151,35 @@ public final class HeatGuard {
     /** One look; the answer is how many milliseconds later the next one is due. {@code now}: since the start of the projector, its sleep included. */
     public long look(long now) {
         close();                                                   // until this look has ended well
+        if (!tame) tame = light.tame();
         DlpHeat.Lasers lasers = heat.lasers(table.nonsense);
         DmdHeat.Now mirrors = dmd.read(table.nonsense);
         step = lasers.hottest == null ? table.fans.size() / 2 : step(table.fans, step, lasers.hottest);
-        boolean fans = blow(step == COOL ? table.floor : faster(table.fans.get(step).duty, table.floor));
-        Boolean turning = turning();
-        boolean read = lasers.all && mirrors.degrees != null && fans && turning != null, good = read && turning;
+        boolean blown = blow(step == COOL ? table.floor : faster(table.fans.get(step).duty, table.floor));
+        String still = still();
+        boolean read = lasers.all && mirrors.degrees != null, good = read && blown && still == null;
         int top = good ? top() : DlpBrightness.START;
-        if (now >= checkAt || endAt > 0 && now >= endAt) {
-            Fault fault = lasers.over(table.endAt) || mirrors.end ? Fault.HOT : Boolean.FALSE.equals(turning) ? Fault.FAN : null;
+        if (now >= Math.min(checkAt, endAt())) {
             unread = read ? 0 : unread + 1;
-            faults = fault == null ? 0 : faults + 1;
-            if (fault != null || !read && unread <= table.count) log.accept("lasers " + said(lasers.hottest) + (lasers.all ? "" : ", not all") + ", dmd " + said(mirrors.degrees)
-                    + (fans ? "" : ", fans not set") + (turning == null ? ", fans not read" : turning ? "" : ", a fan stands still") + ": " + (fault == null ? unread : faults) + " in a row");
+            bad = good ? 0 : bad + 1;
             if (lasers.over(table.dimAt) || mirrors.dim) lower(top);
-            if (unread >= table.count && light.fit()) host.lowered(Limit.UNREAD);
-            end(now, fault);
-            checkAt = now + (good && fault == null ? table.lookMs : table.wrongMs);
+            DlpBrightness.Fit back = bad < table.count ? DlpBrightness.Fit.KEPT : light.fit();
+            if (back == DlpBrightness.Fit.LOWERED) host.lowered(read ? Limit.FANS : Limit.UNREAD);
+            Case hot = cases.get(Fault.HOT), fan = cases.get(Fault.FAN);
+            if (lasers.over(table.endAt) || mirrors.end) hot.looks++;
+            else if (read) hot.looks = 0;                          // a look that has not read everything takes nothing back, as in the stock
+            cases.get(Fault.UNREAD).looks = back == DlpBrightness.Fit.FAILED ? unread : 0;
+            fan.looks = still == null ? 0 : fan.looks + 1;
+            String found = found();
+            if (!found.isEmpty() || !good && bad <= table.count) log.accept("lasers " + said(lasers.hottest) + (lasers.all ? "" : ", not all") + ", dmd " + said(mirrors.degrees)
+                    + (blown ? "" : ", fans not set") + (still == null ? "" : ", fans " + still) + ": " + (found.isEmpty() ? bad + " in a row" : found));
+            end(now);
+            checkAt = now + (good && found.isEmpty() ? table.lookMs : table.wrongMs);
         }
         if (good) open(top, lasers.over(table.fans.get(0).from) || mirrors.dim);
-        long next = checkAt - now;
+        else if (read) limit = Limit.FANS;
+        long next = Math.min(checkAt, endAt()) - now;
         if (step != COOL && lasers.hottest != null) next = Math.min(next, table.fansMs);
-        if (endAt > now) next = Math.min(next, endAt - now);
         return Math.max(1, next);
     }
 
@@ -157,9 +196,12 @@ public final class HeatGuard {
         return out;
     }
 
-    /** True when the fans have this speed, as far as the vendor says. */
+    /**
+     * True when the fans have this speed, as far as the vendor says. While a laser is in the table of the fans it goes out with every look, as in the stock
+     * (TemperaturePIDControl): one that is lost would be missed there.
+     */
     private boolean blow(int[] to) {
-        if (Arrays.equals(duty, to)) return true;
+        if (step == COOL && Arrays.equals(duty, to)) return true;
         duty = null;
         try {
             if (shark.putArray(SharkCall.FAN_SET_DUTY, to) < 0) return false;
@@ -170,15 +212,13 @@ public final class HeatGuard {
         return true;
     }
 
-    /** GeneralFanPolicy.getFanStatus: false when one of them stands still, null when they do not say it. */
-    private Boolean turning() {
+    /** GeneralFanPolicy.getFanStatus: null when every fan turns, else what they say. Fans that do not say it count as one that stands still. */
+    private String still() {
         try {
-            int[] tachometer = shark.getArray(SharkCall.FAN_GET_TACHOMETER, "");
-            if (tachometer.length < table.floor.length) return null;
-            for (int i = 0; i < table.floor.length; i++) if (tachometer[i] <= 0) return false;
-            return true;
+            int[] turns = shark.getArray(SharkCall.FAN_GET_TACHOMETER, "");
+            return turns.length >= table.floor.length && Arrays.stream(turns, 0, table.floor.length).allMatch(n -> n > 0) ? null : Arrays.toString(turns);
         } catch (SharkException e) {
-            return null;
+            return "not read";
         }
     }
 
@@ -188,22 +228,36 @@ public final class HeatGuard {
         if (now == 0) return;
         held = Math.min(held, Math.max(1, now - table.lower));
         light.room(top, held);
-        if (light.fit()) host.lowered(Limit.HOT);
+        if (light.fit() == DlpBrightness.Fit.LOWERED) host.lowered(Limit.HOT);
     }
 
-    /** The warning, its end, or that there is none any more. */
-    private void end(long now, Fault fault) {
-        if (ending == null && fault == null) {
-            if (endAt > 0) host.calm();
-            endAt = 0;
-        } else if (endAt == 0) {
-            if (faults < table.count(now)) return;
-            endAt = now + table.countdown * 1000L;
-            host.warn(fault, table.countdown);
-        } else if (now >= endAt) {
-            if (ending == null) ending = fault;
-            host.turnOff(ending);
+    /** Each fault counts down by itself, as in the stock, and the user hears of the one that ends first. */
+    private void end(long now) {
+        Fault next = null;
+        for (Map.Entry<Fault, Case> e : cases.entrySet()) {
+            Case c = e.getValue();
+            if (c.looks == 0) c.endAt = 0;
+            else if (c.endAt == 0 && c.looks >= table.count(now)) c.endAt = now + table.countdown * 1000L;
+            if (c.endAt > 0 && (next == null || c.endAt < cases.get(next).endAt)) next = e.getKey();
         }
+        if (ending == null && next != null && now >= cases.get(next).endAt) ending = next;
+        if (ending != null) {
+            host.turnOff(ending);
+        } else if (next != warned) {
+            if (warned != null) host.calm();
+            if (next != null) host.warn(next, (int) ((cases.get(next).endAt - now) / 1000));
+            warned = next;
+        }
+    }
+
+    /** When the end comes that the user was warned of; never for none, and for one that has come. */
+    private long endAt() { return ending != null || warned == null ? Long.MAX_VALUE : cases.get(warned).endAt; }
+
+    /** The faults of this look for the log, "" for none. */
+    private String found() {
+        StringJoiner out = new StringJoiner(", ");
+        cases.forEach((f, c) -> { if (c.looks > 0) out.add(f + " " + c.looks); });
+        return out.toString();
     }
 
     private void open(int top, boolean warm) {
