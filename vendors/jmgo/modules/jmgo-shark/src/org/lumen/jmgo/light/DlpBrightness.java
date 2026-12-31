@@ -139,7 +139,7 @@ public final class DlpBrightness {
         int[] start = start(now);
         if (start == null) return null;
         int[] most = open > START && LightTable.within(start, table.at(open)) ? table.at(open) : start;
-        return held < table.size() ? lower(most, table.at(held)) : most;
+        return lower(most, table.at(held));
     }
 
     /** The currents of the first look of this boot. */

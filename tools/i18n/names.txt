@@ -121,7 +121,6 @@ Home
 HTTP
 HTTPS
 HUD	# heads-up display, the row Picture HUD of Lumen Core
-JMGO
 Lumen Speech
 Hz
 ID
@@ -142,6 +141,7 @@ ISF Day
 ISF Night
 ISO
 Ivi
+JMGO
 JSON
 K
 Kardon

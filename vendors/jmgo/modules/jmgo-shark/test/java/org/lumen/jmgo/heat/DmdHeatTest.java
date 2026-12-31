@@ -44,6 +44,12 @@ class DmdHeatTest {
         assertThat(dmd.read(-10).degrees).isNull();
         hal.function = new int[] {60};                              // the answer to another question
         assertThat(dmd.read(-10).degrees).isNull();
+        hal.function = new int[] {44, 0};
+        assertThat(dmd.read(44).degrees).isEqualTo(44.0);
+        assertThat(dmd.read(44.1).degrees).isNull();
+        hal.refusesArrays = true;
+        assertThat(dmd.read(-10).degrees).isNull();
+        hal.refusesArrays = false;
         hal.dead = true;
         assertThat(dmd.read(-10).degrees).isNull();
     }

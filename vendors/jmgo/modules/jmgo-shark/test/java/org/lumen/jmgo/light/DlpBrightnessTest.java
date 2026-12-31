@@ -250,6 +250,7 @@ class DlpBrightnessTest {
         assertThat(light.set(1)).isTrue();
         assertThat(light.back(3)).isFalse();                       // not yet: nobody has looked at the heat
         assertThat(light.level()).isEqualTo(2);
+        assertThat(light.back(2)).isTrue();                        // that much needs nobody
         light.room(3, light.levels());
         assertThat(light.back(3)).isTrue();
         assertThat(light.level()).isEqualTo(3);

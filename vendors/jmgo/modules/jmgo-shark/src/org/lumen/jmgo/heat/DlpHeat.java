@@ -69,7 +69,7 @@ public final class DlpHeat {
             Double c = mean(name);
             all = true;
             if (c == null || c < nonsense) missing = true;
-            else if (hottest == null || c > hottest) hottest = c;
+            else hottest = hottest == null ? c : Double.valueOf(Math.max(c, hottest));
         }
         return new Lasers(hottest, all && !missing);
     }

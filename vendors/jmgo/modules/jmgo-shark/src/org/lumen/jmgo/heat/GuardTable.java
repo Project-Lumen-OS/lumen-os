@@ -65,15 +65,13 @@ public final class GuardTable {
                 Fans before = fans.isEmpty() ? null : fans.get(fans.size() - 1);
                 if (n.length != 4 || n[1] < n[0] || before != null && n[0] <= before.back) throw new IllegalArgumentException("fans: " + line);
                 fans.add(new Fans(n[0], n[1], whole(n, 2)));
-            } else if (!Integer.valueOf(n.length).equals(ROWS.get(f[0])) || rows.put(f[0], n) != null) {
+            } else if (!Integer.valueOf(n.length).equals(ROWS.get(f[0])) || rows.put(f[0], n) != null || !f[0].equals("nonsense") && Arrays.stream(n).anyMatch(d -> d <= 0)) {
                 throw new IllegalArgumentException("guard: " + line);
             }
         }
         if (rows.size() != ROWS.size() || fans.isEmpty()) throw new IllegalArgumentException("the guard has only " + rows.keySet() + " and " + fans.size() + " steps of the fans");
         GuardTable t = new GuardTable(rows, fans);
-        if (t.lookMs < 1 || t.wrongMs < 1 || t.fansMs < 1 || t.count < 1 || t.countEarly < t.count || t.lower < 1 || t.iris < 1 || t.endAt < t.dimAt || t.dimAt <= t.nonsense) {
-            throw new IllegalArgumentException("a guard that never acts");
-        }
+        if (t.countEarly < t.count || t.endAt < t.dimAt) throw new IllegalArgumentException("the end before the beginning");
         return t;
     }
 

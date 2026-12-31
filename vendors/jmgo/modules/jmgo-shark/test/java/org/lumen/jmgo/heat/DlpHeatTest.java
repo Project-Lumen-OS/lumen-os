@@ -62,6 +62,30 @@ class DlpHeatTest {
         assertThat(heat.laser()).isNull();
     }
 
+    /** For the guard: each the mean of five reads, a limit reached is a limit passed, and one bad sensor is not hidden by three good ones. */
+    @Test
+    void theGuardHearsTheHottestAndWhetherAllAreThere() throws IOException {
+        DlpHeat heat = new DlpHeat(shark, model());
+        shark.volts.putAll(Map.of(2, 500, 3, 300, 4, 512, 5, 480));
+        DlpHeat.Lasers now = heat.lasers(-10);
+        assertThat(shark.calls).hasSize(20);
+        assertThat(now.all).isTrue();
+        assertThat(now.hottest).isWithin(1e-9).of(heat.laser());
+        assertThat(now.over(now.hottest)).isTrue();
+        assertThat(now.over(now.hottest + 0.01)).isFalse();
+        double coldest = heat.mean("laser3");
+        assertThat(heat.lasers(coldest).all).isTrue();
+        assertThat(heat.lasers(coldest + 0.01).all).isFalse();
+        shark.volts.remove(3);
+        now = heat.lasers(-10);
+        assertThat(now.all).isFalse();
+        assertThat(now.hottest).isWithin(1e-9).of(heat.laser());
+        shark.volts.clear();
+        assertThat(heat.lasers(-10).over(-300)).isFalse();
+        assertThat(heat.mean("camera")).isNull();
+        assertThat(new DlpHeat(shark, HeatTable.parse("converter\tx\nlens\t0\t10\t3413\t10")).lasers(-10).all).isFalse();
+    }
+
     @Test
     void aTableThatIsNoneIsRefused() {
         for (String bad : new String[] {"", "converter\tx", "laser1\t2\t10\t3413\t10", "converter\tx\nlaser1\t2\t10", "converter\tx\nlaser1\t-1\t10\t3413\t10",

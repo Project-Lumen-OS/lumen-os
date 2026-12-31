@@ -33,5 +33,13 @@ class GuardTableTest {
         assertThrows(IllegalArgumentException.class, () -> GuardTable.parse(all + "fan\t60\t59\t100\t100\n"));
         assertThrows(IllegalArgumentException.class, () -> GuardTable.parse(all.replace("laser\t58\t58.5", "laser\t58\t57")));
         assertThrows(IllegalArgumentException.class, () -> GuardTable.parse(all.replace("look\t10\t5\t2", "look\t10\t0\t2")));
+        assertThrows(IllegalArgumentException.class, () -> GuardTable.parse(all.replace("count\t3\t9", "count\t3\t2")));
+        assertThrows(IllegalArgumentException.class, () -> GuardTable.parse(all + "fan\t57.6\t58\t100\t100\n"));
+    }
+
+    @Test
+    void twoNumbersMayBeTheSame() throws IOException {
+        String all = table().replace("laser\t58\t58.5", "laser\t58\t58").replace("count\t3\t9", "count\t3\t3") + "fan\t60\t60\t100\t100\n";
+        assertThat(GuardTable.parse(all).fans).hasSize(5);
     }
 }

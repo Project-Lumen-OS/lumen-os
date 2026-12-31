@@ -17,6 +17,7 @@ import org.lumen.jmgo.heat.HeatGuard.Limit;
 import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.power.FakeShark;
+import org.lumen.jmgo.shark.SharkCall;
 
 /**
  * The guard over the heat with the tables of the line, over a vendor whose sensors, fans and light the test holds: every limit from both sides, a
@@ -394,13 +395,22 @@ class HeatGuardTest implements HeatGuard.Host {
 
     @Test
     void fansThatTakeNoSpeedOpenNothing() {
-        hal.fansRefuse = true;
+        hal.refusesArrays = true;
         look();
         assertThat(guard.limit()).isEqualTo(Limit.UNREAD);
         assertThat(level()).isEqualTo("3 of 3");
-        hal.fansRefuse = false;
+        hal.refusesArrays = false;
         look();
         assertThat(level()).isEqualTo("3 of 10");
+        for (SharkCall fans : new SharkCall[] {SharkCall.FAN_SET_DUTY, SharkCall.FAN_GET_TACHOMETER}) {
+            guard.stop();
+            hal.gone.add(fans);
+            look();
+            assertWithMessage("%s", fans).that(level()).isEqualTo("3 of 3");
+            hal.gone.clear();
+            look();
+            assertThat(level()).isEqualTo("3 of 10");
+        }
     }
 
     @Test
@@ -413,7 +423,11 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(heard()).isEmpty();
         guard.look(now += 5_000);
         assertThat(heard()).containsExactly("warn FAN 12");
-        guard.look(now += 12_000);
+        long warned = now;
+        while (now < warned + 12_000) look();
+        assertThat(now).isEqualTo(warned + 12_000);
+        assertThat(heard()).isEmpty();
+        assertThat(look()).isEqualTo(5_000);
         assertThat(heard()).containsExactly("off FAN");
     }
 
@@ -441,6 +455,12 @@ class HeatGuardTest implements HeatGuard.Host {
         hal.pin = "1\n";                                           // the vendor shows the pin when the start is complete
         look();
         assertThat(level()).isEqualTo("3 of 10");
+        hal.gone.add(SharkCall.GPIO_GET_VALUE);
+        app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
+        look();
+        assertThat(level()).isEqualTo("3 of 5");
+        assertThat(guard.settled()).isFalse();
+        hal.gone.clear();
         first = "R820G810B780C0";
         hal.pin = "0";
         app("vendors/jmgo/lines/n5s/hal/dmd.tsv");
@@ -504,5 +524,7 @@ class HeatGuardTest implements HeatGuard.Host {
         assertThat(HeatGuard.step(fans, -1, 90)).isEqualTo(3);
         assertThat(HeatGuard.step(fans, 3, 55)).isEqualTo(1);
         assertThat(HeatGuard.step(fans, 3, 54.55)).isEqualTo(0);
+        assertThat(HeatGuard.step(fans, -1, 54.5)).isEqualTo(0);
+        assertThat(HeatGuard.step(fans, 3, 54.6)).isEqualTo(1);
     }
 }

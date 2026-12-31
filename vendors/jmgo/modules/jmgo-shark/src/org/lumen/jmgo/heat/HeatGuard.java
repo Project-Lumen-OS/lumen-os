@@ -188,9 +188,7 @@ public final class HeatGuard {
         if (now == 0) return;
         held = Math.min(held, Math.max(1, now - table.lower));
         light.room(top, held);
-        boolean went = light.fit();
-        close();
-        if (went) host.lowered(Limit.HOT);
+        if (light.fit()) host.lowered(Limit.HOT);
     }
 
     /** The warning, its end, or that there is none any more. */
