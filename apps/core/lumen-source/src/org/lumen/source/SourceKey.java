@@ -4,13 +4,13 @@ package org.lumen.source;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.media.tv.TvContract;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.hdmiports.InputLink;
 import org.lumen.parental.Door;
 import org.lumen.parental.ParentalClient;
 import org.lumen.parental.ParentalRules;
@@ -109,7 +109,7 @@ public final class SourceKey {
     }
 
     private static Intent viewer(String id, String reason) {
-        return new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id))
+        return InputLink.view(id)
                 .setComponent(new ComponentName(SourceInputs.TVINPUT_PKG, VIEWER))
                 .putExtra(EXTRA_REASON, reason)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

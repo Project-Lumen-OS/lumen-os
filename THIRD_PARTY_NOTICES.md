@@ -55,6 +55,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `lineage/patches/settings/`
   - `lineage/patches/settings-fixes/`
   - `lineage/patches/sf/`
+  - `lineage/patches/storage/`
   - `lineage/patches/tvinput/`
   - `lineage/patches/wifi/`
   - `tools/sign/testcerts/`

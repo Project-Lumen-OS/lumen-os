@@ -7,15 +7,19 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.util.Log;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.concurrent.CountDownLatch;
@@ -24,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Keeps the sign of life of this start (Alive, files/report_alive) in the projector app's persistent process, once
  * per process: started by AliveStart (a provider, so at every process start), BOOT_COMPLETED and every ReportService
- * job. Its first step is the boot check (Alive.bootCheck: an unexpected stop of the start before leaves
+ * job. Its first step is the boot check (Alive.bootCheck: an unexpected stop of the start before goes into
  * files/report_stop for the next scan), then it feeds AliveState: a beat every AliveState.BEAT_MS while the screen is on, and
  * the broadcasts of every way out. ACTION_SHUTDOWN (ShutdownThread waits for it, every Lumen reboot and power off
  * goes through PowerManager) and SCREEN_OFF are written before onReceive returns. The MT9681 sleeps some milliseconds after the screen goes
@@ -37,7 +41,7 @@ final class AliveWatch {
     static final String ACTION_STANDBY_CHANGED = "org.lumen.projector.action.STANDBY_CHANGED";
     static final String EXTRA_STANDBY = "standby";
     static final String PERMISSION_STANDBY = "org.lumen.projector.permission.STANDBY_STATE";
-    private static final String MARKER = "report_alive", PENDING = "report_stop";
+    static final String MARKER = "report_alive", PENDING = "report_stop";
     private static final CountDownLatch CHECKED = new CountDownLatch(1);
     private static AliveWatch sWatch;
 
@@ -80,16 +84,38 @@ final class AliveWatch {
         }
     }
 
-    /** The unexpected stop that the boot check left, or null; read and removed, so it is handled once. A pulled plug is only counted. */
-    static Incident takeStop(Context c) {
-        String pending = AliveFile.take(new File(c.getApplicationContext().getFilesDir(), PENDING));
-        Alive prev = Alive.parse(pending);
-        if (prev == null) return null;
-        StartEnd end = StartEnd.of(AliveFile.read(new File(StartEnd.FILE)), prev.boot);
-        if (Alive.fault(pending, end)) return Alive.incident(pending, end, TimeZone.getDefault());
-        ReportPrefs.countPowerCut(c, end == StartEnd.ASLEEP, prev.time);
-        Log.i(TAG, "the last start lost its power" + (end == StartEnd.ASLEEP ? " asleep" : "") + ": counted, no report");
-        return null;
+    /**
+     * The unexpected stops that no report tells of yet. They stay on the disk until {@link #dropStops}: a report takes minutes to make, and a projector
+     * that has just frozen can do it again in that time. A pulled plug is only counted, once.
+     */
+    static List<Incident> stops(Context c) {
+        File pending = new File(c.getApplicationContext().getFilesDir(), PENDING);
+        String ends = AliveFile.read(new File(StartEnd.FILE));
+        List<Incident> out = new ArrayList<>();
+        List<String> faults = new ArrayList<>();
+        List<Runnable> cuts = new ArrayList<>();
+        for (String stop : Alive.stops(AliveFile.read(pending))) {
+            Alive prev = Alive.parse(stop);
+            StartEnd end = StartEnd.of(ends, prev.boot);
+            if (Alive.fault(stop, end)) {
+                faults.add(stop);
+                out.add(Alive.incident(stop, end, TimeZone.getDefault()));
+            } else {
+                cuts.add(() -> {
+                    ReportPrefs.countPowerCut(c, end == StartEnd.ASLEEP, prev.time);
+                    Log.i(TAG, "a start lost its power" + (end == StartEnd.ASLEEP ? " asleep" : "") + ": counted, no report");
+                });
+            }
+        }
+        // off the disk first: the next look would count what is still there once more
+        if (!cuts.isEmpty() && AliveFile.write(pending, String.join("", faults))) cuts.forEach(Runnable::run);
+        return out;
+    }
+
+    /** A report tells of the stops, or none ever will. */
+    static void dropStops(Context c) {
+        File pending = new File(c.getApplicationContext().getFilesDir(), PENDING);
+        if (pending.exists() && !pending.delete()) Log.w(TAG, "cannot delete " + pending);
     }
 
     private void begin() {
@@ -142,7 +168,7 @@ final class AliveWatch {
             Alive prev = Alive.parse(AliveFile.read(marker));
             String[] reasons = new String[Alive.REASON_PROPS.length];
             for (int i = 0; i < reasons.length; i++) reasons[i] = ReportConfig.prop(Alive.REASON_PROPS[i]);
-            if (Alive.bootCheck(marker, pending, boot, up, System.currentTimeMillis(), reasons)) {
+            if (Alive.bootCheck(marker, pending, boot, up, System.currentTimeMillis(), imageTime(), reasons)) {
                 Log.i(TAG, "the last start ended without a shutdown (last sign of life " + prev.time + ", " + prev.why + ")");
             }
             state = new AliveState(prev, boot, up);
@@ -153,6 +179,12 @@ final class AliveWatch {
             CHECKED.countDown();
         }
         record(AliveState.START);
+    }
+
+    /** Where Android sets a clock that it finds before this time (SystemClockTime.initializeIfRequired): the same three, the latest of them. */
+    private static long imageTime() {
+        return Math.max(1000L * SystemProperties.getLong("ro.build.date.utc", -1L),
+                Math.max(Environment.getRootDirectory().lastModified(), Build.TIME));
     }
 
     /** Worker thread: writes what the event changes and plans the next beat. */

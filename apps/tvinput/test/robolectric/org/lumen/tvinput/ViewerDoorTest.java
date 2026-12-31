@@ -26,6 +26,7 @@ import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeLock;
 import org.lumen.testkit.FakeLock.Says;
 import org.lumen.testkit.FakePorts;
+import org.lumen.testkit.LateTvProvider;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
@@ -146,6 +147,16 @@ public final class ViewerDoorTest {
             viewer.close();
             tuned().clear();
         }
+    }
+
+    /** Lumen Home starts the viewer again behind the password, and an app without the rights of the system waits for the type of a link that has none. */
+    @Test public void whatHomeStartsLaterDoesNotWaitForTheTvProvider() {
+        LateTvProvider.install();
+        FakeLock.install(app, FakeLock.ACTS, Says.ASKED);
+        start(ONE, "boot");
+        AppProcess.settle();
+        answer(Says.ASKED);
+        assertThat(LateTvProvider.typeOf(app, FakeLock.then)).isEqualTo(TvContract.Channels.CONTENT_ITEM_TYPE);
     }
 
     /** The first start after an update: how the lock stands is not known until Home is there. */

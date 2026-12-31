@@ -65,7 +65,12 @@ final class ReportFilesTest {
         long t;
         int cancelAfter = -1, sleeps;
 
+        /** From when on the report has less time. */
+        long hurry = Long.MAX_VALUE;
+
         @Override public long now() { return t; }
+
+        @Override public boolean hurry() { return t >= hurry; }
 
         /** A wait that never ends is a failure, not a hang: after 100000 polls the fake clock cancels. */
         @Override public boolean sleep(long ms) {
@@ -85,7 +90,7 @@ final class ReportFilesTest {
         };
         p.v.put(RootLogs.PROP_SVC, "stopped");
         FakeClock c = new FakeClock();
-        assertThat(RootLogs.request(p, c, "r-1", 30_000)).isEqualTo(RootLogs.Answer.OK);
+        assertThat(RootLogs.request(p, c, "r-1")).isEqualTo(RootLogs.Answer.OK);
         assertThat(p.sets).containsExactly(req, req);
         assertThat(c.t).isEqualTo(RootLogs.AGAIN_MS + RootLogs.POLL_MS);
     }
@@ -93,8 +98,35 @@ final class ReportFilesTest {
     @Test void aRequestWaitsForAHelperThatRuns() {
         FakeProps p = new FakeProps();
         p.v.put(RootLogs.PROP_SVC, "running");
-        assertThat(RootLogs.request(p, new FakeClock(), "r-1", 30_000)).isEqualTo(RootLogs.Answer.TIMEOUT);
+        assertThat(RootLogs.request(p, new FakeClock(), "r-1")).isEqualTo(RootLogs.Answer.TIMEOUT);
         assertThat(p.sets).containsExactly(RootLogs.PROP_REQ + "=r-1");
+    }
+
+    /** In the first minutes of a start the helper needs longer than half a minute, and two of three automatic reports came without its logs. */
+    @Test void aSlowHelperIsWaitedForUnlessTheProjectorIsToSleep() {
+        long[][] offAndEnd = {{Long.MAX_VALUE, 90_000}, {0, 30_000}, {50_000, 50_000}};
+        for (long[] o : offAndEnd) {
+            FakeProps p = new FakeProps();
+            p.v.put(RootLogs.PROP_SVC, "running");
+            FakeClock c = new FakeClock();
+            c.hurry = o[0];
+            assertThat(RootLogs.request(p, c, "r-1")).isEqualTo(RootLogs.Answer.TIMEOUT);
+            assertThat(c.t).isEqualTo(o[1]);
+        }
+        FakeProps p = new FakeProps();
+        p.answer = "ok";
+        p.delay = 700;
+        assertThat(RootLogs.request(p, new FakeClock(), "r-1")).isEqualTo(RootLogs.Answer.OK);
+    }
+
+    @Test void theSummarySaysWhatIsSlow() {
+        String half = "r-1\n75.32 names.txt\n75.40 read logcat.txt\n87.90 scrub logcat.txt\n";
+        assertThat(RootLogs.times(half, "r-1", 75_000, 105_000)).isEqualTo("start 0.3 s, names.txt 0.1 s, read logcat.txt 12.5 s, scrub logcat.txt not done after 17.1 s");
+        assertThat(RootLogs.times(half + "101.00 kept starts\n103.25 ready\n", "r-1", 75_000, 105_000))
+                .isEqualTo("start 0.3 s, names.txt 0.1 s, read logcat.txt 12.5 s, scrub logcat.txt 13.1 s, kept starts 2.3 s, ready");
+        assertThat(RootLogs.times(half + "101.", "r-1", 75_000, 105_000)).endsWith("scrub logcat.txt not done after 17.1 s");      // read while the helper writes
+        assertThat(RootLogs.times("r-1\n", "r-1", 75_000, 76_000)).isEqualTo("start not done after 1.0 s");
+        for (String other : new String[] {null, "", "r-0\n75.32 names.txt\n"}) assertThat(RootLogs.times(other, "r-1", 75_000, 105_000)).isNull();
     }
 
     @Test void theZip() throws Exception {
@@ -306,28 +338,28 @@ final class ReportFilesTest {
         p.answer = "ok";
         p.delay = 3;
         FakeClock c = new FakeClock();
-        check(RootLogs.request(p, c, "r-1", 30_000) == RootLogs.Answer.OK, "request: the helper's ok");
+        check(RootLogs.request(p, c, "r-1") == RootLogs.Answer.OK, "request: the helper's ok");
         check(p.sets.equals(Collections.singletonList(RootLogs.PROP_REQ + "=r-1")), "request: only the token was set");
         check(c.t == 3 * RootLogs.POLL_MS, "request: polled until the answer");
 
         p = new FakeProps();
         p.v.put(RootLogs.PROP_DONE, "old-1 ok");
         c = new FakeClock();
-        check(RootLogs.request(p, c, "r-2", 30_000) == RootLogs.Answer.TIMEOUT, "request: an older answer is no answer, timeout");
-        check(c.t >= 30_000 && c.t < 30_000 + 2 * RootLogs.POLL_MS, "request: gives up at the timeout");
+        check(RootLogs.request(p, c, "r-2") == RootLogs.Answer.TIMEOUT, "request: an older answer is no answer, timeout");
+        check(c.t >= RootLogs.TIMEOUT_MS && c.t < RootLogs.TIMEOUT_MS + 2 * RootLogs.POLL_MS, "request: gives up at the timeout");
 
         p = new FakeProps();
         c = new FakeClock();
         c.cancelAfter = 4;
-        check(RootLogs.request(p, c, "r-3", 30_000) == RootLogs.Answer.CANCELED, "request: cancel stops the wait");
+        check(RootLogs.request(p, c, "r-3") == RootLogs.Answer.CANCELED, "request: cancel stops the wait");
         check(c.t < 1000, "request: cancel stops at once");
 
         p = new FakeProps();
-        check(RootLogs.request(p, new FakeClock(), "BAD token", 30_000) == RootLogs.Answer.NONE && p.sets.isEmpty(),
+        check(RootLogs.request(p, new FakeClock(), "BAD token") == RootLogs.Answer.NONE && p.sets.isEmpty(),
                 "request: an invalid token is never sent");
         p = new FakeProps();
         p.refuseSet = true;
-        check(RootLogs.request(p, new FakeClock(), "r-4", 30_000) == RootLogs.Answer.NONE, "request: a refused set is none");
+        check(RootLogs.request(p, new FakeClock(), "r-4") == RootLogs.Answer.NONE, "request: a refused set is none");
 
         File d = Files.createTempDirectory("rootlogs").toFile();
         check(!RootLogs.fresh(d, "r-5"), "fresh: no token file");
@@ -336,9 +368,7 @@ final class ReportFilesTest {
         Files.write(new File(d, "token").toPath(), "r-5\n".getBytes(StandardCharsets.UTF_8));
         check(RootLogs.fresh(d, "r-5"), "fresh: the files of this request");
 
-        // a busy projector gave no answer within 30 s; a manual report waits longer and takes a late answer's files
-        check(RootLogs.timeout(true) >= 3 * RootLogs.timeout(false) && RootLogs.timeout(false) == RootLogs.TIMEOUT_MS,
-                "timeout: a manual report waits longer than an automatic one");
+        // an answer that comes after the wait still counts
         p = new FakeProps();
         p.v.put(RootLogs.PROP_DONE, "r-5 ok");
         check(RootLogs.late(p, d, "r-5"), "late: the helper's ok after the wait with its files");

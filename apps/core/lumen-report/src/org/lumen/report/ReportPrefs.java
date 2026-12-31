@@ -10,8 +10,8 @@ import java.util.HexFormat;
 
 /**
  * Report preferences (file lumen_report): the random install id of the reports (made on the first report, never
- * derived from a hardware id, not the statistics id), the last manual and automatic report codes, the log of sent automatic reports, the time of the last DropBox scan
- * and how often the power went away.
+ * derived from a hardware id, not the statistics id), the last manual and automatic report codes, the log of sent automatic reports, the time of the last DropBox scan,
+ * how many automatic reports did not get to their end and how often the power went away.
  */
 final class ReportPrefs {
     private static final String PREFS = "lumen_report";
@@ -19,6 +19,7 @@ final class ReportPrefs {
     private static final String K_AUTO_LOG = "auto_log";
     private static final String K_SCAN = "scan_since";
     private static final String K_BOOT = "boot_handled";
+    private static final String K_TRIES = "auto_tries";
 
     private ReportPrefs() {}
 
@@ -44,10 +45,6 @@ final class ReportPrefs {
         return prefs(c).getString(K_AUTO_LOG, "");
     }
 
-    static void setAutoLog(Context c, String log) {
-        prefs(c).edit().putString(K_AUTO_LOG, log).apply();
-    }
-
     /** DropBox entries up to this time were looked at; 0 = never (the first scan starts now, no old history). */
     static long scanSince(Context c) {
         return prefs(c).getLong(K_SCAN, 0);
@@ -62,8 +59,19 @@ final class ReportPrefs {
         return prefs(c).getInt(K_BOOT, -1);
     }
 
-    static void setBootHandled(Context c, int boot) {
-        prefs(c).edit().putInt(K_BOOT, boot).apply();
+    /** Automatic reports that were begun since the last one that got to its end. */
+    static int tries(Context c) {
+        return prefs(c).getInt(K_TRIES, 0);
+    }
+
+    /** On the disk when it returns: the projector can stop while the report is made. */
+    static void setTries(Context c, int n) {
+        prefs(c).edit().putInt(K_TRIES, n).commit();
+    }
+
+    /** Everything up to {@code t} and the start {@code boot} was looked at, and {@code log} is what was reported of it. On the disk when it returns, all or nothing. */
+    static void setHandled(Context c, long t, int boot, String log) {
+        prefs(c).edit().putLong(K_SCAN, t).putInt(K_BOOT, boot).putString(K_AUTO_LOG, log).putInt(K_TRIES, 0).commit();
     }
 
     /** The projector lost its power at {@code timeMs}: no fault and no report, but the next report says how often. */
