@@ -13,6 +13,7 @@ A value that several models share stands in the file of their family, the line `
 | a new projector | [ADD_A_MODEL.md](ADD_A_MODEL.md) |
 | what somebody has read in its original firmware | `stock.tsv` and `stock/v<version>.tsv` beside its `model.toml` or that of its family. The rules hold the menu and the model to it |
 | what the settings app of a maker has | `vendors/<maker>/stock-settings` |
+| at which temperature a guard of Lumen acts, and what it does (JMGO) | `hal/heat_guard.tsv` of the line, `hal/dmd.tsv` of the model or of its line, `hal/heat.tsv` for the thermistors |
 | the picture modes, the light levels, the sensors, the signal panel | `hal/picture_modes.tsv`, `hal/stock_rows.tsv`, `hal/light.tsv`, `sensors.tsv`, `signal.tsv` of the model or of its family |
 
 ## The hardware

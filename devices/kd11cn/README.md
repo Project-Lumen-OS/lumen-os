@@ -117,19 +117,55 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
 - Sound: the modes are curves of the amplifier (call 262 of the vendor's HAL) with a file for DTS Virtual:X that goes over a
   third service, `vendor.mediatek.tv.mtktvfactory`. The way to ARC is a function of JMGO's own Android
   (`setForceUseForMedia`), which Lumen does not have.
-- Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC temperatures, `FAN_CURVE`,
-  duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value. This is why Lumen never makes the light brighter than it was at the start.
-- What the fan does without hippo, read and not yet seen on a unit: the kernel's own driver `jmgo,fan_soc` starts both fans at `def-duty` of the device tree
+- Fan and temperature: hippo drives the fans and lowers the light when the lasers get hot. Lumen has [a guard of its own](#the-guard-over-the-heat) for it.
+- What the fan does without hippo: the kernel's own driver `jmgo,fan_soc` starts both fans at `def-duty` of the device tree
   as soon as it is there (its probe sets the pulse of every channel to that part of the period, 30 % if the tree says none). The board of both models says 50 and 50
   (entry 182 of the `dtbo` of the KD11CN 1.1.52.6, entry 94 of that of the KD21CN 1.1.31.18, each in `ro.boot.dtbo_idx` of its unit). So they turn all the time, and faster than the stock's rule
-  lets them in the normal light modes, where they go from 20 / 25 to 35 / 40 (`FAN_PID_CONTROL_CONFIG`, `FAN_CURVE`). A stock at 42 degrees had 20 / 25 (log of 1.1.52.6). What is missing is the
-  rest of the rule: more fan above 55 degrees, less light at 58 and none at 58.5. Whether the 50 % come back after a sleep nobody has read.
+  lets them in the normal light modes, where they go from 20 / 25 to 35 / 40 (`FAN_PID_CONTROL_CONFIG`, `FAN_CURVE`). A stock at 42 degrees had 20 / 25 (log of 1.1.52.6). Seen on a KD21CN on 31.12.2026:
+  about 1450 turns a minute each under Lumen, also after a sleep, and 604 and 777 in its stock at the same light.
 - The one projector app on this model: `vendors/jmgo/lines/n5s/app/LumenProjector.layers` (what the app of every maker has,
   `apps/LumenProjector` with ten of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote, the voice and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
   The image carries it in `/system/priv-app/LumenProjector` (`apps` in `n5s.toml`).
+
+## The guard over the heat
+
+hippo is the guard in the stock, and it does not run under Lumen. `HeatGuard` of `jmgo-shark` does its work for both models, in the projector app, as long as the display is on. The numbers are data with their
+source: `vendors/jmgo/lines/n5s/hal/heat_guard.tsv` for the line, `hal/dmd.tsv` for the DMD, `hal/heat.tsv` for the thermistors.
+
+What the stock does, read in hippo of 1.1.31.16, 1.1.31.18 and 1.1.52.6. The numbers are the same for KD11CN and KD21CN in all three, but where it says so:
+
+| | the stock | Lumen |
+| --- | --- | --- |
+| how often | the fans every 2 seconds (`BaseFanPolicy.TemperaturePIDControl`), the limits every 10, and every 5 while something is wrong (`JmGOSystemCheckThread`) | the same. The fans every 2 seconds only from 54.5 degrees on, before that with the limits |
+| the hottest of the four lasers, up to 54.5 degrees | a PID keeps it at 48 (KD21CN 43) and gives the fans 20 / 25 to 35 / 40 % | both fans at 50 %, as the kernel starts them. Never slower |
+| from 54.5, 55.5, 56.5, 57.5 degrees | 45 / 50, 55 / 60, 70 / 75, 95 / 100 % (`FAN_CONFIG`, `FAN_CURVE`), one step slower when it is about a degree cooler | the same, but not under 50 |
+| 58 degrees | the light goes down by 30 of 100 at each look, and that becomes the setting of the user. Nothing at 30 and less. It never comes back by itself | down by three of the ten levels at each look, to level 1 at the lowest. The wish of the user stays what it was. The higher levels are open again below 54.5 degrees, and the light goes up when he chooses it |
+| 58.5 degrees | three looks in a row, nine in the first three minutes: a warning that counts 12 seconds, then the projector turns off. The next start says why (`AlarmUIController`). Cooler before the end: the warning goes | the same, after one more look, and the light goes off first |
+| the DMD | the end at 55 degrees by its thermistor. On a KD11CN whose light engine is 6.0.0 or later the light engine says it itself, less light at 73 and the end at 75 (71 and no step before it in 1.1.31.18) | the same |
+| the lens | is only shown | the same |
+| a fan that stands still while it should turn | as 58.5 degrees, with a warning of its own | the same |
+| a thermistor that says less than -10 degrees | as 58.5 degrees (`NTC_ERROR`) | no level above the one of the start from that look on. After three looks the light itself goes back there. The fans at 70 / 75 % when no laser has a temperature |
+| the iris at f/5.99 or narrower | the light no higher than 44 of 100 (`aperture_birghtness_limit`) | no higher than level 5, which is 44, until the iris is known to be open, see below |
+| the level "auto" | the light sensor chooses the level (`AutoAdjustBrightnessPolicy`). At 58 degrees it is left for a fixed one | not offered |
+| the performance mode | more current (mode 16), both fans at 95 / 100 %, an hour at the most (`FAN_PID_CONTROL_CONFIG`, third row; `DlpDisplayPolicy`, message 112) | not offered |
+| "Turn off screen" | the fans stop, and turn at 20 / 25 % when the processor has 80 degrees (`FAN_CONFIG_SLEEP`). The limits go on | nothing changes: 50 % and more by the lasers, and the same limits |
+| a sleep | the fans to 35 / 40 % right before it, and no more looks | the fans to 50 %, and no more looks. What the kernel does with them then is its own business |
+| after a start | the stored level at once, the first look 10 seconds later | the first look at once. Only then the level that the user chose in Lumen, once for each start, if every sensor answers |
+
+The brighter sisters (hardware 4 and 5) begin half a degree later in their stock. Lumen has the lower numbers for them, too.
+
+The levels above the light of the start are open only behind a look at which all four lasers and the DMD said a temperature, the fans took their speed and both turned. Without that everything is as it was before there was
+a guard: the light of the start is the most.
+
+**The iris.** The stock keeps its position in its own settings (`motor_position_aperture_dual_motor`), which Lumen cannot see, and nothing of Lumen moves it. It is two motors that go together (`MOTOR_CURVE_CONFIG`). The second
+one has an optocoupler at its open end, GPIO 1023, which hippo expects at 1 for f/2.0 (`SingleOptMotorDevice`); the next stop is 28 steps away, and the optocoupler ends at 8. The device tree exports the pin
+(`jmgo_gpio_export gpios = 25 19 1023`, KD21CN 1.1.31.18). So 1 is an open iris, and 0 or no answer may be a closed one. **Nobody has read the pin on a projector yet.**
+
+What the user hears is in `strings_heat.xml`: a note when the light goes down, the warning with its seconds, and the reason on the page of the brightness and behind a press past the end of its slider. The log has the tags
+`LumenJmgoGuard` (what was wrong), `LumenJmgoLevel` (each level that was written) and `LumenJmgoShark` (each speed that the fans got).
 
 ## The menu
 
@@ -138,7 +174,7 @@ property of the stock that says it. What goes to the hardware, all of it untried
 
 | row | stock | Lumen |
 |---|---|---|
-| Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. Only downwards from the light that the projector had when Lumen started, and back. No row at level 1 |
+| Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. All ten levels behind [the guard over the heat](#the-guard-over-the-heat), fewer with the reason while it holds them |
 | Projection, Rear projection | `ProjectionModelCfg`, hippo `set(108)` -> `DlpDevicePolicy.setProjectionModelImpl`: freeze 204, flip 202, loudspeakers 261, freeze off | `DlpFlip`. The choice Auto follows the position sensor in the stock and is not offered |
 | Picture mode | hippo `set(14)` -> `JmGOTvSettingService.setPictureMode`: the mode, the text of a computer in Office, 100 ms later the motion compensation, which is one for all modes in the stock | `TvPicture.mode` with the table `hal/picture_modes.tsv` of the line. Without performance and vivid-bright, which come with more current for the lasers. While Dolby Vision plays only its bright and its dark mode, as the stock |
 | Brightness, contrast, saturation, sharpness, colour temperature, motion compensation, colour space, the seven colours, gamma, HDR, local, dynamic and AI contrast, noise reduction, super resolution | one setting of the TV service each (`vendors/jmgo/hal-tables/tvapi/keys.tsv`), which it keeps for every picture mode by itself | `TvPicture.set`, read back. Office has no sharpness, noise reduction, local and dynamic contrast and motion compensation, as the stock. Super resolution is a switch: the stock hides two of its strengths (`AisrCfg`) |
@@ -147,7 +183,7 @@ property of the stock that says it. What goes to the hardware, all of it untried
 | Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
 | Volume | MediaTek's policy manager `libaudiopolicymanagercustom.so` sends the index of the music to the audio HAL (`spk_volume`, `headphone_volume`, `bluetooth_volume`, `usb_volume`) and leaves Android at 0 dB. In the log of the beta 4 the stock of the same unit does it at its start, `mi_device_set: set volume: device speaker, volume index 16`, and Lumen in none of 98 starts of its audio server: the HAL stayed at full | `StockVolume` of [lumen-chip-volume](../../apps/core/lumen-chip-volume/README.md) with the table `audio/chip_volume.tsv` of the line |
 | Equalizer of the speaker | none for the user. The vendor has Android's own effect for it, `dynamics_processing` in its `audio_effects.xml` | `JmgoPeq`: the shared equalizer over that effect, on the mix of all apps, lowered first by what the curve lifts, so nothing is louder than without it. Away while the sound goes to Bluetooth, and with a flat curve. No row on a unit whose sound service does not list the effect |
-| Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers and at the lens, call 530 | `DlpHeat` with the table `hal/heat.tsv` of the line: the hottest laser on the card, all of them in the diagnostics. Lumen only looks: it dims nothing and writes no fan |
+| Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers, at the lens and at the DMD, call 530 | `DlpHeat` with the table `hal/heat.tsv` of the line: the hottest laser on the card, all of them in the diagnostics, with the fans, the light engine and the pin of the iris |
 
 Off for want of a proven limit or call, in short:
 

@@ -263,3 +263,11 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
+[[note]]
+id = "jmgo-heat"
+day = "2026-12-31"
+for = "jmgo n5s-ultra"
+from = "jmgo-heat-1231.md"
+en = "The brightness should now have all ten levels, and the level you choose comes back after a restart. Lumen OS watches the temperature of the lasers itself: when they get hot it turns the fans faster, then lowers the light, and turns the projector off before it gets too hot. If it stops at 5, open the iris in the JMGO settings. Nobody has tried it on a projector yet, so please write how it went. There is still no eye protection: do not look into the lens."
+ru = "Яркость теперь должна иметь все десять уровней, а выбранный уровень возвращается после перезапуска. Lumen OS сама следит за температурой лазеров: если они нагреваются, ускоряет вентиляторы, затем снижает яркость, а при перегреве выключает проектор. Если выше 5 не поднимается, откройте диафрагму в настройках JMGO. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло. Защиты глаз по-прежнему нет: не смотрите в объектив."
+short = ["All ten brightness levels, with a guard over the heat. Not tried yet.", "Все десять уровней яркости и защита от перегрева. Ещё не проверено."]
