@@ -21,6 +21,7 @@ final class PortIcon extends Drawable {
     private final Drawable plug;
     private final String number;
     private final Paint paint;
+    private ColorStateList tint;
 
     PortIcon(Context c, int port) {
         plug = c.getDrawable(R.drawable.lumen_ic_hdmi).mutate();
@@ -37,7 +38,10 @@ final class PortIcon extends Drawable {
         c.drawText(number, b.exactCenterX(), b.exactCenterY() - (paint.ascent() + paint.descent()) / 2f, paint);
     }
 
+    /** A tile gives the colour before each frame. The one that is there already asks for no other frame, as with the drawables of Android. */
     @Override public void setTintList(ColorStateList tint) {
+        if (tint == this.tint) return;
+        this.tint = tint;
         plug.setTintList(tint);
         if (tint != null) paint.setColor(tint.getDefaultColor());
         invalidateSelf();
