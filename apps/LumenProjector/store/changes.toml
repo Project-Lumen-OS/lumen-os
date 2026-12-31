@@ -4,3 +4,7 @@
 ["0.6"]
 en = "Brings the steps of the fan for the module Cooling fan. In the settings, General, you choose whether left and right change a value at once or only after OK, and on the page Sleep timer they now set a time of your own. Checked by tests, not yet on a projector. In Lumen OS Live restart with the button on this page."
 ru = "Добавляет ступени вентилятора для модуля «Вентилятор охлаждения». В настройках, в разделе «Общие», можно выбрать, меняют ли стрелки влево и вправо значение сразу или только после OK, а на странице таймера сна ими теперь задаётся своё время. Проверено тестами, на проекторе ещё нет. В Lumen OS Live перезапустите проектор кнопкой на этой странице."
+
+["0.9"]
+en = "After a screensaver your brightness should come back at once. Dynamic laser should dim at last: Lumen OS took a normal picture for 3D and kept the module paused. DBLE should return in each picture mode and input after Dynamic laser or ClipGuard has switched it off. The betas of 31 December have this too. Checked by tests, not yet on a projector."
+ru = "После заставки должна сразу возвращаться ваша яркость. Dynamic laser должен наконец приглушать свет: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. DBLE должен возвращаться в каждом режиме и на каждом входе после Dynamic laser и ClipGuard. То же есть в бетах от 31 декабря. Проверено тестами, на проекторе ещё нет."
