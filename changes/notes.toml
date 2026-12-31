@@ -263,3 +263,12 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
+
+[[note]]
+id = "hdr-marks"
+day = "2026-12-31"
+for = "all -play6 -jmgo -n5s-ultra"
+from = "hdr-marks-1231.md"
+en = "A film in HDR10 or HLG now shows the mark HDR10 or HLG for three seconds at every start, as Dolby Vision and HDR10+ do. It comes about a second after the start. Before, nothing named these two formats at every start. Checked by tests, not on a projector yet."
+ru = "Когда начинается фильм в HDR10 или HLG, теперь каждый раз на три секунды появляется знак HDR10 или HLG, как у Dolby Vision и HDR10+. Он появляется примерно через секунду после начала. Раньше эти два формата при каждом запуске никак не обозначались. Проверено тестами, на проекторе ещё нет."
+short = ["A mark for HDR10 and HLG. Not tried yet.", "Знак для HDR10 и HLG. Не проверено."]

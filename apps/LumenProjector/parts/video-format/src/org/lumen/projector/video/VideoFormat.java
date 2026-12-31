@@ -14,7 +14,8 @@ import org.lumen.projector.video.VideoFormatRules.Format;
 
 /**
  * The stock video format behaviour on every family whose stock has it ({@link VideoFormatRules}: the screen tip once
- * per format, the Dolby Vision start, the Dolby logos), fed by the vendor's TV events. A family installs it at app start
+ * per format, the Dolby Vision start, the Dolby logos) and Lumen's own marks of HDR10+, HDR10 and HLG, fed by the
+ * vendor's TV events. A family installs it at app start
  * with the unit's own stock feature facts, its HAL thread and its HAL calls, and hands it every TV event
  * ({@link #onTvEvent}); the rules run on that HAL thread one event after the other, the cards on the main thread
  * ({@link VideoCards}). The shown flags of the tip live in this app's preferences under stock's names
@@ -79,6 +80,19 @@ public final class VideoFormat {
         }
     }
 
+    /** The one look that waits ({@link VideoFormatRules.Io#lookLater}). */
+    private final Runnable look = this::look;
+
+    private void look() {
+        lane.execute(() -> {
+            try {
+                rules.settled(io);
+            } catch (Throwable t) {
+                Log.w(TAG, "the settled format: " + t);
+            }
+        });
+    }
+
     private final VideoFormatRules.Io io = new VideoFormatRules.Io() {
         @Override public boolean shown(Format f) { return prefs.getBoolean(f.key(), false); }
 
@@ -105,5 +119,10 @@ public final class VideoFormat {
         @Override public void showBadge(Badge b) { main.post(() -> VideoCards.badge(app, b)); }
 
         @Override public void hideBadge() { main.post(() -> VideoCards.hideBadges(app)); }
+
+        @Override public void lookLater() {
+            main.removeCallbacks(look);
+            main.postDelayed(look, VideoFormatRules.SETTLE_MS);
+        }
     };
 }

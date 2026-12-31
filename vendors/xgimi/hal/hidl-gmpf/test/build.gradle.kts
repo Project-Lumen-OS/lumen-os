@@ -15,7 +15,7 @@
 //                    DreamDefaultsOnceTest (gmpf/test/robolectric): the time until the screensaver, and the choice of the user
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    HidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of every model of the family over the vendor: no row and no
-//                    option is dead, and the picture mode has one name on the card, in its list and on its page
+//                    option is dead, and the picture mode has one name on the card, in its list and on its page. The marks of HDR10 and HLG too
 //                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    HidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
 //                    HidlPictureTraceTest (gmpf/test/robolectric PictureTrace): the resets and the styles of the game picture on every model
