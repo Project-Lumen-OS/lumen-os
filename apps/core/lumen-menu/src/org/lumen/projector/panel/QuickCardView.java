@@ -106,6 +106,7 @@ final class QuickCardView extends ViewGroup {
             if (!r.isEmpty() || rows.isEmpty()) rows.add(r);       // row 0 = the circles, even when there are none
         }
         if (marked != null && cell(marked) == null) marked = null;
+        if (bar) setBar(true);                                 // a tile that came while only the light level shows
         requestLayout();
         invalidate();
     }
