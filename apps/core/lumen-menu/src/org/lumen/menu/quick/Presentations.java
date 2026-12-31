@@ -20,6 +20,7 @@ public final class Presentations {
         put(ItemKind.CHOICE, Presentation.WIDE, Presentation.SMALL);
         put(ItemKind.TOGGLE, Presentation.SMALL, Presentation.WIDE);   // a switch is a tile
         put(ItemKind.ACTION, Presentation.WIDE, Presentation.SMALL);
+        put(ItemKind.SHORTCUT, Presentation.WIDE, Presentation.SMALL);
         put(ItemKind.PINNED, Presentation.ROUND, Presentation.FOOTER);
     }
 

@@ -21,6 +21,8 @@ final class QuickSources {
         this(menu.spec, List.of(
                 new SectionTiles(menu),
                 new SettingTiles(menu),
+                new InputTiles(menu, card),
+                new AppTiles(menu, card),
                 new AddOnTiles(menu)));
     }
 

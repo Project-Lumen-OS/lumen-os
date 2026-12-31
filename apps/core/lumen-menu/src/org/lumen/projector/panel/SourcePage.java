@@ -11,6 +11,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.TextRow;
+import org.lumen.source.SourceKey;
 import org.lumen.ui.Newest;
 
 import java.util.ArrayList;
@@ -117,10 +118,11 @@ final class SourcePage {
         host.refreshPage(page, host.untouched() ? focusIndex() : -1);
     }
 
-    private void pick(PortRow r) {
-        final int port = r.port;
-        boolean shown = r.isChecked();
-        host.closeThen(() -> { if (!shown) org.lumen.source.SourceKey.openPort(app, port, REASON); });
+    private void pick(PortRow r) { pick(app, host::closeThen, r.port, r.isChecked()); }
+
+    /** The user chose the input {@code port}, here or on its own tile: the menu closes and the input opens. The one on screen stays there. */
+    static void pick(Context c, Consumer<Runnable> closeThen, int port, boolean shown) {
+        closeThen.accept(() -> { if (!shown) SourceKey.openPort(c, port, REASON); });
     }
 
     static boolean onScreen(int[] open, int port) {

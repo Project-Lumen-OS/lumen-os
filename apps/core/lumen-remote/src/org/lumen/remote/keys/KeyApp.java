@@ -6,8 +6,8 @@ package org.lumen.remote.keys;
  * and its text, KeyActions).
  */
 public final class KeyApp {
-    final String pkg;
-    final String label;
+    public final String pkg;
+    public final String label;
 
     public KeyApp(String pkg, String label) {
         this.pkg = pkg;
