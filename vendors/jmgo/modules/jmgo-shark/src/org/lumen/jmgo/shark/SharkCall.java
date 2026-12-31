@@ -18,12 +18,6 @@ public enum SharkCall {
     DISPLAY_SET_BRIGHTNESS("Display", "setBrightness", 201, SharkWire.PUT_STRING),
     /** DisplayClient.getBrightness: the currents now; stock DlpDisplayPolicy.getRealBrightnessValue */
     DISPLAY_GET_BRIGHTNESS("Display", "getBrightness", 201, SharkWire.GET_STRING),
-    /** DisplayClient.getVersion: the firmware of the light engine, as 6.0.0; stock TemperaturePolicy.isDmdTemperatureByDlp */
-    DISPLAY_GET_VERSION("Display", "getVersion", 212, SharkWire.GET_STRING),
-    /** DisplayClient.setFunctionParam: which of its functions the light engine answers for next; stock BaseDisplayPolicy.getFunctionParam */
-    DISPLAY_SET_FUNCTION_PARAM("Display", "setFunctionParam", 442, SharkWire.PUT_INT_ARRAY),
-    /** DisplayClient.getFunctionParam: that answer, in bytes */
-    DISPLAY_GET_FUNCTION_PARAM("Display", "getFunctionParam", 442, SharkWire.GET_INT_ARRAY),
     /** DisplayClient.setFreeze: the picture stands still (1) while it is turned; stock DlpDevicePolicy.setProjectionModelImpl */
     DISPLAY_SET_FREEZE("Display", "setFreeze", 204, SharkWire.PUT_INT),
     /** DisplayClient.setFlip: how the picture stands; stock DlpDisplayPolicy.setFlip */
@@ -39,7 +33,13 @@ public enum SharkCall {
     /** FanClient.getTachometer: one number for each fan, 0 for one that stands still; stock GeneralFanPolicy.getFanStatus */
     FAN_GET_TACHOMETER("Fan", "getTachometer", 233, SharkWire.GET_INT_ARRAY),
     /** GpioClient.getValue of the pin at the open end of the second iris; stock SingleOptMotorDevice over MotorDevice.getBorderStatus */
-    GPIO_GET_VALUE("Gpio", "getValue", 1023, SharkWire.READ_SYSFS);
+    GPIO_GET_VALUE("Gpio", "getValue", 1023, SharkWire.READ_SYSFS),
+    /** DisplayClient.getVersion: the firmware of the light engine, as 6.0.0; stock TemperaturePolicy.isDmdTemperatureByDlp */
+    DISPLAY_GET_VERSION("Display", "getVersion", 212, SharkWire.GET_STRING),
+    /** DisplayClient.setFunctionParam: which of its functions the light engine answers for next; stock BaseDisplayPolicy.getFunctionParam */
+    DISPLAY_SET_FUNCTION_PARAM("Display", "setFunctionParam", 442, SharkWire.PUT_INT_ARRAY),
+    /** DisplayClient.getFunctionParam: that answer, in bytes */
+    DISPLAY_GET_FUNCTION_PARAM("Display", "getFunctionParam", 442, SharkWire.GET_INT_ARRAY);
 
     /** module of every call (stock SharkClient: SharkClientNativeWrapper.putInt(0, id, null, v)) */
     public static final int MODULE = 0;
