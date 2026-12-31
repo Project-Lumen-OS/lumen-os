@@ -1,7 +1,9 @@
 # What the vendor's guard over the heat says before the projector has to turn off, and after how many seconds the stock turns it off then. One table for every projector with the
 # service of XGIMI. The guard itself (Msrv_Temperature_Control and Exception_Handle_Base of libxgimi.so, with the limits of xgimiconfig/<model>/tempCtrlCfg/tempctrl_pid.json) runs in the
-# vendor's service under Lumen as in the stock: it steps the fans and the light, and Lumen changes none of its limits. For the end it only sends an event,
-# ITemperatureCallback.temperatureEvent(type, text), and it was an app of the stock that counted down and turned the projector off.
+# vendor's service under Lumen as in the stock: it steps the fans and the light, and Lumen changes none of its limits. For the end it sends an event,
+# ITemperatureCallback.temperatureEvent(type, text), and it was an app of the stock that counted down and turned the projector off. If nobody does, the service puts the light out by
+# itself (SetScreenOnOff(0, 4, 1) of doTempHigh, doTempLow and doTempExcep, again in every round) once it has said HightPowernDown or TempException in more than 500 rounds since
+# its start, some minutes later, while Android runs on. For a fan alone it does not. So a light that goes out by itself on a hot projector is that second net, and no fault of the light in Lumen.
 # Read by org.lumen.projector.power.HeatEvents. A new row needs its place in the stock: what stands here turns a projector off.
 #
 # type     the number of the event, - where the stock looks at the text alone
