@@ -1,0 +1,28 @@
+# What the guard over the heat of the JMGO line n5s does and when (org.lumen.jmgo.heat.HeatGuard). It is the work of hippo in the stock, which does not run under Lumen.
+# Source: hippo of 1.1.31.16, 1.1.31.18 and 1.1.52.6. The settings hippo_configs.xml of KD21CN and KD11CN have the same numbers here in all of them. The two brighter sisters
+# (hardware 4 and 5, KD12CN and KD23CN) begin half a degree later: the numbers of this file are the lower ones.
+# In degrees, seconds and per cent. A row begins with its name:
+#
+# look     between two looks; the same while something is wrong; and for the fans while a laser is in the table of the fans (JmGOSystemCheckThread AUTO_CHECK_TIME and
+#          ERROR_CHECK_TIME, BaseFanPolicy.TemperaturePIDControl every 2000 ms)
+look	10	5	2
+# count    looks in a row that find the same fault before something is done; the same in the first seconds after the start; how long that is (AlarmUIController.showWindow)
+count	3	9	180
+# countdown  from the warning to the end (AlarmUIController TMP_ERROR_SHUTDOWN_TIMING and FAN_ERROR_SHUTDOWN_TIMING)
+countdown	12
+# nonsense colder than this is no temperature (JmGOSystemCheckThread NTC_LOW_TEMPERATURE_ERROR_THRESHOLD)
+nonsense	-10
+# laser    at this temperature of the hottest laser less light; at this one the end (SYSTEM_CHECK_TEMPERATURE_CONFIG, sensors 10, 11, 12 and 14)
+laser	58	58.5
+# lower    levels that the light goes down at each look: the stock takes 30 of its 100, and one of the ten levels is 11 (BaseDisplayPolicy.checkHighTemperatureDecBrightness)
+lower	3
+# iris     the highest level while the iris may be nearly closed: 44 of 100 from f/5.99 on (APERTURE_BRIGHTNESS_LIMIT_CONFIG, in 1.1.52.6 linkage.aperture_birghtness_limit of configs.json5)
+iris	5
+# floor    each fan, never slower. This one is not the stock's: it is how the kernel starts them (def-duty = 50 50 of jmgo,fan_soc in the device tree), and Lumen has left them so.
+#          The stock lets them go to 20 and 25 below its table, by a rule that never asks for more than 38 and 43 (FAN_PID_CONTROL_CONFIG)
+floor	50	50
+# fan      the hottest laser from here; up to here a cooling laser changes to this row too; each fan (FAN_CONFIG with FAN_CURVE)
+fan	54.5	54.6	45	50
+fan	55.5	55.6	55	60
+fan	56.5	56.6	70	75
+fan	57.5	57.6	95	100

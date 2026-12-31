@@ -1,0 +1,5 @@
+# Which temperature of the DMD counts, and its limits (org.lumen.jmgo.heat.DmdHeat). The last row whose version the light engine has.
+# Source: hippo of 1.1.31.16, 1.1.31.18 and 1.1.52.6, assets/KD21CN/hippo_configs.xml: TEMPERATURE_DMD_CHANNEL_MUX (the thermistor of heat.tsv, for every light engine) and
+# SYSTEM_CHECK_TEMPERATURE_CONFIG, sensor 7: the end at 55, no step before it. The KD11CN has a table of its own.
+# source	from version of the light engine	less light at	the end at
+thermistor	0	-	55

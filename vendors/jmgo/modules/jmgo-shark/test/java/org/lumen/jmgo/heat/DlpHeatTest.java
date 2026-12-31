@@ -21,12 +21,12 @@ class DlpHeatTest {
 
     @Test
     void theHalfOfTheVoltageIs25Degrees() throws IOException {
-        for (int channel : new int[] {2, 3, 4, 5, 9}) shark.volts.put(channel, 512);
+        for (int channel : new int[] {0, 2, 3, 4, 5, 9}) shark.volts.put(channel, 512);
         Map<String, Double> now = new DlpHeat(shark, model()).read();
-        assertThat(now.keySet()).containsExactly("laser1", "laser2", "laser3", "laser4", "lens").inOrder();
+        assertThat(now.keySet()).containsExactly("laser1", "laser2", "laser3", "laser4", "lens", "dmd").inOrder();
         now.values().forEach(c -> assertThat(c).isWithin(0.001).of(25.0));
         assertThat(shark.calls).containsExactly("array 530 1c020a00.saradc 2", "array 530 1c020a00.saradc 3", "array 530 1c020a00.saradc 4", "array 530 1c020a00.saradc 5",
-                "array 530 1c020a00.saradc 9").inOrder();
+                "array 530 1c020a00.saradc 9", "array 530 1c020a00.saradc 0").inOrder();
     }
 
     /** By the formula of the stock: the resistance falls with the heat. 58 degrees is where the stock dims the light. */
