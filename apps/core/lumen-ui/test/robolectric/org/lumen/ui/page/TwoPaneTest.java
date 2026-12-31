@@ -138,15 +138,19 @@ public final class TwoPaneTest {
         for (PaneRow r : rows) whole(r);
     }
 
-    /** Eight rows fitted to the pixel, with nothing over the first. */
+    /** As many rows as there is room for, eight on a projector: nothing scrolls, and they need no room over the first. */
     @Test
     public void rowsThatJustFitDoNotMove() {
-        show(8, null);
-        int at = on(rows.get(0)).top;
-        rows.get(7).requestFocus();
+        show(1, null);
+        int room = page.getHeight() - PaneStyle.PAD_BOTTOM, row = rows.get(0).getHeight(), n = (room + PaneStyle.GAP) / (row + PaneStyle.GAP);
+        for (int i = 1; i < n; i++) rows.add(page.row(null, "Row " + i, null));
         idle();
-        assertThat(Math.abs(on(rows.get(0)).top - at)).isAtMost(GROWTH);
-        assertThat(on(rows.get(7)).bottom).isAtMost(page.getHeight() - PaneStyle.PAD_BOTTOM + GROWTH);
+        int at = on(rows.get(0)).top;
+        rows.get(n - 1).requestFocus();
+        idle();
+        String what = n + " rows of " + row + " in " + room;
+        assertWithMessage(what).that(Math.abs(on(rows.get(0)).top - at)).isAtMost(GROWTH);
+        assertWithMessage(what).that(on(rows.get(n - 1)).bottom).isAtMost(room + GROWTH);
     }
 
     /** The mark of a choice moves from row to row, and a row has one. */
