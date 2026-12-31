@@ -20,6 +20,10 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   the dynamic black, and in Dolby Vision, HDR10+ and HLG too where the vendor of the model takes it there (`dble_every_format` in the
   `hal/stock_rows.tsv` of a line). Tested by `PictureHoldTest`.
 
+The user's option Separate iris for SDR and HDR (`picture.iris_format`, off = stock) is `FormatIris`: one stop of the iris for SDR, one for HDR of
+every kind, and the rule when the motor moves. On the MT9681 projectors `UnitIris` has its calls and `IrisLooks` says when it looks. Tested by
+`FormatIrisTest`.
+
 Rules of stock rows that more than one family of projectors has: `AutoSwitch` (the automatic change of the picture mode),
 `StyleFilter`, `DolbyMode` (the picture modes Dolby Vision Bright and Dark), `DolbyScreen` (the size and the gain of the screen for Dolby Vision) and `DynamicBlack` (its three levels and the level tuning).
 
