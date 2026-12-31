@@ -90,8 +90,10 @@ public final class VendorSleepTest {
     /** What came to the vendor, once every thread has done its work. */
     private static List<String> asked() throws InterruptedException {
         AppProcess.settle();
-        // the worker of the power actions has the same name, and never ends
-        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-halt".equals(t.getName()) && !(t instanceof HandlerThread)) t.join(60_000);
+        // the worker of the power actions has the same name, and never ends; that of a test with other shadows is a HandlerThread of another class loader
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            if ("lumen-halt".equals(t.getName()) && !HandlerThread.class.getName().equals(t.getClass().getName())) t.join(60_000);
+        }
         return FakeVendor.asked();
     }
 

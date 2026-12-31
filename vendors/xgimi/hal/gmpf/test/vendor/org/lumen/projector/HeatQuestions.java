@@ -42,7 +42,8 @@ final class HeatQuestions {
 
     /** A process that has heard of no heat yet. Before the adapter installs what listens to it. */
     static void newProcess(Application app) {
-        AppProcess.quit("lumen-heat");
+        AppProcess.quit("lumen-heat", "lumen-halt");
+        ReflectionHelpers.setStaticField(PowerActions.class, "sWorker", null);
         file(app).edit().clear().commit();
         ReflectionHelpers.setStaticField(HeatEnd.class, "sEnd", null);
         ReflectionHelpers.setStaticField(SleepRule.class, "sEnd", null);

@@ -28,7 +28,9 @@ import org.lumen.menu.Model;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.geometry.GeometryOwed;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.FakeVendor.Stock;
@@ -39,6 +41,8 @@ import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.MenuOnScreen;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.PictureHolds;
+import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.testkit.WordParcel;
@@ -109,6 +113,7 @@ public abstract class Mt9681Evening {
     public final void on(String model) { on(model, newest(model)); }
 
     public final void on(String model, Stock firmware) {
+        nobodyHasTheLens();
         try {
             NamedResources.use(R.class);
             FakeVendor.start(firmware);
@@ -127,6 +132,16 @@ public abstract class Mt9681Evening {
         PictureHolds.use(store);
         kept.clear();                                                              // nobody has touched this projector yet
         opens();
+    }
+
+    /** The app is a new process. What a test class before this one had open is not there: which classes share a process is another matter on each computer. */
+    private static void nobodyHasTheLens() {
+        ReflectionHelpers.<List<?>>getStaticField(KeyTools.class, "FRONT").clear();
+        ReflectionHelpers.setStaticField(GeometryOwner.class, "sOpen", null);
+        ReflectionHelpers.setStaticField(AkScreen.class, "sShown", false);
+        ReflectionHelpers.setStaticField(AfCardOverlay.class, "sShown", false);
+        ReflectionHelpers.setStaticField(AfTipsOverlay.class, "shown", null);
+        ReflectionHelpers.setStaticField(PowerActions.class, "sBusy", false);
     }
 
     /** The app starts and its menu opens once, so that every interface has told its version. */

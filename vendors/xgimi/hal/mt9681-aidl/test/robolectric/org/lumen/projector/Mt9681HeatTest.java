@@ -53,6 +53,7 @@ public final class Mt9681HeatTest implements HeatQuestions.World {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
         ((Handler) ReflectionHelpers.callStaticMethod(HalThread.class, "h")).removeCallbacksAndMessages(null);
+        HeatQuestions.newProcess(app);
     }
 
     @Override public void says(int type, String text) { FakeServices.heatEvent(type, text); }
