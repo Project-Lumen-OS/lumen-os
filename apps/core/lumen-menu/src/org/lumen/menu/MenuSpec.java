@@ -33,8 +33,8 @@ public final class MenuSpec {
             GAME = "game", PROJECTION = "projection", EYE = "eye", GENERAL = "general", LAMP = "lamp",
             DEVELOPER = "developer";
     /**
-     * The Network tile's popup: a section with the tile's own id, so the tile and its
-     * round button open it like any popup. No section tile, no All settings category.
+     * The Network tile's popup and its All settings page: a section with the tile's own id, so the tile opens it like any popup.
+     * Without a hotspot it is the page alone.
      */
     public static final String NETWORK = "network";
     /**
@@ -214,7 +214,7 @@ public final class MenuSpec {
                     group("power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO),
                     group(DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
-                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_MENU_ARROWS, FeatureId.SETTINGS_ANIM_SPEED),
+                            FeatureId.THEME, FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_MENU_ARROWS, FeatureId.SETTINGS_ANIM_SPEED),
                     group(SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_LIGHT, FeatureId.SETTINGS_SCREENSAVER_STANDBY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SETTINGS_SCREENSAVER_PHOTOS,
@@ -258,8 +258,8 @@ public final class MenuSpec {
     /** True when a profile's stock order of {@code section} may also show {@code f}, a row of another section. */
     public static boolean alsoIn(String section, FeatureId f) { return ALSO_IN.getOrDefault(section, Set.of()).contains(f); }
 
-    /** The Network popup's rows: a profile names all of them or none (MenuProfile), with the Network tile. */
-    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.copyOf(flat(SECTIONS.get(NETWORK))));
+    /** The hotspot's rows: a profile names all of them or none (MenuProfile), with the connection above them. */
+    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.copyOf(SECTIONS.get(NETWORK).get(1).rows));
 
     /**
      * All settings, the category rail in this order: General first, then the stock 1.3.38

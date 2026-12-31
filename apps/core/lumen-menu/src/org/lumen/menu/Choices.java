@@ -91,6 +91,7 @@ public enum Choices implements Fact {
 
     // ------------------------------------------------------------------ General
 
+    THEMES(option("light", R.string.lumen_qpd_theme_light), option("dark", R.string.lumen_qpd_theme_dark), option("auto", R.string.lumen_qpd_theme_auto)),
     SIDES(option("left", R.string.lumen_m_menu_left), option("right", R.string.lumen_m_menu_right)),
     DENSITIES(option("normal", R.string.lumen_m_menu_normal), option("compact", R.string.lumen_m_menu_compact)),
     ARROWS(option("at_once", R.string.lumen_m_menu_arrows_at_once), option("after_ok", R.string.lumen_m_menu_arrows_after_ok)),

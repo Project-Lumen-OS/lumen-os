@@ -43,6 +43,8 @@ import org.lumen.system.ScreensaverStart;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemIntent;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.ThemeMode;
 import org.lumen.ui.TvFocus;
 
 import java.util.ArrayList;
@@ -100,7 +102,7 @@ final class ModuleScreens implements ValueSource {
         row(FeatureId.SETTINGS_HDMI).when(c -> c.getPackageManager().resolveContentProvider(HdmiPorts.AUTHORITY, 0) != null);   // the image has the HDMI app
         row(FeatureId.BLUETOOTH_ADD).when(BtPage::available);
         toggle(FeatureId.BLUETOOTH_ABS_VOLUME, c -> BtAbsVolume.on(), (c, on) -> BtAbsVolume.set(on));
-        row(FeatureId.NETWORK_WIFI).leaves((c, back) -> ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back));
+        row(FeatureId.NETWORK_WIFI).leaves((c, back) -> ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back)).read = ModuleScreens::connection;
         row(FeatureId.NETWORK_HOTSPOT).write = ModuleScreens::switchHotspot;
         row(FeatureId.NETWORK_HOTSPOT_NAME).opens(c -> TextEditActivity.open(c, TextFields.HOTSPOT_NAME));
         row(FeatureId.NETWORK_HOTSPOT_PASSWORD).opens(c -> TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD));
@@ -117,6 +119,7 @@ final class ModuleScreens implements ValueSource {
         page(FeatureId.SETTINGS_ABOUT, SettingsPage.ABOUT);
         row(FeatureId.SETTINGS_ADVANCED);
         row(FeatureId.SETTINGS_POWER_ON_OFF);
+        choice(FeatureId.THEME, c -> LumenTheme.mode(c).id, (c, v) -> FeatureId.THEME.choices.has(v) && LumenTheme.setMode(c, ThemeMode.parse(v)));
         choice(FeatureId.SETTINGS_MENU_SIDE, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_SIDE), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_SIDE, v));
         choice(FeatureId.SETTINGS_MENU_DENSITY, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_DENSITY), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_DENSITY, v));
         choice(FeatureId.SETTINGS_MENU_ARROWS, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_ARROWS), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_ARROWS, v));
@@ -217,7 +220,7 @@ final class ModuleScreens implements ValueSource {
      * without it shows the Wi-Fi page at once.
      */
     @Override public boolean available(FeatureId f) {
-        if (f != FeatureId.NETWORK_WIFI && MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supported(app, profile.text(FeatureId.NETWORK_HOTSPOT, "iface"));
+        if (MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supported(app, profile.text(FeatureId.NETWORK_HOTSPOT, "iface"));
         Own row = ROWS.get(f);
         return row != null && row.there.test(app);
     }
@@ -326,15 +329,18 @@ final class ModuleScreens implements ValueSource {
         }
     }
 
+    /** The network the projector is on: Ethernet first with its address, else the Wi-Fi network (stock shows a wired page under the Wi-Fi rows). */
+    private static String connection(Context c) {
+        String now = Hotspot.connection(c, c.getString(R.string.lumen_m_net_ethernet), c.getString(R.string.lumen_m_hotspot_wifi));
+        return now != null ? now : c.getString(R.string.lumen_m_net_none);
+    }
+
     /**
-     * The Network popup's values: the network the projector is on (Ethernet first with its address, else the Wi-Fi
-     * network; stock shows a wired page under the Wi-Fi rows), the switch, the name and password (stock shows both), greyed
+     * The hotspot's values in the Network popup: the switch, the name and password (stock shows both), greyed
      * name and password and no restore default while the hotspot is off (stock NetworkApViewModel). The first read
      * keeps the reset target, with the model's name in place of Android's made-up one.
      */
     private static void hotspot(Context c, MenuProfile p, MenuState.Builder b) {
-        String now = Hotspot.connection(c, c.getString(R.string.lumen_m_net_ethernet), c.getString(R.string.lumen_m_hotspot_wifi));
-        b.put(FeatureId.NETWORK_WIFI, now != null ? now : c.getString(R.string.lumen_m_net_none));
         Hotspot.first(c, p.text(FeatureId.NETWORK_HOTSPOT, "name"));
         boolean on = Hotspot.on(c);
         b.put(FeatureId.NETWORK_HOTSPOT, on ? ON : OFF);

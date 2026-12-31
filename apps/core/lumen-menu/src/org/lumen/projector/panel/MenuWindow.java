@@ -686,7 +686,7 @@ final class MenuWindow {
     /** Card and pages in the colours of {@code p}: for a new window, or live under the window's cross fade (ThemeFade). */
     private void restyle(Palette p) { if (quick.restyle(p) && panel != null) panel.retheme(); }
 
-    /** The theme button was pressed: the same cross fade as Home and Setup, the old look freezes and the new one shows through. */
+    /** The user chose another theme here: the same cross fade as Home and Setup, the old look freezes and the new one shows through. */
     void theme() {
         Palette p = LumenTheme.palette(app);
         if (panel != null && panel.fade() != null) panel.fade().apply(p);
