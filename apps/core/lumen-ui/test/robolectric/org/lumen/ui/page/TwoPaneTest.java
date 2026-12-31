@@ -37,7 +37,8 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = NoVirtualDevices.class)
 public final class TwoPaneTest {
-    private static final int SCREEN = 1080;
+    /** GROWTH: what the row with the focus grows at the top and at the bottom, and a pixel. */
+    private static final int SCREEN = 1080, GROWTH = 3;
     private Activity screen;
     private TwoPane page;
     private final List<PaneRow> rows = new ArrayList<>();
@@ -119,7 +120,7 @@ public final class TwoPaneTest {
     public void aShortPageStandsInTheMiddle() {
         show(4, null);
         int over = on(rows.get(0)).top, under = SCREEN - PaneStyle.PAD_BOTTOM - on(rows.get(3)).bottom;
-        assertThat(Math.abs(over - under)).isAtMost(1);
+        assertThat(Math.abs(over - under)).isAtMost(GROWTH);
         for (PaneRow r : rows) whole(r);
     }
 
@@ -130,8 +131,8 @@ public final class TwoPaneTest {
         int at = on(rows.get(0)).top;
         rows.get(7).requestFocus();
         idle();
-        assertThat(on(rows.get(0)).top).isEqualTo(at);
-        assertThat(on(rows.get(7)).bottom).isAtMost(SCREEN - PaneStyle.PAD_BOTTOM);
+        assertThat(Math.abs(on(rows.get(0)).top - at)).isAtMost(GROWTH);
+        assertThat(on(rows.get(7)).bottom).isAtMost(SCREEN - PaneStyle.PAD_BOTTOM + GROWTH);
     }
 
     /** The mark of a choice moves from row to row, and a row has one. */

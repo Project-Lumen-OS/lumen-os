@@ -263,3 +263,20 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
+[[note]]
+id = "add-on-back"
+day = "2026-12-31"
+for = "all"
+from = "addon-screens-1231.md"
+en = "Back out of the screen of an add-on, such as Lumen HDR or ClipGuard, leads to the page and the row of the menu that you came from. Before, the whole menu was gone. This was checked by tests and not on a projector."
+ru = "«Назад» на экране модуля, например Lumen HDR или ClipGuard, возвращает на ту страницу и строку меню, откуда вы его открыли. Раньше меню закрывалось целиком. Это проверено тестами, но не на проекторе."
+short = ["Back from an add-on leads to the menu. Not tried yet.", "«Назад» из модуля ведёт в меню. Не проверено."]
+
+[[note]]
+id = "lumen-hdr-hgig"
+day = "2026-12-31"
+for = "x50 titan"
+from = "addon-screens-1231.md"
+en = "Lumen HDR 1.4 from Lumen Store pauses by itself while HGiG is on in the game menu, and comes back after it. Game mode alone does not pause it. It needs this version of Lumen OS or a newer Lumen Core from Lumen Store. This was checked by tests and not on a projector."
+ru = "Lumen HDR 1.4 из Lumen Store сам приостанавливается, пока в игровом меню включён HGiG, и потом включается снова. Один игровой режим его не приостанавливает. Нужна эта версия Lumen OS или более новый Lumen Core из Lumen Store. Это проверено тестами, но не на проекторе."
+short = ["Lumen HDR pauses with HGiG. Not tried yet.", "Lumen HDR ждёт, пока включён HGiG. Не проверено."]
