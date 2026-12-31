@@ -2,8 +2,10 @@
 package org.lumen.remote.keys;
 
 import android.app.DreamManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -40,7 +42,7 @@ public final class KeyApps {
                 for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
                     String p = ri.activityInfo.packageName;
                     if (p.equals(c.getPackageName()) || byPkg.containsKey(p)) continue;
-                    byPkg.put(p, label(c, p));
+                    byPkg.put(p, label(pm, ri.activityInfo));  // the one that launchIntent gives
                 }
             } catch (Throwable t) {
                 Log.w(KeyBinds.TAG, "apps " + cat + ": " + t);
@@ -68,13 +70,22 @@ public final class KeyApps {
         return pkg != null && launchIntent(c, pkg) != null;
     }
 
+    /** The name that Lumen Home shows: that of the screen which the launch opens. An app without one has its own. */
     public static String label(Context c, String pkg) {
         try {
             PackageManager pm = c.getPackageManager();
+            Intent i = launchIntent(c, pkg);
+            ComponentName opens = i == null ? null : i.getComponent();
+            if (opens != null) return label(pm, pm.getActivityInfo(opens, 0));
             return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
         } catch (Throwable t) {
             return pkg;
         }
+    }
+
+    private static String label(PackageManager pm, ActivityInfo a) {
+        CharSequence l = a.loadLabel(pm);
+        return l == null ? a.packageName : l.toString().trim();
     }
 
     public static Drawable icon(Context c, String pkg) {
