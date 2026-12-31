@@ -162,18 +162,22 @@ public final class LensMemoryTest {
     /** The position has an iris of its own, and who keeps the one of the user hears of it only when the lens is there. */
     @Test
     void whoAsksForItHearsOfEveryArrival() throws Exception {
-        List<Boolean> moving = new ArrayList<>();
-        assertThat(copies.arrives(() -> moving.add(LensMemory.moving()))).isSameInstanceAs(copies);
+        List<String> came = new ArrayList<>();
+        assertThat(copies.arrives(iris -> came.add(iris + " " + LensMemory.moving()))).isSameInstanceAs(copies);
         assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.DONE);
-        assertWithMessage("before anybody else moves the lens").that(moving).containsExactly(true);
+        assertWithMessage("before anybody else moves the lens, and Lumen has no copy of it").that(came).containsExactly("null true");
+        store.put(COPY + 3, "s1;3;0;0;0;0;55;7;-");
+        assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.DONE);
+        store.put(COPY + 3, "s1;3;0;0;0;0;-;7;-");
+        assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.DONE);
         copies.noAutofocus(3, true);
         store.put(COPY + 3, null);
         assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
-        assertThat(moving).hasSize(2);
+        assertThat(came).containsExactly("null true", "55 true", "null true", "null true").inOrder();
         store.put(COPY + 3, null);
         vendor.refused.add(GO);
         assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.REFUSED);
-        assertThat(moving).hasSize(2);
+        assertThat(came).hasSize(4);
     }
 
     @Test

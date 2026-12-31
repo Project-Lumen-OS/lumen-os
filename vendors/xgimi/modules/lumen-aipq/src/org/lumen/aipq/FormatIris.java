@@ -6,27 +6,23 @@ package org.lumen.aipq;
  * sent here.
  *
  * <p>On: one stop for SDR, to which the home screen and the menus belong, and one for HDR of every kind. What the user picks ({@link #pick}) or a
- * stored lens position brings ({@link #placed}) belongs to the picture on screen. When a picture of the other group is there, its stop goes out,
- * once and only if the iris stands elsewhere. The iris is a motor, so SDR has to stay for {@link #SDR_STAYS_MS} first: the menu of an app between
- * two films in HDR moves nothing. A stop that the vendor does not take, or takes back, goes out once more, and after that the iris stays as it is
- * until the next change.
+ * stored lens position brings ({@link #placed}) belongs to the picture on screen. When a picture of the other group comes, the iris is compared with
+ * its stop, which goes out once and only if the iris stands elsewhere. The iris is a motor, so SDR has to stay for {@link #SDR_STAYS_MS} first: the
+ * menu of an app between two films in HDR moves nothing. HDR moves it at once, but behind a picture in HDR that was shorter than
+ * {@link #PREVIEW_MS} the next one has to stay for that long: an app that shows previews in HDR moves it there and back once and not with each of
+ * them. A stop that the vendor does not take, or takes back, goes out once more, and after that the iris stays as it is until the next change.
  *
  * <p>Which of the two stands is not kept on the disk: after a start of the app the first look compares the iris with the stop of its group. Plain
- * Java. Every call that has an {@link Iris} is on a thread for the vendor, one at a time; {@link #on} and {@link #stop} are for any thread.
+ * Java. Every call that has an {@link Iris} is on a thread for the vendor; {@link #on} and {@link #stop} are for any thread.
  */
 public final class FormatIris extends LentValue {
     /** What shares one stop of the iris. */
     public enum Group {
-        SDR("iris_sdr", SDR_STAYS_MS), HDR("iris_hdr", 0);
+        SDR("iris_sdr"), HDR("iris_hdr");
 
         final String key;
-        /** So long a picture of this group has to be there before the iris moves for it. */
-        final long staysMs;
 
-        Group(String key, long staysMs) {
-            this.key = key;
-            this.staysMs = staysMs;
-        }
+        Group(String key) { this.key = key; }
 
         /** The group of an answer of getHdrType: 0 is SDR, every number above it a kind of HDR. Null for no answer. */
         public static Group of(int hdrType) { return hdrType < 0 ? null : hdrType == 0 ? SDR : HDR; }
@@ -47,23 +43,32 @@ public final class FormatIris extends LentValue {
         /** The row of this model has the stop. */
         boolean known(int stop);
 
-        /** Something else has the picture, and the iris may not move to {@code stop}. Its end has to bring another {@link #look}. */
+        /** Something else has the picture, or the vendor does not take {@code stop} in it. The end of that has to bring another {@link #look}. */
         boolean held(int stop) throws Exception;
+
+        /**
+         * The stock closes the row of the iris in this picture mode. The stop of HDR does not come there, but it does not stay there either: the user
+         * could not put it right.
+         */
+        boolean closed() throws Exception;
     }
 
     /** The option's key in the store: 1 on, anything else off. */
     public static final String OPTION = "iris_by_format";
     /** No further look is due. */
     public static final long NEVER = -1;
-    static final long SDR_STAYS_MS = 15_000, CHECK_MS = 2_000;
+    static final long SDR_STAYS_MS = 15_000, PREVIEW_MS = 30_000, CHECK_MS = 2_000;
     private static final int TRIES = 2;
 
-    /** The group whose stop was put on last, null before the first look. */
-    private Group shown;
-    /** The other one, on screen since {@link #since}, null while there is none. */
-    private Group coming;
+    /** The group on screen at the last look, null before the first one, and since when. */
+    private Group here;
     private long since;
-    /** How often the stop of {@link #shown} went out without having been seen since. */
+    /** The iris has not been compared with the stop of {@link #here} since that came. */
+    private boolean due;
+    /** The last picture in HDR was a short one. */
+    private boolean previews;
+    /** The group whose stop was sent last, and how often without having been seen since. */
+    private Group sentFor;
     private int sent;
 
     /** The option over the family's store (null: it reads off and takes nothing). */
@@ -80,9 +85,9 @@ public final class FormatIris extends LentValue {
         }
     }
 
-    private void stands(Group g) {
-        shown = g;
-        coming = null;
+    /** The iris stands where it belongs. */
+    private void stands() {
+        due = false;
         sent = 0;
     }
 
@@ -95,7 +100,7 @@ public final class FormatIris extends LentValue {
             Group g = now(iris);
             int stop = iris.stop();
             if (g == null || !iris.known(stop) || !put(g.key, stop) || !put(g.other().key, stop)) return false;
-            stands(g);
+            stands();
         }
         return option(on);
     }
@@ -107,43 +112,55 @@ public final class FormatIris extends LentValue {
         return back;
     }
 
-    /** A stored lens position has brought its own iris. */
-    public synchronized void placed(Iris iris) throws Exception {
+    /**
+     * The lens has come to a stored position. {@code brought}: the iris of that position, which counts if the vendor took it, null where nobody knows
+     * it. Then the stop of now counts, unless it can be that of the picture mode or of the picture before.
+     */
+    public synchronized void placed(Iris iris, Integer brought) throws Exception {
         if (!on()) return;
         int stop = iris.stop();
-        if (iris.known(stop)) keep(now(iris), stop);
+        Group g = now(iris);
+        if (g == null || !iris.known(stop)) return;
+        boolean old = brought != null ? stop != brought : iris.closed() || (due || g != here) && stop == stop(g.other());
+        if (!old) keep(g, stop);
     }
 
     /** A group that was not read has no stop: a likely one would move the iris in the wrong film. */
     private void keep(Group g, int stop) {
-        if (g != null && put(g.key, stop)) stands(g);
+        if (g != null && put(g.key, stop)) stands();
     }
 
     /** Whether the iris still has to move, or to be looked at after a move. */
-    public synchronized boolean waits() { return coming != null || sent > 0; }
+    public synchronized boolean waits() { return due; }
 
-    /** One look at the picture on screen at the time {@code now}. In how many ms the next one is due, {@link #NEVER} for none. */
+    /**
+     * One look at the picture on screen at the time {@code now}. In how many ms the next one is due, {@link #NEVER} for none. It throws when the
+     * projector does not answer: then nobody knows, and the same look is still due.
+     */
     public synchronized long look(Iris iris, long now) throws Exception {
-        Group g = on() ? now(iris) : null;
-        if (g == null) return NEVER;
-        if (g == shown) {
-            coming = null;
-            if (sent == 0) return NEVER;
-        } else {
-            if (g != coming) {
-                coming = g;
-                since = now;
-            }
-            long left = since + g.staysMs - now;
-            if (left > 0) return left;
+        if (!on()) return NEVER;
+        Group g = Group.of(iris.hdrType());
+        if (g == null) throw new IllegalStateException("no format");
+        if (g != here) {
+            if (here == Group.HDR) previews = now - since < PREVIEW_MS;
+            here = g;
+            since = now;
+            due = true;
         }
-        int tries = g == shown ? sent : 0, want = stop(g);
-        if (tries == TRIES || iris.stop() == want) {
-            stands(g);
+        if (!due) return NEVER;
+        int want = stop(g), tries = g == sentFor ? sent : 0;
+        if (iris.stop() == want) {
+            stands();
             return NEVER;
         }
-        if (iris.held(want)) return NEVER;
-        stands(g);
+        long left = since + (g == Group.SDR ? SDR_STAYS_MS : previews ? PREVIEW_MS : 0) - now;
+        if (left > 0) return left;
+        if (tries == TRIES) {                               // it stays refused when this group comes back after a short pause
+            due = false;
+            return NEVER;
+        }
+        if (iris.held(want) || g == Group.HDR && iris.closed()) return NEVER;
+        sentFor = g;
         sent = tries + 1;                                   // also when the call gets lost: the next look sends once more
         iris.send(want);
         return CHECK_MS;

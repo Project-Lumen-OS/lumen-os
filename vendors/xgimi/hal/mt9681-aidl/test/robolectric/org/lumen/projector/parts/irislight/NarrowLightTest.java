@@ -347,7 +347,7 @@ public final class NarrowLightTest extends Mt9681Evening {
     private static void format(int type) {
         content(type);
         IrisLooks.onTvEvent(TvEvents.HDR, "Hdrtype:" + type);
-        pass(20_000);
+        pass(35_000);                                                               // no preview
     }
 
     // ------------------------------------------------------------------ off again

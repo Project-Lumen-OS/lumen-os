@@ -36,12 +36,15 @@ public class UnitIris implements FormatIris.Iris {
     }
 
     /**
-     * The picture modes in which the row of the iris is closed, the game picture of the vendor, a game mode that runs, and 3D. The vendor has an
-     * event for every new picture mode. For the end of 3D it has none, so whoever reads the 3D calls {@link IrisLooks#free}.
+     * The game picture of the vendor, a picture mode in which it takes only f/2.0, a game mode that runs, and 3D. The vendor has an event for every
+     * new picture mode. For the end of 3D it has none, so whoever reads the 3D calls {@link IrisLooks#free}.
      */
     @Override public boolean held(int stop) throws Exception {
         int mode = picture.pictureMode();
-        return mode == HdmiSequences.GAME_PICTURE_MODE || PicturePageSequences.irisRefusal(mode, stop, StockLight.of(bootModel)) != null
+        StockLight light = StockLight.of(bootModel);
+        return mode == HdmiSequences.GAME_PICTURE_MODE || light != null && light.irisOnlyF2(mode) && stop != PicturePageSequences.IRIS_F2
                 || HdmiSequences.gameHere(hdmi) || PictureHoldTable.has3d() && threeD.format3d() != StereoGmpf.FORMAT_OFF;
     }
+
+    @Override public boolean closed() throws Exception { return PicturePageSequences.irisLock(picture.pictureMode(), StockLight.of(bootModel)) != null; }
 }

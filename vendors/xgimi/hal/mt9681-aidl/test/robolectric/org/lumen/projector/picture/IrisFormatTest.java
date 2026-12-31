@@ -9,13 +9,17 @@ import android.content.Context;
 import android.os.PowerManager;
 import android.widget.FrameLayout;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
 import org.junit.Test;
+import org.lumen.aipq.FormatIris;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.LampOff;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
@@ -24,19 +28,23 @@ import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.LensMemory;
+import org.lumen.projector.geometry.LensMemoryStore;
 import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.MenuTokens;
 import org.lumen.projector.parts.lensmemory.LensMemoryPart;
+import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.testkit.NamedResources;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** Separate iris for SDR and HDR on every projector with an iris, from the event of the vendor to the call that moves the motor. The rule itself: FormatIrisTest. */
 public final class IrisFormatTest extends Mt9681Evening {
     private static final FeatureId SWITCH = FeatureId.PICTURE_IRIS_FORMAT, IRIS = FeatureId.PICTURE_IRIS;
-    private static final int HDR10_PLUS = 5, GAME_PICTURE = 4, F2 = 20, F4 = 40, F7 = 70;
+    private static final int HDR10_PLUS = 5, GAME_PICTURE = 4, BRIGHT = 40, F2 = 20, F4 = 40, F5_5 = 55, F7 = 70;
     /** Longer than SDR has to stay, and longer than a film in HDR waits, each with the look behind the move. */
     private static final long PAUSE_IS_OVER = 20_000, FILM_HAS_BEGUN = 4_000;
     private static final String TO_F2 = "SetIrisLevel 20", TO_F7 = "SetIrisLevel 70";
@@ -62,8 +70,10 @@ public final class IrisFormatTest extends Mt9681Evening {
 
     private static void event(int type) { IrisLooks.onTvEvent(TvEvents.HDR, "Hdrtype:" + type); }
 
-    /** Another format is on screen for {@code ms}: what the vendor got. */
+    /** Another format is on screen for {@code ms}: what the vendor got. A picture in HDR that ends here was a long one and no preview. */
     private static List<String> film(int type, long ms) {
+        if (type == SDR) ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+        settle();
         sent();
         content(type);
         event(type);
@@ -236,18 +246,118 @@ public final class IrisFormatTest extends Mt9681Evening {
         assertThat(sent()).containsExactly(TO_F7);
     }
 
-    /** The stock closes the row of the iris there. The iris of such a mode is not the one of the user either. */
-    @Test public void aPictureModeThatClosesTheRowKeepsTheIris() {
+    /** The stock closes the row of the iris there. The iris of HDR does not come, and that of SDR comes back, for the user could not put it right. */
+    @Test public void inAPictureModeThatClosesTheRowOnlyTheIrisOfSdrComes() {
         anX50();
         for (int mode : new int[] {OFFICE, PERFORMANCE}) {
             pictureMode(mode);
             assertThat(film(HDR10, FILM_HAS_BEGUN)).isEmpty();
+            pictureMode(SPORT);
+            IrisLooks.onTvEvent(TvEvents.PICTURE_MODE, "picturemode:9");
+            pass(FILM_HAS_BEGUN);
+            assertThat(sent()).containsExactly(TO_F7);
+            pictureMode(mode);
+            assertWithMessage("a computer in this mode, after a film").that(film(SDR, PAUSE_IS_OVER)).containsExactly(TO_F2);
             goes(SWITCH, "off");
             sent();
             refused("" + mode, choose(SWITCH, "on"), PicturePageSequences.irisLock(mode, StockLight.of(code("g0111"))));
             pictureMode(SPORT);
-            content(SDR);
             twoStops("f7");
+        }
+    }
+
+    /** The bright mode of an RS30 has f/2.0 whatever was chosen. That is no choice of the user, and behind it his own iris comes back. */
+    @Test public void aModeThatForcesItsIrisTakesNothingFromTheUser() {
+        unit("g0155");
+        twoStops("f7");
+        goes(IRIS, "f5_5");
+        pictureMode(BRIGHT);
+        FakeVendor.answers("GetIrisLevel", F2);
+        assertThat(film(HDR10, FILM_HAS_BEGUN)).isEmpty();
+        assertThat(film(SDR, PAUSE_IS_OVER)).isEmpty();
+        new LensMemoryStore(app).put("snap.1", "s1;3;0;0;0;0;" + F7 + ";7;-");
+        assertThat(recall()).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(PictureHolds.iris().stop(FormatIris.Group.SDR)).isEqualTo(F5_5);
+        sent();
+        pictureMode(SPORT);
+        IrisLooks.onTvEvent(TvEvents.PICTURE_MODE, "picturemode:9");
+        pass(FILM_HAS_BEGUN);
+        assertThat(sent()).containsExactly("SetIrisLevel " + F5_5);
+    }
+
+    /** Somebody listens to music in the dark. */
+    @Test public void whileTheUserHasTheLightOffItWaits() {
+        anX50();
+        film(HDR10, FILM_HAS_BEGUN);
+        LampOff light = Mt9681LampOff.get(app);
+        light.turnOff(ok -> { });
+        pass(1_000);
+        assertThat(light.isOff()).isTrue();
+        assertThat(film(SDR, PAUSE_IS_OVER)).isEmpty();
+        light.turnOn();
+        pass(PAUSE_IS_OVER);
+        assertThat(sentOf("SetIrisLevel")).containsExactly(TO_F2);
+    }
+
+    // ------------------------------------------------------------------ a vendor that does not answer
+    /** A home screen after a film: the vendor has no further event that could bring another look. */
+    @Test public void aLookWithoutAnAnswerComesAgain() {
+        anX50();
+        film(HDR10, FILM_HAS_BEGUN);
+        FakeVendor.loses("getHdrType", true);
+        assertThat(film(SDR, 5_000)).isEmpty();
+        FakeVendor.loses("getHdrType", false);
+        pass(PAUSE_IS_OVER);
+        assertThat(sent()).containsExactly(TO_F2);
+        FakeVendor.loses("getHdrType", true);
+        film(HDR10, PAUSE_IS_OVER);
+        FakeVendor.asked();
+        pass(PAUSE_IS_OVER);
+        assertWithMessage("and not for ever").that(FakeVendor.asked()).isEmpty();
+    }
+
+    @Test public void anIrisThatGetsLostGoesOutOnceMore() {
+        anX50();
+        FakeVendor.loses("SetIrisLevel", true);
+        assertThat(film(HDR10, PAUSE_IS_OVER)).containsExactly(TO_F7, TO_F7);
+        film(SDR, PAUSE_IS_OVER);
+        FakeVendor.loses("SetIrisLevel " + F7, true);
+        FakeVendor.loses("SetIrisLevel", false);
+        assertThat(film(HDR10, 2_000)).containsExactly(TO_F7);
+        FakeVendor.loses("SetIrisLevel " + F7, false);
+        pass(PAUSE_IS_OVER);
+        assertThat(sent()).containsExactly(TO_F7);
+        assertThat(FakeVendor.answer("GetIrisLevel")).isEqualTo(F7);
+    }
+
+    // ------------------------------------------------------------------ the light
+    /** The level that is right at the iris of now may be brighter than the stock at the next one, which comes from another thread. */
+    @Test public void noLevelGoesOutForAnIrisThatHasMovedMeanwhile() {
+        anX50();
+        List<Thread> film = new ArrayList<>();
+        also("GetIrisLevel", () -> {
+            if (!film.isEmpty()) return;
+            film.add(new Thread(() -> {
+                try {
+                    PictureChecks.irisSend(new PictureGmpf(), F7, code("g0111"));
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            }));
+            film.get(0).start();
+            ended(film.get(0), 300);
+        });
+        sent();
+        goes(FeatureId.LAMP, "9");
+        ended(film.get(0), 60_000);
+        assertThat(sent()).containsExactly("setDlpLumensLevel 9", TO_F7).inOrder();
+    }
+
+    private static void ended(Thread t, long ms) {
+        try {
+            t.join(ms);
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
         }
     }
 
@@ -266,9 +376,18 @@ public final class IrisFormatTest extends Mt9681Evening {
     }
 
     // ------------------------------------------------------------------ the lens memory
-    @Test public void aStoredLensPositionBringsItsIrisToThePictureOnScreen() throws Exception {
+    @Test public void aStoredLensPositionBringsItsIrisToThePictureOnScreen() {
         anX50();
         also("executeNimbleOpticalPos", () -> FakeVendor.answers("GetIrisLevel", F4));
+        assertThat(recall()).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(film(HDR10, FILM_HAS_BEGUN)).containsExactly(TO_F7);
+        assertThat(film(SDR, PAUSE_IS_OVER)).containsExactly("SetIrisLevel " + F4);
+        assertThat(FakeVendor.answer("GetIrisLevel")).isNotEqualTo(F2);
+        assertThat(film(HDR10, FILM_HAS_BEGUN)).containsExactly("SetIrisLevel " + F7);
+    }
+
+    /** The lens goes to the first stored position. */
+    private LensMemory.Recall recall() {
         LensMemory memory = ReflectionHelpers.callInstanceMethod(new LensMemoryPart(), "memory", ClassParameter.from(Context.class, app));
         LensMemory.Recall[] came = {null};
         MenuHost.halThread().execute(() -> {
@@ -279,10 +398,6 @@ public final class IrisFormatTest extends Mt9681Evening {
             }
         });
         settle();
-        assertThat(came[0]).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(film(HDR10, FILM_HAS_BEGUN)).containsExactly(TO_F7);
-        assertThat(film(SDR, PAUSE_IS_OVER)).containsExactly("SetIrisLevel " + F4);
-        assertThat(FakeVendor.answer("GetIrisLevel")).isNotEqualTo(F2);
-        assertThat(film(HDR10, FILM_HAS_BEGUN)).containsExactly("SetIrisLevel " + F7);
+        return came[0];
     }
 }
