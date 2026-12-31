@@ -142,6 +142,8 @@ public final class WifiDirectTest {
 
         @Implementation
         protected void close() {
+            // A channel that nobody holds any more closes itself once again, on the thread that clears away (Channel.finalize). That is no wish of the app.
+            if (Looper.myLooper() != Looper.getMainLooper()) return;
             Service.asked.add("close");
             Service.ended(me);
         }
