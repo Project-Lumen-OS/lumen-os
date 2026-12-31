@@ -7,7 +7,7 @@
     <string name="heat_unread">تتعذر قراءة درجة الحرارة</string>
     <string name="heat_fan_text">سيتوقف جهاز العرض عن العمل بعد %1$d ث قبل أن يسخن أكثر من اللازم.</string>
     <string name="heat_was_off">أوقف جهاز العرض تشغيل نفسه</string>
-    <string name="heat_was_off_text">كان ساخنًا جدًا. لا تضعه في مكان حار وتأكد من أن فتحات التهوية غير مسدودة.</string>
+    <string name="heat_was_off_text">كان ساخنًا جدًا، أو كانت الغرفة شديدة البرودة. لا تستخدمه في مكان حار أو في الصقيع، وتأكد من أن فتحات التهوية غير مسدودة.</string>
     <string name="heat_was_off_unread">تعذرت قراءة درجة حرارته.</string>
     <string name="heat_was_off_fan">حدث خلل في إحدى المراوح. إذا تكرر ذلك، فاعرض جهاز العرض على الصيانة.</string>
 </resources>

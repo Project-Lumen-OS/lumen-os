@@ -7,7 +7,7 @@
     <string name="heat_unread">Температураны білу мүмкін емес</string>
     <string name="heat_fan_text">Проектор қызып кетпей тұрып, %1$d с кейін өшеді.</string>
     <string name="heat_was_off">Проектор өздігінен өшті</string>
-    <string name="heat_was_off_text">Ол тым ыстық болды. Оны ыстық жерде ұстамаңыз және желдету саңылаулары жабылып қалмағанын тексеріңіз.</string>
+    <string name="heat_was_off_text">Ол тым қызып кетті немесе бөлме тым суық болды. Оны ыстық жерде және аязда пайдаланбаңыз, желдету саңылаулары жабылып қалмағанын тексеріңіз.</string>
     <string name="heat_was_off_unread">Оның температурасын білу мүмкін болмады.</string>
     <string name="heat_was_off_fan">Желдеткіште ақау болды. Бұл қайталанса, проекторды тексертіңіз.</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="heat_unread">La température est illisible</string>
     <string name="heat_fan_text">Le projecteur s\'éteint dans %1$d s, avant de trop chauffer.</string>
     <string name="heat_was_off">Le projecteur s\'est éteint tout seul</string>
-    <string name="heat_was_off_text">Il était trop chaud. Ne le laissez pas dans un endroit chaud et vérifiez que ses aérations ne sont pas obstruées.</string>
+    <string name="heat_was_off_text">Il était trop chaud, ou la pièce était beaucoup trop froide. Ne l\'utilisez pas dans un endroit chaud ni par temps de gel et vérifiez que ses aérations ne sont pas obstruées.</string>
     <string name="heat_was_off_unread">Sa température était illisible.</string>
     <string name="heat_was_off_fan">Un ventilateur a eu un problème. Si cela se reproduit, faites vérifier le projecteur.</string>
 </resources>

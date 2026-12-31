@@ -7,7 +7,7 @@
     <string name="heat_unread">Die Temperatur lässt sich nicht lesen</string>
     <string name="heat_fan_text">Der Projektor schaltet sich in %1$d s aus, bevor er zu heiß wird.</string>
     <string name="heat_was_off">Der Projektor hat sich ausgeschaltet</string>
-    <string name="heat_was_off_text">Er war zu heiß. Stellen Sie ihn nicht an einen heißen Ort und prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_was_off_text">Er war zu heiß, oder im Raum war es viel zu kalt. Benutzen Sie ihn nicht an einem heißen Ort oder bei Frost und prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
     <string name="heat_was_off_unread">Seine Temperatur ließ sich nicht lesen.</string>
     <string name="heat_was_off_fan">Mit einem Lüfter stimmte etwas nicht. Wenn das wieder passiert, lassen Sie den Projektor prüfen.</string>
 </resources>

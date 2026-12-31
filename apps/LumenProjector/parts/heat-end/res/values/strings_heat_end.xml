@@ -8,9 +8,9 @@
     <string name="heat_unread">The temperature cannot be read</string>
     <!-- behind heat_fan and heat_unread -->
     <string name="heat_fan_text">The projector turns off in %1$d s, before it gets too hot.</string>
-    <!-- at the next start -->
+    <!-- at the next start. heat_was_off_text: a vendor that guards itself says the same word for too hot and for a room far below zero -->
     <string name="heat_was_off">The projector turned itself off</string>
-    <string name="heat_was_off_text">It was too hot. Do not keep it in a hot place, and check that its air vents are not blocked.</string>
+    <string name="heat_was_off_text">It was too hot, or the room was far too cold. Do not use it in a hot place or in frost, and check that its air vents are not blocked.</string>
     <string name="heat_was_off_unread">Its temperature could not be read.</string>
     <string name="heat_was_off_fan">Something was wrong with a fan. If it happens again, have the projector checked.</string>
 </resources>

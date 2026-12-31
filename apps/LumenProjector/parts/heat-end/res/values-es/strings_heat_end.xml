@@ -7,7 +7,7 @@
     <string name="heat_unread">No se puede leer la temperatura</string>
     <string name="heat_fan_text">El proyector se apagará en %1$d s, antes de calentarse demasiado.</string>
     <string name="heat_was_off">El proyector se apagó solo</string>
-    <string name="heat_was_off_text">Estaba demasiado caliente. No lo deje en un lugar caluroso y compruebe que las rejillas de ventilación no estén tapadas.</string>
+    <string name="heat_was_off_text">Estaba demasiado caliente, o en la habitación hacía demasiado frío. No lo use en un lugar caluroso ni bajo cero y compruebe que las rejillas de ventilación no estén tapadas.</string>
     <string name="heat_was_off_unread">No se pudo leer su temperatura.</string>
     <string name="heat_was_off_fan">Hubo un problema con un ventilador. Si se repite, lleve el proyector a revisar.</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="heat_unread">温度を読み取れません</string>
     <string name="heat_fan_text">熱くなりすぎる前に、%1$d秒後にプロジェクターの電源が切れます。</string>
     <string name="heat_was_off">プロジェクターの電源が自動的に切れました</string>
-    <string name="heat_was_off_text">熱くなりすぎたためです。暑い場所に置かず、通気口がふさがれていないか確認してください。</string>
+    <string name="heat_was_off_text">熱くなりすぎたか、部屋が寒すぎたためです。暑い場所や氷点下の場所では使わず、通気口がふさがれていないか確認してください。</string>
     <string name="heat_was_off_unread">温度を読み取れなかったためです。</string>
     <string name="heat_was_off_fan">ファンに問題があったためです。また起きる場合は、プロジェクターの点検を依頼してください。</string>
 </resources>

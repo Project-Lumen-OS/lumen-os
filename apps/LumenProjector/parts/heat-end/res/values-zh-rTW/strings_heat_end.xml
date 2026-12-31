@@ -7,7 +7,7 @@
     <string name="heat_unread">無法讀取溫度</string>
     <string name="heat_fan_text">為避免過熱，投影機將在 %1$d 秒後關機。</string>
     <string name="heat_was_off">投影機已自動關機</string>
-    <string name="heat_was_off_text">剛才溫度過高。請不要把它放在高溫的地方，並檢查通風口是否被擋住。</string>
+    <string name="heat_was_off_text">剛才溫度過高，或者房間過冷。請不要在高溫或零度以下的地方使用，並檢查通風口是否被擋住。</string>
     <string name="heat_was_off_unread">剛才無法讀取溫度。</string>
     <string name="heat_was_off_fan">剛才風扇發生故障。如果再次發生，請將投影機送修檢查。</string>
 </resources>

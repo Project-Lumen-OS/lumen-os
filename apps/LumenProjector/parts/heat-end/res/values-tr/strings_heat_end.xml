@@ -7,7 +7,7 @@
     <string name="heat_unread">Sıcaklık okunamıyor</string>
     <string name="heat_fan_text">Projektör fazla ısınmadan %1$d sn içinde kapanacak.</string>
     <string name="heat_was_off">Projektör kendiliğinden kapandı</string>
-    <string name="heat_was_off_text">Çok sıcaktı. Onu sıcak bir yerde tutmayın ve havalandırma deliklerinin kapalı olmadığını kontrol edin.</string>
+    <string name="heat_was_off_text">Çok sıcaktı ya da oda çok soğuktu. Onu sıcak bir yerde veya sıfırın altında kullanmayın ve havalandırma deliklerinin kapalı olmadığını kontrol edin.</string>
     <string name="heat_was_off_unread">Sıcaklığı okunamadı.</string>
     <string name="heat_was_off_fan">Bir fanda sorun vardı. Tekrar olursa projektörü kontrol ettirin.</string>
 </resources>

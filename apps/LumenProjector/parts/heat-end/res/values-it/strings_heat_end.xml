@@ -7,7 +7,7 @@
     <string name="heat_unread">Impossibile leggere la temperatura</string>
     <string name="heat_fan_text">Il proiettore si spegne tra %1$d s, prima di scaldarsi troppo.</string>
     <string name="heat_was_off">Il proiettore si è spento da solo</string>
-    <string name="heat_was_off_text">Era troppo caldo. Non tenerlo in un luogo caldo e controlla che le prese d\'aria non siano ostruite.</string>
+    <string name="heat_was_off_text">Era troppo caldo, oppure la stanza era troppo fredda. Non usarlo in un luogo caldo o sotto zero e controlla che le prese d\'aria non siano ostruite.</string>
     <string name="heat_was_off_unread">Non è stato possibile leggere la sua temperatura.</string>
     <string name="heat_was_off_fan">C\'è stato un problema con una ventola. Se succede di nuovo, fai controllare il proiettore.</string>
 </resources>
