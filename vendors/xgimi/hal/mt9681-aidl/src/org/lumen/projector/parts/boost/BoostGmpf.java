@@ -6,6 +6,7 @@ import android.os.RemoteException;
 
 import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.GmpfCall;
+import org.lumen.projector.modules.CoreLight;
 import org.lumen.projector.picture.PictureHal;
 
 /**
@@ -16,7 +17,7 @@ public final class BoostGmpf extends Gmpf {
     public boolean lensDispModeSet(int mode) throws RemoteException {
         boostGuard("lensDispModeSet");
         if (mode != PictureHal.LENS_DISP_BOOST && mode != PictureHal.LENS_DISP_NORMAL) throw new IllegalArgumentException("lens disp " + mode);
-        return call(GmpfCall.SET_LENS_DISP_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
+        return CoreLight.lights(() -> call(GmpfCall.SET_LENS_DISP_MODE, p -> p.writeInt(mode), Parcel::readBoolean));
     }
 
     /** The IMAX rule of the stock Boost (127), read only where the model has the Boost. */

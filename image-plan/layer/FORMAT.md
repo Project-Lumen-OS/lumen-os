@@ -70,7 +70,7 @@ as init reads it: blanks do not count, and the last line of a key wins. A file t
 | `prop-none` | file, key... | the file has none of the keys |
 | `prop-only` | file, beginning, `KEY=VALUE`... | the keys with this beginning are these and no other one |
 | `prop-list` | file, list | every line of the list is in force |
-| `append` | file | it begins with what the base has there |
+| `append` | file, list | it begins with what the base has there. With a list this is asked without the lines of its keys, which `edit first-start` takes out there and puts at the end |
 | `absent` | path... | nothing is there, no package and no directory either |
 | `no-text` | directory, text, file... | no file below it has the text, but for the ones named |
 | `art` | pattern, file... | the properties whose key has the pattern in it are those of the base |

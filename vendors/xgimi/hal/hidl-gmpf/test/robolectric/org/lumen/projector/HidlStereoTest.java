@@ -125,8 +125,8 @@ public final class HidlStereoTest extends GmpfSession {
         assertThat(order()).contains("190(1)");
     }
 
-    /** With "Turn off DBLE in 3D" the dynamic black goes before the glasses, and comes back with the flat picture. */
-    @Test public void theDynamicBlackIsOffWhileGlassesAreNeeded() {
+    /** A film for glasses with "Turn off DBLE in 3D", which has the dynamic black off. */
+    private void filmWithoutTheDynamicBlack() {
         Vendor.second = true;
         plays();
         Vendor.keeps("g2 31", "g2 29");
@@ -142,10 +142,30 @@ public final class HidlStereoTest extends GmpfSession {
         Hal.run((g, g2) -> run.seen(ThreeDMode.SBS));
         settle();
         assertThat(Vendor.answer("g2 29")).isEqualTo(0);
+    }
+
+    private void filmEnds() {
         set(ThreeDMode.OFF);
         Vendor.ANSWERS.put(FORMAT, 1);
         run(3 * StereoRun.WATCH_MS);
-        assertThat(Vendor.answer("g2 29")).isEqualTo(1);
         ContrastHold.install(null);
+    }
+
+    /** With "Turn off DBLE in 3D" the dynamic black goes before the glasses, and comes back with the flat picture. */
+    @Test public void theDynamicBlackIsOffWhileGlassesAreNeeded() {
+        filmWithoutTheDynamicBlack();
+        filmEnds();
+        assertThat(Vendor.answer("g2 29")).isEqualTo(1);
+    }
+
+    /** The user resets his picture settings in the film, and the vendor has the dynamic black off after that. */
+    @Test public void afterAResetTheDynamicBlackDoesNotComeBack() {
+        for (boolean everywhere : new boolean[] {false, true}) {
+            filmWithoutTheDynamicBlack();
+            Hal.run((g, g2) -> ContrastHold.blackReset(g, g2, everywhere));
+            settle();
+            filmEnds();
+            assertThat(Vendor.answer("g2 29")).isEqualTo(0);
+        }
     }
 }

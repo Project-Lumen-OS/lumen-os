@@ -8,6 +8,7 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.hal.WbItem;
+import org.lumen.projector.picture.ContrastHold;
 
 /** {@link PictureValues} over the two clients of the gmpf projectors. */
 final class GmpfPictureValues implements PictureValues {
@@ -48,6 +49,8 @@ final class GmpfPictureValues implements PictureValues {
         if (g2.getDynamicBlack() != on) g2.setDynamicBlack(on);
         if (was.length > 1 && DynamicBlack.isLevel(was[1]) && g2.getDynamicBlackLevel() != was[1]) g2.setDynamicBlackLevel(was[1]);
     }
+
+    @Override public void blackReset(boolean everywhere) { ContrastHold.blackReset(g, g2, everywhere); }
 
     /** Where the stock has the page of the HDR screen, and only while it is there. */
     @Override public void screenAgain() throws Exception {

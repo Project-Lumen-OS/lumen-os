@@ -48,7 +48,16 @@ public final class PictureResetsTest {
             reset(p, w);
             assertWithMessage(f + " " + p + ", a game: " + game).that(vendor.picture.black).isEqualTo(WITH_THE_BLACK.contains(p) ? new int[] {0, 1} : new int[] {1, 3});
             assertWithMessage(f + " " + p + ": the HDR screen").that(vendor.picture.hdrScreen).isTrue();
+            List<String> settled = !WITH_THE_BLACK.contains(p) ? List.of() : List.of(p == Part.ALL ? "everywhere" : "on screen");
+            assertWithMessage(f + " " + p + ": what an option or an add-on owes of it").that(vendor.picture.settled).isEqualTo(settled);
         }
+    }
+
+    @Test
+    void whatIsOwedStaysWhenTheVendorSaysNo() throws Exception {
+        GameWrites w = on("Z9X HB", false);
+        assertThat(PictureResets.run(Part.ALL, vendor, w, () -> false)).isFalse();
+        assertThat(vendor.picture.settled).isEmpty();
     }
 
     @Test

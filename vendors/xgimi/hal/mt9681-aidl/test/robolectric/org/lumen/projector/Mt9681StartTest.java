@@ -28,6 +28,7 @@ public final class Mt9681StartTest {
         for (ModuleStep s : Family.modules().steps(null)) order.add(s.name);
         before("GeometryOwed", "settle geometry", "it knows what a dead process left open");
         before("PictureHolds", "TvEvents", "an event sends the held values again");
+        before("PictureHolds", "Mt9681Core", "what a module left of the user's DBLE is in that store, and comes back at the start");
         before("Mt9681Core", "LumenCore.start", "Core gives the light to the modules that it binds");
         before("HdmiCoreCaps", "LumenCore.start", "a module asks for them at once");
         before("FanFamily", "LumenCore.start", "a module asks for the fans at once");

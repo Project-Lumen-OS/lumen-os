@@ -99,7 +99,7 @@ final class ModuleRestartTest {
         restart();
         assertThat(ask(A, "light.state", null, null).get(CoreProtocol.KEY_HELD)).isEqualTo(false);
         late();
-        assertThat(hal.calls).containsExactly("user", "dim 300", "back", "paused");
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back", "pause");
         assertThat(light.heldDim()).isFalse();
     }
 

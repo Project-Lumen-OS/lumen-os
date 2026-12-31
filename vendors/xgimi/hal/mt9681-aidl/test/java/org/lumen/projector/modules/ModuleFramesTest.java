@@ -61,7 +61,7 @@ public final class ModuleFramesTest {
         @Override public void off() {}
 
         @Override public void back() {}
-    }, Runnable::run, () -> time), () -> time, renewed::add, () -> false, () -> "high", () -> "pq");
+    }, Runnable::run, () -> time, new StateLog(() -> time, line -> { })), () -> time, renewed::add, () -> false, () -> "high", () -> "pq");
 
     ModuleFramesTest() {
         for (int i = 0; i < W * H; i++) {

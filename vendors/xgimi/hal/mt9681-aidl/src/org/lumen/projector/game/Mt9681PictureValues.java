@@ -3,8 +3,10 @@ package org.lumen.projector.game;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.hal.ColorGmpf;
+import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.PictureHal;
+import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.Set;
@@ -13,12 +15,14 @@ import java.util.Set;
 public final class Mt9681PictureValues implements PictureValues {
     private final PictureHal hal;
     private final ColorGmpf color;
+    private final StereoGmpf stereo;
     private final Set<FeatureId> rows;
 
     /** {@code rows}: what this unit's menu has. */
-    public Mt9681PictureValues(PictureHal hal, ColorGmpf color, Set<FeatureId> rows) {
+    public Mt9681PictureValues(PictureHal hal, ColorGmpf color, StereoGmpf stereo, Set<FeatureId> rows) {
         this.hal = hal;
         this.color = color;
+        this.stereo = stereo;
         this.rows = rows;
     }
 
@@ -58,9 +62,12 @@ public final class Mt9681PictureValues implements PictureValues {
 
     @Override public void setBlack(int[] was) throws Exception {
         boolean on = PicturePageSequences.dynamicBlackOn(was[0]);
-        if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackUserSet(hal, on);
+        // no choice of the user: under an add-on what was read is its off, and the user's own stays owed
+        if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackSet(hal, on);
         if (was.length > 1 && was[1] >= PictureHal.DYNAMIC_BLACK_LOW && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
     }
+
+    @Override public void blackReset(boolean everywhere) { PictureHoldTable.blackReset(hal, stereo, everywhere); }
 
     /** Only while the page of the HDR screen is there (78). */
     @Override public void screenAgain() throws Exception {

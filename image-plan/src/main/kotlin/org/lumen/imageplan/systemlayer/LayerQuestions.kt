@@ -26,7 +26,7 @@ internal enum class LayerQuestion(override val arguments: IntRange, /** The argu
     /** FILE KEY...: it has none of them. */ PROP_NONE(2..MANY),
     /** FILE BEGINNING [KEY=VALUE...]: it has these keys with this beginning and no other one. */ PROP_ONLY(2..MANY),
     /** FILE LIST: every row of the input is in force. */ PROP_LIST(2..2, list = 1),
-    /** FILE: it begins with what the base has there. */ APPEND(1..1),
+    /** FILE [LIST]: it begins with what the base has there, but for the lines of the keys that the input sets anew. */ APPEND(1..2, list = 1),
     /** PATH...: nothing is there, no package either. */ ABSENT(1..MANY),
     /** DIRECTORY TEXT [FILE...]: no file below it has the text, but for these. */ NO_TEXT(2..MANY),
     /** PATTERN FILE...: the properties with such keys are those of the base. */ ART(2..MANY),
@@ -39,7 +39,7 @@ internal enum class LayerQuestion(override val arguments: IntRange, /** The argu
     /** NAME PATTERN...: nothing else that is new or changed names the interface. */ HAL_SCAN(2..MANY);
 
     override val word = word(name)
-    override fun file(arguments: List<String>): String? = list?.let(arguments::get)
+    override fun file(arguments: List<String>): String? = list?.let(arguments::getOrNull)
 
     companion object {
         private val all = entries.associateBy { it.word }

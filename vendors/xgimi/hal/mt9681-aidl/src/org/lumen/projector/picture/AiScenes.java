@@ -104,15 +104,17 @@ public final class AiScenes {
     }
 
     /**
-     * One check of every value the user's picture options hold (PictureHolds): Turn off DBLE in 3D looks at the 3D now
-     * (only while it has work: on, or DBLE owed back), then Turn off rainbow reduction in 3D (the same while it has
+     * One check of every value the user's picture options hold (PictureHolds), unless a newer trigger has brought its own: Turn off DBLE in 3D looks
+     * at the 3D now (only while it has work: on, or DBLE owed back, by an add-on too), then Turn off rainbow reduction in 3D (the same while it has
      * work), Turn off Original frame rate in 3D too while it owes the original frame, then the contrast settings of Same
      * contrast and DBLE everywhere
      * (PictureHoldTable) and the light level at f/5.5 and f/7 (IrisLight); an option that holds nothing makes no
      * call, a failing one does not stop the other.
      */
     private static void holdCheck(long ms) {
+        int trigger = PictureChecks.trigger();
         HalThread.postDelayed("picture holds", g -> {
+            if (trigger != PictureChecks.trigger()) return;
             if (PictureHolds.threeD().active()) PictureHoldTable.look(Mt9681Stereo.read(g.stereo), g.picture, g.stereo);
             if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(Mt9681Stereo.read(g.stereo), g.picture, g.stereo));
             if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(Mt9681Stereo.read(g.stereo), g.picture));

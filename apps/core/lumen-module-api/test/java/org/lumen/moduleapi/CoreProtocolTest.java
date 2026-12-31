@@ -27,7 +27,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(17);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line, 14: the rates of signal.info, 15: several parameters in one kmod.param, 16: the corners, 17: fan (9: reserved for a later capability)
+        assertThat(CoreProtocol.API).isEqualTo(18);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line, 14: the rates of signal.info, 15: several parameters in one kmod.param, 16: the corners, 17: fan, 18: the light of the MT9681 dims and comes back, and light.state says why it is paused (9: reserved for a later capability)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -104,5 +104,9 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.CAP_FAN + "." + CoreProtocol.FAN_SET).isEqualTo("fan.set");
         assertThat(java.util.Arrays.asList(CoreProtocol.FAN_AUTO, CoreProtocol.FAN_NOT_A_VALUE, CoreProtocol.FAN_PERFORMANCE, CoreProtocol.FAN_CHANGED, CoreProtocol.FAN_NOT_NOW,
                 CoreProtocol.FAN_VENDOR)).containsExactly("auto", "value", "performance", "changed", "not_now", "vendor").inOrder();
+        // level 18: the module Dynamic laser names these
+        assertThat(CoreProtocol.KEY_PAUSED + " " + CoreProtocol.KEY_REASON).isEqualTo("paused reason");
+        assertThat(java.util.Arrays.asList(CoreProtocol.LIGHT_OFF, CoreProtocol.LIGHT_HDR, CoreProtocol.LIGHT_3D, CoreProtocol.LIGHT_GAME, CoreProtocol.LIGHT_BOOST,
+                CoreProtocol.LIGHT_IRIS, CoreProtocol.LIGHT_DBLE, CoreProtocol.LIGHT_UNREAD)).containsExactly("off", "hdr", "3d", "game", "boost", "iris", "dble", "unread").inOrder();
     }
 }

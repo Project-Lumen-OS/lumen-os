@@ -48,8 +48,8 @@ public final class LightGovernor implements CoreCalls.Capability {
         /** The user's own Turn off screen holds the light off: Core switches nothing on or off then. */
         boolean userOff();
 
-        /** The family says the light must stay the user's now (HDR, 3D, game, light off, the vendor's dynamic black). */
-        boolean paused();
+        /** Why the light must stay as it is now, one of the LIGHT_ words of {@link CoreProtocol}, null when a module may dim it. */
+        String pause();
     }
 
     /** The RAM marks of what a module holds (kind {@link #DIM} or {@link #OFF}), kept over a restart of Core in one boot. */
@@ -157,7 +157,10 @@ public final class LightGovernor implements CoreCalls.Capability {
             held = client.equals(dimHolder) || client.equals(offHolder);
             userOff = hal.userOff();
         }
-        return Map.of(CoreProtocol.KEY_HELD, held, CoreProtocol.KEY_USER_OFF, userOff, CoreProtocol.KEY_PAUSED, hal.paused());
+        String why = hal.pause();
+        Map<String, Object> r = new HashMap<>(Map.of(CoreProtocol.KEY_HELD, held, CoreProtocol.KEY_USER_OFF, userOff, CoreProtocol.KEY_PAUSED, why != null));
+        if (why != null) r.put(CoreProtocol.KEY_REASON, why);
+        return r;
     }
 
     /** The light, or a level of it, is with another module. */

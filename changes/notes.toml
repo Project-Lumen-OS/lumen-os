@@ -341,6 +341,31 @@ en = "Phones no longer offer to send a file to the projector over Bluetooth. Suc
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
 [[note]]
+id = "screensaver-light"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "After the screensaver the picture could stay dark until you changed the brightness. Now your brightness should come back at once. Nobody has tried it on a projector yet, so please write how it went."
+ru = "После заставки картинка могла оставаться тёмной, пока вы не измените яркость. Теперь ваша яркость должна возвращаться сразу. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["Your brightness after the screensaver. Not tried yet.", "Ваша яркость после заставки. Ещё не проверено."]
+
+[[note]]
+id = "dynamic-laser-dims"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "Dynamic laser from Lumen Store never dimmed the light on this projector. That was our fault: Lumen OS took an ordinary picture for 3D and paused the add-on. If you have it installed, it should start to dim dark scenes with this version. If you do not want that, set its row to Off or remove it. The next version of the add-on holds the dim better. It works in SDR only, and it stays paused in HDR, in 3D, in game mode, with Boost, and with the iris at Dynamic, F5, F5.5 or F7. Nobody has tried it on a projector yet."
+ru = "Dynamic laser из Lumen Store на этом проекторе ни разу не менял яркость. Это была наша ошибка: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. Если он у вас установлен, с этой версией он должен начать приглушать тёмные сцены. Если вам это не нужно, выключите его строку в меню или удалите модуль. Следующая версия модуля будет держать приглушённый свет надёжнее. Работает он только в SDR, а в HDR, 3D, игровом режиме, с Boost и при диафрагме Dynamic, F5, F5.5 или F7 остаётся на паузе. На проекторе это ещё никто не пробовал."
+
+[[note]]
+id = "dble-after-add-on"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "Dynamic laser and ClipGuard turn DBLE off for a while, and after that it could stay off in some picture modes and inputs. Now your own setting should come back in each of them, also after a restart. If DBLE is off somewhere since an earlier version, turn it on there once. Nobody has tried it on a projector yet."
+ru = "Dynamic laser и ClipGuard на время выключают DBLE, и потом он мог остаться выключенным в некоторых режимах изображения и на некоторых входах. Теперь в каждом из них должна возвращаться ваша настройка, в том числе после перезагрузки. Если DBLE где-то остался выключен после прежней версии, включите его там один раз. На проекторе это ещё никто не пробовал."
+
+[[note]]
 id = "keystone-squeezed"
 day = "2026-12-31"
 for = "play6"

@@ -25,11 +25,13 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
     /** The input on screen, which the game mode asks and whose window the menu moves. */
     public final HdmiGmpf hdmi;
     private final ColorGmpf color;
+    private final StereoGmpf stereo;
 
-    GameGmpf(GeometryHal geometry, HdmiGmpf hdmi, ColorGmpf color) {
+    GameGmpf(GeometryHal geometry, HdmiGmpf hdmi, ColorGmpf color, StereoGmpf stereo) {
         this.geometry = geometry;
         this.hdmi = hdmi;
         this.color = color;
+        this.stereo = stereo;
     }
 
     @Override public int aspect() throws RemoteException { return hdmi.aspect(); }
@@ -119,7 +121,7 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
         return call(GmpfCall.SET_VRR_MODE_ENABLE, p -> { p.writeInt(on ? 1 : 0); p.writeInt(source); }, Parcel::readInt);
     }
 
-    @Override public PictureValues picture() { return new Mt9681PictureValues(this, color, PictureHolds.rows()); }
+    @Override public PictureValues picture() { return new Mt9681PictureValues(this, color, stereo, PictureHolds.rows()); }
 
     @Override public int gamePicture(int source) throws RemoteException {
         hdmiGuard("getGamePictureMode", source);

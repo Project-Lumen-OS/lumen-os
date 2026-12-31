@@ -12,9 +12,9 @@ package org.lumen.aipq;
  * light back; a frame source that fails {@link DynamicLight.Tuning#errors} times or a capture that hangs longer than
  * {@link DynamicLight.Tuning#staleMs} gives it back too (watchdog). While the family says the rule must not act
  * ({@link Light#paused}: HDR, game mode, 3D, the light off by Full frame to black or by the user, the vendor's own
- * dynamic black on) the light is the user's own and the rule starts over. Writes are limited to a change of
- * {@link DynamicLight.Tuning#minStep} and one per {@link DynamicLight.Tuning#writeMs}. Plain Java: {@link #step} is
- * the loop's body and host tests drive it directly.
+ * dynamic black on) the light is the user's own, no frame is captured, and the rule starts over. Writes are limited to a change of
+ * {@link DynamicLight.Tuning#minStep} and one per {@link DynamicLight.Tuning#writeMs}; a level that stays below the user's light is sent
+ * again every {@link #HOLD_MS}. Plain Java: {@link #step} is the loop's body and host tests drive it directly.
  */
 public final class DynamicLightRun {
     /** The family's frame source (the same capture as Full frame to black). */
@@ -58,8 +58,11 @@ public final class DynamicLightRun {
     private final BlackFrameRun.Clock clock;
     private final BlackFrameRun.Log log;
     private boolean opened;
-    /** The family said the rule must not act at the last frame (HDR, 3D, game, the light off, a DBLE turned on). */
-    private volatile boolean paused;
+    /**
+     * The rule does not act: no frame has come yet that may be dimmed, or the family said no at the last one (HDR, 3D, game, the light off, a DBLE
+     * turned on).
+     */
+    private volatile boolean paused = true;
     private int fails, written = -1, user = -1;
     private long writtenAt = -1, userAt;
     private volatile long frameAt = -1;
@@ -69,6 +72,14 @@ public final class DynamicLightRun {
     private final Object lightLock = new Object();
     /** The user's light is read again this often while a session runs, ms (he may change it). */
     static final long USER_MS = 2000;
+    /** In a pause the family is asked this often whether it is over, ms. Each question is some reads of the vendor. */
+    static final long PAUSE_MS = 1000;
+    /**
+     * A dimmed level that does not change is sent again this often, ms. The vendor sends a level of its own every two to three minutes, when a laser
+     * has become warmer or colder. In the log of one projector that was the level of the user and ended the dim, in that of another one the dim
+     * stayed. A call takes the vendor 9 to 50 ms, and a scene that jumps to the full light is worse.
+     */
+    static final long HOLD_MS = 1000;
     /** When a light that did not hear that it is the user's again is told once more ({@link BlackFrameRun#AGAIN_MS}). */
     private volatile long againAt;
 
@@ -107,6 +118,7 @@ public final class DynamicLightRun {
         if (thread != null) return;
         int mine = ++session;
         relightOnExit = true;
+        paused = true;
         rule.reset();
         thread = new Thread(() -> loop(mine), "lumen-dynamic-light");
         thread.start();
@@ -133,9 +145,9 @@ public final class DynamicLightRun {
     public synchronized boolean running() { return thread != null; }
 
     /**
-     * True while the rule acts: its session runs and the family did not pause it at the last frame. What the session
+     * True while the rule acts: its session runs, and at the last frame the light might be dimmed. What the session
      * holds for the rule beside the light (Dynamic laser: the vendor's dynamic black off) is held only while active, so
-     * a pause (HDR, 3D, game, Full frame to black, the vendor's dynamic black turned on) gives it back too.
+     * a pause (HDR, 3D, game, Full frame to black, the vendor's dynamic black turned on) gives it back too, and a start in one never takes it.
      */
     public synchronized boolean active() { return thread != null && !paused; }
 
@@ -159,6 +171,7 @@ public final class DynamicLightRun {
 
     /** One capture and its write: the loop's body. Returns the ms to the next capture. */
     long step() {
+        if (paused && light.paused()) return waits();             // that needs no frame
         if (!opened) {
             boolean ok;
             try {
@@ -190,20 +203,30 @@ public final class DynamicLightRun {
         }
         fails = 0;
         frameAt = now;
-        if (light.paused()) {
-            if (!paused) {
-                paused = true;
-                rule.reset();
-            }
-            if (now >= againAt && journal.owed()) relight("pause");
-            return t.frameMs;
-        }
+        if (light.paused()) return waits();
         paused = false;
         int u = userLight(now);
         if (u < 0) return t.frameMs;
         int rel = rule.frame(s, now);
         write(Math.min(u, Math.max(t.floor, (int) ((long) u * rel / DynamicLight.FULL))), u, now);
         return t.frameMs;
+    }
+
+    /** The light is the user's, and nobody captures a frame for a rule that does not act. */
+    private long waits() {
+        rests();
+        if (clock.now() >= againAt && journal.owed()) relight("pause");
+        return PAUSE_MS;
+    }
+
+    /** The rule has nothing to go by until the next frame that may be dimmed. */
+    private void rests() {
+        if (opened) {
+            frames.close();
+            opened = false;
+        }
+        paused = true;
+        rule.reset();
     }
 
     private int userLight(long now) {
@@ -223,7 +246,8 @@ public final class DynamicLightRun {
 
     private void write(int want, int u, long now) {
         boolean endpoint = (want == u || want == t.floor) && want != written;
-        if (written >= 0 && Math.abs(want - written) < t.minStep && !endpoint) return;
+        boolean again = written < u && now - writtenAt >= HOLD_MS;
+        if (written >= 0 && Math.abs(want - written) < t.minStep && !endpoint && !again) return;
         if (writtenAt >= 0 && now - writtenAt < t.writeMs) return;
         synchronized (lightLock) {
             try {
@@ -240,11 +264,7 @@ public final class DynamicLightRun {
     }
 
     private void end(boolean relight) {
-        if (opened) {
-            frames.close();
-            opened = false;
-        }
-        rule.reset();
+        rests();
         written = -1;
         user = -1;
         frameAt = -1;

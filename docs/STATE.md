@@ -35,7 +35,7 @@ newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-ke
 | Brightness | the vendor | the adapter | the store. A module: `LightGovernor` of Lumen Core, never brighter than the user's. A page of the Play 6: `LevelLoan` | the read after the write | menu, modules |
 | Light off ("Turn off screen") | the vendor, with a mark (`BootMark`) that is on the disk before the light goes off and goes when it is back | `LampOff` | `LampOff` | | keys, power |
 | Iris | the vendor | the adapter | the store, once for each sweep of the keys | the read after the write | menu. `IrisRule`: while it holds the light, the row of the brightness is closed |
-| DBLE, the dynamic black | the vendor | the adapter | the store. A module: `DbleLease`, which gives it back with the last holder | the read after the write | menu, modules |
+| DBLE, the dynamic black | the vendor, for each input, picture mode and kind of signal | the adapter | the store. A module: `DbleLease`, which gives it back with the last holder. Turn off DBLE in 3D: `ThreeDBlack`, which keeps what both of them owe the user | the read after the write | menu, modules |
 | Sound output and format | `SoundOutput` of lumen-audio | `SoundOutput.state` | `SoundOutput` | the route of Android. The format is the one asked for: no projector tells the one in use | menu, HDMI-CEC |
 | Volume | Android, the music stream | `ModuleScreens` | the keys, the store | the stream read again | menu, voice, network API |
 | Equalizer | `PeqEngine`: the vendor has no getter | `PeqEngine` | `PeqEngine` | the answer to each write | the page of the equalizer |
@@ -103,6 +103,7 @@ The protections of the eyes, the light, the motors and against heat ask for no m
 | Ultra 120 Hz and the game settings of an input | `GamePrefs` | the game mode does not start by itself |
 | the user's screensaver, while it is switched off | `IdleOwner` | it stays switched on |
 
-The light and the dynamic black that a module of the Store holds have marks in RAM (`LightGovernor`, `DbleSwitch`): the vendor stores neither, so a power cut gives them back.
+The light that a module of the Store holds has its marks in RAM (`LightGovernor`): the vendor stores nothing of it, so a power cut gives it back. The dynamic black that a module holds off is stored by the vendor as if the
+user had chosen it, for the picture on screen, so what he had is on the disk under that picture and comes back when it is on screen again (`DbleSwitch`, over the debts of `ThreeDBlack`).
 The step of the fans is stored by the vendor, for every system on the projector, so its mark is on the disk (`FanCap`): without it no step is sent. Before another system starts Auto goes back.
 Every wake lock has a time limit or its own `finally`, whatever fails before it.

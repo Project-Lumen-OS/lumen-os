@@ -204,6 +204,17 @@ class LayerEditsArmTest {
         refuse("nothing is asked") { ask(text = "nobody\tabsent\tx\n") }
     }
 
+    // The base switches something on that one file switches off for every image. Its line is gone then, and every other one of the base is still asked for.
+    @Test fun oneSettingForEveryImage(): Unit = desk.run {
+        fun ask(text: String): List<String> {
+            clear(); base += mapOf("product/etc/build.prop" to "a=1\nb=1\nc=1\n".bytes()); put("system/product/etc/build.prop", text.bytes())
+            return problems { run("image-asked", ".", null, "verify.tsv" to "*\tappend\tproduct/etc/build.prop\tonce.prop\n".bytes(), "once.prop" to "# for every image\nb=0\n".bytes()) }
+        }
+        check(ask("a=1\nc=1\nown=1\n# for every image\nb=0\n").isEmpty())
+        for (text in listOf("a=1\nown=1\nb=0\n", "c=1\na=1\nb=0\n", "a=1\nb=1\nc=1\nb=0\n", "own=1\na=1\nc=1\nb=0\n"))
+            check(ask(text) == listOf("product/etc/build.prop does not begin with what the base has there")) { text }
+    }
+
     // The questions of the same check that look into packages, compiled classes and other archives.
     @Test fun imageFiles(): Unit = desk.run {
         fun packed(name: String, vararg entries: Pair<String, String>): Path = zip("app.apk", "AndroidManifest.xml" to ZipFile(apk(layerApp(name)).toFile()).use { it.getInputStream(it.getEntry("AndroidManifest.xml")).readAllBytes() },

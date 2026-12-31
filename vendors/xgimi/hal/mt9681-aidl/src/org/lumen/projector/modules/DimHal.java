@@ -4,8 +4,8 @@ package org.lumen.projector.modules;
 /**
  * The calls of the option "Dynamic laser (beta)" (org.lumen.aipq.DynamicLight) on the MT9681
  * projectors, implemented by {@code PictureGmpf} and faked by the host tests. The light: DisplayManager 116
- * setUserLumensModeAndLevel, always runtime only; what pauses the rule: HDR, 3D, game mode, the light off, the vendor's
- * own dynamic black. Off the main thread only.
+ * setUserLumensModeAndLevel, always runtime only; what pauses the rule: HDR, 3D, game mode, the light off, a light of the vendor's own, the
+ * vendor's own dynamic black. Off the main thread only.
  */
 public interface DimHal {
     /** DisplayManager 7 getDlpLumensLevel: the user's stored level 0..10. */
@@ -15,25 +15,22 @@ public interface DimHal {
     int lightMode() throws Exception;
 
     /**
-     * DisplayManager 116 setUserLumensModeAndLevel(mode, {sys, all, colour levels -1, white balance and low power kept,
-     * bSave 0}): {@code sys} -1 with {@code all} 0..1000, or {@code sys} 0..10 with {@code all} 0 (the user's level).
+     * DisplayManager 116 setUserLumensModeAndLevel(mode, {the step of the light row unset, permille, colour levels unset, white
+     * balance and low power kept, bSave 0}): {@code permille} 0..1000 of the light's scale. The user's level n is 100 n.
      */
-    boolean userLight(int mode, int sys, int all) throws Exception;
+    boolean userLight(int mode, int permille) throws Exception;
 
-    /** The HDR type of the signal now (0 = SDR). */
+    /** Why the lasers have a light of the vendor's own now and not the level of the user (PicturePageSequences.ownLight, a word of light.state), null while they have his. */
+    String ownLight() throws Exception;
+
+    /** GmTvManager 78 getHdrType: the HDR type of the signal now (StereoGmpf.HDR_SDR, 0). */
     int hdrType() throws Exception;
 
-    /** The 3D format now (0 = 2D). */
+    /** DisplayManager 24 getCurrent3DFormat: the 3D format now. 2D is a format too, and not 0 (StereoGmpf.FORMAT_OFF, 1). */
     int format3d() throws Exception;
 
     /** The game mode properties (GameState.running). */
     int[] gameProp() throws Exception;
-
-    /** The vendor's dynamic black (DBLE) read: PicturePageSequences.dynamicBlackOn. */
-    int dynamicBlack() throws Exception;
-
-    /** The vendor's dynamic black on or off. */
-    boolean dynamicBlackSet(boolean on) throws Exception;
 
     /**
      * DisplayManager 175 getDynamicBlackLevel: the user's dynamic black level (3 high, else low), only on a firmware with

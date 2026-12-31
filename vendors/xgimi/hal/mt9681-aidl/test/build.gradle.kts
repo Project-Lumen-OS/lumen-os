@@ -15,7 +15,7 @@
 //                    model            ModelMenuTest: what a model takes from its tables; StockTablesTest: the tables of each model against its finished
 //                                     menu; RealCinemaTest: the film mode in the feature file of a unit
 //                    modules          RuntimeLightTest: the light that a module dims; ModuleFramesTest, ModuleDbleTest: the frames of the picture and the
-//                                     dynamic black for the Store modules; VssBufferTest:
+//                                     dynamic black for the Store modules; StateLogTest: what the log says of both; VssBufferTest:
 //                                     the buffer of the capture
 //                    game             Mt9681GameStepsTest: the game mode as the stock player writes it
 //                    picture          PictureHoldsTest: which settings of the picture are held for the user, and in which picture
@@ -39,6 +39,8 @@
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
 //                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, when it is left alone, and what ends one;
+//                                     DimmedLightTest: the Boost and the iris in the middle of a dim of an add-on;
+//                                     LentDbleTest: the dynamic black that an add-on holds off comes back in every picture, beside 3D and the held values;
 //                                     DbleLevelTest: which level of the dynamic black a module of the Store hears; FanFamilyTest: the fans
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    Mt9681StartTest: what has to start before what; VendorRestartTest: the whole app over a vendor that starts again; Mt9681KeysTest,

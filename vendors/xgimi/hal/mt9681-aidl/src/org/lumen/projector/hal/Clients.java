@@ -11,7 +11,7 @@ public final class Clients {
     public final ColorGmpf color = new ColorGmpf();
     public final StereoGmpf stereo = new StereoGmpf();
     public final HdmiGmpf hdmi = new HdmiGmpf();
-    public final GameGmpf game = new GameGmpf(geometry, hdmi, color);
+    public final GameGmpf game = new GameGmpf(geometry, hdmi, color, stereo);
     public final SoundGmpf sound = new SoundGmpf();
     public final PowerGmpf power = new PowerGmpf();
     public final EventsGmpf events = new EventsGmpf();

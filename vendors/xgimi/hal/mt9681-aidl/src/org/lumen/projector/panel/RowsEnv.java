@@ -18,7 +18,6 @@ import org.lumen.projector.model.StockLight;
 import org.lumen.projector.picture.NarrowLight;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
-import org.lumen.projector.picture.PictureHolds;
 
 import java.util.List;
 import java.util.Set;
@@ -82,6 +81,9 @@ public final class RowsEnv {
         this.now = now;
     }
 
-    /** The user has set the dynamic black: with Same contrast and DBLE everywhere on it is the one held from now on. */
-    public void choseBlack() { PictureHolds.chose(PictureHoldTable.black(picture, threeD)); }
+    /** The user has set the switch of the dynamic black ({@link PictureHoldTable#blackChosen}). */
+    public void choseBlack() { PictureHoldTable.blackChosen(picture, threeD); }
+
+    /** The user has set its level, and the switch is as it was ({@link PictureHoldTable#blackLevelChosen}). */
+    public void choseBlackLevel() { PictureHoldTable.blackLevelChosen(picture, threeD); }
 }

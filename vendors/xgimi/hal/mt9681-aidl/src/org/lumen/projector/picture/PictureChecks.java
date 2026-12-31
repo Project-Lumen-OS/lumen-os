@@ -3,13 +3,16 @@ package org.lumen.projector.picture;
 
 import org.lumen.aipq.PictureHold;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * When the family's user picture options are checked again: Same contrast and DBLE everywhere, Turn off DBLE in 3D and
  * Turn off rainbow reduction in 3D ({@link PictureHolds}) and
  * the light level of "Allow lowering brightness at F5.5 and F7" ({@code IrisLight}). GmTvManager event 5
  * "picturemode:N", event 0 "status:3", the screen on, the boot and an iris the user set to f/5.5 or f/7 (the vendor's
  * own threads apply the light again after the aperture moves) schedule the two checks ({@link PictureHold#CHECKS_MS})
- * while either option holds a value; nothing otherwise. Plain Java, any thread.
+ * while either option holds a value; nothing otherwise. The vendor sends several events for one change, and a check of the light level always
+ * writes, so a newer trigger replaces the checks that still wait ({@link #trigger}). Plain Java, any thread.
  */
 public final class PictureChecks {
     private PictureChecks() {}
@@ -27,6 +30,12 @@ public final class PictureChecks {
     private static boolean narrowHolds() {
         NarrowLight n = sNarrow;
         return n != null && n.holding();
+    }
+
+    /** The light at the stop {@code iris} is a level of the user that the option holds there, and the vendor has it stored. */
+    static boolean narrowOwn(PictureHal h, int iris) throws Exception {
+        NarrowLight n = sNarrow;
+        return n != null && n.holding() && n.free(h, iris) && h.lightLevel() == n.shown(iris);
     }
 
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
@@ -61,7 +70,14 @@ public final class PictureChecks {
         if (l != null && narrowHolds() && sNarrow.narrow(iris)) schedule(l);
     }
 
+    /** The triggers so far. A check that has waited since an earlier one is not needed any more: the last one has its own two. */
+    private static final AtomicInteger sTriggers = new AtomicInteger();
+
+    /** The number of the last trigger. */
+    static int trigger() { return sTriggers.get(); }
+
     private static void schedule(PictureHold.Later later) {
+        sTriggers.incrementAndGet();
         for (long ms : PictureHold.CHECKS_MS) later.after(ms);
     }
 }

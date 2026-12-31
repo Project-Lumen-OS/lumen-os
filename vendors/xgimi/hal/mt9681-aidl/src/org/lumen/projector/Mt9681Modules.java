@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
+import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.about.AboutHost;
@@ -14,6 +15,7 @@ import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.audio.SoundOutput;
+import org.lumen.hal.HashRule;
 import org.lumen.hdmi.HdmiAudio;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.InputWindow;
@@ -46,6 +48,7 @@ import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.DvBlackFamily;
 import org.lumen.projector.modules.EarcPcm;
@@ -126,8 +129,12 @@ public final class Mt9681Modules implements ProjectorModules {
         List<ModuleStep> s = new ArrayList<>();
         // before any page: the closes that a dead process still owes to the vendor
         s.add(ModuleStep.of("GeometryOwed", () -> GeometryOwed.install(OwedStore.calls(app))));
-        // the user's option Same contrast and DBLE everywhere
-        s.add(ModuleStep.of("PictureHolds", () -> PictureHolds.use(new PictureHoldStore(app))));
+        // the user's option Same contrast and DBLE everywhere, and what 3D or an add-on has borrowed of DBLE. It works before anybody opens the menu, which offers the
+        // rows of the unit later
+        s.add(ModuleStep.of("PictureHolds", () -> {
+            PictureHolds.use(new PictureHoldStore(app));
+            PictureHolds.offer(ModelRows.of(Unit.model(), SystemProperties.get(HashRule.FIRMWARE_PROP, "")));
+        }));
         // the light under Lumen Core, and the screensaver that lowers it
         s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));
         s.add(ModuleStep.of("settle geometry", () -> {
