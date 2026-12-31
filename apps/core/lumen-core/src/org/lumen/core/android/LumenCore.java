@@ -74,7 +74,7 @@ public final class LumenCore {
             CoreHolder.ROWS.onModuleWrite(ModuleMenu::changed);  // rows.set (level 6): the menu and the runs follow
             ModuleMenu.start(sApp, CoreHolder.ROWS, runs());   // the rows Store modules declare, their runs
             StereoCaps.install();                                // 3D: the family's own path, else the menu's 3D row
-            ColorSpaceCaps.install();                            // Auto colour space: the signal's label and the colour space row
+            ColorSpaceCaps.install(sApp);                        // Auto colour space: the signal's label and the colour space row
             KernelModulesCaps.install(sApp);                     // Store modules' kernel modules (the image's loader)
             CecCaps.install(sApp);                               // the HDMI-CEC bus, where the framework runs a CEC TV
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);

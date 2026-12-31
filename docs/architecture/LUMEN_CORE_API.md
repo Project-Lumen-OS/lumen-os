@@ -28,14 +28,15 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
   `min_core`; an older Core never sees a module that needs more.
 - `min_core` is never typed. `apps/core/lumen-module-api/levels.tsv` has the level of every operation, and the build of
   lumen-modules looks up what the finished classes of a module ask for. A repair of Core that a module cannot do without
-  gets a level too, and the module says so in its `store/entry.json` with the reason.
+  gets a level too, and the module says so in its `store/entry.json` with the reason. There it also names an operation that
+  it gets along without on an older Core (`without`), and that one asks for no level.
 - Core itself updates through the Store: a new level reaches a
   unit as a Core update, not an image. A module whose `min_core` the unit's Core lacks is shown with "Needs a newer
   Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
@@ -121,7 +122,7 @@ of this model has).
 | `hud` | Core, every model | info, put, line | the line at the top of the picture. Level 9: `put`, the calling module's fields on it, kept 2 s after its last put. Level 13: `line`, the module Picture HUD gives the line itself (section "Level 9") |
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
-| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto, label | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms`. Level 19: `label`, the label alone, where the vendor has a call for it |
 | `fan` | X50 Ultra and Ultra Max on v1.2.54, v1.2.64 and v1.3.38, the TITANs on v1.3.38 (`fan_steps` in `hal/stock_rows.tsv`: where somebody has read both the menu of the stock and the vendor's way back to Auto) | info, set | level 17: the fans as the hidden page of the stock has them, `auto` or a fixed step `1` to `10`. `info`: what the vendor has now (`value`, absent while it has the fans for itself, as behind a dark screen). `set VALUE`: `refused` with `performance` (the stock closes its page in that picture mode), `changed` (below), `not_now`, `vendor`, `busy` or `value`, and in `value` what the fans have all the same. `set auto` over a step that no module has set changes nothing and answers with that step. A step is a fixed speed and not a floor: a low one can cool less than Auto. The heat protection of the vendor stays in charge: at the warning temperature it goes back to Auto for good, and Core never sends the step again (section "The fans"); limits `options` |
 
 ## When two modules want the same
@@ -670,7 +671,7 @@ parser clamps ranges (Tmin 0.00001..2, default 0.005).
   screen size call) where the menu has the DV screen page and the bridge answers
   `dvstate`; no capability elsewhere. The row is in `dv-input` (beta, Stock by default).
 
-## Colour space of the HDMI input (colorspace, level 12)
+## Colour space of the HDMI input (colorspace, level 12 and 19)
 
 For the Auto colour space module (`auto-colorspace`, its README.md). Core owns the
 vendor path, the module only decides. No new vendor call: the reads are the signal state's
@@ -688,9 +689,15 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   0 = the internal player or the home screen, never read), `present`, `hdr_type`, `label` (1 BT.2020, 2 DCI-P3, 3
   BT.709, -1 none or not mapped), `game`, `options` (the row's stock tokens), `value`, `mode`, and with the value
   `switchable` (false while the vendor does not switch the colour space in the lens mode on, the 5-segment Boost mode,
-  dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). One fresh read at most
+  dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). Since level 19 also `in_game`: true where the
+  game menu of the stock has the colour space (`game_menu.items` of the model's menu profile has `cs`: the MT9681 models), so a write
+  has its place in a game too. It is never false: a module writes in a game only where it hears the word. One fresh read at most
   every `min_ms` (400); a faster ask gets the last read with `limited`; a read with the value is never answered with
   one without it; a write makes the last read stale.
+- `colorspace.label` (level 19): `port` and `label` alone. The vendor sends no event when an SDR source changes only its colour
+  space, so a module that follows the label has to look now and then, and `info` is six calls of the vendor. This is one, none while the
+  signal state keeps the label fresh for an open signal panel or another module, and none over the apps. `min_ms` holds for it too. Only where the firmware has the label
+  call: a report of the receiver (Z9X, Z9X HB) takes 0.3 to 1.7 s, so there `caps` does not list it.
 - `colorspace.set value=<token>`: only a token of `options`, answered with the read-back; refused `value` (not a token),
   `busy` (another module steers, see `colorspace.auto`) or the menu's / the family's own reason (`rules_not_boost`, `rules_ai_mode`, `rules_office`, ...), `vendor`. Nothing
   is held: the vendor stores a colour space per input, picture mode and HDR type, a write is the user's own kind of
@@ -730,7 +737,7 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `modes3d` (3D, a projector whose stock menu hides 3D) | Modes3d + Lumen3dService | rows.value/set, stereo.info/set/back, events feature/stereo |
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
-| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
+| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto/label, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
 | `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info want=`hgig` every four seconds while HDR10 plays or the pause lasts, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |

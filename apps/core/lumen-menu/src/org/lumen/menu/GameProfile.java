@@ -71,6 +71,9 @@ public final class GameProfile {
         vrrTopSpeed = m.containsKey("vrr_top_speed") && yes(p, m, "vrr_top_speed");
     }
 
+    /** The stock changes the colour space in a game too: its game menu has the item. */
+    public boolean colourSpace() { return items.contains("cs"); }
+
     /** {@code said} of the profile {@code p}, which hears what is wrong with it. */
     static GameProfile read(MenuProfile p, Object said) {
         Map<String, Object> m = p.object(said, "game_menu", KEYS);

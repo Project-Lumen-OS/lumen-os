@@ -10,6 +10,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.signal.HdmiRxInfo;
+import org.lumen.signal.Need;
 import org.lumen.signal.Rate;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalItems;
@@ -178,6 +179,44 @@ final class SignalInfoTest {
         assertThat(s.state.items()).contains(SignalItem.COLOR_SPACE);
         assertThat(ColorSpaceFacts.read(s.state, false).label).isEqualTo(2);
         assertThat(s.asks).isEmpty();
+    }
+
+    /** Auto looks at the label alone every ten seconds, also while a game runs: that may cost the vendor one call, and none where nothing can come of it. */
+    @Test void aLookAtTheLabelAloneIsOneCall() throws Exception {
+        Sim s = model("x50", 2);
+        s.unit.colorSpaceCode = 3;
+        assertThat(ColorSpaceFacts.labels(s.state)).isTrue();
+        ColorSpaceCap.Facts f = ColorSpaceFacts.label(s.state);
+        assertThat(f.port).isEqualTo(1);
+        assertThat(f.label).isEqualTo(3);
+        assertThat(s.calls.stream().map(c -> c.item).toList()).containsExactly(SignalItem.COLOR_SPACE);
+        s.run(10_000);
+        s.unit.colorSpaceCode = 1;
+        assertWithMessage("no event told of the other label").that(ColorSpaceFacts.label(s.state).label).isEqualTo(1);
+        assertThat(s.calls).hasSize(2);
+        s.run(10_000);
+        s.port = 0;
+        assertThat(ColorSpaceFacts.label(s.state).port).isEqualTo(0);
+        assertWithMessage("over the apps").that(s.calls).hasSize(2);
+        s.port = 1;
+        s.state.lease(MODULE, Need.of(4_000, SignalItem.COLOR_SPACE));
+        s.run(1_000);
+        assertThat(s.calls).hasSize(3);
+        assertThat(ColorSpaceFacts.label(s.state).label).isEqualTo(1);
+        assertWithMessage("the signal panel or another module keeps it fresh").that(s.calls).hasSize(3);
+        assertWithMessage("a report of the receiver is no look every ten seconds").that(ColorSpaceFacts.labels(model("z9x", 2).state)).isFalse();
+        assertThat(ColorSpaceFacts.labels(null)).isFalse();
+        assertThat(ColorSpaceFacts.label(null).port).isEqualTo(0);
+    }
+
+    /** An input that goes in the middle of the look: the label is not told as the one of the input before. */
+    @Test void anInputSwitchedInTheMiddleOfALookAtTheLabel() throws Exception {
+        Sim s = model("x50", 2);
+        s.unit.colorSpaceCode = 3;
+        s.later(() -> s.port = 2, 5);
+        ColorSpaceCap.Facts f = ColorSpaceFacts.label(s.state);
+        assertThat(f.port).isEqualTo(1);
+        assertThat(f.label).isNull();
     }
 
     /** The module looks twice, 500 ms apart: the second look is a new report on a Z9X and the same one on the costly HB. */
