@@ -113,5 +113,5 @@
     <string name="net_password_rule">Pelo menos 8 caracteres. Maiúsculas e minúsculas fazem diferença.</string>
     <string name="google_sign_in_sub">Você vai precisar do celular ou da senha</string>
     <string name="google_help_sub">O que fazer se o Google pedir um registro</string>
-    <string name="theme_subtitle">Como o Lumen vai ficar. Você pode mudar isso depois no menu rápido.</string>
+    <string name="theme_subtitle">Como o Lumen vai ficar. Você pode mudar isso depois em Todas as configurações, seção Geral.</string>
 </resources>
