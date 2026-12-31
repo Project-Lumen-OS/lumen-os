@@ -39,6 +39,9 @@ public final class LampLoan {
     /** The page has put the lamp out. */
     public boolean out() { return out; }
 
+    /** Some page has. Main thread. */
+    static boolean anyOut() { return LOANS.keySet().stream().anyMatch(LampLoan::out); }
+
     public void putOut(SharedPreferences file) {
         out = true;
         final int mine = ++asked;

@@ -9,6 +9,7 @@ import android.os.RemoteException;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.SystemEventSink;
+import org.lumen.hal.gmpf.TemperatureEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 
 /**
@@ -146,6 +147,12 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     @Override public void systemCallback(HidlCode k, SystemEventSink sink) throws RemoteException {
         HidlEvents.SYSTEM.to(sink::onSystemEvent);
         register(k, HidlEvents.SYSTEM);
+    }
+
+    /** connectTemperatureManager and setTemperatureListener(pid, callback), as libgmpftemperaturemanager_hidl. */
+    @Override public void temperatureCallback(HidlCode k, TemperatureEventSink sink) throws RemoteException {
+        HidlEvents.TEMPERATURE.to(sink::onTemperatureEvent);
+        register(k, HidlEvents.TEMPERATURE);
     }
 
     private void register(HidlCode k, HidlEvents events) throws RemoteException { send(k, request().i32(Process.myPid()).binder(events), RET_VOID); }

@@ -8,6 +8,7 @@ package org.lumen.hal.gmpf;
 public enum GmpfOp {
     AUTO_KST("autoKst"),
     CONNECT_PROJECTOR_FOCUS_MANAGER("connectProjectorFocusManager"),
+    CONNECT_TEMPERATURE_MANAGER("connectTemperatureManager"),
     CORRECT_KEYSTONE_RESET("correctKeystoneReset"),
     CREATE_NIMBLE_OPTICAL_POS("createNimbleOpticalPos"),
     DELETE_NIMBLE_OPTICAL_POS("deleteNimbleOpticalPos"),
@@ -224,6 +225,8 @@ public enum GmpfOp {
     SET_SOUND_PROCESS_TYPE("setSoundProcessType"),
     SET_SYSTEM_LISTENER("setSystemListener"),
     SET_SYSTEM_UI_STATE("setSystemUIState"),
+    SET_TEMPERATURE_CALLBACK("setTemperatureCallback"),
+    SET_TEMPERATURE_LISTENER("setTemperatureListener"),
     SET_TV_DYNAMIC_CONTRAST_ENABLE("setTvDynamicContrastEnable"),
     SET_TV_GAMMA_LEVEL("setTvGammaLevel"),
     SET_UCD_LEVEL("setUcdLevel"),

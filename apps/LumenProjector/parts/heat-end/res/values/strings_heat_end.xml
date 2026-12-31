@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The end of a projector that is too hot, whose fan has stopped or whose temperature nobody knows (power/HeatEnd), on every projector -->
+<resources>
+    <!-- the warning before the projector turns off; %1$d = the seconds that are left -->
+    <string name="heat_off">The projector is too hot</string>
+    <string name="heat_off_text">It turns off in %1$d s. Check that its air vents are not blocked.</string>
+    <string name="heat_fan">Something is wrong with a fan</string>
+    <string name="heat_unread">The temperature cannot be read</string>
+    <!-- behind heat_fan and heat_unread -->
+    <string name="heat_fan_text">The projector turns off in %1$d s, before it gets too hot.</string>
+    <!-- at the next start. heat_was_off_text: a vendor that guards itself says the same word for too hot and for a room far below zero -->
+    <string name="heat_was_off">The projector turned itself off</string>
+    <string name="heat_was_off_text">It was too hot, or the room was far too cold. Do not use it in a hot place or in frost, and check that its air vents are not blocked.</string>
+    <string name="heat_was_off_unread">Its temperature could not be read.</string>
+    <string name="heat_was_off_fan">Something was wrong with a fan. If it happens again, have the projector checked.</string>
+</resources>

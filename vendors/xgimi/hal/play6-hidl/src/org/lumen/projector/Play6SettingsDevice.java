@@ -10,6 +10,7 @@ import org.lumen.projector.diag.DiagnosticsText;
 import org.lumen.projector.diag.Probe;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.sensors.DiagPanel;
 
 import java.util.function.Consumer;
@@ -66,6 +67,7 @@ public final class Play6SettingsDevice implements DiagPanel.Source {
                 .line("Battery", Battery.describe())
                 .line("Battery cards", BatteryNotices.describe())
                 .line("Vendor power listener", Hal.describePowerListener())
+                .line("Heat callback", Hal.isReady() ? HeatEvents.describe() : "the vendor is not connected")
                 .line("Standby", org.lumen.projector.power.LampStandby.describe())
                 .line("HDMI source", org.lumen.projector.source.Play6Hdmi.describe())
                 .line("IGmpf hash (recorded)", Probe.IGMPF_RECORDED + " (live chain not read)")

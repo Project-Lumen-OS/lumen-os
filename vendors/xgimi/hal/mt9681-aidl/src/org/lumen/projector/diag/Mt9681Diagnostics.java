@@ -12,6 +12,7 @@ import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.Unit;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.projector.power.SleepSequences;
 import org.lumen.sensors.DiagPanel;
 
@@ -50,6 +51,7 @@ public final class Mt9681Diagnostics implements DiagPanel.Source {
                 .line("Model", Unit.model())
                 .line("Stock", SystemProperties.get(HashRule.FIRMWARE_PROP, ""))
                 .line("xgimi_middle", SystemProperties.get("init.svc.xgimi_middle", ""))
+                .line("Heat callback", HeatEvents.describe())
                 .line("Eye protection drawer", SystemProperties.get("sys.lumen.nui", "") + " " + SystemProperties.get("sys.lumen.nui_fifo", ""))
                 .line("Eye cover", EyeCover.front(app) == EyeCover.Front.COVER ? "in front" : "no")
                 .line("HDMI port on screen", port == InputWindow.NONE ? "none" : String.valueOf(port)).toString();

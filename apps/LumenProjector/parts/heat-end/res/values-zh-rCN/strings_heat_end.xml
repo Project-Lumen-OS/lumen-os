@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">投影仪过热</string>
+    <string name="heat_off_text">将在 %1$d 秒后关机。请检查通风口是否被挡住。</string>
+    <string name="heat_fan">风扇出现故障</string>
+    <string name="heat_unread">无法读取温度</string>
+    <string name="heat_fan_text">为避免过热，投影仪将在 %1$d 秒后关机。</string>
+    <string name="heat_was_off">投影仪已自动关机</string>
+    <string name="heat_was_off_text">刚才温度过高，或者房间过冷。请不要在高温或零度以下的地方使用，并检查通风口是否被挡住。</string>
+    <string name="heat_was_off_unread">刚才无法读取温度。</string>
+    <string name="heat_was_off_fan">刚才风扇出现故障。如果再次发生，请送修检查投影仪。</string>
+</resources>

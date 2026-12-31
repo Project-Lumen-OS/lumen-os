@@ -82,12 +82,15 @@ public abstract class Projector {
         }
     }
 
+    /** No window can be shown. */
+    boolean shut;
+
     /** The overlay windows; what is said and which windows open is written down. */
     private final PanelHost windows = new PanelHost() {
         private PanelHost real() { return OverlayPanelHost.get(app); }
         @Override public boolean show(Panel p) {
             did.add("window " + p.getClass().getSimpleName());
-            return real().show(p);
+            return !shut && real().show(p);
         }
         @Override public void dismiss(Panel p) { real().dismiss(p); }
         @Override public void dismissAll() { real().dismissAll(); }

@@ -197,7 +197,8 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, 147, "setPushPullScreenState", null, null),
     GET_MACHINE_USAGE_TIME(GmpfIface.SYSTEM, 206, "getMachineUsageTime", "1", null),
     GET_LIGHT_USAGE_INFO(GmpfIface.DISPLAY, 176, "getLightUsageInfo", null, null),
-    GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, 6, "getSystemTemperature", null, null);
+    GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, 6, "getSystemTemperature", null, null),
+    SET_TEMPERATURE_CALLBACK(GmpfIface.TEMPERATURE, 1, "setTemperatureCallback", null, null);
 
     /** Null for the two questions that every service answers. */
     final GmpfIface iface;

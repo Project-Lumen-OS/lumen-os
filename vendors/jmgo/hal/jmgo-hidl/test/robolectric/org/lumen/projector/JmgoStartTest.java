@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.view.KeyEvent;
@@ -21,6 +22,7 @@ import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.testkit.AndroidCalls;
+import org.lumen.testkit.AppProcess;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -76,5 +78,14 @@ public final class JmgoStartTest {
         List<String> names = new ArrayList<>();
         Family.modules().steps(null).forEach(s -> names.add(s.name));
         assertThat(names).containsAtLeast("Screensaver", "JmgoGuard").inOrder();
+    }
+
+    /** The next start says why the projector turned itself off. Of an end that the user was quicker than only the mark goes. */
+    @Test public void theEndOfTheStartIsHeard() {
+        SharedPreferences ends = app.createDeviceProtectedStorageContext().getSharedPreferences("heat_end", Context.MODE_PRIVATE);
+        ends.edit().putString("boot", "the boot before").putString("why", "HOT").putBoolean("asked", false).commit();
+        Family.modules().bootCompleted(app);
+        AppProcess.settle();
+        assertThat(ends.contains("why")).isFalse();
     }
 }

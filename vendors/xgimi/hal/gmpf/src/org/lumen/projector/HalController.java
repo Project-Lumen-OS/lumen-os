@@ -13,6 +13,7 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ManualFocus;
 import org.lumen.projector.panel.BootMark;
+import org.lumen.projector.power.HeatEvents;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -331,6 +332,7 @@ final class HalController {
                     line(sb, "systemUIState / bootAnimState", "error");
                 }
             }
+            line(sb, "Heat callback", connected ? HeatEvents.describe() : "the vendor is not connected");
             line(sb, "Focus motor", motor.describe());
             sb.append(focus.log);
             String text = sb.toString();

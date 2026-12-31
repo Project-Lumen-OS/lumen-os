@@ -39,6 +39,8 @@
 //                                     the hint window of the screen fit
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
+//                    Mt9681HeatTest   what the guard of the vendor over the heat says turns the projector off, and nothing else does; HeatOnScreenTest: the same over the whole app
+//                                     (WholeApp), with the warning and the word of the next start in the activity of the menu
 //                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, when it is left alone, and what ends one;
 //                                     DimmedLightTest: the Boost and the iris in the middle of a dim of an add-on;
 //                                     LentDbleTest: the dynamic black that an add-on holds off comes back in every picture, beside 3D and the held values;
@@ -78,11 +80,11 @@ tasks.named<Test>("test") {
 
 // the tables of a made-up unit, and the vendor under the menu as a test plays it
 lumen.file("vendors/xgimi/hal/mt9681-aidl/test/java/org/lumen/projector/parts/irislight/LaserTables.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/LiveMenu.java",
-    "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/Vendor.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/StockCalls.java", "vendors/xgimi/hal/aidl-gmpf/test/services/org/lumen/projector/FakeServices.java", set = "robolectricTest")
+    "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/Vendor.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/StockCalls.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/HeatQuestions.java", "vendors/xgimi/hal/aidl-gmpf/test/services/org/lumen/projector/FakeServices.java", set = "robolectricTest")
 // The optional parts are those of a test (parts/), which takes the ones of its model: they stand in front of those of the app.
 sourceSets["robolectricTest"].java.srcDirs(listOf("parts") + listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 tasks.named<Test>("robolectricTest") {
     lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/platforms/mt9681/sensors.tsv", "vendors/xgimi/apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
-        "vendors/xgimi/hal/mt9681-aidl.features")
+        "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/heat_events.tsv")
     lumen.fileProperties(this, mapOf("projector.models" to models, "lumen.models" to models))
 }

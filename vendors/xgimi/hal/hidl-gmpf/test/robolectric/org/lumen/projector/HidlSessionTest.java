@@ -14,6 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.projector.source.GmpfTvEvents;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
@@ -292,7 +293,7 @@ public final class HidlSessionTest extends GmpfSession {
         prop("init.svc.gmpfHw", "running");
         assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\ngmpf_main: running\ngmpfHw: running\n"
                 + "HAL: connected\nTable of calls: /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD\nIGmpf2: not connected (lazy)\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
-                + "Focus motor: idle\nRecent focus events: none");
+                + "Heat callback: " + HeatEvents.describe() + "\nFocus motor: idle\nRecent focus events: none");
     }
 
     /** The report comes about a millisecond after nearly every key of a remote with weak batteries, and moves nothing. */

@@ -5,14 +5,6 @@
     <string name="heat_lowered_hot">O projetor está a aquecer demasiado. Verifique se as saídas de ar não estão tapadas.</string>
     <string name="heat_lowered_unread">Não é possível ler a temperatura. O brilho voltou ao do arranque.</string>
     <string name="heat_lowered_fans">Há um problema com as ventoinhas. O brilho voltou ao do arranque.</string>
-    <string name="heat_off">O projetor está demasiado quente</string>
-    <string name="heat_off_text">Desliga-se dentro de %1$d s. Verifique se as saídas de ar não estão tapadas.</string>
-    <string name="heat_fan">Há um problema com uma ventoinha</string>
-    <string name="heat_unread">Não é possível ler a temperatura</string>
-    <string name="heat_fan_text">O projetor desliga-se dentro de %1$d s, antes de aquecer demasiado.</string>
-    <string name="heat_was_off">O projetor desligou-se sozinho</string>
-    <string name="heat_was_off_text">Estava demasiado quente. Não o deixe num local quente e verifique se as saídas de ar não estão tapadas.</string>
-    <string name="heat_was_off_unread">Não foi possível ler a sua temperatura.</string>
     <string name="heat_limit_hot">Só até %1$d enquanto o projetor estiver quente. Os níveis mais altos voltam quando arrefecer.</string>
     <string name="heat_limit_unread">Só até %1$d, porque não é possível ler a temperatura.</string>
     <string name="heat_limit_fans">Só até %1$d, porque há um problema com as ventoinhas.</string>

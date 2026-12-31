@@ -77,6 +77,7 @@ public final class FakeVendor extends ShadowServiceManager {
     private static final List<Long> TIMES = Collections.synchronizedList(new ArrayList<>());
     /** The vendor says yes to what changes something, and keeps it; else it answers zeros and keeps nothing. */
     private static volatile boolean sWilling;
+    private static volatile IBinder sHeat;
     /** What else a call does to this vendor before its answer; null: nothing. */
     public static volatile Consumer<String> effect;
 
@@ -206,6 +207,9 @@ public final class FakeVendor extends ShadowServiceManager {
         return at < 0 ? 0 : Integer.parseInt(call.substring(at + 1));
     }
 
+    /** The callback for the events of the guard over the heat that the app gave last. */
+    public static IBinder heatCallback() { return sHeat; }
+
     /** How often the app asked for a version or a hash. */
     public static int guardQuestions() { return sGuard; }
 
@@ -242,6 +246,11 @@ public final class FakeVendor extends ShadowServiceManager {
                 return true;
             }
             String method = table.names.get(name + " " + code);
+            if ("setTemperatureCallback".equals(method)) {
+                int at = data.dataPosition();
+                sHeat = data.readStrongBinder();
+                data.setDataPosition(at);
+            }
             String call = (method == null ? "nothing at " + name + " " + code : method) + words(data);
             synchronized (ASKED) {
                 ASKED.add(call);

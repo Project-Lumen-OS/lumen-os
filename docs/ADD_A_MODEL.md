@@ -210,6 +210,17 @@ The second model of a maker needs a family first: what both share moves out of t
 | **5. Leave in the first model** | `extends`, `[facts]`, `vendor_firmware`, `[release]`, its own words for the catalog, its properties, its light levels, its certificates, and a `menu.json` with `include`. Now do step 3 of this page, before there is a second model: the plan of the first one may differ only in the moved paths and in the rows that put the four words in. This is a pull request of its own |
 | **6. Write the second model** | the files of [step 2](#2-write-its-files), or only those of [a model in preparation](#a-model-in-preparation) |
 
+**Who guards over its heat** is a question to every new model too, before its first start ([the families of today](STATE.md#who-guards-over-the-heat)):
+
+| question | how it is read | the answer |
+|---|---|---|
+| Does the guard run under Lumen? | which process of the stock reads the sensors and steps the fans: a service of the vendor partition runs, an app of the system partition does not | a service: nothing to do for the guard. An app: a guard of Lumen with its numbers comes first (`heat_guard.tsv`), and until then no light above the one of the start |
+| How does it say that the projector has to turn off? | the callback of the service, and who listens to it in the stock (`WarnTipUIV2` in the SystemUI of XGIMI) | on an interface of XGIMI the words are those of `vendors/xgimi/heat_events.tsv`: look for them in its `libxgimi.so` and in its SystemUI. Other words or other seconds are other rows, with the place where they were read |
+| Has it the callback? | `setTemperatureListener` or `setTemperatureCallback` in `hal-tables`, a column for each firmware | without it nothing turns a hot projector off but the vendor itself. Diagnostics and `heat.txt` of a report say so |
+
+On the projector, without heating it: **For developers, Diagnostics** has the line `Heat callback: registered`. `adb shell am broadcast -a org.lumen.projector.action.TEST_HEAT_EVENT -p org.lumen.projector --ei type 4 --es text HightPowernDown` plays the event: the warning counts 15 seconds,
+and **the projector turns off**.
+
 Nothing of `vendors/jmgo` beside the line has changed for it: `vendor.conf`, `live.conf`, `trial.sh.in`, the adapter `jmgo-hidl` with its two bridges, the tables of their calls, the recipe `x50` with its rows for `jmgo`, the base and all apps. The tests of the adapter take every model
 that has it (`Model.on` in the test support of `lumen-menu`).
 

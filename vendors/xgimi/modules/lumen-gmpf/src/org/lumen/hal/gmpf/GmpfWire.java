@@ -88,6 +88,11 @@ public interface GmpfWire<K> {
         throw new RemoteException(name(k) + ": no system event callback on this transport");
     }
 
+    /** Registers the transport's one heat event callback object (the events of the vendor's guard over the heat to sink) with the vendor. */
+    default void temperatureCallback(K k, TemperatureEventSink sink) throws RemoteException {
+        throw new RemoteException(name(k) + ": no heat event callback on this transport");
+    }
+
     /** An int32 return, then a struct of n int32: {ret, f0 .. fn-1}. */
     int[] i32Struct(K k, int n) throws RemoteException;
 

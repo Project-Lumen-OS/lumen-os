@@ -5,14 +5,6 @@
     <string name="heat_lowered_hot">El proyector se está calentando demasiado. Compruebe que las rejillas de ventilación no estén tapadas.</string>
     <string name="heat_lowered_unread">No se puede leer la temperatura. El brillo vuelve a ser el del inicio.</string>
     <string name="heat_lowered_fans">Hay un problema con los ventiladores. El brillo vuelve a ser el del inicio.</string>
-    <string name="heat_off">El proyector está demasiado caliente</string>
-    <string name="heat_off_text">Se apagará en %1$d s. Compruebe que las rejillas de ventilación no estén tapadas.</string>
-    <string name="heat_fan">Hay un problema con un ventilador</string>
-    <string name="heat_unread">No se puede leer la temperatura</string>
-    <string name="heat_fan_text">El proyector se apagará en %1$d s, antes de calentarse demasiado.</string>
-    <string name="heat_was_off">El proyector se apagó solo</string>
-    <string name="heat_was_off_text">Estaba demasiado caliente. No lo deje en un lugar caluroso y compruebe que las rejillas de ventilación no estén tapadas.</string>
-    <string name="heat_was_off_unread">No se pudo leer su temperatura.</string>
     <string name="heat_limit_hot">Solo hasta %1$d mientras el proyector esté caliente. Los niveles superiores vuelven cuando se enfríe.</string>
     <string name="heat_limit_unread">Solo hasta %1$d, porque no se puede leer la temperatura.</string>
     <string name="heat_limit_fans">Solo hasta %1$d, porque hay un problema con los ventiladores.</string>

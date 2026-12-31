@@ -28,6 +28,17 @@ public final class EventsGmpf extends Gmpf {
         return registerCallback(GmpfCall.SET_AUDIO_CALLBACK, AUDIO_CALLBACK, sink);
     }
 
+    /** The vendor callback interface of the events of its guard over the heat (stock com.xgimi.middle.jar ITemperatureCallback). */
+    static final String TEMPERATURE_CALLBACK = "xgimi.hardware.gmpf.ITemperatureCallback";
+
+    /**
+     * TemperatureManager 1 setTemperatureCallback(cb), the stock TemperatureManagerWrapper.initCallback: the events go to sink. Once per vendor binder, for the
+     * vendor adds each one to its list and has no call that takes one out. It only listens: the guard and its limits stay the vendor's.
+     */
+    boolean temperatureCallbackSet(EventSink sink) throws RemoteException {
+        return registerCallback(GmpfCall.SET_TEMPERATURE_CALLBACK, TEMPERATURE_CALLBACK, sink);
+    }
+
     /** The vendor callback interface of the focus events (stock com.xgimi.middle.jar IProjectorFocusCallback). */
     static final String FOCUS_CALLBACK = "xgimi.hardware.gmpf.IProjectorFocusCallback";
 

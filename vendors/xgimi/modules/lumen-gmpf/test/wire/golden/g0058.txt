@@ -7365,6 +7365,14 @@ C g.setSystemUiReady()() s2
 C g.setSystemUiReady()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 391 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
   = null
+C g.setTemperatureListener(TemperatureEventSink)(proxy) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
+C g.setTemperatureListener(TemperatureEventSink)(proxy) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
 C g.setTvListener(TvEventSink)(proxy) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 702 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null
@@ -16088,6 +16096,14 @@ C g.setSystemUiReady()() s2
 C g.setSystemUiReady()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 391 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
   = null
+C g.setTemperatureListener(TemperatureEventSink)(proxy) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
+C g.setTemperatureListener(TemperatureEventSink)(proxy) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
 C g.setTvListener(TvEventSink)(proxy) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 702 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null
@@ -17863,4 +17879,63 @@ C callback tv onTransact 257120595 parse error
 C callback tv onTransact 99
   = null
 C callback tv onTransact 99 parse error
+  = null
+C callback heat g.setTemperatureListener(TemperatureEventSink)(proxy)
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
+C callback heat onTransact 1
+  REPLY status:0 b:true
+  EVENT onTemperatureEvent[5, value]
+  = null
+C callback heat onTransact 1 parse error
+  REPLY status:0 b:true
+  = null
+C callback heat onTransact 256067662
+  REPLY status:0 sv:[xgimi.hardware.gmpf@1.0::ITemperatureCallback, android.hidl.base@1.0::IBase]
+  = null
+C callback heat onTransact 256067662 parse error
+  REPLY status:0 sv:[xgimi.hardware.gmpf@1.0::ITemperatureCallback, android.hidl.base@1.0::IBase]
+  = null
+C callback heat onTransact 256136003
+  REPLY status:0 s:xgimi.hardware.gmpf@1.0::ITemperatureCallback
+  = null
+C callback heat onTransact 256136003 parse error
+  REPLY status:0 s:xgimi.hardware.gmpf@1.0::ITemperatureCallback
+  = null
+C callback heat onTransact 256921159
+  REPLY status:0
+  = null
+C callback heat onTransact 256921159 parse error
+  REPLY status:0
+  = null
+C callback heat onTransact 256398152
+  REPLY status:0 blob:00000000000000000200000000000000
+  = null
+C callback heat onTransact 256398152 parse error
+  REPLY status:0 blob:00000000000000000200000000000000
+  = null
+C callback heat onTransact 257049926
+  REPLY status:0 blob:921000000000000000000000000000000000000000000000
+  = null
+C callback heat onTransact 257049926 parse error
+  REPLY status:0 blob:921000000000000000000000000000000000000000000000
+  = null
+C callback heat onTransact 256131655
+  REPLY status:0
+  = null
+C callback heat onTransact 256131655 parse error
+  REPLY status:0
+  = null
+C callback heat onTransact 256462420
+  = null
+C callback heat onTransact 256462420 parse error
+  = null
+C callback heat onTransact 257120595
+  = null
+C callback heat onTransact 257120595 parse error
+  = null
+C callback heat onTransact 99
+  = null
+C callback heat onTransact 99 parse error
   = null

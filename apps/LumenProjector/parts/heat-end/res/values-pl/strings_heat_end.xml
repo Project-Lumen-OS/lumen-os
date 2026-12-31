@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Projektor jest zbyt gorący</string>
+    <string name="heat_off_text">Wyłączy się za %1$d s. Sprawdź, czy otwory wentylacyjne nie są zasłonięte.</string>
+    <string name="heat_fan">Problem z wentylatorem</string>
+    <string name="heat_unread">Nie można odczytać temperatury</string>
+    <string name="heat_fan_text">Projektor wyłączy się za %1$d s, zanim się przegrzeje.</string>
+    <string name="heat_was_off">Projektor sam się wyłączył</string>
+    <string name="heat_was_off_text">Był zbyt gorący albo w pomieszczeniu było o wiele za zimno. Nie używaj go w gorącym miejscu ani na mrozie i sprawdź, czy otwory wentylacyjne nie są zasłonięte.</string>
+    <string name="heat_was_off_unread">Nie można było odczytać jego temperatury.</string>
+    <string name="heat_was_off_fan">Wystąpił problem z wentylatorem. Jeśli to się powtórzy, oddaj projektor do sprawdzenia.</string>
+</resources>

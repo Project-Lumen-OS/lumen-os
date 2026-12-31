@@ -5,14 +5,6 @@
     <string name="heat_lowered_hot">ترتفع حرارة جهاز العرض أكثر من اللازم. تأكد من أن فتحات التهوية غير مسدودة.</string>
     <string name="heat_lowered_unread">تتعذر قراءة درجة الحرارة. عاد السطوع إلى ما كان عليه عند التشغيل.</string>
     <string name="heat_lowered_fans">هناك خلل في المراوح. عاد السطوع إلى ما كان عليه عند التشغيل.</string>
-    <string name="heat_off">جهاز العرض ساخن جدًا</string>
-    <string name="heat_off_text">سيتوقف عن العمل بعد %1$d ث. تأكد من أن فتحات التهوية غير مسدودة.</string>
-    <string name="heat_fan">هناك خلل في إحدى المراوح</string>
-    <string name="heat_unread">تتعذر قراءة درجة الحرارة</string>
-    <string name="heat_fan_text">سيتوقف جهاز العرض عن العمل بعد %1$d ث قبل أن يسخن أكثر من اللازم.</string>
-    <string name="heat_was_off">أوقف جهاز العرض تشغيل نفسه</string>
-    <string name="heat_was_off_text">كان ساخنًا جدًا. لا تضعه في مكان حار وتأكد من أن فتحات التهوية غير مسدودة.</string>
-    <string name="heat_was_off_unread">تعذرت قراءة درجة حرارته.</string>
     <string name="heat_limit_hot">حتى %1$d فقط ما دام جهاز العرض ساخنًا. تعود المستويات الأعلى بعد أن يبرد.</string>
     <string name="heat_limit_unread">حتى %1$d فقط لأن درجة الحرارة تتعذر قراءتها.</string>
     <string name="heat_limit_fans">حتى %1$d فقط لوجود خلل في المراوح.</string>

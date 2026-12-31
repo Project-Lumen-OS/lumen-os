@@ -33,6 +33,7 @@ newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-ke
 | Speed and the items of the game menu | the vendor, for each input | `GameWrites.read` | `GameWrites`, the one door for the row and for the game menu | its getter, asked until it agrees; one that disagrees closes the item until the next boot (`GameRead.closed`) | row Game speed, game menu |
 | What an input had before Lumen set it up for a console | `GamePrefs`, on the disk before the first write | `GameHold` | `GameHold` | | `GameHold`, which puts it back |
 | Brightness | the vendor | the adapter | the store. A module: `LightGovernor` of Lumen Core, never brighter than the user's. A page of the Play 6: `LevelLoan`. On JMGO the guard over the heat, `HeatGuard`, takes light away and says how much there may be; the level of the user for the next start is `LightWish` | the read after the write | menu, modules |
+| The end of a projector that is too hot, whose fan has stopped or whose temperature nobody knows | the guard of the family, [below](#who-guards-over-the-heat) | `HeatEvents`, which hears the vendor, or `HeatGuard` | nobody: no key and no cooler projector calls it off once the vendor has asked for it | | `HeatEnd`, which warns, counts, turns the projector off and says at the next start why; every sleep, which is the power off then (`SleepRule`); Diagnostics and the problem report, `heat.txt` |
 | Light off ("Turn off screen") | the vendor, with a mark (`BootMark`) that is on the disk before the light goes off and goes when it is back | `LampOff` | `LampOff` | | keys, power |
 | Iris | the vendor | the adapter | the store, once for each sweep of the keys. `FormatIris`, when the format on screen has changed to one with a stop of its own | the read after the write | menu. `IrisRule`: while it holds the light, the row of the brightness is closed |
 | The iris of SDR and the one of HDR ("Separate iris for SDR and HDR", off as it comes) | `FormatIris`, on the disk | `FormatIris.stop` | the row of the iris and a stored lens position, for the group that is on screen then | what the vendor reads back: only a stop that it took is kept, and of a lens position the one that it was saved with, where Lumen knows that | the line under the switch. `IrisLooks` says when the format is looked at |
@@ -51,6 +52,24 @@ newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-ke
 | What the password has let in | the memory of Lumen Home, `Opening` | `ParentalClient.enter`, by the HDMI viewer alone | the right password: one entry, half a minute | | it ends with the home screen, another app or input, and the viewer |
 | Home screen | Android, the role HOME | `HomeScreens` | `LauncherSwitcher` | the role read again; a switch that failed puts the choice of before back | menu, setup |
 | On, off, asleep | Android's `PowerManager` | `ScreenState`: ON, OFF or UNKNOWN. An unknown state makes no light and moves no motor | `PowerActions`, one action at a time | the broadcasts of the display | every part that follows the screen |
+
+## Who guards over the heat
+
+Two things, and only the second one is shared. The guard knows the temperatures, the fans and the limits, and it is one for each interface to the hardware. The end is one for all of them, the part `heat-end` of the projector app: it knows no
+temperature, reads nothing and sends the vendor nothing. It is told a fault (`HeatFault`: too hot, no temperature, a fan) and the seconds.
+
+| projectors | who guards | who counts and turns off in the stock | who tells `HeatEnd` |
+|---|---|---|---|
+| Z9X, RS 20, T10, Play 6 | the vendor's service (`libxgimi.so`), under Lumen as in the stock, with its own limits (`tempctrl_pid.json`) | SystemUI of XGIMI, by the event of the vendor | `HeatEvents`, on IGmpf 432 and 440 (`GmpfHeat`) |
+| Z9X HB, Z6X Pro | the same | the same | `HeatEvents`, on TemperatureManager 1 (`GmpfHeat`) |
+| X50, TITAN, RS 30, MIRA, AURA, Dangbei S9 Ultra Max | the same | the same, in the SystemUI of XGIMI that the Dangbei has too | `HeatEvents`, on TemperatureManager 1 (`VendorEvents`) |
+| JMGO N5S Ultra and Ultra Max | `HeatGuard` in the projector app, with the numbers of the stock | hippo, which is the guard too and does not run under Lumen | `JmgoGuard`, which counts by itself, because its guard looks once more before the end, and has the light off first |
+
+The vendor of the first three rows says its word several times a second, from the moment at which it has found the fault until the projector sleeps or is off. Which words end the projector, and after how many seconds, is data
+(`vendors/xgimi/heat_events.tsv`). If nobody turns it off, that service puts the light out by itself after some minutes, though not for a fan alone, and the rest runs on: a second net that was read in four of its libraries and tried on no projector.
+
+The window of `HeatEnd` is only for somebody who can see it. While Lumen has the light off (`SleepPath.dark`: a standby, "Turn off screen", a page without light) a window may light the lamp, and over the eye protection it would take the keys that give the picture back, so there is
+none, and the projector turns off at the same second. The same question keeps the light off when the power off itself begins (`CurtainSleep.darken`).
 
 ## What counts as kept
 

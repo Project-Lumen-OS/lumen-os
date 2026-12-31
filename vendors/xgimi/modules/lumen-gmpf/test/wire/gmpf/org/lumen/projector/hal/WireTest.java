@@ -289,16 +289,20 @@ final class WireTest {
         callback();
         // ai-mode-stock: the GmTvManager event callback (Z9X IGmpf 702 setGmTvListener(pid, cb), HB TV 1 setGmTvCallback)
         Wire.lastBinder = null;
-        step("callback", new Object[0], "setTvListener", tvSink());
+        step("callback", new Object[0], "setTvListener", sink("TvEventSink"));
+        callback();
+        // the events of the vendor's guard over the heat (Z9X IGmpf 432, then 440, with the same callback, HB TemperatureManager 1)
+        Wire.lastBinder = null;
+        step("callback", new Object[0], "setTemperatureListener", sink("TemperatureEventSink"));
         callback();
     }
 
-    /** The AI picture quality's event sink: every event the callback delivers is written into the trace. */
-    private static Object tvSink() throws Exception {
-        Class<?> s = Class.forName("org.lumen.hal.gmpf.TvEventSink");
+    /** Who hears the events of a callback: every one that it delivers is written into the trace. */
+    private static Object sink(String type) throws Exception {
+        Class<?> s = Class.forName("org.lumen.hal.gmpf." + type);
         return java.lang.reflect.Proxy.newProxyInstance(s.getClassLoader(), new Class<?>[] {s}, (p, m, a) -> {
-            if (m.getDeclaringClass() == Object.class) return m.getName().equals("hashCode") ? 7 : "TvEventSink";
-            android.os.Wire.log("EVENT onTvEvent[" + a[0] + ", " + a[1] + "]");
+            if (m.getDeclaringClass() == Object.class) return m.getName().equals("hashCode") ? 7 : type;
+            android.os.Wire.log("EVENT " + m.getName() + "[" + a[0] + ", " + a[1] + "]");
             return null;
         });
     }

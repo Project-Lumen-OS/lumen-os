@@ -5,14 +5,6 @@
     <string name="heat_lowered_hot">投影機溫度過高。請檢查通風口是否被擋住。</string>
     <string name="heat_lowered_unread">無法讀取溫度。亮度已恢復為啟動時的值。</string>
     <string name="heat_lowered_fans">風扇發生故障。亮度已恢復為啟動時的值。</string>
-    <string name="heat_off">投影機過熱</string>
-    <string name="heat_off_text">將在 %1$d 秒後關機。請檢查通風口是否被擋住。</string>
-    <string name="heat_fan">風扇發生故障</string>
-    <string name="heat_unread">無法讀取溫度</string>
-    <string name="heat_fan_text">為避免過熱，投影機將在 %1$d 秒後關機。</string>
-    <string name="heat_was_off">投影機已自動關機</string>
-    <string name="heat_was_off_text">剛才溫度過高。請不要把它放在高溫的地方，並檢查通風口是否被擋住。</string>
-    <string name="heat_was_off_unread">剛才無法讀取溫度。</string>
     <string name="heat_limit_hot">投影機發熱時最高只能調到 %1$d。冷卻後可以再選更高的等級。</string>
     <string name="heat_limit_unread">無法讀取溫度，最高只能調到 %1$d。</string>
     <string name="heat_limit_fans">風扇發生故障，最高只能調到 %1$d。</string>

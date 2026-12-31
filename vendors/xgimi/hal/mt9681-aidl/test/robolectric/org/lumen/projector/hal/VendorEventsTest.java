@@ -113,7 +113,7 @@ public final class VendorEventsTest {
 
     @Test public void aVendorThatStartsAgainGetsTheCallbacksAsSoonAsItAnswers() {
         run(0);
-        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1", "IGmAudioManager 1").inOrder();
         assertThat(connected).containsExactly(true);
         CALLS.clear();
         die();
@@ -121,7 +121,7 @@ public final class VendorEventsTest {
         assertThat(CALLS).isEmpty();
         vendor = new Process();
         run(2);
-        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1", "IGmAudioManager 1").inOrder();
         assertThat(connected).containsExactly(true, true);
     }
 
@@ -129,12 +129,12 @@ public final class VendorEventsTest {
         run(0);
         VendorEvents.onScreenOn();
         run(200);
-        assertThat(CALLS).hasSize(2);
+        assertThat(CALLS).hasSize(3);
         die();
         vendor = new Process();
         VendorEvents.onScreenOn();                          // the start after the death runs first
         run(200);
-        assertThat(CALLS).hasSize(4);
+        assertThat(CALLS).hasSize(6);
         assertThat(connected).containsExactly(true, true);
     }
 
@@ -142,17 +142,17 @@ public final class VendorEventsTest {
     @Test public void aSoundServiceThatComesLaterGetsItsCallbackToo() {
         late = "IGmAudioManager";
         run(9);
-        assertThat(CALLS).containsExactly("IGmTvManager 1");
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1");
         late = null;
         run(2);
-        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1", "IGmAudioManager 1").inOrder();
         assertThat(connected).containsExactly(true);
     }
 
     @Test public void theTvEventsDoNotWaitForTheSound() {
         late = "IGmTvManager";
         run(9);
-        assertThat(CALLS).containsExactly("IGmAudioManager 1");
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmAudioManager 1");
         assertThat(connected).isEmpty();
         late = null;
         run(2);
@@ -165,10 +165,10 @@ public final class VendorEventsTest {
         run(121);
         late = null;
         run(600);
-        assertThat(CALLS).containsExactly("IGmTvManager 1");
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1");
         VendorEvents.onScreenOn();
         run(0);
-        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmTvManager 1", "IGmAudioManager 1").inOrder();
     }
 
     /** The screen goes on between two looks for the vendor: the picture values are not asked for a second time, the screen on has them checked itself. */
@@ -180,7 +180,7 @@ public final class VendorEventsTest {
         vendor = new Process();
         VendorEvents.onScreenOn();
         run(200);
-        assertThat(CALLS).containsExactly("IGmAudioManager 1", "IGmTvManager 1").inOrder();
+        assertThat(CALLS).containsExactly("ITemperatureManager 1", "IGmAudioManager 1", "IGmTvManager 1").inOrder();
         assertThat(connected).containsExactly(true, false).inOrder();
     }
 }

@@ -80,7 +80,7 @@ public final class VendorSleep {
 
     /** The stock makes no light standby with a temperature error or with an update at the next boot. */
     private static boolean lightBarred() {
-        return SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false) || SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
+        return SleepRule.noMoreSleep() != null || SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
     }
 
     /**

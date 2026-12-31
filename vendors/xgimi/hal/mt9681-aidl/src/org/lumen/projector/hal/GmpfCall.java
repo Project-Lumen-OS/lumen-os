@@ -93,6 +93,7 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_GM_TV_CALLBACK(GmpfIface.TV, 1, "setGmTvCallback", null, null),
     SET_AUDIO_CALLBACK(GmpfIface.AUDIO, 1, "setAudioCallback", null, null),
     SET_FOCUS_CALLBACK(GmpfIface.FOCUS, 1, "setFocusCallback", null, null),
+    SET_TEMPERATURE_CALLBACK(GmpfIface.TEMPERATURE, 1, "setTemperatureCallback", null, null),
     START_AUTO_COLOR(GmpfIface.DISPLAY, 108, "startAutoColor", null, null),
     SET_AUTO_COLOR_DEFAULT(GmpfIface.DISPLAY, 114, "setAutoColorDefault", null, null),
     SET_AUTO_COLOR_CALIBRATION(GmpfIface.DISPLAY, 115, "setAutoColorCalibration", null, null),

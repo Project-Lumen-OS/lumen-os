@@ -52,6 +52,8 @@ IGmpf	GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER	connectProjectorFocusManager	int, and
 IGmpf	GMPF_MANUAL_FOCUS	manualFocus	unsigned char	-	0|1|2|17	-	-
 IGmpf	GMPF_SET_PROJECTOR_FOCUS_LISTENER	setProjectorFocusListener	int, android::sp<IProjectorFocusCallback> const&	-	client	-	-
 IGmpf	GMPF_SET_GM_TV_LISTENER	setGmTvListener	int, android::sp<IGmTvCallback> const&	-	client	-	-
+IGmpf	GMPF_CONNECT_TEMPERATURE_MANAGER	connectTemperatureManager	int, android::sp<IBase> const&	-	client	-	the heat events (gmpf-base GmpfHeat), first of two calls with the same callback, as the stock: libgmpftemperaturemanager_hidl HIDLconnect of the v1.1.10 of the Play 6. The vendor links itself to the death of the callback
+IGmpf	GMPF_SET_TEMPERATURE_LISTENER	setTemperatureListener	int, android::sp<ITemperatureCallback> const&	-	client	-	the second one, libgmpftemperaturemanager_hidl setListener. The vendor keeps one listener for each process. Its events are the words of vendors/xgimi/heat_events.tsv, heard in the stock by SystemUI WarnTipUIV2 and XRMService.registerTemperatureListener. Sets no fan, no light and no limit
 IGmpf	GMPF_SEND_FOCUS_STATUS	sendFocusStatus	unsigned char	-	17|44	-	-
 IGmpf	GMPF_AUTO_KST	autoKst	-	readInt8	client	-	-
 IGmpf	GMPF_GET_ECO_STATE	getEcoState	-	readBool	client	-	-

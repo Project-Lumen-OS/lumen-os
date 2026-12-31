@@ -21,6 +21,7 @@ import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.SystemEventSink;
+import org.lumen.hal.gmpf.TemperatureEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 import org.lumen.hal.gmpf.ZoomGuard;
 import org.lumen.hal.gmpf.utils.ReadBudget;
@@ -176,6 +177,24 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     // ------------------------------------------------------------------ system event listener
     /** IGmpf setSystemListener(pid, callback), as the stock settings hear the serial port. The one callback object, so a second call only moves the sink. */
     public void setSystemListener(SystemEventSink sink) throws RemoteException { wire.systemCallback(key(SET_SYSTEM_LISTENER), sink); }
+
+    // ------------------------------------------------------------------ heat event listener
+    /** True where this HAL can say what its guard over the heat has found. */
+    public boolean hasTemperatureListener() { return has(SET_TEMPERATURE_CALLBACK) || has(SET_TEMPERATURE_LISTENER); }
+
+    /**
+     * The stock registration of the heat event callback: TemperatureManager setTemperatureCallback(callback) on the AIDL HALs, IGmpf connectTemperatureManager(pid,
+     * callback) and then setTemperatureListener(pid, callback) on the HIDL ones. The events go to sink on a binder thread (the transport's one callback object, so a second
+     * call only moves the sink). It only listens: what the guard does, and at which temperature, stays the vendor's.
+     */
+    public void setTemperatureListener(TemperatureEventSink sink) throws RemoteException {
+        if (has(SET_TEMPERATURE_CALLBACK)) {
+            wire.temperatureCallback(key(SET_TEMPERATURE_CALLBACK), sink);
+            return;
+        }
+        wire.temperatureCallback(key(CONNECT_TEMPERATURE_MANAGER), sink);
+        wire.temperatureCallback(key(SET_TEMPERATURE_LISTENER), sink);
+    }
 
     // ------------------------------------------------------------------ boot handshake
     /** setSystemUIState(1). A plain store in the vendor; idempotent. */
