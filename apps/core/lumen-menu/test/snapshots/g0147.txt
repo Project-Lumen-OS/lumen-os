@@ -48,7 +48,7 @@ section picture  (stock order: the shared order of the models with picture.pro: 
 section sound
   choice sound.mode [ai, music, movie, karaoke, sports]
   toggle sound.earc
-  output page sound.output [auto, speaker, arc, wired, bt, usb] jack manual
+  output page sound.output [auto, speaker, arc, bt, usb]
     at its bottom sound.format [pcm, passthrough, auto]
   toggle sound.key_tone
 section projection

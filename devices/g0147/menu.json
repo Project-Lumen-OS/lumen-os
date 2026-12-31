@@ -4,6 +4,7 @@
   "features": {
     "picture.mode": {"options": ["ai", "sport", "bright", "movie", "hdr_vivid", "performance"], "support": {"hdr_vivid": ["hdr_vivid"]}},
     "picture.color_temp": {"options": ["movie", "balanced"]},
+    "sound.output": {"options": ["auto", "speaker", "arc", "bt", "usb"]},
     "network.hotspot": {"name": "Lumen Z6X Pro", "iface": "ap0"},
     "picture.custom_base": {"options": ["sport", "bright", "movie"]},
     "picture.gamut": {"options": ["native", "bt2020", "p3", "bt709"]},
