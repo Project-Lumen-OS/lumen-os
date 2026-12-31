@@ -352,9 +352,9 @@ id = "keystone-squeezed"
 day = "2026-12-31"
 for = "play6"
 from = "keystone-squeezed-1231.md"
-en = "With a strong keystone correction, thin lines and small letters should no longer go in steps: where the picture is squeezed a lot, each pixel is now made of two points and not of one. A weak correction is drawn as before. Nobody has tried it on a projector yet, so please write how it looks."
-ru = "При сильной коррекции трапеции тонкие линии и мелкие буквы больше не должны идти лесенкой: там, где картинка сильно сжата, каждый пиксель теперь складывается из двух точек, а не из одной. При слабой коррекции всё рисуется как раньше. На проекторе это ещё никто не проверял, поэтому напишите, как теперь выглядит."
-short = ["Smoother lines with a strong keystone. Not tried yet.", "Глаже линии при сильной трапеции. Не проверено."]
+en = "With a strong keystone correction, thin lines and small letters should no longer go in steps: where the picture is squeezed a lot, each pixel is now made of two points and not of one. A weak correction is drawn as before. It has run on a Play 6, and the menu stayed as fast. Nobody has compared a strong correction by eye yet, so please write how it looks."
+ru = "При сильной коррекции трапеции тонкие линии и мелкие буквы больше не должны идти лесенкой: там, где картинка сильно сжата, каждый пиксель теперь складывается из двух точек, а не из одной. При слабой коррекции всё рисуется как раньше. На Play 6 это уже запускали, меню не стало медленнее. Сильную коррекцию на глаз ещё никто не сравнивал, поэтому напишите, как теперь выглядит."
+short = ["Smoother lines with a strong keystone.", "Глаже линии при сильной трапеции."]
 
 [[note]]
 id = "storage-care"
