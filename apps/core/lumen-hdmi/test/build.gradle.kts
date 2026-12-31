@@ -15,5 +15,5 @@ tasks.test {
 
 pitest {
     targetClasses = setOf("org.lumen.hdmi.*")
-    excludedClasses = setOf("org.lumen.hdmi.sim.*")
+    excludedClasses = setOf("org.lumen.hdmi.sim.*", "org.lumen.hdmi.CecDump")     // the second is one call of ServiceDump, which only Android can answer
 }
