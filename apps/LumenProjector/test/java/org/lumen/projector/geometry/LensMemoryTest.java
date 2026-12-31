@@ -159,6 +159,23 @@ public final class LensMemoryTest {
         assertWithMessage("a move that failed holds nothing").that(memory.recall(3)).isEqualTo(LensMemory.Recall.DONE);
     }
 
+    /** The position has an iris of its own, and who keeps the one of the user hears of it only when the lens is there. */
+    @Test
+    void whoAsksForItHearsOfEveryArrival() throws Exception {
+        List<Boolean> moving = new ArrayList<>();
+        assertThat(copies.arrives(() -> moving.add(LensMemory.moving()))).isSameInstanceAs(copies);
+        assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.DONE);
+        assertWithMessage("before anybody else moves the lens").that(moving).containsExactly(true);
+        copies.noAutofocus(3, true);
+        store.put(COPY + 3, null);
+        assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+        assertThat(moving).hasSize(2);
+        store.put(COPY + 3, null);
+        vendor.refused.add(GO);
+        assertThat(copies.recall(3)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertThat(moving).hasSize(2);
+    }
+
     @Test
     void theNetworkSeesTheListAndMovesTheLens() {
         LensRecall network = new LensRecall(memory, () -> false);
