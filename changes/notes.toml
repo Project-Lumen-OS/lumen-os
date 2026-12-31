@@ -35,7 +35,6 @@ jmgo = "kd11cn"
 n5s-ultra = "kd21cn"
 
 [left_out]
-"reports-1231.md" = "the automatic problem reports, which nobody sees on the projector"
 
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 
