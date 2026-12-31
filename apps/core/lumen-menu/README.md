@@ -54,18 +54,42 @@ Lumen Core and the network API.
 ## What the user arranges
 
 - The quick menu: `QuickCard` shows it, `QuickEditMode` and `QuickEditSheet` are the editor behind the pencil. The rules are in
-  `org.lumen.menu.quick`: `QuickCatalog` (what can be put in), `QuickEditor` (one step), `QuickPacker` (how it is laid out),
-  `QuickLayoutJson` (how it is stored, and repaired when a row is gone).
+  `org.lumen.menu.quick`: `QuickCatalog` (what can be put in), `QuickOften` (what the list begins with), `Presentations` (which looks a kind of item
+  has, only the gear and the pencil are circles), `QuickEditor` (one step), `QuickPacker` (how it is laid out),
+  `QuickLayoutJson` (how it is stored, and repaired when a row is gone). It is written only when the user has changed something.
 - All settings: `AllSettingsOrder` with `FullLayout`, the editor is `FullEditPages`.
 - "Picture on every input": `InputCopy` decides what goes to which input, `PicturePass` reads and writes it one call after the
   other, `CopiedPictures` is what is remembered. A pass belongs to one picture on one input and ends when another one is on screen.
   Nothing is written to the projector before the disk has said that it has the values from before (`InputCopy.keep`), so Undo knows them after a
   power cut at any moment. A disk that refuses lets the copy not begin.
 
+## Whatever can be a tile
+
+The card and the editor know one interface, `QuickSource`. `QuickSources` has the list:
+
+| source | its tiles | OK |
+|---|---|---|
+| `SectionTiles` | All settings, the pencil, the sections of the card, the whole Picture page | opens it |
+| `SettingTiles` | every setting of the menu, from `MenuItems` | what its row does. A setting with a tile on the card of the model does what that tile always did |
+| `InputTiles` | `input:<port>`, each HDMI input | what choosing it in the list of the inputs does |
+| `AppTiles` | `app:<package>`, each installed app that can be opened, without the `HelperApps` of lumen-system | opens it, the child lock is asked first |
+| `AddOnTiles` | the rows of Store modules | Core does it |
+
+A source says which items it has (id, kind, group, the words that the search finds it by), the name and the icon of each, what the tile says now (`Face`: the value, on or off,
+whether it can be used), what OK does, and if there is more, what a held OK and the arrow behind the last tile do. A held OK that a source does not take opens the editor with that tile.
+
+A new source is one class and one line in `QuickSources`. What it has to keep:
+
+1. An id is in the menus that users have stored, so it stays the same for ever. An id that no source has now stays stored in its place and is not shown.
+2. Everything is asked on the main thread, also while the focus moves. A source that needs Android or another app reads on a thread of its own when `look` says so, answers with what it knew
+   last until then, and tells `Card` what has changed. Nobody pays for a source whose tiles he does not have: `look` names the tiles of his menu, and only the list of the editor asks for `every` one.
+3. `watch` says when the card is on screen. Nothing follows anything without it.
+4. A source that fails costs its own tiles and no others.
+
 ## Rows of Store modules
 
 A module names a page and the rows it wants to stand beside. `Beside` finds the place, `GuestRows` puts the rows there and lets them
-go with the menu, and `AddOnRows` offers them to the quick menu and the remote keys.
+go with the menu, and `AddOnRows` has them for the quick menu (`AddOnTiles`) and the remote keys.
 
 ## What is stored
 
