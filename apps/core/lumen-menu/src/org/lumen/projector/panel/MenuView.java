@@ -236,6 +236,14 @@ final class MenuView extends Panel {
 
     int depth() { return stack.size(); }
 
+    /** The pages above the card, the lowest first. In All settings the first of them is the category. */
+    List<Page> pages() {
+        List<Page> out = new ArrayList<>();
+        stack.descendingIterator().forEachRemaining(out::add);
+        out.remove(0);
+        return out;
+    }
+
     void push(Page p) {
         Page cur = stack.peek();
         if (cur != null && cur != p) {
@@ -244,7 +252,16 @@ final class MenuView extends Panel {
         }
         stack.push(p);
         if (isAllMode()) allFocusList = true;
+        allFocusRow = null;                                      // a row of the page that is under this one now
         if (root != null) render(1);
+    }
+
+    /** Pushes {@code p}, and the page under it keeps its row for BACK: {@link #push} stores the focus that the window shows, and there is none before that page was ever shown. */
+    void pushOver(Page p) {
+        Page under = stack.peek();
+        int row = under.getInitialFocus();
+        push(p);
+        under.setInitialFocus(row);
     }
 
     /** The page now on top is the one a remote key opened: BACK on it closes the window (KeyEntry). */

@@ -12,6 +12,7 @@
 //                    EveryMenuTest: the menu of every model built and opened; MenuLabelsTest: a text for each row and option of them
 //                    MenuReadsTest, MenuRowsTest, MenuBackTest, MenuLifeTest, MenuPlacesTest, LightRowTest, MirroredMenuTest, QuickEditModeTest
 //                    WindowHostsTest: which window has the keys, over windows of Android; MenuRemoteTest: the caller without a screen
+//                    AddOnScreenTest: BACK from the screen of a Store module, to the page and row it was opened from
 //                    PairingPageTest: headphones that ask to be paired while the menu is open
 //                    HintPictureTest, AdjustStripTest, IconBoundsTest: what is drawn, in real pixels
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile

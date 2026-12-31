@@ -24,6 +24,7 @@ import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
+import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
 import org.lumen.ui.theme.Theme;
@@ -36,6 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The menu of every projector, built ONLY from the device profile (MenuSpec). It shows the values of the
@@ -141,6 +143,8 @@ public final class MenuController {
     /** This menu asked for the values, or it missed some while it was closed. */
     private boolean asked, behind;
     private boolean attached;
+    /** A screen is open that leads back here. That way holds this menu in any case, so it stays whole for it, with the rows of the modules: not idle. */
+    private boolean away;
     private ProKeys proKeys;
 
     /** The menu in {@code host} (null: the overlay host). {@link #dispose} ends it. */
@@ -194,7 +198,7 @@ public final class MenuController {
 
     public void setOwner(Owner o) { owner = o; }
 
-    void checkIdle() { if (window.gone() && pending == 0 && owner != null) safe("idle", () -> owner.idle(this)); }
+    void checkIdle() { if (window.gone() && pending == 0 && !away && owner != null) safe("idle", () -> owner.idle(this)); }
 
     // ================================================================== small words for the parts
 
@@ -274,6 +278,7 @@ public final class MenuController {
 
     /** A window of the menu opens: it takes part again, and shows what changed while it was closed. */
     void opening() {
+        away = false;
         attach();
         if (owner != null) owner.opens(this);
         if (behind) apply(now());
@@ -344,10 +349,27 @@ public final class MenuController {
     /** A screen of the menu's app or of another one. BACK on it leads to this page and row again, as stock. */
     private void ownScreen(FeatureId f) {
         if (f.is(Trait.OVER_MENU)) open(f, null);             // the menu steps aside (KeyTools)
-        else {
-            Runnable back = window.backTo(f);
-            closeThen(() -> open(f, back));
-        }
+        else leave(window.backTo(f), back -> store.open(f, back));
+    }
+
+    /**
+     * A screen of a Store module, from its row or its tile. BACK on it leads to this page and row again, as from the menu's own rows; from a
+     * key of the remote, with no menu on the screen, it leads to what was there.
+     */
+    public void openScreen(Intent screen) {
+        Runnable back = window.restorer();
+        Predicate<Runnable> open = way -> ScreenReturnActivity.open(app, List.of(screen), way);
+        if (back != null) leave(back, open);
+        else if (!open.test(null)) host.toast(R.string.lumen_m_toast_failed);
+    }
+
+    /** {@code back} was taken before: the menu closes, and then {@code open} shows the screen over what was under it. */
+    private void leave(Runnable back, Predicate<Runnable> open) {
+        closeThen(() -> {
+            boolean opened = open.test(back);
+            if (!opened) host.toast(R.string.lumen_m_toast_failed);
+            away = opened && back != null;
+        });
     }
 
     /**
@@ -456,7 +478,7 @@ public final class MenuController {
     /** Locale change: closes the menu if it is shown; the owner builds a new one with the new texts. */
     public void close() { if (window.ours()) window.dismiss(); }
 
-    /** What reopens the menu where it is now (after the autofocus card), null when the menu is not the panel shown. */
+    /** What reopens the menu where it is now (after the autofocus card, or a screen that covered it), null when the menu is not the panel shown. */
     public Runnable restorer() { return window.restorer(); }
 
     /** The host the menu's windows live in. */
