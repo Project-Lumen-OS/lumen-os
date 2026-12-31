@@ -53,6 +53,9 @@ final class JmgoModules implements ProjectorModules {
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),
                 // a light that Turn off screen has off stays the user's over a restart of the app
                 ModuleStep.of("JmgoLampOff", () -> JmgoLampOff.get(app)),
+                // behind it, for a light that the user has off is no unfinished wake
+                ModuleStep.of("light of the start", () -> DlpLight.get(app).onStart(ScreenState.now(app).isOff(), () -> ScreenState.now(app).isOn(),
+                        () -> JmgoSleep.goToSleep(app), JmgoLampOff.get(app).isOff())),
                 ModuleStep.of("PowerActions", () -> PowerActions.install(app, new JmgoSleep())),
                 // after the power actions: what follows a screensaver is their sleep
                 ModuleStep.of("Screensaver", () -> Screensaver.install(app, JmgoDreamLight.of(app))),
@@ -71,14 +74,14 @@ final class JmgoModules implements ProjectorModules {
     /** The panels close, then the light goes off (stock: before Android sleeps). From here on the sleep has it, and its wake lights it. */
     @Override public void screenOff(Context c) {
         ModuleStep.run("overlays", () -> OverlayHost.get(c).onScreenOff());
-        ModuleStep.run("light off", () -> DlpLight.get(c).onScreenOff());
+        ModuleStep.run("light off", () -> DlpLight.get(c).onScreenOff(() -> ScreenState.now(c).isOn()));
         ModuleStep.run("turn off screen", () -> JmgoLampOff.get(c).onSleep());
         ModuleStep.run("power key", () -> PowerKey.onScreenOff(c));
     }
 
-    /** The light comes back after the stock delay. */
+    /** The light comes back after the stock delay, or Android goes back to sleep if the kernel had not slept, as in the stock. */
     @Override public void screenOn(Context c) {
-        ModuleStep.run("light on", () -> DlpLight.get(c).onScreenOn(() -> ScreenState.now(c).isOn()));
+        ModuleStep.run("light on", () -> DlpLight.get(c).onScreenOn(() -> ScreenState.now(c).isOn(), () -> JmgoSleep.goToSleep(c)));
         ModuleStep.run("power key", () -> PowerKey.onScreenOn(c));
     }
 }
