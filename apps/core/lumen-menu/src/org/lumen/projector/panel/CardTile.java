@@ -63,6 +63,8 @@ final class CardTile extends View {
     private final Runnable onOk;
     /** A held OK, run on the release. Null: a held OK is a plain OK. */
     private Runnable onLongOk;
+    /** How long OK has to be down for it at least; it is never held before its first repeat. */
+    private long longMs;
     private boolean longOk;
     /** The picture of the item, the one that is drawn now, and that one with its motion. */
     private TileIcon own = TileIcon.NONE, picture = TileIcon.NONE;
@@ -158,7 +160,10 @@ final class CardTile extends View {
     /** The dimming of a greyed row (Row.setRowEnabled): the full menu greys or hides it now (a signal rule, the picture mode). */
     static final float USABLE_OFF_ALPHA = Theme.Alpha.DIM_TILE;
 
-    void setOnLongOk(Runnable r) { onLongOk = r; }
+    void setOnLongOk(Runnable r, long ms) {
+        onLongOk = r;
+        longMs = ms;
+    }
 
     @Override
     protected boolean verifyDrawable(Drawable who) {
@@ -180,7 +185,7 @@ final class CardTile extends View {
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent ev) {
         if (KeySound.isOk(keyCode)) {
-            Runnable r = longOk ? onLongOk : onOk;
+            Runnable r = longOk && ev.getEventTime() - ev.getDownTime() >= longMs ? onLongOk : onOk;
             longOk = false;
             if (!ev.isCanceled() && r != null) {
                 try {

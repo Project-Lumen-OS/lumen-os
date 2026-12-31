@@ -37,6 +37,8 @@ import java.util.function.Consumer;
  */
 final class QuickCard implements QuickSource.Card {
     private static final String TAG = MenuController.TAG;
+    /** A held OK opens the editor when it lasts as long as on a tile of Lumen Home: the first repeat comes earlier, and an OK that is only slow stays an OK. */
+    private static final long EDIT_HOLD_MS = 600;
 
     private final MenuController menu;
     private final Context app;
@@ -174,7 +176,8 @@ final class QuickCard implements QuickSource.Card {
         t.is(s.title(id), icon(id));
         t.setChevron(kind == CardTile.Kind.LIST && s.leads(id));
         Runnable held = s.held(id);
-        t.setOnLongOk(held != null || catalog.get(id).pinned() ? held : () -> menu.window.editTile(id));
+        if (held == null && !catalog.get(id).pinned()) t.setOnLongOk(() -> menu.window.editTile(id), EDIT_HOLD_MS);
+        else t.setOnLongOk(held, 0);
         return t;
     }
 

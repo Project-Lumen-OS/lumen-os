@@ -106,10 +106,10 @@ public final class MenuOnScreen {
         }
     }
 
-    /** A key that goes down and comes again while it is held, {@code repeats} times, and then up. */
+    /** A key that goes down and comes again while it is held, {@code repeats} times, and then up: Android repeats a key after 400 ms, then every 50. */
     void hold(int key, int repeats) {
         for (int i = 0; i <= repeats; i++) down(key, i);
-        up(key);
+        send(new KeyEvent(0, repeats == 0 ? 0 : 350 + 50L * repeats, KeyEvent.ACTION_UP, key, 0));
     }
 
     private void down(int key, int repeat) { send(new KeyEvent(0, 0, KeyEvent.ACTION_DOWN, key, repeat)); }

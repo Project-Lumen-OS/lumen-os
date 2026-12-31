@@ -96,8 +96,11 @@ public final class QuickEditKeysTest {
         }
     }
 
-    private void hold() {
-        screen.hold(OK, 1);
+    /** OK for 600 ms. */
+    private void hold() { hold(5); }
+
+    private void hold(int repeats) {
+        screen.hold(OK, repeats);
         MenuOnScreen.idle(400);
     }
 
@@ -212,12 +215,21 @@ public final class QuickEditKeysTest {
         assertThat(raw()).isNull();
     }
 
-    /** What a held OK did before it does now: eye protection has its modes there, a choice its options, and the gear and the pencil know no other OK. */
+    /** The key repeats already, but nobody has held it for long: the page of the tile opens as with any OK. */
+    @Test
+    public void aSlowOkIsAnOk() {
+        press(DOWN, DOWN, DOWN, RIGHT);
+        hold(4);
+        assertThat(editing()).isFalse();
+        assertThat(screen.panel().depth()).isEqualTo(2);
+    }
+
+    /** What a held OK did before it does now, from the first repeat on: eye protection has its modes there, a choice its options, and the gear and the pencil know no other OK. */
     @Test
     public void aHeldOkThatWasTakenStaysAsItWas() {
         press(DOWN, DOWN, DOWN, RIGHT, RIGHT);
         assertThat(tile()).isEqualTo("eye");
-        hold();
+        hold(1);
         assertThat(editing()).isFalse();
         assertThat(screen.panel().depth()).isEqualTo(2);
         assertThat(screen.lines()).isNotEmpty();
@@ -230,7 +242,7 @@ public final class QuickEditKeysTest {
         Settings.Secure.putString(app.getContentResolver(), STORED, "{\"v\": 1, \"density\": \"tiles\", \"items\": [{\"id\": \"picture.memc\", \"as\": \"wide\"}], \"seen\": []}");
         screen.show(null);
         assertThat(screen.tile("picture.memc").requestFocus()).isTrue();
-        hold();
+        hold(1);
         assertThat(editing()).isFalse();
         assertThat(screen.rows()).containsExactly("picture.memc");
     }
