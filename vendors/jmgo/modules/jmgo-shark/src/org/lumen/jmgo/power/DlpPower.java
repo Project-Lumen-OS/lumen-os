@@ -23,6 +23,8 @@ import java.util.function.Consumer;
  * kernel lights the lasers and starts nothing. The chip starts inside the next write of 205, whatever its value, and that write gives the lasers its
  * value before it starts the chip and comes back when the chip is there. So the stock's 205 = 1 is a bare white wall for as long as the chip starts, and
  * its 208 = 1 is skipped by the driver. {@link #start} is a 205 = 0, which starts the chip in the dark. The lasers alone ({@link #lasersOff}) start nothing.
+ * A chip that does not come up is started by no later write, and a 205 = 1 lights its lasers all the same and leaves them on. So each light that does not
+ * end with a picture takes its lasers back ({@link #light}).
  *
  * <p>The stock's "Turn off screen" ({@link #dark}, {@link #relight}) is the entry shut_light of its power menu: hippo set(120, 1) ->
  * DlpDevicePolicy.setDlpPowerOff -> setDlpPowerImpl, the light and then the actuator, both ways. The sleep and the wake do not count it:
@@ -54,7 +56,7 @@ public final class DlpPower {
         ON,
         /** The vendor took them, but one of the two does not read on. */
         HALF,
-        /** The vendor did not take one of them. */
+        /** The vendor did not take one of them, or the light engine is not there and nothing was lit. */
         REFUSED
     }
 
@@ -63,6 +65,8 @@ public final class DlpPower {
     private final Consumer<String> log;
     /** JmgoPowerManager.mSleep */
     private boolean asleep;
+    /** This process has switched light and actuator off, and has sent neither of them anything since. */
+    private boolean out;
 
     public DlpPower(Shark shark, Flag flag, Consumer<String> log) {
         this.shark = shark;
@@ -73,13 +77,15 @@ public final class DlpPower {
     /**
      * Android sleeps (stock JmgoPowerManager.sleep + PowerPolicy.onSleep, light part). False when already asleep
      * (stock: a second sleep returns at once and sends nothing). {@code keysToo}: the kernel takes no key until it has slept, as in the stock; not
-     * for an Android that is awake again already, which would be left without its remote.
+     * for an Android that is awake again already, which would be left without its remote. A sleep before the {@link #start} of a wake sends no light off:
+     * that would start the chip for nothing. But only where this process knows that all is off.
      */
     public synchronized boolean sleep(boolean keysToo) {
         if (asleep) return false;
         asleep = true;
         if (keysToo) flag.write("0");
-        off("sleep");
+        if (out) log.accept("sleep before the light came back: it is off");
+        else off("sleep");
         return true;
     }
 
@@ -92,13 +98,14 @@ public final class DlpPower {
 
     private void off(String why) {
         boolean off = lightOff();
-        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 0);
+        out = put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 0) >= 0 && off;
         log.accept(why + ": light " + (off ? "off" : "still on after " + OFF_TRIES + " tries") + ", actuator off");
     }
 
     /**
      * Whether Android's wake is one of the user's (stock JmgoPowerManager.checkWakeUpFlagStatus). False: the flag still reads the 0 of {@link #sleep}.
-     * After each way out of a suspend, also of one that an alarm stops, the vendor sends a press of the power key, and Android wakes by it. A flag that
+     * After each way out of a suspend the vendor sends a press of the power key, and Android wakes by it. In the kernels that were read the 0 is left only
+     * by a suspend that was given up: one that was completed reads 1, whoever ended it, so an alarm of the clock is not told from the remote. A flag that
      * cannot be read is a real wake, as in the stock.
      */
     public synchronized boolean realWake() { return !asleep || !"0".equals(flag.read()); }
@@ -107,7 +114,7 @@ public final class DlpPower {
     public synchronized void keysBack() {
         if (!"0".equals(flag.read())) return;
         flag.write("1");
-        log.accept("the kernel has not slept: keys on again");
+        log.accept("the kernel still dropped the keys: on again");
     }
 
     /** After Android wakes (stock JmgoPowerManager.wakeUp). True: the light has to come on ({@link #start}). */
@@ -117,21 +124,12 @@ public final class DlpPower {
         return was;
     }
 
-    /**
-     * Android sleeps again before {@link #start}: nothing came back on, so the unit is asleep again and nothing is sent (the light and the actuator are
-     * still off from the last {@link #sleep}).
-     */
-    public synchronized void wakeAborted() {
-        asleep = true;
-        log.accept("sleep before the light came back: nothing sent");
-    }
-
     /** The lasers alone off (215 = 0), which does not start the chip. */
     public synchronized void lasersOff() { put(SharkCall.DISPLAY_SET_LSR_ENABLE, 0); }
 
     /** The lasers off if they do not read off: the kernel lights them more than once at a resume. */
     public synchronized void keepLasersOff() {
-        if (get(SharkCall.DISPLAY_GET_LSR_ENABLE) == 0) return;
+        if (lasers() == 0) return;
         log.accept("the lasers were lit without a picture");
         lasersOff();
     }
@@ -156,38 +154,46 @@ public final class DlpPower {
 
     /**
      * "Turn off screen": light off (205 = 0), then the actuator (208 = 0), while Android goes on. True when the light reads off. The stock
-     * does not look; a light that does not read off is switched on again here, so that a refused call leaves the picture as it was. Nothing while the
-     * projector sleeps: its light is off, and must not come on.
+     * does not look; a light that does not read off is switched on again here, so that a refused call leaves the picture as it was. Not where the chip is
+     * not there, whose lasers alone would light. Nothing while the projector sleeps: its light is off, and must not come on.
      */
     public synchronized boolean dark() {
         if (asleep) return false;
         boolean off = put(SharkCall.DISPLAY_SET_ENABLE, 0) >= 0 && Boolean.FALSE.equals(lit());
-        put(off ? SharkCall.DISPLAY_SET_ACTUATOR_ENABLE : SharkCall.DISPLAY_SET_ENABLE, off ? 0 : 1);
+        if (off) put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 0);
+        else if (ready()) light(put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0, "light on");
         log.accept("turn off screen: light " + (off ? "off" : "not read off"));
         return off;
     }
 
     /**
-     * The end of {@link #dark}, and the light of a wake once more: light on (205 = 1), then the actuator (208 = 1), behind a {@link #start} where the
-     * chip is not there. Nothing while the projector sleeps, its wake lights it.
+     * The end of {@link #dark}, and the light of a wake once more: light on (205 = 1), then the actuator (208 = 1). A chip that is not there gets a
+     * {@link #start} instead, which wakes it if nothing has tried to since the kernel slept, and then no light but {@code anyway}. Nothing while the
+     * projector sleeps, its wake lights it.
      */
-    public synchronized Light relight() {
+    public synchronized Light relight(boolean anyway) {
         if (asleep) return Light.ON;
-        if (!ready()) start();
+        boolean there = ready() || start() && ready();
+        if (!there && !anyway) return Light.REFUSED;
         boolean taken = put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0 & put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1) >= 0;
         return light(taken, "light on");
     }
 
     private Light light(boolean taken, String on) {
-        Light l = !taken ? Light.REFUSED : shines() ? Light.ON : Light.HALF;
+        Boolean lit = lit();
+        Light l = !taken ? Light.REFUSED : Boolean.TRUE.equals(lit) && lasers() == 1 ? Light.ON : Light.HALF;
         log.accept(l == Light.ON ? on : l == Light.HALF ? "the light was taken, but does not read on" : "the light was not taken");
+        // 205 is read from the chip: with a 1 there is a picture, whatever became of the rest
+        if (l != Light.ON && !Boolean.TRUE.equals(lit)) lasersOff();
         return l;
     }
 
     /** A picture is on the wall: the light (205) and the lasers (215) both read on. Each of them alone is a white wall or a dark one. */
     public synchronized boolean shines() {
-        return Boolean.TRUE.equals(lit()) && get(SharkCall.DISPLAY_GET_LSR_ENABLE) == 1;
+        return Boolean.TRUE.equals(lit()) && lasers() == 1;
     }
+
+    private int lasers() { return get(SharkCall.DISPLAY_GET_LSR_ENABLE); }
 
     /** The light reads on now; null when it cannot be read. */
     public Boolean lit() {
@@ -207,6 +213,7 @@ public final class DlpPower {
 
     /** SharkClient.setBoolean: an exception counts as a failed call (stock catches and returns false). */
     private int put(SharkCall call, int value) {
+        if (call != SharkCall.DISPLAY_SET_LSR_ENABLE) out = false;
         try {
             return shark.put(call, value);
         } catch (SharkException e) {

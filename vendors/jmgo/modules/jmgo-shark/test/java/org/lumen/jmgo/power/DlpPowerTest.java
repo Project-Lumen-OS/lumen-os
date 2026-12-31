@@ -130,16 +130,53 @@ class DlpPowerTest {
         assertThat(hal.calls).isEmpty();
     }
 
+    /** The flag as in the stock. The lasers that were switched off in between change nothing. */
     @Test
-    void aSleepBeforeTheStartSendsNothingAndTheNextWakeLights() {
+    void aSleepBeforeTheStartSendsTheFlagAloneAndTheNextWakeLights() {
         slept();
+        power.lasersOff();
+        hal.calls.clear();
         assertThat(power.wake()).isTrue();
-        power.wakeAborted();
-        assertThat(hal.log).containsExactly("sleep before the light came back: nothing sent");
+        assertThat(power.sleep(true)).isTrue();
+        assertThat(calls()).containsExactly("flag 0");
+        assertThat(hal.log).containsExactly("sleep before the light came back: it is off");
         assertThat(power.sleep(true)).isFalse();
         assertThat(hal.calls).isEmpty();
         assertThat(power.wake()).isTrue();
         assertThat(power.lightOn()).isEqualTo(DlpPower.Light.ON);
+    }
+
+    /** What this process has not switched off itself may be lit: a sleep then sends everything. */
+    @Test
+    void aSleepSwitchesOffWhereAnythingMayBeLit() {
+        String[] off = {"put 205 0", "get 205", "put 208 0"};
+        slept();
+        power.wake();
+        power.start();
+        hal.calls.clear();
+        power.sleep(false);
+        assertThat(calls()).containsExactlyElementsIn(off).inOrder();
+
+        for (int refused = 0; refused < 2; refused++) {         // the light, then the actuator of the sleep before
+            power.wake();
+            power.start();
+            if (refused == 0) for (int i = 0; i < 5; i++) hal.getAnswers.add(1);
+            else hal.putAnswers.addAll(List.of(0, -1));
+            power.sleep(false);
+            hal.getAnswers.clear();
+            power.wake();
+            hal.calls.clear();
+            power.sleep(false);
+            assertThat(calls()).containsExactlyElementsIn(off).inOrder();
+        }
+
+        DlpPower next = hal.power();                            // the app starts again
+        hal.enable = 0;
+        next.adopt();
+        next.wake();
+        hal.calls.clear();
+        next.sleep(false);
+        assertThat(calls()).containsExactlyElementsIn(off).inOrder();
     }
 
     @Test
@@ -177,7 +214,7 @@ class DlpPowerTest {
         hal.flag = "0";
         power.keysBack();
         assertThat(hal.calls).containsExactly("flag 1");
-        assertThat(hal.log).containsExactly("the kernel has not slept: keys on again");
+        assertThat(hal.log).containsExactly("the kernel still dropped the keys: on again");
     }
 
     @Test
@@ -238,9 +275,10 @@ class DlpPowerTest {
         hal.log.clear();
         assertThat(power.lightOn()).isEqualTo(DlpPower.Light.REFUSED);
         assertThat(hal.log).containsExactly("DISPLAY_SET_ACTUATOR_ENABLE 1: not running",
-            "DISPLAY_SET_ENABLE 1: not running", "the light was not taken").inOrder();
+            "DISPLAY_SET_ENABLE 1: not running", "DISPLAY_IS_ENABLE: not running", "the light was not taken",
+            "DISPLAY_SET_LSR_ENABLE 0: not running").inOrder();
         hal.dead = false;
-        assertThat(power.relight()).isEqualTo(DlpPower.Light.ON);
+        assertThat(power.relight(false)).isEqualTo(DlpPower.Light.ON);
     }
 
     @Test
@@ -248,35 +286,86 @@ class DlpPowerTest {
         assertThat(power.dark()).isTrue();
         assertThat(calls()).containsExactly("put 205 0", "get 205", "put 208 0").inOrder();
         assertThat(hal.log).containsExactly("turn off screen: light off");
-        assertThat(power.relight()).isEqualTo(DlpPower.Light.ON);
+        assertThat(power.relight(false)).isEqualTo(DlpPower.Light.ON);
         assertThat(hal.calls).containsExactly("get 204", "put 205 1", "put 208 1", "get 205", "get 215").inOrder();
         assertThat(hal.log).contains("light on");
     }
 
     /** The vendor's service was away when the wake wanted to start it. */
     @Test
-    void aChipThatIsNotThereStartsInTheDarkBeforeEveryLight() {
+    void aChipThatIsNotThereStartsInTheDarkBeforeItsLight() {
         hal.putAnswers.add(-1);
         assertThat(power.start()).isFalse();
         hal.calls.clear();
         hal.starting = 1;
-        assertThat(power.relight()).isEqualTo(DlpPower.Light.ON);
-        assertThat(hal.calls).containsExactly("get 204", "put 205 0", "put 205 1", "put 208 1", "get 205", "get 215").inOrder();
+        assertThat(power.relight(false)).isEqualTo(DlpPower.Light.ON);
+        assertThat(hal.calls).containsExactly("get 204", "put 205 0", "get 204", "put 205 1", "put 208 1", "get 205", "get 215").inOrder();
+    }
+
+    /** Its lasers would light a white wall. Only when it has had its time it gets the light all the same, for the read may be what fails. */
+    @Test
+    void aChipThatDoesNotComeGetsNoLight() {
+        hal.starting = 2;
+        assertThat(power.relight(false)).isEqualTo(DlpPower.Light.REFUSED);
+        assertThat(calls()).containsExactly("get 204", "put 205 0", "get 204").inOrder();
+        hal.starting = 1;
+        hal.putAnswers.add(-1);
+        assertThat(power.relight(false)).isEqualTo(DlpPower.Light.REFUSED);
+        assertThat(calls()).containsExactly("get 204", "put 205 0").inOrder();
+        hal.starting = 2;
+        assertThat(power.relight(true)).isEqualTo(DlpPower.Light.ON);
+        assertThat(calls()).containsExactly("get 204", "put 205 0", "get 204", "put 205 1", "put 208 1", "get 205", "get 215").inOrder();
+    }
+
+    /** The driver lights the lasers before it asks the chip, and leaves them on when the chip does not answer. */
+    @Test
+    void aLightThatTheChipDoesNotHaveTakesItsLasersBack() {
+        for (int chip : new int[] {0, -1}) {
+            hal.getAnswers.add(chip);
+            assertThat(power.lightOn()).isEqualTo(DlpPower.Light.HALF);
+            assertThat(calls()).containsExactly("put 208 1", "put 205 1", "get 205", "put 215 0").inOrder();
+            assertThat(hal.lasers).isEqualTo(0);
+        }
+        hal.putAnswers.addAll(List.of(0, -1));
+        hal.enable = 0;
+        hal.lasers = 1;
+        assertThat(power.lightOn()).isEqualTo(DlpPower.Light.REFUSED);
+        assertThat(hal.lasers).isEqualTo(0);
+    }
+
+    /** The picture is there, and only the actuator or the look at the lasers fails: it stays. */
+    @Test
+    void aPictureThatTheChipHasIsNotSwitchedOff() {
+        hal.putAnswers.add(-1);
+        assertThat(power.lightOn()).isEqualTo(DlpPower.Light.REFUSED);
+        hal.getAnswers.addAll(List.of(1, -1));
+        assertThat(power.lightOn()).isEqualTo(DlpPower.Light.HALF);
+        assertThat(hal.calls).doesNotContain("put 215 0");
+        assertThat(hal.lasers).isEqualTo(1);
     }
 
     @Test
     void aLightThatDoesNotReadOffIsSwitchedOnAgain() {
         hal.getAnswers.add(1);
         assertThat(power.dark()).isFalse();
-        assertThat(hal.calls).containsExactly("put 205 0", "get 205", "put 205 1").inOrder();
-        assertThat(hal.log).containsExactly("turn off screen: light not read off");
+        assertThat(hal.calls).containsExactly("put 205 0", "get 205", "get 204", "put 205 1", "get 205", "get 215").inOrder();
+        assertThat(hal.log).containsExactly("light on", "turn off screen: light not read off").inOrder();
+    }
+
+    /** In a wake whose chip has not started: the wake brings the light, and a 205 = 1 would be a white wall. */
+    @Test
+    void aTurnOffThatFailsLightsNoLasersWithoutAChip() {
+        hal.putAnswers.add(-1);
+        hal.starting = 1;
+        assertThat(power.dark()).isFalse();
+        assertThat(hal.calls).containsExactly("put 205 0", "get 204").inOrder();
     }
 
     @Test
     void aRefusedOrUnreadTurnOffIsNoTurnOff() {
         hal.putAnswers.add(-1);
         assertThat(power.dark()).isFalse();
-        assertThat(hal.calls).containsExactly("put 205 0", "put 205 1").inOrder();
+        assertThat(hal.calls).containsExactly("put 205 0", "get 204", "put 205 1", "get 205", "get 215").inOrder();
         hal.deadGet = true;
         assertThat(power.dark()).isFalse();
     }
@@ -288,7 +377,7 @@ class DlpPowerTest {
         slept();
         hal.enable = 1;
         assertThat(power.dark()).isFalse();
-        assertThat(power.relight()).isEqualTo(DlpPower.Light.ON);
+        assertThat(power.relight(true)).isEqualTo(DlpPower.Light.ON);
         assertThat(hal.calls).isEmpty();
         assertThat(power.wake()).isTrue();
         assertThat(power.dark()).isTrue();
@@ -303,7 +392,7 @@ class DlpPowerTest {
             for (int a : answers) hal.putAnswers.add(a);
             assertThat(power.lightOn()).isEqualTo(DlpPower.Light.REFUSED);
             for (int a : answers) hal.putAnswers.add(a);
-            assertThat(power.relight()).isEqualTo(DlpPower.Light.REFUSED);
+            assertThat(power.relight(false)).isEqualTo(DlpPower.Light.REFUSED);
         }
         for (int[] reads : new int[][] {{0, 1}, {1, 0}, {1, -1}}) {
             for (int a : reads) hal.getAnswers.add(a);

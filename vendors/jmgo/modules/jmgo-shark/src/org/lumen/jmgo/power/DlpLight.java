@@ -26,13 +26,14 @@ import java.util.function.Consumer;
  *
  * <p>The display comes on: {@link DlpPower#WAKE_DELAY_MS} later the light engine starts in the dark, then come the actuator and the light, and both are
  * read. A display that went off again drops what is left of it. A wake that the kernel does not know is sent back to sleep, as by the stock.
+ * A light engine that does not come up gets its light once all the same, and stays dark after that: its lasers without it are a white wall.
  *
  * <p>Its worker is the one thread of the app that calls the HAL ({@link #thread}): the rows of the menu run on it too, one after the other
  * with the light of a sleep.
  */
 public final class DlpLight {
     static final String TAG = "LumenJmgoLight";
-    /** The longest the light of a chip that starts is waited for; then it is switched on all the same. */
+    /** The longest the light of a chip that starts is waited for; then it is switched on all the same, once. */
     static final long READY_MS = 15_000L;
     private static final long READY_LOOK_MS = 200L;
     /** The longest the sleep calls may hold the suspend: three tries of two calls, behind a start of the chip that still runs. */
@@ -43,9 +44,11 @@ public final class DlpLight {
     static final long STOPPED_MS = 200L;
     /** So long the lasers are read after a stop. On a KD21CN they were lit at the resume, and once more 0.6 to 1 s later. */
     static final long GUARD_MS = 2_000L;
+    /** Without a stop they are read so often: one that was too short to be seen lights them too, and nobody knows yet what lights them the second time. */
+    static final long LASERS_MS = 1_000L;
     /**
-     * Ours, not the stock's: a kernel that has not slept so long after a sleep takes keys again. Something keeps it awake then (on a KD21CN Android's
-     * HDMI service did for over a minute), and without its keys nobody could wake the projector. Once it has slept the flag is its own.
+     * Ours, not the stock's: a kernel that is awake so long after a sleep or after a stop takes keys again. Something keeps it awake then (on a KD21CN
+     * Android's HDMI service did for over a minute), and without its keys nobody could wake the projector.
      */
     static final long KEYS_MS = 10_000L;
     /** JmgoPowerManager.checkWakeUpFlagStatus: back to sleep 100 ms after a wake that is none */
@@ -75,14 +78,14 @@ public final class DlpLight {
     private Runnable sleepAgain;
     /** a wake whose light is still to come, and whether its light engine has been started */
     private boolean pending, started;
-    /** uptime until which the light engine may take to be ready, 0 = it has not been asked to start yet */
+    /** uptime until which the light engine may take to be ready, 0 = it has not been asked to start yet, the largest = it had its light without that */
     private long readyUntil;
     /** the lasers are kept off */
     private boolean watching;
-    /** elapsed time of the last look, and how long the kernel had slept in this boot by then */
-    private long looked, sleptThen;
-    /** uptime until which the lasers are read, and at which the keys come back, 0 = neither */
-    private long guardUntil, keysAt;
+    /** elapsed time of the last look */
+    private long looked;
+    /** uptime until which the lasers are read at each look, and at which the keys come back, 0 = neither; and at which the lasers are read in any case */
+    private long guardUntil, keysAt, lasersAt;
 
     private DlpLight(Context app) { this(app, new DlpPower(new SharkHidl(), new FlagNode(), m -> Log.i(TAG, m))); }
 
@@ -133,8 +136,7 @@ public final class DlpLight {
             try {
                 boolean over = displayOn.getAsBoolean();
                 for (Runnable r : new Runnable[] {again, look, back, stayed}) worker.removeCallbacks(r);
-                if (pending && !started) power.wakeAborted();
-                else if (power.sleep(!over) && !over) keysAt = SystemClock.uptimeMillis() + KEYS_MS;
+                if (power.sleep(!over) && !over) keysAt = SystemClock.uptimeMillis() + KEYS_MS;
                 noWake();
                 // a key that was through before the flag: Android wakes by it now
                 if (!over && displayOn.getAsBoolean()) power.keysBack();
@@ -200,8 +202,9 @@ public final class DlpLight {
         if (ready || up >= readyUntil) {
             noWake();
             unwatch();
-            newTries();
-            sent(ready ? power.lightOn() : power.relight());
+            newTries(ready ? up + READY_MS : up);
+            if (ready) sent(power.lightOn());
+            else again();
         } else if (started) {
             worker.postDelayed(light, READY_LOOK_MS);
         } else {
@@ -210,13 +213,18 @@ public final class DlpLight {
         }
     }
 
-    private void newTries() {
+    private void newTries(long readyUntil) {
         left = LIGHT_TRIES;
         halves = HALF_TRIES;
+        this.readyUntil = readyUntil;
     }
 
     /** Until light and lasers read on, or the next word about the light. */
-    private void again() { sent(power.relight()); }
+    private void again() {
+        boolean anyway = SystemClock.uptimeMillis() >= readyUntil;
+        if (anyway) readyUntil = Long.MAX_VALUE;
+        sent(power.relight(anyway));
+    }
 
     private void sent(DlpPower.Light now) {
         if (now == DlpPower.Light.ON) {
@@ -226,6 +234,8 @@ public final class DlpLight {
             worker.postDelayed(look, DlpPower.WAKE_DELAY_MS);
         } else if (--left > 0 && (now == DlpPower.Light.REFUSED || --halves > 0)) {
             worker.postDelayed(again, DlpPower.WAKE_DELAY_MS);
+        } else {
+            Log.w(TAG, "no light: given up until the next word about it");
         }
     }
 
@@ -236,12 +246,12 @@ public final class DlpLight {
     private void watch() {
         if (watching) return;
         watching = true;
+        lasersAt = SystemClock.uptimeMillis() + LASERS_MS;
         lookAgain();
     }
 
     private void lookAgain() {
         looked = SystemClock.elapsedRealtime();
-        sleptThen = slept();
         worker.postDelayed(tick, TICK_MS);
     }
 
@@ -261,13 +271,15 @@ public final class DlpLight {
             power.lasersOff();
             guard.acquire(GUARD_MS + STOPPED_MS);
             guardUntil = up + GUARD_MS;
-            if (keysAt != 0) keysAt = slept() - sleptThen >= STOPPED_MS ? 0 : up + KEYS_MS;
-        } else if (guardUntil != 0) {
+            // after a sleep of the kernel too: on a KD21CN the flag read 0 behind one that the clock had ended
+            keysAt = up + KEYS_MS;
+        } else if (guardUntil != 0 || up >= lasersAt) {
             power.keepLasersOff();
-            if (up >= guardUntil) {
-                guardUntil = 0;
-                guard.release();
-            }
+            lasersAt = up + LASERS_MS;
+        }
+        if (guardUntil != 0 && up >= guardUntil) {
+            guardUntil = 0;
+            guard.release();
         }
         if (keysAt != 0 && up >= keysAt) {
             keysAt = 0;
@@ -279,18 +291,24 @@ public final class DlpLight {
     /** The thread of every call to the HAL. */
     public Executor thread() { return worker::post; }
 
-    /** "Turn off screen" ({@link DlpPower#dark}); {@code done} on the worker thread: the light reads off. A wake that has no light yet stays without one. */
+    /**
+     * "Turn off screen" ({@link DlpPower#dark}); {@code done} on the worker thread: the light reads off. A wake that has no light yet stays without one.
+     * A light that did not go off has to be there a second later.
+     */
     public void turnOff(Consumer<Boolean> done) {
         worker.post(() -> {
             boolean off = power.dark();
+            worker.removeCallbacks(again);
+            worker.removeCallbacks(look);
             if (off) {
-                worker.removeCallbacks(again);
-                worker.removeCallbacks(look);
                 lit = null;
                 if (pending) {
                     noWake();
                     unwatch();
                 }
+            } else if (!pending) {
+                newTries(SystemClock.uptimeMillis() + READY_MS);
+                worker.postDelayed(look, DlpPower.WAKE_DELAY_MS);
             }
             done.accept(off);
         });
@@ -303,7 +321,7 @@ public final class DlpLight {
             if (pending) return;
             worker.removeCallbacks(again);
             worker.removeCallbacks(look);
-            newTries();
+            newTries(SystemClock.uptimeMillis() + READY_MS);
             again();
         });
     }
