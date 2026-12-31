@@ -78,6 +78,30 @@ public final class ScreenReturnTest {
         assertThat(shadowOf(under.get()).getNextStartedActivity()).isNull();
     }
 
+    /** Who the way back leads to has to stay as long as somebody can come. */
+    @Test
+    public void theWayBackWaitsUntilItRanOrNobodyCanCome() {
+        Runnable first = () -> back.add("first"), second = () -> back.add("second");
+        assertThat(ScreenReturnActivity.leadsTo(null)).isFalse();
+        ScreenReturnActivity.androidSettings(app, first);
+        ActivityController<ScreenReturnActivity> under = launch();
+        under.pause().stop();
+        assertThat(ScreenReturnActivity.leadsTo(first)).isTrue();
+        ScreenReturnActivity.androidSettings(app, second);
+        under.destroy();                                                                     // the task was cleared for the second one
+        assertThat(ScreenReturnActivity.leadsTo(first)).isFalse();
+        assertThat(ScreenReturnActivity.leadsTo(second)).isTrue();
+        under = launch();
+        under.pause().stop().start().resume();
+        assertThat(ScreenReturnActivity.leadsTo(second)).isTrue();
+        idle();
+        assertThat(back).containsExactly("second");
+        assertThat(ScreenReturnActivity.leadsTo(second)).isFalse();
+        ScreenReturnActivity.androidSettings(app, first);
+        launch().pause().stop().destroy();
+        assertThat(ScreenReturnActivity.leadsTo(first)).isFalse();
+    }
+
     @Test
     public void theFirstWayThatSomeAppHasIsTaken() throws Exception {
         screen("org.example.SECOND", "Second");

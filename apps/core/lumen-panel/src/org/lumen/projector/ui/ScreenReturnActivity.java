@@ -29,6 +29,8 @@ public final class ScreenReturnActivity extends Activity {
     /** The screen and the way back of the start on its way, taken by onCreate. */
     private static List<Intent> nextWays;
     private static Runnable nextBack;
+    /** The way back that waits under a screen now, null when none does. There is one task, so there is one: from the open until it ran, or until this activity went without it. */
+    private static Runnable waiting;
 
     private List<Intent> ways;
     private Runnable back;
@@ -47,6 +49,7 @@ public final class ScreenReturnActivity extends Activity {
         try {
             c.startActivity(new Intent(c, ScreenReturnActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                     | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            waiting = back;
             return true;
         } catch (RuntimeException e) {
             nextWays = null;
@@ -56,8 +59,11 @@ public final class ScreenReturnActivity extends Activity {
         }
     }
 
-    /** Asked right after an open, whoever made it: BACK on the screen that comes now runs {@code back}, so this holds what {@code back} leads to. */
-    public static boolean leadsTo(Runnable back) { return back != null && nextBack == back; }
+    /** {@code back} waits under a screen that is open, whoever opened it and whatever else was on the screen since: what it leads to is still needed. */
+    public static boolean leadsTo(Runnable back) { return back != null && waiting == back; }
+
+    /** {@code back} has run, or nobody can come to it any more. */
+    private static void over(Runnable back) { if (waiting == back) waiting = null; }
 
     /** The Android settings home (the menu's Android settings row on every model), BACK there runs {@code back}. */
     public static boolean androidSettings(Context c, Runnable back) {
@@ -79,6 +85,7 @@ public final class ScreenReturnActivity extends Activity {
         if (!started) {
             started = true;
             if (startScreen()) return;
+            over(back);
             back = null;
             finish();
             return;
@@ -88,7 +95,16 @@ public final class ScreenReturnActivity extends Activity {
         ways = null;
         finish();
         overridePendingTransition(0, 0);
-        if (r != null) new Handler(Looper.getMainLooper()).postDelayed(r, BACK_DELAY_MS);
+        if (r != null) new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            over(r);
+            r.run();
+        }, BACK_DELAY_MS);
+    }
+
+    /** The next open cleared this task while the user was elsewhere (HOME): nobody comes back here. */
+    @Override protected void onDestroy() {
+        over(back);
+        super.onDestroy();
     }
 
     /** The screen in this task (its own task flag dropped), the next way when one does not start. */

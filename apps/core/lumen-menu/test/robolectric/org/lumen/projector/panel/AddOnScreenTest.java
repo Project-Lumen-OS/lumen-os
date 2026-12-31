@@ -211,6 +211,40 @@ public final class AddOnScreenTest {
         assertThat(gone).isTrue();
     }
 
+    /** The gear, or a key that shows the bar of the light, over the screen of the module: that window goes, the menu behind it is still the one that BACK leads to. */
+    @Test
+    public void aMenuOverTheScreenOfAModuleLeavesTheWayBackWhole() {
+        screen.menu.setOwner(light);
+        screen.show(MenuRequest.ROW_PAGE + BEHIND);
+        assertThat(screen.row(ADD_ON).requestFocus()).isTrue();
+        ActivityController<ScreenReturnActivity> under = open();
+        screen.show(null);
+        assertThat(where()).startsWith("1 ");
+        screen.menu.dismiss();
+        MenuOnScreen.idle(2_000);
+        assertThat(where()).isEqualTo("closed");
+        assertWithMessage("the rows of the modules").that(gone).isFalse();
+        back(under);
+        assertThat(where()).endsWith(ADD_ON);
+        assertThat(gone).isFalse();
+        screen.menu.dismiss();
+        MenuOnScreen.idle(2_000);
+        assertWithMessage("nothing leads back any more").that(gone).isTrue();
+    }
+
+    /** HOME out of the module, and then another screen took its task: nobody comes back, so the next window that closes is the last. */
+    @Test
+    public void aWayBackThatIsGoneKeepsNoMenu() {
+        screen.menu.setOwner(light);
+        screen.show(MenuRequest.ROW_PAGE + BEHIND);
+        assertThat(screen.row(ADD_ON).requestFocus()).isTrue();
+        open().destroy();
+        screen.show(null);
+        screen.menu.dismiss();
+        MenuOnScreen.idle(2_000);
+        assertThat(gone).isTrue();
+    }
+
     /** What the menu makes for the moment has buttons that belong to its old window: the page under it comes. */
     @Test
     public void aQuestionDoesNotComeAgain() {

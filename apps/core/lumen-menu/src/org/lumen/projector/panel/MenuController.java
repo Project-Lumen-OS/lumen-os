@@ -143,8 +143,8 @@ public final class MenuController {
     /** This menu asked for the values, or it missed some while it was closed. */
     private boolean asked, behind;
     private boolean attached;
-    /** A screen is open whose way back holds this menu ({@link ScreenReturnActivity#leadsTo}). So it stays whole, with the rows of the modules, and is not idle. */
-    private boolean away;
+    /** The way back to this menu that a screen got last. While it waits under that screen ({@link ScreenReturnActivity#leadsTo}) the menu stays whole, with the rows of the modules, and is not idle. */
+    private Runnable wayBack;
     private ProKeys proKeys;
 
     /** The menu in {@code host} (null: the overlay host). {@link #dispose} ends it. */
@@ -198,7 +198,7 @@ public final class MenuController {
 
     public void setOwner(Owner o) { owner = o; }
 
-    void checkIdle() { if (window.gone() && pending == 0 && !away && owner != null) safe("idle", () -> owner.idle(this)); }
+    void checkIdle() { if (window.gone() && pending == 0 && !ScreenReturnActivity.leadsTo(wayBack) && owner != null) safe("idle", () -> owner.idle(this)); }
 
     // ================================================================== small words for the parts
 
@@ -278,7 +278,6 @@ public final class MenuController {
 
     /** A window of the menu opens: it takes part again, and shows what changed while it was closed. */
     void opening() {
-        away = false;
         attach();
         if (owner != null) owner.opens(this);
         if (behind) apply(now());
@@ -366,10 +365,15 @@ public final class MenuController {
     /** {@code back} was taken before: the menu closes, and then {@code open} shows the screen over what was under it. */
     private void leave(Runnable back, Predicate<Runnable> open) {
         closeThen(() -> {
-            boolean opened = open.test(back);
-            if (!opened) host.toast(R.string.lumen_m_toast_failed);
-            away = opened && ScreenReturnActivity.leadsTo(back);
+            if (!opens(back, open)) host.toast(R.string.lumen_m_toast_failed);
         });
+    }
+
+    /** {@code open} shows a screen with {@code back} as the way out of it. False when none could open. */
+    private boolean opens(Runnable back, Predicate<Runnable> open) {
+        boolean opened = open.test(back);
+        if (ScreenReturnActivity.leadsTo(back)) wayBack = back;    // a screen without such a way leaves the one that waits
+        return opened;
     }
 
     /**
@@ -381,7 +385,7 @@ public final class MenuController {
         Page p = pages.devicePage(f);
         if (p != null) { pushFirst(p); return; }
         Runnable row = window.backTo(f), back = row != null ? row : () -> { if (!window.ours()) show(null); };
-        Runnable go = () -> { if (!store.open(f, back)) Log.w(TAG, "screen " + f + " cannot open now"); };
+        Runnable go = () -> { if (!opens(back, way -> store.open(f, way))) Log.w(TAG, "screen " + f + " cannot open now"); };
         if (f.is(Trait.CLOSE_FIRST)) closeThen(go);
         else go.run();                                        // it replaces the menu
     }
