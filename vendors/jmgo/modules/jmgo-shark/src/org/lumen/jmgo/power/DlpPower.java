@@ -41,6 +41,8 @@ public final class DlpPower {
     private final Shark shark;
     private final Flag flag;
     private final Consumer<String> log;
+    /** {@link #end}: nothing is switched on until the projector has slept or started anew */
+    private boolean ended;
     /** JmgoPowerManager.mSleep */
     private boolean asleep;
     /** BaseDisplayPolicy.enableRefCount: 1 while the light is on after boot */
@@ -71,6 +73,7 @@ public final class DlpPower {
     public synchronized boolean wake() {
         boolean was = asleep;
         asleep = false;
+        ended = false;
         return was;
     }
 
@@ -138,10 +141,21 @@ public final class DlpPower {
         return false;
     }
 
+    /**
+     * The end of the guard over the heat (org.lumen.jmgo.heat.HeatGuard): off as before a sleep, and off it stays, whatever it reads and whoever still asks
+     * for the light, while Android shuts down.
+     */
+    public synchronized void end() {
+        ended = true;
+        boolean off = lightOff();
+        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 0);
+        log.accept("the end: light " + (off ? "off" : "still on after " + OFF_TRIES + " tries"));
+    }
+
     /** SharkClient.setBoolean: an exception counts as a failed call (stock catches and returns false). */
     private int put(SharkCall call, int value) {
         try {
-            return shark.put(call, value);
+            return ended && value != 0 ? 0 : shark.put(call, value);
         } catch (SharkException e) {
             log.accept(call + " " + value + ": " + e.getMessage());
             return -1;

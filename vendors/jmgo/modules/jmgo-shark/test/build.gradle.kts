@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // jmgo-shark host tests (docs/TESTING.md): ./gradlew :jmgo-shark:check
-//   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence, Turn off screen), SharkCallTest (the
+//   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence, Turn off screen), DlpEndTest (the light at the end of the guard), SharkCallTest (the
 //                    allow list and wire codes = vendors/jmgo/hal-tables/shark), LightTableTest, DlpBrightnessTest (the light level, never
 //                    brighter than at the start or than the guard opens it), DlpFlipTest (the projection mode), DlpHeatTest and DmdHeatTest (the
 //                    temperatures), HeatGuardTest (the guard over the heat with the tables of the line: every limit from both sides), GuardTableTest
