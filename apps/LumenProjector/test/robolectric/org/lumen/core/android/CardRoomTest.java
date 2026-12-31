@@ -73,6 +73,23 @@ public final class CardRoomTest {
         assertWithMessage("a small part of the picture").that(h).isLessThan(1080 / 3);
     }
 
+    private static int width(String... lines) { return ReflectionHelpers.getField(shown(Map.of(CoreProtocol.KEY_TEXT, lines)), "w"); }
+
+    /** The window hangs on its right edge and the text stands at its left one: a card that is a little narrower with each look has its text jump over the film. */
+    @Test public void theCardStaysWhereItIsWhileItsNumbersChange() {
+        int w = width("Processor: 40%, core 60%, 61 \u00b0C");
+        assertWithMessage("a 1 is as wide as a 4").that(width("Processor: 41%, core 71%, 61 \u00b0C")).isEqualTo(w);
+        assertWithMessage("a digit less").that(width("Processor: 8%, core 11%, 61 \u00b0C")).isEqualTo(w);
+        int wider = width("Processor: 100%, core 100%, 61 \u00b0C");
+        assertThat(wider).isGreaterThan(w);
+        assertThat(width("Processor: 40%, core 60%, 61 \u00b0C")).isEqualTo(wider);
+        int other = width("Processor: 40%");
+        assertWithMessage("another text").that(other).isLessThan(w);
+        assertThat(width("Processor: 40%, 6")).isGreaterThan(other);
+        CoreOverlay.get(RuntimeEnvironment.getApplication()).card(null);
+        assertWithMessage("a new card").that(width("Processor: 40%")).isEqualTo(other);
+    }
+
     @Test public void aChartUnderTheTextKeepsItsSize() {
         Map<String, Object> card = text();
         card.put(CoreProtocol.KEY_BARS, new int[] {1, 2, 3});

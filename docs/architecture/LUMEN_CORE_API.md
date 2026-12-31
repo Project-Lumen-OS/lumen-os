@@ -517,6 +517,7 @@ draws it.
 - One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held
   it gets `refused` `replaced` on every show until the panel is free again (the new holder hides, dies or is turned
   off) or it calls `overlay.hide` itself; then its next show takes the panel. The HUD line and one card may show together.
+- A card on the screen gets wider at once, but narrower only by more than its side margin (48 px), and all digits are of one width: so its text does not jump with its numbers.
 - Hidden, never queued, while any Lumen panel, the quick menu, All settings, a tool screen (focus, keystone, zoom), a
   notice card, the power menu, the screensaver or screen off is up (`OverlayHost.covered()`, `Notify`, the screen and
   dream broadcasts: `CoreOverlay`), and back by itself when they go. So no menu screenshot or menu test render ever
