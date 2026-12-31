@@ -139,6 +139,7 @@ public final class LensRestoreTest {
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
         assertWithMessage("the lens is not there").that(irises).hasSize(2);
         vendor.refused.clear();
+        vendor.stands(2, 0, 900, -40);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
         assertWithMessage("the vendor brought it, once").that(irises).containsExactly(IRIS, IRIS, IRIS);
     }
