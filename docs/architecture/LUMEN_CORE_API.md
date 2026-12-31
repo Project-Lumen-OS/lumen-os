@@ -734,8 +734,9 @@ one question to Android. `system.apps` takes one more file at most every 5 s, fo
 | memory of each app | `dumpsys activity oom` (`ServiceDump` of lumen-system) | `DUMP` and `PACKAGE_USAGE_STATS`, which the projector app of every family has |
 
 Where the policy gives a file to no app, Core reads it only because every projector boots permissive (`androidboot.selinux=permissive` of its boot loader), as the sensor card does. On
-an enforcing boot the memory and the memory of the apps stay, and the network outside of the MT9681 models. The rest is absent. Two things are left out on purpose. The processes of other apps in `/proc` are hidden from every
-app (`hidepid`), also on a permissive boot. And `getProcessMemoryInfo` would measure an app anew, which goes through all of its memory and holds it up meanwhile, and that app can be the
+an enforcing boot the memory and the memory of the apps stay, and the network outside of the MT9681 models. The rest is absent.
+
+Two things are left out on purpose. The processes of other apps in `/proc` are hidden from every app (`hidepid`), also on a permissive boot. And `getProcessMemoryInfo` would measure an app anew, which goes through all of its memory and holds it up meanwhile, and that app can be the
 player: `mem_sizes` are the sizes that Android has measured for itself, of the app in front about once a minute, of the others every ten to twenty minutes.
 
 ## Modules that run (ModuleRuns, ModuleService)
@@ -769,7 +770,7 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info want=`hgig` every four seconds while HDR10 plays or the pause lasts, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
-| `system-monitor` (System monitor, every model) | Monitor (the pace, what is short, the last five minutes) + Words | system.load at the pace of its row, system.apps every five seconds for the full look, overlay.show, rows.value, events feature |
+| `system-monitor` (System monitor, every model) | Monitor (the pace, and nothing while nobody sees the card) + Shortage (what is short) + Past (the last five minutes) + MonitorCard | system.load at the pace of its row, system.apps every five seconds for the full look, overlay.show, rows.value, events feature |
 
 Parity: the tests of `black-frame` and `dynamic-light` drive the rule on one scripted scene twice (the projector
 app's old wiring and the module on Core) and require equal family light calls after every step (golden traces).
