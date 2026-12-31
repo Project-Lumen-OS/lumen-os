@@ -58,7 +58,8 @@ The gear opens a card with tiles. Each tile opens its page, Back returns to the 
 the pencil and All settings. Everything else on the card is yours to choose.
 
 - **A tile that is there already**: hold OK on it, then move it, remove it or give it another look. Eye protection and settings
-  with a list keep what they do when OK is held: they open their list. For those press the pencil, go to the tile and press OK.
+  with a list keep what they do when OK is held: they open their list. For those, and for a slider such as brightness, press the
+  pencil, go to it on the card and press OK.
 - **A new tile**: the pencil opens the list of everything that can be a tile: network, theme, each HDMI input, each installed
   app, every setting and the rows of Lumen Store add-ons. It begins with what people add most. Right goes to the next
   section, Search finds a tile by its name.
