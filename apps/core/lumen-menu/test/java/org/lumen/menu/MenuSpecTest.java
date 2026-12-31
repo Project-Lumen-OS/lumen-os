@@ -67,6 +67,16 @@ final class MenuSpecTest {
         assertThat(Model.made("\"picture.cc\": {}, \"picture.cc.hue\": {\"min\": 0, \"max\": 100, \"sharpness_max\": 20}").ok()).isFalse();
     }
 
+    /** The line under Same contrast and DBLE everywhere, which some vendors let hold DBLE in more than SDR and HDR10. */
+    @Test void theOptionSaysWhereItHoldsDble() {
+        String row = "\"picture.keep_contrast\": {%s}";
+        assertThat(Model.made(String.format(row, "\"dble\": \"every_format\"")).dbleInEveryFormat()).isTrue();
+        assertThat(Model.made(String.format(row, "")).problems()).isEmpty();
+        assertThat(Model.made(String.format(row, "")).dbleInEveryFormat()).isFalse();
+        for (String wrong : new String[] {"\"sdr\"", "true"}) assertWithMessage(wrong).that(Model.made(String.format(row, "\"dble\": " + wrong)).ok()).isFalse();
+        assertThat(Model.made("\"picture.dynamic_black\": {\"dble\": \"every_format\"}").ok()).isFalse();
+    }
+
     @Test void theGameSoundIsNamedByTheModelOrTheUsualThree() {
         String gs = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], %s\"themes\": [], \"cec_detect\": false}}";
         MenuProfile g3 = MenuProfile.parse(String.format(gs, ""));

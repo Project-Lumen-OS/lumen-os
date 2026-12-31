@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Подавление радуги</string>
     <string name="lumen_m_keep_contrast">Одинаковый контраст и DBLE везде</string>
-    <string name="lumen_m_keep_contrast_note">AI-контраст, динамический чёрный, локальный и динамический контраст будут одинаковыми везде: в SDR и HDR, во всех режимах и на всех входах.</string>
+    <string name="lumen_m_keep_contrast_note">Контраст и DBLE, если они есть в этом проекторе, остаются одинаковыми в SDR и HDR10, во всех режимах и на всех входах. В других форматах HDR проектор использует свои значения.</string>
+    <string name="lumen_m_keep_contrast_note_dble">AI-контраст, локальный и динамический контраст остаются одинаковыми в SDR и HDR10, а DBLE ещё и в HDR10+, HLG и Dolby Vision. Это действует во всех режимах и на всех входах.</string>
     <string name="lumen_m_anti_rbe_mode">Режим подавления радуги</string>
     <string name="lumen_m_anti_rbe_enhanced">Улучшенный</string>
     <string name="lumen_m_optical_zoom_and_shift">Оптический зум и сдвиг</string>

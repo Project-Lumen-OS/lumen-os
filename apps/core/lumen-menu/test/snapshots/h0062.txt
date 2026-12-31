@@ -236,7 +236,7 @@ page picture.settings
   page picture.db_page
   toggle picture.dynamic_black  hint picture dynamic_black
   slider picture.black_tuning -40..40
-  toggle picture.keep_contrast
+  toggle picture.keep_contrast  DBLE in every format
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res

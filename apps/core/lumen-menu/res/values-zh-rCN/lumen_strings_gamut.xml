@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">彩虹效应抑制</string>
     <string name="lumen_m_keep_contrast">对比度和 DBLE 处处相同</string>
-    <string name="lumen_m_keep_contrast_note">AI 对比度、动态黑位、局部对比度和动态对比度在所有地方都保持一致：SDR 和 HDR、所有图像模式、所有输入源。</string>
+    <string name="lumen_m_keep_contrast_note">本投影仪具有的对比度设置和 DBLE 在 SDR 和 HDR10 下保持一致，适用于所有图像模式和所有输入源。在其他 HDR 格式下，投影仪使用自己的数值。</string>
+    <string name="lumen_m_keep_contrast_note_dble">AI 对比度、局部对比度和动态对比度在 SDR 和 HDR10 下保持一致，DBLE 在 HDR10+、HLG 和 Dolby Vision 下也保持一致。适用于所有图像模式和所有输入源。</string>
     <string name="lumen_m_anti_rbe_mode">彩虹效应抑制模式</string>
     <string name="lumen_m_anti_rbe_enhanced">增强</string>
     <string name="lumen_m_optical_zoom_and_shift">光学变焦与位移</string>

@@ -62,10 +62,12 @@ public final class MenuProfile {
     public static final String STOCK = "stock";
     /** picture.pq: the end of the sharpness slider where the stock has another one than for brightness, contrast and saturation. */
     private static final String SHARPNESS_MAX = "sharpness_max";
+    /** picture.keep_contrast: the formats in which the option holds DBLE, where it does so in more than SDR and HDR10. */
+    private static final String DBLE = "dble", EVERY_FORMAT = "every_format";
     /** zoom: the screen of this model changes the size alone. Where the word is not, a second page moves the picture. */
     private static final String SHIFT = "shift", NO_SHIFT = "none";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "summary", "support", "jack",
-            "name", "iface", "chart", SHIFT, ORDERED, STOCK, SHARPNESS_MAX);
+            "name", "iface", "chart", SHIFT, ORDERED, STOCK, SHARPNESS_MAX, DBLE);
     /** The jack of sound.output: the kernel reports a plug, or the headphones are chosen by hand. */
     private static final String SENSED = "sensed", MANUAL = "manual";
 
@@ -80,6 +82,7 @@ public final class MenuProfile {
             "chart", new Own(FeatureId.FOCUS_MANUAL, false, "\"short\" or \"off\" (FocusChart)", v -> FocusChart.SHORT.equals(v) || FocusChart.OFF.equals(v)),
             "jack", new Own(FeatureId.SOUND_OUTPUT, false, "\"sensed\" or \"manual\"", v -> SENSED.equals(v) || MANUAL.equals(v)),
             "summary", new Own(FeatureId.BOOST, false, "one of " + BOOST_SUMMARIES, BOOST_SUMMARIES::contains),
+            DBLE, new Own(FeatureId.PICTURE_KEEP_CONTRAST, false, "\"every_format\"", EVERY_FORMAT::equals),
             SHIFT, new Own(FeatureId.ZOOM, false, "\"none\"", NO_SHIFT::equals),
             SHARPNESS_MAX, new Own(FeatureId.PICTURE_PQ, false, "a whole number", v -> whole(v) != null),
             "name", new Own(FeatureId.NETWORK_HOTSPOT, true, "the default hotspot name, 1 to 32 bytes",
@@ -542,6 +545,9 @@ public final class MenuProfile {
 
     /** Where the section's stock order comes from (sections.&lt;s&gt;.stock), null without one. */
     public String orderSource(String section) { return ok() ? orderSources.get(section) : null; }
+
+    /** Same contrast and DBLE everywhere holds DBLE in Dolby Vision, HDR10+ and HLG too, not only in SDR and HDR10. */
+    public boolean dbleInEveryFormat() { return EVERY_FORMAT.equals(text(FeatureId.PICTURE_KEEP_CONTRAST, DBLE)); }
 
     /** The Boost hint of this model (features.boost.summary): "paler" (default) or "brighter". */
     public String boostSummary() {

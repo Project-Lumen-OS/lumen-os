@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">تقليل تأثير قوس قزح</string>
     <string name="lumen_m_keep_contrast">نفس التباين وDBLE في كل مكان</string>
-    <string name="lumen_m_keep_contrast_note">يبقى التباين بالذكاء الاصطناعي والأسود الديناميكي والتباين المحلي والديناميكي كما هو في كل مكان: في SDR وHDR، وفي كل أوضاع الصورة وعلى كل المداخل.</string>
+    <string name="lumen_m_keep_contrast_note">يبقى التباين وDBLE، إن توفرا في جهاز العرض هذا، كما هما في SDR وHDR10، في كل أوضاع الصورة وعلى كل المداخل. في صيغ HDR الأخرى يستخدم جهاز العرض قيمه الخاصة.</string>
+    <string name="lumen_m_keep_contrast_note_dble">يبقى التباين بالذكاء الاصطناعي والتباين المحلي والديناميكي كما هو في SDR وHDR10، ويبقى DBLE كما هو أيضًا في HDR10+ وHLG وDolby Vision. ينطبق ذلك على كل أوضاع الصورة وكل المداخل.</string>
     <string name="lumen_m_anti_rbe_mode">وضع تقليل تأثير قوس قزح</string>
     <string name="lumen_m_anti_rbe_enhanced">مُحسَّن</string>
     <string name="lumen_m_optical_zoom_and_shift">التكبير البصري والإزاحة</string>
