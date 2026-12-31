@@ -37,14 +37,36 @@ nap() {
   sleep "${LUMEN_POLL:-$1}" & wait $!
 }
 
-# Starts WORKFLOW with these FIELDS, once and without a repeat: a second start would be a second build.
+# Posts to ADDRESS, with DATA if there is any, and leaves what came back in `answer`. GitHub breaks down now and then, and behind a 5xx or no answer at all nobody knows whether it has done it. A blind repeat
+# would be a second build. So the function LOOK is asked a minute later, and it prints what is there by then: that is left in `there`. Only when it finds nothing this is posted again. A 4xx is an answer.
+post() {
+  local code tries=0 data=()
+  [[ -z $2 ]] || data=(--data "$2")
+  there=
+  until answer=$(ask --fail-with-body --write-out '\n%{http_code}' --request POST "${data[@]}" "$1"); do
+    code=${answer##*$'\n'} answer=${answer%$'\n'*}
+    [[ $code != 4?? ]] || return 1
+    echo "GitHub has broken down at this ($code), so this looks in a minute whether $step has begun"
+    while :; do
+      tries=$((tries + 1)); [[ $tries -le 10 ]] || return 1
+      nap 60
+      if there=$("$3"); then break; fi
+    done
+    [[ -z $there ]] || return 0
+  done
+  answer=${answer%$'\n'*}
+}
+# Starts WORKFLOW with these FIELDS, once: CONDITION is that of its run, which is newer than the last one that is known here.
 start() {
-  local answer
-  answer=$(ask --fail-with-body --data "$(jq --compact-output '{ref: "main", inputs: .}' <<< "$2")" "$api/workflows/$1/dispatches") ||
-    stop "the start was refused: $(jq --raw-output '.message // "no answer"' <<< "${answer:-null}" 2> /dev/null | head -c 200). Is the token over, or was it made for another repository?"
-  run=$(jq --raw-output '.workflow_run_id // empty' <<< "$answer")
+  local workflow=$1 condition=$3 last=${run:-0}
+  post "$api/workflows/$1/dispatches" "$(jq --compact-output '{ref: "main", inputs: .}' <<< "$2")" begun ||
+    stop "the start was refused: $(jq --raw-output '.message // "no answer"' <<< "${answer:-null}" 2> /dev/null | head -c 200). Is the token over, or was it made for another repository? If GitHub is broken: $again"
+  run=${there%% *}
+  [[ -n $run ]] || run=$(jq --raw-output '.workflow_run_id // empty' <<< "$answer")
   [[ $run =~ ^[0-9]+$ ]] || stop "it was started, and GitHub did not say which run it is: $page. $again"
 }
+begun() { found "$workflow" "($condition) and .id > $last"; }
+rerun() { ask --fail --retry 3 "$api/runs/$run" | jq --raw-output --argjson least "$least" 'select(.run_attempt > $least) | .run_attempt'; }
 # The newest run of WORKFLOW for which CONDITION holds: its number, attempt, state and end.
 found() {
   ask --fail --retry 3 "$api/workflows/$1/runs?event=workflow_dispatch&branch=main&per_page=50" |
@@ -54,14 +76,15 @@ found() {
 # Sets `run`, and `least`, the attempt whose end counts. `old` says that this one has ended already, after a job that was gone by then.
 begin() {
   local seen state=
+  local ours='(.display_title | endswith(" for " + $id))' same='.display_title == $title'
   least=1 old=
   if [[ $step == images ]]; then
     # Its title ends with the number of this run, see run-name in ci/forms/image.yml.
-    seen=$(found image.yml '.display_title | endswith(" for " + $id)')
+    seen=$(found image.yml "$ours")
   else
     # A stage has a new run for each try. One that is still at work is the one of an attempt before.
-    seen=$(found stage.yml '.display_title == $title and .status != "completed"')
-    [[ -n $seen || -e $kept/$step.read ]] || seen=$(found stage.yml '.display_title == $title')
+    seen=$(found stage.yml "$same and .status != \"completed\"")
+    [[ -n $seen || -e $kept/$step.read ]] || seen=$(found stage.yml "$same")
   fi
   if [[ -n $seen ]]; then read -r run least state end <<< "$seen"; fi
   if [[ $state == completed && $end != success && ! -e $kept/$step.read ]]; then
@@ -69,14 +92,14 @@ begin() {
     # images. What that one asks opens nothing here, and then this only costs a look.
     old=yes
   elif [[ $step == images ]]; then
-    if [[ -z $seen ]]; then start image.yml "$(jq --compact-output --arg id "$GITHUB_RUN_ID" '. + {approval: $id}' <<< "${LUMEN_START:?}")"
+    if [[ -z $seen ]]; then start image.yml "$(jq --compact-output --arg id "$GITHUB_RUN_ID" '. + {approval: $id}' <<< "${LUMEN_START:?}")" "$ours"
     elif [[ $state == completed && $end != success ]]; then
-      ask --fail --request POST "$api/runs/$run/rerun-failed-jobs" > /dev/null || stop "run $run cannot be started again: $page/runs/$run"
+      post "$api/runs/$run/rerun-failed-jobs" '' rerun || stop "run $run cannot be started again: $page/runs/$run"
       least=$((least + 1))
     fi
   elif [[ -z $seen || $state == completed ]]; then
     least=1
-    start stage.yml "$(jq --null-input --compact-output --arg images "$word" --arg stage "$step" --arg id "$GITHUB_RUN_ID" '{images: $images, stage: $stage, approval: $id}')"
+    start stage.yml "$(jq --null-input --compact-output --arg images "$word" --arg stage "$step" --arg id "$GITHUB_RUN_ID" '{images: $images, stage: $stage, approval: $id}')" "$same"
   fi
   echo "$step is run $page/runs/$run"
 }
