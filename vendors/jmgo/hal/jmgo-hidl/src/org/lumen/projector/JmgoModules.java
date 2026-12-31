@@ -53,10 +53,13 @@ final class JmgoModules implements ProjectorModules {
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),
                 // a light that Turn off screen has off stays the user's over a restart of the app
                 ModuleStep.of("JmgoLampOff", () -> JmgoLampOff.get(app)),
-                // behind it, for a light that the user has off is no unfinished wake
+                // before the display is listened to: the power key hears of it too, and it needs the path of this step
+                ModuleStep.of("PowerActions", () -> PowerActions.install(app, new JmgoSleep())),
+                // before its state is read: a display that goes off or on behind that read is heard. The app would listen only behind all parts
+                ModuleStep.of("display", () -> app.listenToScreen()),
+                // behind JmgoLampOff, for a light that the user has off is no unfinished wake
                 ModuleStep.of("light of the start", () -> DlpLight.get(app).onStart(ScreenState.now(app).isOff(), () -> ScreenState.now(app).isOn(),
                         () -> JmgoSleep.goToSleep(app), JmgoLampOff.get(app).isOff())),
-                ModuleStep.of("PowerActions", () -> PowerActions.install(app, new JmgoSleep())),
                 // after the power actions: what follows a screensaver is their sleep
                 ModuleStep.of("Screensaver", () -> Screensaver.install(app, JmgoDreamLight.of(app))),
                 ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new JmgoRemoteHost())),
