@@ -2,7 +2,12 @@
 package org.lumen.store;
 
 import android.content.Context;
+import android.text.format.DateFormat;
 import android.text.format.Formatter;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import org.lumen.ui.Palette;
 
@@ -67,6 +72,22 @@ final class Looks {
             case DOWNLOADING: case INSTALLING: return p.text1;
             default: return p.text2;
         }
+    }
+
+    /** The day of a version as a card has the room for it: "Updated Dec 31", "New version · Dec 31" while it is new, and digits for a day of another year. */
+    static String dayShort(Context c, Released r) {
+        return c.getString(r.recent() ? R.string.store_card_new : R.string.store_updated, date(c, r, r.withYear() ? "yMd" : "dMMM"));
+    }
+
+    /** "Updated December 31", with the year when it has to be said. */
+    static String day(Context c, Released r) {
+        return c.getString(R.string.store_updated, date(c, r, r.withYear() ? "yMMMMd" : "dMMMM"));
+    }
+
+    /** The {@code parts} of the day, in the order and the words of the user's language. */
+    private static String date(Context c, Released r, String parts) {
+        Locale l = c.getResources().getConfiguration().getLocales().get(0);
+        return new SimpleDateFormat(DateFormat.getBestDateTimePattern(l, parts), l).format(new Date(r.at()));
     }
 
     /** The label of a tab. */

@@ -82,4 +82,6 @@
     <string name="store_why_remove">Android が削除しませんでした。</string>
     <string name="store_card_needs_core">Core を更新</string>
     <string name="store_card_restart">再起動後に有効</string>
+    <string name="store_updated">更新日: %1$s</string>
+    <string name="store_card_new">新バージョン · %1$s</string>
 </resources>

@@ -82,4 +82,6 @@
     <string name="store_why_remove">Android kaldırmadı.</string>
     <string name="store_card_needs_core">Core\'u güncelleyin</string>
     <string name="store_card_restart">Yeniden başlatınca</string>
+    <string name="store_updated">Güncelleme: %1$s</string>
+    <string name="store_card_new">Yeni sürüm · %1$s</string>
 </resources>

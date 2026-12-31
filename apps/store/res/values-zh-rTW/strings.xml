@@ -82,4 +82,6 @@
     <string name="store_why_remove">Android 未能刪除。</string>
     <string name="store_card_needs_core">請更新 Core</string>
     <string name="store_card_restart">重新啟動後生效</string>
+    <string name="store_updated">更新於 %1$s</string>
+    <string name="store_card_new">新版本 · %1$s</string>
 </resources>

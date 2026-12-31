@@ -82,4 +82,6 @@
     <string name="store_why_remove">لم يزله Android.</string>
     <string name="store_card_needs_core">حدّث Core</string>
     <string name="store_card_restart">بعد إعادة التشغيل</string>
+    <string name="store_updated">تم التحديث في %1$s</string>
+    <string name="store_card_new">إصدار جديد · %1$s</string>
 </resources>

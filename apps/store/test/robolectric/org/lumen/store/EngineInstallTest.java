@@ -44,13 +44,16 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -64,6 +67,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
+import org.lumen.privacy.NoContact;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.page.PillButton;
@@ -94,6 +98,12 @@ public final class EngineInstallTest {
     private static final Map<String, byte[]> SERVER = new ConcurrentHashMap<>();
     /** Where the parts of the file began that were asked for. */
     private static final List<Integer> PARTS = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    /** What the server says of the time of its files, by address, and each time that it was asked. */
+    private static final Map<String, String> DATES = new ConcurrentHashMap<>();
+    private static final List<String> ASKED = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    /** The server says nothing about a time before this ends; how many wait for it. */
+    private static volatile CountDownLatch quiet;
+    private static final AtomicInteger WAITING = new AtomicInteger();
     /** The byte of the file at which the line goes dead, -1 when it is good; and what ends the wait of those who read then. */
     private static volatile int cutAt;
     private static volatile CountDownLatch dead;
@@ -104,7 +114,7 @@ public final class EngineInstallTest {
     private Engine engine;
 
     // ------------------------------------------------------------------ the server
-    /** It gives parts of a file, as the server of the Store does. */
+    /** It gives parts of a file and says when the file came, as the server of the Store does. */
     private static final class Https extends HttpURLConnection {
         /** The part that is asked for, from here to there. */
         private int from, to = -1;
@@ -125,8 +135,23 @@ public final class EngineInstallTest {
 
         @Override public String getHeaderField(String name) {
             byte[] b = SERVER.get(url.toString());
+            if (name.equalsIgnoreCase("Last-Modified")) return date();
             if (name.equals("Content-Range") && b != null && to >= 0) return "bytes " + from + "-" + (to - 1) + "/" + b.length;
             return name.equals("ETag") ? "\"one\"" : null;
+        }
+
+        private String date() {
+            assertThat(from + "-" + to).isEqualTo("0-1");                              // one byte is asked for, never the file
+            ASKED.add(url.toString());
+            WAITING.incrementAndGet();
+            try {
+                assertThat(quiet.await(60, TimeUnit.SECONDS)).isTrue();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                WAITING.decrementAndGet();
+            }
+            return DATES.get(url.toString());
         }
 
         @Override public InputStream getInputStream() throws IOException {
@@ -233,6 +258,9 @@ public final class EngineInstallTest {
         app = RuntimeEnvironment.getApplication();
         SERVER.clear();
         PARTS.clear();
+        DATES.clear();
+        ASKED.clear();
+        quiet = new CountDownLatch(0);
         cutAt = -1;
         dead = new CountDownLatch(1);
         HeldSession.answer = null;
@@ -262,7 +290,10 @@ public final class EngineInstallTest {
     }
 
     @After
-    public void aStorageWithRoom() { Room.free = File::getUsableSpace; }
+    public void aStorageWithRoomAndTheRealClock() {
+        Room.free = File::getUsableSpace;
+        StoreDates.now = System::currentTimeMillis;
+    }
 
     // ------------------------------------------------------------------ steps
     /** The Store's process starts: nothing in memory. */
@@ -764,6 +795,130 @@ public final class EngineInstallTest {
         until("it has failed", () -> item().state == Card.State.FAILED);
         assertThat(item().why).isEqualTo(Card.Why.DOWNLOAD);
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ when a version came out
+    private static final String SAID = "Thu, 31 Dec 2026 11:24:19 GMT";
+
+    private static void itIs(String time) { StoreDates.now = () -> Instant.parse(time).toEpochMilli(); }
+
+    private Released day(String pkg) { return engine.released(engine.shelf().card(pkg).offer); }
+
+    private Set<String> known() { return app.getSharedPreferences("dates", 0).getAll().keySet(); }
+
+    /** The list is read until the server is asked for a day once more: a question before that is over then. */
+    private void askedAgain() {
+        int before = ASKED.size();
+        while (ASKED.size() == before) read(Engine.Phase.READY, Stick.Shown.NONE);
+    }
+
+    /** The list is there while the server still says nothing about its files. What it says then is kept: nobody asks for it again, and it is there without the server. */
+    @Test
+    public void theDayOfAVersionIsAskedForOnceAndBehindTheList() throws Exception {
+        itIs("2026-12-31T12:00:00Z");
+        DATES.put(FILE, SAID);
+        quiet = new CountDownLatch(1);
+        offer(1, apk(1));
+        until("the server is asked", () -> WAITING.get() == 1);
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        assertThat(day(PKG)).isNull();
+        quiet.countDown();
+        until("the day is there", () -> day(PKG) != null);
+        assertThat(Instant.ofEpochMilli(day(PKG).at()).toString()).isEqualTo("2026-12-31T11:24:19Z");
+        assertThat(day(PKG).recent()).isTrue();
+        shadowOf(app.getPackageManager()).installPackage(info(1));
+        start();
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        shows(Card.State.INSTALLED, "1.1");
+        assertThat(day(PKG)).isNotNull();                                                      // also of what is installed in its newest version
+        assertThat(ASKED).containsExactly(FILE);
+        SERVER.clear();
+        start();
+        read(Engine.Phase.OFFLINE, Stick.Shown.NONE);
+        assertThat(day(PKG)).isNotNull();
+        itIs("2027-01-14T11:24:19Z");
+        assertThat(day(PKG).recent()).isFalse();
+    }
+
+    /** A new version has an address of its own: its day is asked for, and the one of a package that no list names any more is forgotten. */
+    @Test
+    public void aNewVersionHasADayOfItsOwn() throws Exception {
+        itIs("2026-12-31T12:00:00Z");
+        DATES.put(FILE, "Fri, 25 Dec 2026 00:48:40 GMT");
+        offer(1, apk(1));
+        until("the first day is there", () -> day(PKG) != null);
+        String next = "https://store.invalid/sample-2.apk";
+        SERVER.put(next, apk(2));
+        DATES.put(next, SAID);
+        publish(list(2, "", next));
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        assertThat(item().version).isEqualTo("1.2");
+        until("the next day is there", () -> day(PKG) != null);
+        assertThat(Instant.ofEpochMilli(day(PKG).at()).toString()).isEqualTo("2026-12-31T11:24:19Z");
+        assertThat(known()).containsExactly(next);
+        assertThat(ASKED).containsExactly(FILE, next).inOrder();
+    }
+
+    /** No file, no time, or one that cannot be true: the card has no day and all else is as before. The next list asks again. With "No contact with Lumen servers" nobody does. */
+    @Test
+    public void aDayThatMakesNoSenseIsNotShown() throws Exception {
+        itIs("2026-12-31T12:00:00Z");
+        NoContact.set(app, true);
+        sticks(files(list(1), apk(1)));
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        assertThat(ASKED).isEmpty();
+        sticks();
+        NoContact.set(app, false);
+        publish(list(1));                                                                      // the file itself is not on the server
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        assertThat(ASKED).isEmpty();
+        SERVER.put(FILE, apk(1));
+        for (String said : new String[] {null, "", "the day before yesterday", "Thu, 01 Jan 1970 00:00:00 GMT", "Sat, 01 Jan 2028 00:00:00 GMT"}) {
+            if (said != null) DATES.put(FILE, said);
+            askedAgain();
+            askedAgain();
+            assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+            assertThat(day(PKG)).isNull();
+            assertThat(known()).isEmpty();
+        }
+        DATES.put(FILE, SAID);
+        askedAgain();
+        until("the day is there", () -> day(PKG) != null);
+        install(1);
+        answer(1, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.1");
+    }
+
+    /** Many versions that nobody knows yet: the server is asked for three at a time, and the screens change once, when all have come. */
+    @Test
+    public void manyDaysComeAtOnce() throws Exception {
+        itIs("2026-12-31T12:00:00Z");
+        quiet = new CountDownLatch(1);
+        String one = list(1), module = one.substring(one.indexOf('[') + 1, one.length() - 2);
+        StringBuilder all = new StringBuilder(one.substring(0, one.length() - 2));
+        SERVER.put(FILE, apk(1));
+        DATES.put(FILE, SAID);
+        for (int i = 1; i < 8; i++) {
+            String file = "https://store.invalid/sample-" + i + ".apk";
+            all.append(", ").append(module.replace("\"sample\"", "\"sample" + i + "\"").replace(PKG, PKG + i).replace(FILE, file));
+            SERVER.put(file, apk(1));
+            DATES.put(file, SAID);
+        }
+        publish(all + "]}");
+        until("three are asked for", () -> WAITING.get() == 3);
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        assertThat(ASKED).hasSize(3);
+        shadowOf(Looper.getMainLooper()).idle();
+        AtomicInteger told = new AtomicInteger();
+        engine.addListener(told::incrementAndGet);
+        quiet.countDown();
+        until("the screens hear of it", () -> told.get() > 0);
+        for (int i = 0; i < 8; i++) assertThat(day(PKG + (i == 0 ? "" : i))).isNotNull();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(told.get()).isEqualTo(1);
+        assertThat(ASKED).hasSize(8);
     }
 
     /** Lumen OS Live restarts for an update only when it is certain to come back; an installed Lumen OS just restarts. */

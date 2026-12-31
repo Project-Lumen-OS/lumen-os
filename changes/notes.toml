@@ -305,3 +305,12 @@ for = "all -x50 -titan -jmgo -n5s-ultra"
 from = "dble-formats-1231.md"
 en = "The text under \"Same contrast & DBLE everywhere\" now says that the option works in SDR and HDR10. Before, it promised every kind of HDR. The option itself works as before."
 ru = "В тексте под настройкой «Одинаковый контраст и DBLE везде» теперь сказано, что она работает в SDR и HDR10. Раньше он обещал любой HDR. Сама настройка работает как прежде."
+
+[[note]]
+id = "store-dates"
+day = "2027-01-01"
+for = "all"
+from = "store-dates-1231.md"
+en = "Lumen Store shows on every card and on the page of every add-on when it was last updated. For two weeks the card also says \"New version\", so you see at once what is new. Checked by tests, not on a projector yet."
+ru = "Lumen Store показывает на каждой карточке и на странице каждого дополнения, когда оно обновлялось. Две недели на карточке ещё написано «Новая версия», поэтому новое видно сразу. Проверено тестами, на проекторе ещё нет."
+short = ["Dates of updates in Lumen Store. Not tried yet.", "Даты обновлений в Lumen Store. Не проверено."]

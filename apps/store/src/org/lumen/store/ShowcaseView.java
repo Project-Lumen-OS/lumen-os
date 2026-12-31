@@ -186,7 +186,7 @@ final class ShowcaseView extends FrameLayout {
         int ch = (StoreStyle.GRID_H - gap * (ShelfFocus.ROWS - 1)) / ShelfFocus.ROWS;
         for (int i = 0; i < cards.size(); i++) {
             CardView kept = had.remove(cards.get(i).pkg()), v = kept != null ? kept : new CardView(c, pal, lang);
-            v.show(cards.get(i));
+            v.show(cards.get(i), extras.released(cards.get(i).offer));
             LayoutParams lp = at(c, i % ShelfFocus.COLS * (cw + gap), ShelfFocus.row(i) * (ch + gap), cw, ch);
             if (kept != null) {
                 v.setLayoutParams(lp);

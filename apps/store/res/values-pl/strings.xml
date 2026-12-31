@@ -82,4 +82,6 @@
     <string name="store_why_remove">Android go nie usunął.</string>
     <string name="store_card_needs_core">Zaktualizuj Core</string>
     <string name="store_card_restart">Po restarcie</string>
+    <string name="store_updated">Zaktualizowano %1$s</string>
+    <string name="store_card_new">Nowa wersja · %1$s</string>
 </resources>

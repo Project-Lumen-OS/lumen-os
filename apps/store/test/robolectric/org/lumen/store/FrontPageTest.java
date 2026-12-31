@@ -43,6 +43,8 @@ public final class FrontPageTest {
         @Override public Bitmap art(Catalog.Art a) { return null; }
 
         @Override public boolean coreRows() { return false; }
+
+        @Override public Released released(Access.Offer o) { return null; }
     };
 
     private final List<String> opened = new ArrayList<>();

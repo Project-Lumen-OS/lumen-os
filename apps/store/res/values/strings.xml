@@ -92,4 +92,7 @@
     <string name="store_why_remove">Android did not remove it.</string>
     <string name="store_card_needs_core">Lumen Core too old</string>
     <string name="store_card_restart">After a restart</string>
+    <!-- %1$s is a day: on a card "Dec 31", or "12/31/2025" for one of another year, on the page of a module "December 31" or "December 31, 2025" -->
+    <string name="store_updated">Updated %1$s</string>
+    <string name="store_card_new">New version · %1$s</string>
 </resources>

@@ -11,7 +11,8 @@
 //            tree's module art against the Store's check)
 //   robolectricTest  EngineInstallTest (test/robolectric): an install from the signed catalog to Android's answer through
 //            Engine, Installer and InstallReceiver, on Android 14 without a device; FailedPageTest: the page says what has stopped it, in every language;
-//            FrontPageTest and ModulePageTest: what has the focus keeps it and its size, whatever the Engine tells of
+//            FrontPageTest and ModulePageTest: what has the focus keeps it and its size, whatever the Engine tells of; VersionDayTest: the day of
+//            the newest version is whole on the cards and the page, in every language
 //   pitest   ./gradlew :store:pitest (mutation score of the plain classes)
 // The screens (StoreActivity, the views) compile in the app build of every model (apps/store/app.layers).
 plugins {
@@ -28,8 +29,8 @@ dependencies { testImplementation(project(":models")) }
 
 val manifests = lumen.manifests()
 
-// FailedPageTest reads what people read
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "apps/store/res", "apps/core/lumen-common-strings/res") }
+// FailedPageTest and VersionDayTest read what people read, the second in the letters of the Store
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "apps/store/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-ui/assets/fonts/InterVariable.ttf") }
 
 tasks.test {
     lumen.fileProperty(this, "lumen.manifests", manifests)

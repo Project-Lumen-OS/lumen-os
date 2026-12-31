@@ -49,6 +49,8 @@ public final class ModulePageTest {
         @Override public Bitmap art(Catalog.Art a) { return art; }
 
         @Override public boolean coreRows() { return false; }
+
+        @Override public Released released(Access.Offer o) { return null; }
     };
     /** The window of the page, and one for a page that is only opened to be compared with it: there it takes no focus away. */
     private Activity screen, beside;
