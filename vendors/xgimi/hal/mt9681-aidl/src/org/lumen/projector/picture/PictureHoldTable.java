@@ -67,7 +67,7 @@ public final class PictureHoldTable {
         return dble(p, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
     }
 
-    private static boolean has3d() { return PictureHolds.rows().contains(FeatureId.PICTURE_3D); }
+    static boolean has3d() { return PictureHolds.rows().contains(FeatureId.PICTURE_3D); }
 
     /**
      * The dynamic black that Turn off DBLE in 3D and the add-ons borrow: the row's field, the 3D read (DisplayManager 24 not 1: any 3D, never on a

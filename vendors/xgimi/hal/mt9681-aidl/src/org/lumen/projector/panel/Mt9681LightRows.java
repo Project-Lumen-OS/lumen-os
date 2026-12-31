@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.FormatIris;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.IrisRule;
@@ -10,12 +11,14 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.R;
 import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.picture.Mt9681PictureNow;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.picture.PicturePageSequences;
+import org.lumen.projector.picture.UnitIris;
 
 import java.util.Set;
 
@@ -28,6 +31,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
  */
 final class Mt9681LightRows extends Mt9681Rows {
     private final Mt9681CustomRows custom;
+    private final FormatIris.Iris iris;
     /** The picture mode answer of the last read (34), null when it failed, and the Dolby Vision mode while it plays. HAL thread. */
     private Integer mode;
     private String dolby;
@@ -35,11 +39,16 @@ final class Mt9681LightRows extends Mt9681Rows {
     Mt9681LightRows(RowsEnv env, Mt9681CustomRows custom) {
         super(env);
         this.custom = custom;
+        this.iris = new UnitIris(picture, env.threeD, env.hdmi, env.bootModel);
         number(FeatureId.LAMP, PictureHal::isLight).readsInto(this::readLight).writes(this::light);
         row(FeatureId.PICTURE_IRIS, stop -> env.light.irisTokens().contains(stop) ? IRIS.number(stop) : null)   // a single iris never gets f/3.0, a dual one never f/3.5
                 .readsInto(this::readIris)
                 .refuses(stop -> PicturePageSequences.irisRefusal(picture.pictureMode(), stop, env.light))
-                .sets(stop -> has(FeatureId.PICTURE_IRIS_LIGHT) ? env.narrow.irisSend(picture, stop, env.boost) : PicturePageSequences.irisSend(picture, stop));
+                .sets(stop -> PictureHolds.iris().pick(iris, stop));
+        toggle(FeatureId.PICTURE_IRIS_FORMAT)
+                .readsInto(this::readIrisFormat)
+                .refuses(want -> want ? PicturePageSequences.irisLock(picture.pictureMode(), env.light) : null)       // the stop of now is not the one of the user there
+                .sends(want -> PictureHolds.iris().option(iris, want));
         toggle(FeatureId.PICTURE_IRIS_LIGHT)
                 .reads(() -> env.narrow.on())
                 .sends(want -> env.narrow.optionSet(picture, want, env.boost));
@@ -99,6 +108,18 @@ final class Mt9681LightRows extends Mt9681Rows {
         int stop = picture.irisLevel();
         b.put(FeatureId.PICTURE_IRIS, word(IRIS.word(stop)));
         if (narrowFree(stop)) b.number(FeatureId.LAMP, env.narrow.shown(stop)).top(FeatureId.LAMP, env.narrow.top(stop));
+    }
+
+    /** The switch, and under it the stop that comes with a picture of the other group. */
+    private void readIrisFormat(MenuState.Builder b) throws Exception {
+        FormatIris stops = PictureHolds.iris();
+        b.on(FeatureId.PICTURE_IRIS_FORMAT, stops.on());
+        FormatIris.Group here = stops.on() && host != null ? FormatIris.Group.of(picture.hdrType()) : null;
+        if (here == null) return;
+        int stop = FeatureId.PICTURE_IRIS.choices.text(IRIS.word(stops.stop(here.other())));
+        if (stop == 0) return;
+        int line = here.other() == FormatIris.Group.HDR ? R.string.lumen_m_iris_format_hdr : R.string.lumen_m_iris_format_sdr;
+        b.note(FeatureId.PICTURE_IRIS_FORMAT, String.format(host.text(line), host.text(stop)));
     }
 
     private void readMode() throws Exception {

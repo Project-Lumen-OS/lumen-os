@@ -2,6 +2,8 @@
 package org.lumen.projector.picture;
 
 import org.lumen.aipq.PictureHold;
+import org.lumen.menu.FeatureId;
+import org.lumen.projector.model.StockLight;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -36,6 +38,17 @@ public final class PictureChecks {
     static boolean narrowOwn(PictureHal h, int iris) throws Exception {
         NarrowLight n = sNarrow;
         return n != null && n.holding() && n.free(h, iris) && h.lightLevel() == n.shown(iris);
+    }
+
+    /**
+     * The iris to {@code stop}, with the light that the option holds at a narrow one. The option of this unit is known once the menu was built. After a start of the
+     * app the iris can move before that, and then the laser tables are read here. HAL thread.
+     */
+    static int irisSend(PictureHal h, int stop, String bootModel) throws Exception {
+        NarrowLight n = sNarrow;
+        boolean own = n != null && n.on() && PictureHolds.rows().contains(FeatureId.PICTURE_IRIS_LIGHT)
+                && (n.top(PicturePageSequences.IRIS_F7) > 0 || n.offer(bootModel));
+        return own ? n.irisSend(h, stop, StockLight.boost(bootModel)) : PicturePageSequences.irisSend(h, stop);
     }
 
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */

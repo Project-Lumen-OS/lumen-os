@@ -20,6 +20,7 @@ import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.LensMemoryActivity;
 import org.lumen.projector.panel.LensMemoryHost;
 import org.lumen.projector.panel.MenuController;
+import org.lumen.projector.picture.IrisLooks;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -31,7 +32,7 @@ public final class LensMemoryPart implements Mt9681Part {
     private synchronized LensMemory memory(Context app) {
         if (memory == null) {
             LensMemoryGmpf h = new LensMemoryGmpf();
-            memory = new LensMemory(h, new Mt9681Lens(h, new PictureGmpf()), new LensMemoryStore(app));
+            memory = new LensMemory(h, new Mt9681Lens(h, new PictureGmpf()), new LensMemoryStore(app)).arrives(IrisLooks::placed);
         }
         return memory;
     }
