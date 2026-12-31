@@ -263,3 +263,12 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
+
+[[note]]
+id = "auto-colorspace-game"
+day = "2026-12-31"
+for = "x50 titan g0155 g0169 g0171"
+from = "auto-colorspace-1231.md"
+en = "Auto color space 1.2 from Lumen Store can now work in game mode too. It also notices when an SDR source changes only its color space, for which {maker} sends no event: about every 10 seconds it looks at what the source says. Checked by tests, not on a projector yet. Please write whether the color space stays in game mode, and whether you feel that look in a game."
+ru = "«Авто: цветовое пространство» 1.2 из Lumen Store теперь может работать и в игровом режиме. Модуль также замечает, когда источник SDR меняет только цветовое пространство, о чём система {maker} не сообщает: примерно раз в 10 секунд он смотрит, что указывает источник. Проверено тестами, на проекторе ещё нет. Напишите, пожалуйста, сохраняется ли цветовое пространство в игровом режиме и заметна ли эта проверка в игре."
+short = ["Auto color space in game mode. Not tried yet.", "Авто цветовое пространство в играх. Не проверено."]
