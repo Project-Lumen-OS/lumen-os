@@ -21,7 +21,9 @@ import org.lumen.menu.quick.QuickPacker;
 import org.lumen.menu.quick.QuickPin;
 import org.lumen.menu.quick.QuickStore;
 import org.lumen.projector.R;
+import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Page;
+import org.lumen.ui.Newest;
 import org.lumen.ui.Palette;
 
 import java.util.HashMap;
@@ -39,6 +41,8 @@ final class QuickCard implements QuickSource.Card {
     private static final String TAG = MenuController.TAG;
     /** A held OK opens the editor when it lasts as long as on a tile of Lumen Home: the first repeat comes earlier, and an OK that is only slow stays an OK. */
     private static final long EDIT_HOLD_MS = 600;
+    /** A row of the Lumen Store waits this long at most for what the sources have: an HDMI app that hangs does not keep it away. */
+    private static final long PIN_WAIT_MS = 1_500;
 
     private final MenuController menu;
     private final Context app;
@@ -129,9 +133,14 @@ final class QuickCard implements QuickSource.Card {
             edit.offer(catalog);
             return;
         }
+        keepFocus(this::arrange);
+    }
+
+    /** {@code change} may put other views on the card. */
+    private void keepFocus(Runnable change) {
         boolean focused = card.findFocus() != null;
-        arrange();
-        if (focused) card.focusRemembered();                   // the view that had it may be a new one
+        change.run();
+        if (focused) card.focusRemembered();
     }
 
     @Override public void changed() { faces(menu.now()); }
@@ -139,10 +148,11 @@ final class QuickCard implements QuickSource.Card {
     /** Draws {@code l} on the card: one view per item in its look (a tile per look, each slider once). */
     private void show(QuickLayout l) {
         Map<String, View> views = new HashMap<>();
+        boolean list = l.density == Density.LIST;
         // a slider the user added: every slider says its name
-        boolean named = l.density == Density.LIST || l.items.stream().anyMatch(p -> p.as == Presentation.SLIDER && !spec.ownSlider(p.id));
+        boolean named = list || l.items.stream().anyMatch(p -> p.as == Presentation.SLIDER && !spec.ownSlider(p.id));
         for (Placement p : l.items) {
-            View v = p.as == Presentation.SLIDER ? named(p.id, named) : tile(p.id, kind(p, l.density == Density.LIST));
+            View v = p.as == Presentation.SLIDER ? named(p.id, named) : tile(p.id, kind(p, list), list);
             if (v != null) views.put(p.id, v);
         }
         card.setContent(QuickPacker.pack(l), views);
@@ -169,12 +179,12 @@ final class QuickCard implements QuickSource.Card {
     }
 
     /** The view of the item in that look; one whose source has nothing for it any more keeps what it had. */
-    private CardTile tile(String id, CardTile.Kind kind) {
+    private CardTile tile(String id, CardTile.Kind kind, boolean list) {
         CardTile t = tileViews.computeIfAbsent(id + "|" + kind, k -> new CardTile(app, id, kind, () -> menu.window.onTile(id)));
         QuickSource s = sources.of(id);
         if (s == null) return t;
         t.is(s.title(id), icon(id));
-        t.setChevron(kind == CardTile.Kind.LIST && s.leads(id));
+        t.setChevron(list && kind == CardTile.Kind.LIST && s.leads(id));
         Runnable held = s.held(id);
         if (held == null && !catalog.get(id).pinned()) t.setOnLongOk(() -> menu.window.editTile(id), EDIT_HOLD_MS);
         else t.setOnLongOk(held, 0);
@@ -292,17 +302,28 @@ final class QuickCard implements QuickSource.Card {
         }
     };
 
+    private final Newest pins = new Newest();
+
     /**
-     * The Lumen Store's "To the quick menu" (MenuRequest.PIN_QUICK): the module row joins the user's quick menu as the
+     * The Lumen Store's "To the quick menu" (MenuRequest.PIN_QUICK): the card opens, and the module row joins the user's quick menu as the
      * pencil adds it (QuickPin, where the card has room), the menu is stored and the card shows it; on a full card the editor asks which
-     * tile it replaces, a row already there just shows the card. The store is read fresh, as every open does.
+     * tile it replaces, a row already there just shows the card. The store is read fresh, as every open does. First the sources have to say what
+     * they have: the place of an app that is not read yet looks free.
      */
     void pin(String key) {
+        menu.show(null);
+        Consumer<String> once = pins.only(this::pinNow);
+        sources.settled(() -> once.accept(key));
+        Ui.main().postDelayed(() -> once.accept(key), PIN_WAIT_MS);
+    }
+
+    private void pinNow(String key) {
+        pins.drop();
         QuickCatalog now = sources.catalog();
         QuickPin.Out out = QuickPin.add(now, QuickDefaults.of(spec, now::has), QuickLayoutJson.parse(store.load()), key);
         Log.i(TAG, "pin " + key + " to the quick menu: " + out.result);
         if (out.store != null && !store.save(QuickLayoutJson.write(out.store))) Log.w(TAG, "pin " + key + ": not stored");
-        menu.show(null);
+        keepFocus(this::loadChanged);
         if (out.result == EditResult.FULL && !menu.window.edit(e -> e.startReplacing(key))) menu.host.toast(R.string.lumen_qe_no_room);
     }
 }
