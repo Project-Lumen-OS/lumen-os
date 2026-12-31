@@ -124,7 +124,30 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
  #include <cmath>
  #include <cstdint>
  #include <deque>
-@@ -558,6 +560,33 @@
+@@ -541,6 +543,22 @@
+                                         hardwareBuffer, parameters.display.renderIntent);
+     }
+     return parameters.shader;
++}
++
++// Lumen: a strong keystone squeezes the picture, up to half its height. One sample a pixel then misses lines of it, and
++// what is thin or nearly level goes in steps, on the stock too. So each pixel becomes the mean of two samples, half a
++// pixel of the panel apart in the direction of the squeeze. This is the way from its middle to one of them, 0 where the
++// shorter one of two facing sides still has 80 % of the panel.
++static SkVector keystoneStep(const DisplaySettings& display) {
++    if (CC_LIKELY(!display.keystone)) return {0.f, 0.f};
++    constexpr float kSqueezed = 0.8f, kQuarter = 0.25f;
++    const auto& q = display.keystoneQuad; // TL, TR, BR, BL
++    const auto side = [&q](size_t a, size_t b) {
++        return std::hypot(q[2 * a] - q[2 * b], q[2 * a + 1] - q[2 * b + 1]);
++    };
++    const float across = std::min(side(0, 1), side(3, 2)) / display.physicalDisplay.width();
++    const float down = std::min(side(0, 3), side(1, 2)) / display.physicalDisplay.height();
++    return {across < kSqueezed ? kQuarter : 0.f, down < kSqueezed ? kQuarter : 0.f};
+ }
+ 
+ void SkiaRenderEngine::initCanvas(SkCanvas* canvas, const DisplaySettings& display) {
+@@ -558,6 +576,24 @@
      // displays might have different scaling when compared to the physical screen.
  
      canvas->clipRect(getSkRect(display.physicalDisplay));
@@ -132,7 +155,6 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
 +    // Lumen: keystone. Map the display rectangle onto the corner quad the vendor
 +    // published (a perspective transform, exact for four corners), before every other transform, so
 +    // the whole client target is warped as on stock. Outside the quad stays the transparent clear.
-+    SkVector keystoneStep{0.f, 0.f}; // from the middle of a pixel to its two samples, see below
 +    if (CC_UNLIKELY(display.keystone)) {
 +        const Rect& pd = display.physicalDisplay;
 +        const auto& q = display.keystoneQuad;
@@ -144,21 +166,13 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
 +        SkMatrix warp;
 +        if (warp.setPolyToPoly(src, dst, 4)) {
 +            canvas->concat(warp);
-+
-+            // How much the correction squeezes the picture, by the shorter one of two facing sides.
-+            constexpr float kSqueezed = 0.8f, kQuarter = 0.25f;
-+            const float across = std::min(SkPoint::Distance(dst[0], dst[1]),
-+                                          SkPoint::Distance(dst[3], dst[2])) / pd.width();
-+            const float down = std::min(SkPoint::Distance(dst[0], dst[3]),
-+                                        SkPoint::Distance(dst[1], dst[2])) / pd.height();
-+            keystoneStep = {across < kSqueezed ? kQuarter : 0.f, down < kSqueezed ? kQuarter : 0.f};
 +        }
 +    }
 +
      canvas->translate(display.physicalDisplay.left, display.physicalDisplay.top);
  
      const auto clipWidth = display.clip.width();
-@@ -996,7 +1025,9 @@
+@@ -996,7 +1032,9 @@
  
              sk_sp<SkShader> shader;
  
@@ -169,19 +183,18 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
                  shader = image->makeShader(SkTileMode::kClamp, SkTileMode::kClamp,
                                             SkSamplingOptions(
                                                     {SkFilterMode::kLinear, SkMipmapMode::kNone}),
-@@ -1005,6 +1036,28 @@
+@@ -1005,6 +1043,27 @@
                  shader = image->makeShader(SkSamplingOptions(), matrix);
              }
  
-+            // Lumen: a strong correction squeezes the picture, up to half its height. One sample a pixel
-+            // then misses lines of it, and what is thin or nearly level goes in steps, on the stock too.
-+            // So each pixel is the mean of two samples, half a pixel of the panel apart in the direction
-+            // of the squeeze. The matrix is made here in one piece: SkShader::makeWithLocalMatrix joins
-+            // two of them the other way round on Android (b/256873449).
++            // Lumen: two samples a pixel where the keystone squeezes the picture (keystoneStep). The matrix is made
++            // here in one piece: SkShader::makeWithLocalMatrix joins two of them the other way round on Android
++            // (b/256873449).
++            const SkVector toSample = keystoneStep(display);
 +            const SkMatrix toPanel = canvas->getTotalMatrix();
-+            if (SkMatrix toLayer; CC_UNLIKELY(!keystoneStep.isZero()) && toPanel.invert(&toLayer)) {
++            if (SkMatrix toLayer; CC_UNLIKELY(!toSample.isZero()) && toPanel.invert(&toLayer)) {
 +                const auto sample = [&](float side) {
-+                    const SkMatrix step = SkMatrix::Translate(keystoneStep * side);
++                    const SkMatrix step = SkMatrix::Translate(toSample * side);
 +                    const SkMatrix moved =
 +                            SkMatrix::Concat(toLayer,
 +                                             SkMatrix::Concat(step, SkMatrix::Concat(toPanel, matrix)));
@@ -198,7 +211,7 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
              if (useIsOpaqueWorkaround) {
                  shader = SkShaders::Blend(SkBlendMode::kPlus, shader,
                                            SkShaders::Color(SkColors::kBlack,
-@@ -1128,6 +1181,9 @@
+@@ -1128,6 +1187,9 @@
              paint.setAntiAlias(true);
              canvas->drawRRect(bounds, paint);
          } else {
