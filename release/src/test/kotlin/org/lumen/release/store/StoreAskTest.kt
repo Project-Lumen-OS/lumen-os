@@ -12,6 +12,9 @@ import org.lumen.imageplan.Registry
 import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.line
 import org.lumen.imageplan.storelist.StoreLab
+import org.lumen.imageplan.storelist.StoreLab.Companion.entry
+import org.lumen.imageplan.storelist.StoreList.Companion.models
+import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.release.Checkout
 import org.lumen.release.Git
 import org.lumen.release.publish.PlayedGitHub
@@ -115,6 +118,18 @@ class StoreAskTest {
         scene.serve(scene.signed(scene.own(scene.lab.next())))
         refused("fan has the version 1, and the Store has 1 already") { ask(scene, commit, "fan") }
         refused("the Store has Lumen Core 6 for g0100 already, and this one is 6") { ask(scene, commit, "core") }
+    }
+
+    /** The press of 30 December ended well and had brought Turn off light on black frames to eleven projectors of twelve: the Store had no Core for the twelfth. */
+    @Test fun `a projector whose Core is not in the Store is named and not left out`() = StoreScene(dir.resolve("scene")) { source ->
+        Files.writeString(source.resolve("apps/modules/fan/store/entry.json"), """{"models": ["host"]}""")
+    }.use { scene ->
+        val commit = released(scene)
+        scene.serve(scene.signed(scene.own(StoreSet(scene.live.v3, scene.lab.list(scene.live.v4, 107) { said ->
+            said.entry("core-host").getAsJsonArray("builds").removeAll { build -> "h0063" in build.asJsonObject.models() }
+        }))))
+        refused("fan would not reach h0063: the Store has no Lumen Core there yet. Put the word core into the field store too, or leave them out") { ask(scene, commit, "fan") }
+        assertThat(ask(scene, commit, "fan core").joinToString("\n")).contains("fan 1.0 (1), new in the Store")
     }
 
     @Test fun `only a checked commit of main of the modules`() = PlayedGitHub(ModulesSource.REPOSITORY).use { hub ->
