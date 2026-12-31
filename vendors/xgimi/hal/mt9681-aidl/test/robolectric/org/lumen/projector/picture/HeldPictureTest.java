@@ -127,6 +127,24 @@ public final class HeldPictureTest extends Mt9681Evening {
         assertThat(anotherPicture()).isEmpty();
     }
 
+    /** The vendor says several times that it has loaded a picture. Each word brought two checks of its own, and that of the light level writes every time. */
+    @Test public void aBurstOfEventsIsCheckedTwice() {
+        on("g0111");
+        goes(SAME, "on");
+        FakeVendor.asked();
+        for (int i = 0; i < 5; i++) {
+            AiScenes.checkHolds(5, "picturemode:9");
+            pass(100);
+        }
+        pass(2_000);
+        assertThat(sentOf("getUcdLevel")).hasSize(2);
+        AiScenes.checkHolds(5, "picturemode:9");
+        pass(1_000);
+        AiScenes.checkHolds(0, "status:3");
+        pass(2_000);
+        assertWithMessage("the first check of the one, both of the other").that(sentOf("getUcdLevel")).hasSize(3);
+    }
+
     /** At the vendor the rainbow reduction switches DBLE and the tone mapping switches the AI contrast. */
     @Test public void aSwitchDoesNotTakeAHeldValueWithIt() {
         for (boolean option : new boolean[] {false, true}) {
