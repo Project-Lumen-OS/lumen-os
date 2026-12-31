@@ -17,8 +17,8 @@ on early-boot
     setprop sys.lumen.p6.bt_roles 1
     # Play 6 only: both A2DP roles at once (headphones as A2DP source and a phone playing to the projector as A2DP
     # sink), as stock Android 11 ran them, is OFF since Lumen OS 1.0.6. Android 14 runs both only with its
-    # src_sink_coexist switch, and then no packet of AVRCP finds its receiver (lineage/patches/bt/0006, in no recorded base
-    # yet): a test Yandex Station Street (BlueZ) played its "disconnected" sound a second after every connect and stopped
+    # src_sink_coexist switch, and then no packet of AVRCP finds its receiver (lineage/patches/bt/0006, in the recorded base since
+    # 31.12.2026): a test Yandex Station Street (BlueZ) played its "disconnected" sound a second after every connect and stopped
     # the sound, while Android still showed it connected. That the one comes from the other is not proven on a Play 6 yet.
     # The log said "bta_av_rc_ctrl_cback: not cback legacy cback, and close the handle". By the source that is no fault:
     # Android says it whenever a connected speaker opens AVRCP while both roles run, and gives up only one of its two
