@@ -10,9 +10,11 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.FeatureStore.Origin;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ResultKind;
+import org.lumen.menu.RowForm;
 import org.lumen.menu.Section;
 import org.lumen.menu.Trait;
 import org.lumen.projector.R;
@@ -108,8 +110,10 @@ final class MenuChanges {
     }
 
     /** The mode of now is the one that a switch gives back later. */
-    void rememberEye(String mode) {
-        if (!mode.equals(prefs.getString(KEY_EYE_ON, null))) prefs.edit().putString(KEY_EYE_ON, mode).apply();
+    void rememberEye(MenuState st) {
+        String mode = st == null ? null : st.get(FeatureId.EYE);
+        if (mode == null || RowForm.OFF.equals(mode) || mode.equals(prefs.getString(KEY_EYE_ON, null))) return;
+        prefs.edit().putString(KEY_EYE_ON, mode).apply();
     }
 
     boolean readyOrNote() {

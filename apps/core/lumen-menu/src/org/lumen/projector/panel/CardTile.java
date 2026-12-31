@@ -61,16 +61,20 @@ final class CardTile extends View {
     final String key;
     final Kind kind;
     private final Runnable onOk;
-    /** A held OK (eye protection: its popup), run on the release. Null: a held OK is a plain OK. */
+    /** A held OK, run on the release. Null: a held OK is a plain OK. */
     private Runnable onLongOk;
     private boolean longOk;
+    /** The picture of the item, the one that is drawn now, and that one with its motion. */
+    private TileIcon own = TileIcon.NONE, picture = TileIcon.NONE;
     private MenuStyle.Icon icon;
-    private CharSequence title;
+    private CharSequence title = "";
     private CharSequence value;
     /** A small tile whose feature is on now (the 3D tile in a 3D mode): the dot in its corner. */
     private boolean active;
     /** A small tile's state (the 3D mode): its label on focus instead of the title, null = the title. */
     private CharSequence state;
+    /** The mode that its icon last moved for, null: none was known yet. */
+    private String turn;
 
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotP = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -89,22 +93,19 @@ final class CardTile extends View {
     private int twoW = -1;
     private boolean twoRtl;
 
-    CardTile(Context c, String key, Kind kind, int iconRes, CharSequence title, Runnable onOk) {
+    CardTile(Context c, String key, Kind kind, Runnable onOk) {
         super(c);
         this.key = key;
         this.kind = kind;
         this.onOk = onOk;
-        this.title = title == null ? "" : title;
         setFocusable(true);
         setFocusableInTouchMode(false);
         setDefaultFocusHighlightEnabled(false);
-        setContentDescription(this.title);
         radius = Ui.pxf(c, kind.radius);
         titleP = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);
         valueP = MenuStyle.text(c, Theme.Text.MENU_VALUE, MenuStyle.MUTE);
         labelP = MenuStyle.text(c, Theme.Text.MENU_CHIP, Theme.Color.WHITE);
         labelP.setTextAlign(Paint.Align.CENTER);
-        setIcon(iconRes);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), kind == Kind.ROUND ? v.getHeight() / 2f : radius);
@@ -114,64 +115,48 @@ final class CardTile extends View {
         setOutlineAmbientShadowColor(MenuStyle.SHADOW_ACCENT);
     }
 
-    void setIcon(int res) { setIcon(new MenuStyle.Icon(this, res)); }
-
-    /** One that is no resource of this app (a module's): {@code source} gives a fresh copy each time. */
-    void setIcon(java.util.function.Supplier<Drawable> source) { setIcon(new MenuStyle.Icon(this, source)); }
-
-    private void setIcon(MenuStyle.Icon i) {
-        if (icon != null) icon.release();
-        icon = i;
-        if (isFocused()) startIcon();
-        requestLayout();
+    /** What the item is called and its picture. {@link #show} comes after it. */
+    void is(CharSequence name, TileIcon its) {
+        own = its;
+        if (TextUtils.equals(name, title)) return;
+        title = name == null ? "" : name;
+        setContentDescription(title);
         invalidate();
     }
 
-    void setTitle(CharSequence t) {
-        title = t == null ? "" : t;
-        setContentDescription(title);
+    /** What the item says now. */
+    void show(QuickSource.Face now) {
+        draw(now.icon() != null ? now.icon() : own);
+        if (now.turn() != null) {
+            if (turn != null && !turn.equals(now.turn()) && (isFocused() || held)) startIcon();
+            turn = now.turn();
+        }
+        float a = now.usable() ? 1f : USABLE_OFF_ALPHA;
+        if (getAlpha() != a) setAlpha(a);
+        if (active == now.active() && TextUtils.equals(value, now.value()) && TextUtils.equals(state, now.state())) return;
+        active = now.active();
+        value = now.value();
+        state = now.state();
         invalidate();
-        if (getParent() instanceof QuickCardView) ((QuickCardView) getParent()).titleChanged(this);   // the clock line follows
+    }
+
+    private void draw(TileIcon now) {
+        if (now.equals(picture)) return;
+        picture = now;
+        if (icon != null) icon.release();
+        icon = new MenuStyle.Icon(this, () -> now.load(getContext()));
+        if (isFocused()) startIcon();
+        invalidate();
     }
 
     CharSequence title() { return title; }
 
-    void setValue(CharSequence v) {
-        if (TextUtils.equals(v, value)) return;
-        value = v;
-        invalidate();
-    }
-
     CharSequence value() { return value; }
-
-    /** The 3D tile: the mode on, shown as the focused label (other small tiles keep their title). */
-    void setState(CharSequence s) {
-        if (s == null ? state == null : state != null && s.toString().equals(state.toString())) return;
-        state = s;
-        invalidate();
-    }
-
-    void setActive(boolean on) {
-        if (active == on) return;
-        active = on;
-        invalidate();
-    }
 
     boolean active() { return active; }
 
-    /** A tile of a row the full menu greys or hides now (a signal rule, the picture mode): dimmed like that row. */
-    void setUsable(boolean on) {
-        float a = on ? 1f : USABLE_OFF_ALPHA;
-        if (getAlpha() != a) setAlpha(a);
-    }
-
-    /** The dimming of a greyed row (Row.setRowEnabled). */
+    /** The dimming of a greyed row (Row.setRowEnabled): the full menu greys or hides it now (a signal rule, the picture mode). */
     static final float USABLE_OFF_ALPHA = Theme.Alpha.DIM_TILE;
-
-    /** The icon's motion once more (a new value on a focused or lit tile), never while animations are off. */
-    void playIcon() {
-        if (isFocused() || held) startIcon();
-    }
 
     void setOnLongOk(Runnable r) { onLongOk = r; }
 
@@ -383,9 +368,9 @@ final class CardTile extends View {
     private void drawIcon(Canvas c, float cx, float cy, float size, float scale) {
         Drawable icon = this.icon == null ? null : this.icon.drawable();
         if (icon == null) return;
-        int half = Math.round(size / 2f);
+        int half = Math.round(picture.size(size) / 2f);
         icon.setBounds(0, 0, 2 * half, 2 * half);
-        icon.setTint(MenuStyle.lerp(MenuStyle.ICON, Theme.Color.WHITE, focus));
+        picture.tint(icon, MenuStyle.lerp(MenuStyle.ICON, Theme.Color.WHITE, focus));
         int save = c.save();
         c.translate(cx, cy);
         if (scale != 1f) c.scale(scale, scale);

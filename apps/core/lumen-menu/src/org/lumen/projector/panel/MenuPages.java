@@ -15,7 +15,7 @@ import org.lumen.menu.ProjectionSetup;
 import org.lumen.menu.RowForm;
 import org.lumen.menu.Section;
 import org.lumen.menu.Trait;
-import org.lumen.menu.quick.QuickCatalog;
+import org.lumen.menu.quick.MenuItems;
 import org.lumen.menu.utils.Texts;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
@@ -103,7 +103,7 @@ final class MenuPages {
     /** What {@code key}'s tile opens beside the card, null: nothing. */
     Page popup(String key) {
         if (key == null) return null;
-        if (QuickCatalog.PICTURE_PAGE.equals(key)) return pages.get(MenuSpec.PICTURE);
+        if (MenuItems.PICTURE_PAGE.equals(key)) return pages.get(MenuSpec.PICTURE);
         if (FeatureId.INPUT.id.equals(key)) return menu.own.sources().page;
         if (FeatureId.MIRRORING.id.equals(key)) return menu.own.mirroring();
         if (MenuSpec.LAMP.equals(key) || MenuSpec.allSettingsOnly(key)) return null;
@@ -509,7 +509,7 @@ final class MenuPages {
         if (f == FeatureId.LAMP) return pages.get(MenuSpec.LAMP);
         Page p = quickPages.get(f);
         if (p != null) return p;
-        p = new Page(menu.quick.title(f.id));
+        p = new Page(menu.s(f.tile));
         if (rows.row(f) != null) p.add(rows.row(f));
         else if (f == FeatureId.SOUND_VOLUME) rows.add(p, f, null);     // it stands on no page of the menu
         else return null;

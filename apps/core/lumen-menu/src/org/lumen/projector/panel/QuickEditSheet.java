@@ -316,9 +316,8 @@ final class QuickEditSheet extends FrameLayout {
 
         final Style style;
         final String key;
-        private final int icon;
-        /** In place of {@link #icon}, null = that one. */
-        Drawable own;
+        private final TileIcon picture;
+        private final Drawable icon;
         private final CharSequence title, sub;
         CharSequence newText;
         /** Null: none. */
@@ -333,11 +332,12 @@ final class QuickEditSheet extends FrameLayout {
         private final TextPaint tp, sp, bp, np;
         private final RectF r = new RectF();
 
-        Pick(Context c, Style style, String key, int icon, CharSequence title, CharSequence sub) {
+        Pick(Context c, Style style, String key, TileIcon picture, CharSequence title, CharSequence sub) {
             super(c);
             this.style = style;
             this.key = key;
-            this.icon = icon;
+            this.picture = picture;
+            this.icon = picture.load(c);
             this.title = title == null ? "" : title;
             this.sub = sub;
             setFocusable(true);
@@ -478,6 +478,11 @@ final class QuickEditSheet extends FrameLayout {
 
         private void drawIcon(Canvas c, int res, float cx, float cy, float size, int tint) { MenuStyle.icon(c, getContext(), res, cx, cy, size, tint); }
 
+        /** The picture of the pick itself. */
+        private void drawIcon(Canvas c, float cx, float cy, float size, int tint) {
+            if (icon != null) MenuStyle.icon(c, icon, cx, cy, picture.size(size), picture.coloured() ? 0 : tint);
+        }
+
         /** The text baseline of a line in the middle of the view. */
         private float middle(TextPaint p) { return getHeight() / 2f - (p.descent() + p.ascent()) / 2f; }
 
@@ -513,7 +518,7 @@ final class QuickEditSheet extends FrameLayout {
 
         private void drawPill(Canvas c, int w, int h, boolean rtl) {
             drawBlueFace(c, w, h, h / 2f, MenuStyle.TILE);
-            drawIcon(c, icon, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), tp.getColor());
+            drawIcon(c, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), tp.getColor());
             float tw = tp.measureText(title, 0, title.length());
             c.drawText(title, 0, title.length(), MenuLayout.atStart(rtl, w, px(22 + 24 + 10), tw), middle(tp), tp);
         }
@@ -524,8 +529,7 @@ final class QuickEditSheet extends FrameLayout {
             float d = px(44), cx = MenuLayout.atStart(rtl, w, px(16), d) + d / 2f;
             dot.setColor(lit ? Theme.Color.WHITE_ART : MenuStyle.lerp(MenuStyle.TILE, Theme.Color.WHITE_ART, focus));
             c.drawCircle(cx, h / 2f, d / 2f, dot);
-            if (own != null) MenuStyle.icon(c, own, cx, h / 2f, px(24), tp.getColor());
-            else drawIcon(c, icon, cx, h / 2f, px(24), tp.getColor());
+            drawIcon(c, cx, h / 2f, px(24), tp.getColor());
             float start = px(16) + d + px(18), end = w - px(18);
             if (badge != null) end -= drawBadge(c, w, h, rtl, end, lit) + px(12);
             if (newText != null) end -= drawNew(c, w, h, rtl, end) + px(10);
@@ -581,7 +585,7 @@ final class QuickEditSheet extends FrameLayout {
             dot.setColor(Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE));
             r.set(left, (h - ph) / 2f, left + pw, (h + ph) / 2f);
             c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_A), px(Theme.Radius.ART_EDIT_PREVIEW_A), dot);
-            drawIcon(c, icon, left + pw / 2f, h / 2f, px(30), MenuStyle.INK);
+            drawIcon(c, left + pw / 2f, h / 2f, px(30), MenuStyle.INK);
             float start = pad + pw + px(14), box = Math.max(1f, w - start - pad);
             android.text.StaticLayout two = subLines(w);      // a line one line cannot hold: two, the name above them
             float base = two == null ? h / 2f - px(4) : (h - (tp.descent() - tp.ascent()) - px(4) - two.getHeight()) / 2f - tp.ascent();

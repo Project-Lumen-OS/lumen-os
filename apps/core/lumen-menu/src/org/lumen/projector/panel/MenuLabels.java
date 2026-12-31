@@ -2,6 +2,8 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuRequest;
+import org.lumen.menu.Section;
 import org.lumen.projector.R;
 import org.lumen.ui.ThemeMode;
 
@@ -41,6 +43,24 @@ final class MenuLabels {
             case "help": return R.string.lumen_m_hdr_help;
             case "system": return R.string.lumen_m_hdr_system;
             default: return 0;
+        }
+    }
+
+    /** The name of a group in the list of the quick menu's editor. */
+    static int group(String id) {
+        Section s = Section.of(id);
+        return s == null ? R.string.lumen_apps : s.category();
+    }
+
+    /** The icon of a setting or a section: its own, else that of the page it is a row of by its id; 0: none. */
+    static int icon(String id) {
+        String page = MenuRequest.after(id, MenuRequest.PAGE);
+        for (String of = page == null ? id : page; ; of = of.substring(0, of.lastIndexOf('.'))) {
+            FeatureId f = FeatureId.of(of);
+            Section s = Section.of(of);
+            if (f != null && f.icon != 0) return f.icon;
+            if (s != null) return s.icon;
+            if (of.lastIndexOf('.') <= 0) return 0;
         }
     }
 

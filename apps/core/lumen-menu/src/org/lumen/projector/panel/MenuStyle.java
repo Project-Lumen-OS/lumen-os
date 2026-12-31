@@ -174,9 +174,9 @@ final class MenuStyle {
         icon(c, d, cx, cy, size, tint);
     }
 
-    /** {@code d}, which nobody else draws, in one colour with its middle at {@code cx}, {@code cy}. */
+    /** {@code d}, which nobody else draws, in one colour with its middle at {@code cx}, {@code cy}; 0: it keeps its own colours. */
     static void icon(Canvas c, android.graphics.drawable.Drawable d, float cx, float cy, float size, int tint) {
-        d.setTint(tint);
+        if (tint != 0) d.setTint(tint);
         int s = Math.round(size), left = Math.round(cx - s / 2f), top = Math.round(cy - s / 2f);
         d.setBounds(left, top, left + s, top + s);
         d.draw(c);

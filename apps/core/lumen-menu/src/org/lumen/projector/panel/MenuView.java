@@ -80,8 +80,8 @@ final class MenuView extends Panel {
         String anchorFor(Page sectionPage);
         boolean hasPopup(String key);
         void openPopup(String key);
-        /** The icon of a page's panel header (its tile's icon), 0 for none. */
-        int iconFor(Page p);
+        /** The icon of a page's panel header (its tile's icon). */
+        TileIcon iconFor(Page p);
         /** The value line under a page's panel title (its tile's value), or null. */
         CharSequence valueFor(Page p);
         /** BACK while the pencil editor shows: its own step back (true), false when it is not shown. */

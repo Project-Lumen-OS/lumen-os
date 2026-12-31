@@ -16,7 +16,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.Section;
 import org.lumen.menu.TileGate;
-import org.lumen.menu.quick.QuickCatalog;
+import org.lumen.menu.quick.MenuItems;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.ChoiceRow;
@@ -28,7 +28,6 @@ import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.remote.keys.KeyBindActivity;
-import org.lumen.system.SettingsPage;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 
@@ -433,6 +432,7 @@ final class MenuWindow {
     private void put(MenuView v) {
         if (showing()) host.dismiss(panel);
         panel = v;
+        quick.live(!v.isBar());
         if (!host.show(v)) Log.w(TAG, "the menu's window could not be added");
     }
 
@@ -477,9 +477,7 @@ final class MenuWindow {
     void onTile(String id) {
         if (!runs(id)) return;
         quick.card.remember(id);
-        if (MenuSpec.GENERAL.equals(id)) openAll(null, null);
-        else if (QuickCatalog.EDIT.equals(id)) openEditor();
-        else if (!quick.press(id) && opensPopup(id)) openPopup(id);
+        MenuController.safe("tile " + id, () -> quick.press(id));
     }
 
     /** The press on the tile {@code id} counts: the window on screen is this menu's, and no editor takes the OK. */
@@ -501,34 +499,10 @@ final class MenuWindow {
         return act == TileGate.Act.RUN;
     }
 
-    /** OK on the tile {@code id} leads to its popup; false: it did something else instead, or may not open now. */
-    private boolean opensPopup(String id) {
-        FeatureId f = FeatureId.known(id);
-        if (f == null) return true;
-        switch (f) {
-            case KEYSTONE_AK_NOW -> menu.changes.action(f);
-            case EYE -> menu.changes.toggleEye();
-            case ZOOM, ZOOM_DIGITAL -> {                      // BACK comes back here
-                if (!menu.store.open(f, () -> show(null, null))) Log.w(TAG, id + " cannot open now");
-            }
-            case SIGNAL_PANEL, SENSORS_PANEL -> menu.screen(f);
-            case INPUT -> { return menu.setupDone(id); }      // the input picker (SourcePage), every model
-            case BLUETOOTH, NETWORK -> {                      // the menu's own popup (the hotspot, the Bluetooth page), else Android's
-                if (!menu.setupDone(id)) return false;
-                boolean own = pages.popup(id) != null;
-                if (!own) menu.closeThen(() -> menu.openAndroid(f == FeatureId.NETWORK ? SettingsPage.NETWORK : SettingsPage.BLUETOOTH));
-                else if (f == FeatureId.NETWORK) menu.watchHotspot();
-                return own;
-            }
-            default -> { return true; }
-        }
-        return false;
-    }
-
     /** The tile's popup beside it (RIGHT on the last tile of a row, a tile's OK, eye protection's held OK). */
     void openPopup(String id) {
         if (!showing()) return;
-        String sec = QuickCatalog.PICTURE_PAGE.equals(id) ? MenuSpec.PICTURE : id;
+        String sec = MenuItems.PICTURE_PAGE.equals(id) ? MenuSpec.PICTURE : id;
         if (spec.hasSection(sec) && menu.changes.refusedPage(sec)) return;
         Page p = pages.popup(id);
         if (p == null) return;
@@ -557,7 +531,7 @@ final class MenuWindow {
     }
 
     /** The pencil: the editor beside the card (the card is its live preview). */
-    private void openEditor() {
+    void openEditor() {
         if (!showing() || panel.isBar()) return;
         while (panel.depth() > 1 && panel.pop()) { /* the editor takes the panel's place */ }
         quick.edit(panel);
@@ -702,6 +676,7 @@ final class MenuWindow {
         if (last != null && !last.equals(prefs.getString(KEY_LAST_TILE, null))) prefs.edit().putString(KEY_LAST_TILE, last).apply();
         if (panel == p) {
             panel = null;
+            quick.live(false);
             live(null);
             menu.closed();
         }
@@ -716,14 +691,14 @@ final class MenuWindow {
         @Override public View tipForRow(View row) { return pages.tip(row); }
         @Override public String anchorFor(Page sectionPage) {
             String q = pages.quickKeyOf(sectionPage);
-            if (q == null && QuickCatalog.PICTURE_PAGE.equals(quick.card.lastKey()) && sectionPage == pages.page(MenuSpec.PICTURE)) {
-                return QuickCatalog.PICTURE_PAGE;             // opened by its own tile, not from the Picture tile's list
+            if (q == null && MenuItems.PICTURE_PAGE.equals(quick.card.lastKey()) && sectionPage == pages.page(MenuSpec.PICTURE)) {
+                return MenuItems.PICTURE_PAGE;             // opened by its own tile, not from the Picture tile's list
             }
             return q != null ? q : pages.sectionOf(sectionPage);
         }
-        @Override public int iconFor(Page p) {
+        @Override public TileIcon iconFor(Page p) {
             String k = anchorFor(p);
-            return k == null ? 0 : quick.icon(k);
+            return k == null ? TileIcon.NONE : quick.icon(k);
         }
         @Override public CharSequence valueFor(Page p) {
             String k = anchorFor(p);
@@ -734,10 +709,12 @@ final class MenuWindow {
             QuickEditMode e = quick.editor(panel);
             return e != null && e.onBack();
         }
-        @Override public boolean hasPopup(String key) { return quick.hasPanel(key); }
+        @Override public boolean hasPopup(String key) { return quick.panel(key) != null; }
         @Override public void openPopup(String key) {
-            if (FeatureId.EYE.id.equals(key)) MenuWindow.this.openPopup(key);
-            else onTile(key);
+            Runnable panel = quick.panel(key);
+            if (panel == null || !runs(key)) return;
+            quick.card.remember(key);
+            MenuController.safe("panel " + key, panel);
         }
     };
 }

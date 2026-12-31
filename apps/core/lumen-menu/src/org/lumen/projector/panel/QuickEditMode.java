@@ -2,7 +2,6 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.graphics.drawable.Drawable;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -37,9 +36,7 @@ final class QuickEditMode {
         QuickCardView card();
         MenuView panel();
         CharSequence title(String id);
-        int icon(String id);
-        /** The icon that a module brings for its row, a fresh copy, or null. */
-        Drawable own(String id);
+        TileIcon icon(String id);
         CharSequence groupTitle(String group);
         void toast(int res);
         /** The editor is closed: {@code store} true writes {@code value} (null deletes the stored menu). */
@@ -190,7 +187,6 @@ final class QuickEditMode {
     /** One item of a list: its icon and name, В меню or Добавить; OK adds it or opens its inspector. */
     private Pick itemPick(QuickItem it, boolean isNew) {
         Pick p = new Pick(app, Pick.Style.ROW, it.id, host.icon(it.id), host.title(it.id), null);
-        p.own = host.own(it.id);
         p.badge = ed.inMenu(it.id) ? Pick.Badge.IN_MENU : Pick.Badge.ADD;
         if (isNew) p.newText = s(R.string.lumen_qe_new);
         p.onOk = () -> { if (ed.inMenu(it.id)) select(it.id); else add(it.id); };
@@ -209,7 +205,7 @@ final class QuickEditMode {
         mode = list = Mode.FOUND;
         sheet.clear();
         List<QuickItem> items = ed.catalog().find(query, host::title);
-        sheet.head.set(R.drawable.lumen_ic_search, s(R.string.lumen_qe_search_title), query, s(R.string.lumen_qe_edit));
+        sheet.head.set(TileIcon.of(R.drawable.lumen_ic_search), s(R.string.lumen_qe_search_title), query, s(R.string.lumen_qe_edit));
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_hint_select));
         if (items.isEmpty()) sheet.note(sheet.list, s(R.string.lumen_qe_nothing));
         String shown = null;
@@ -239,21 +235,21 @@ final class QuickEditMode {
     private void showCatalogue(String focusKey) {
         mode = list = Mode.CATALOGUE;
         sheet.clear();
-        sheet.head.set(0, s(R.string.lumen_qe_edit), s(R.string.lumen_qe_subtitle), null);
+        sheet.head.set(TileIcon.NONE, s(R.string.lumen_qe_edit), s(R.string.lumen_qe_subtitle), null);
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_hint_select));
         sheet.label(sheet.top, s(R.string.lumen_qe_density), false);
         LinearLayout pair = sheet.pair(sheet.top);
         for (Density d : Density.values()) {
             boolean tiles = d == Density.TILES;
             Pick p = new Pick(app, Pick.Style.CARD, DENSITY + d.token,
-                    tiles ? R.drawable.lumen_ic_tiles : R.drawable.lumen_ic_list, s(tiles ? R.string.lumen_qe_tiles : R.string.lumen_qe_list),
+                    TileIcon.of(tiles ? R.drawable.lumen_ic_tiles : R.drawable.lumen_ic_list), s(tiles ? R.string.lumen_qe_tiles : R.string.lumen_qe_list),
                     s(tiles ? R.string.lumen_qe_tiles_sub : R.string.lumen_qe_list_sub));
             p.checked = ed.layout().density == d;
             p.onOk = () -> density(d);
             sheet.add(pair, p);
         }
         sheet.label(sheet.top, s(R.string.lumen_qe_show), false);
-        Pick find = new Pick(app, Pick.Style.ROW, SEARCH, R.drawable.lumen_ic_search,
+        Pick find = new Pick(app, Pick.Style.ROW, SEARCH, TileIcon.of(R.drawable.lumen_ic_search),
                 s(R.string.lumen_qe_search_title), query);
         find.onOk = this::search;
         sheet.add(sheet.list, find);
@@ -261,7 +257,7 @@ final class QuickEditMode {
             sheet.label(sheet.list, host.groupTitle(g), true);
             for (QuickItem it : ed.catalog().group(g)) sheet.add(sheet.list, itemPick(it, QuickEditor.isNew(stored, it.id)));
         }
-        Pick reset = new Pick(app, Pick.Style.PILL, RESET, R.drawable.lumen_ic_restore,
+        Pick reset = new Pick(app, Pick.Style.PILL, RESET, TileIcon.of(R.drawable.lumen_ic_restore),
                 s(R.string.lumen_qe_reset), null);
         reset.onOk = this::reset;
         sheet.add(sheet.bottom, reset);
@@ -330,14 +326,13 @@ final class QuickEditMode {
         sheet.clear();
         sheet.head.set(host.icon(selected), host.title(selected),
                 now == null ? null : app.getString(R.string.lumen_qe_now, app.getString(lookName(now))), s(R.string.lumen_qe_edit));
-        sheet.head.own(host.own(selected));
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_preview));
         sheet.label(sheet.top, s(R.string.lumen_qe_how), false);
         LinearLayout pair = null;
         int n = 0;
         for (Presentation p : it.allowed()) {
             if (n++ % 2 == 0) pair = sheet.pair(sheet.list);
-            Pick c = new Pick(app, Pick.Style.LOOK, LOOK + p.token, 0, s(lookName(p)), s(lookLine(p)));
+            Pick c = new Pick(app, Pick.Style.LOOK, LOOK + p.token, TileIcon.NONE, s(lookName(p)), s(lookLine(p)));
             c.preview = p;
             c.checked = p == now;
             c.onOk = () -> look(p);
@@ -346,13 +341,13 @@ final class QuickEditMode {
         sheet.endPair(pair);
         if (it.allows(Presentation.SLIDER)) sheet.note(sheet.list, s(R.string.lumen_qe_panel_note));
         sheet.label(sheet.list, s(R.string.lumen_qe_place), false);
-        Pick mv = new Pick(app, Pick.Style.ROW, MOVE_KEY, R.drawable.lumen_ic_move, s(R.string.lumen_qe_move), null);
+        Pick mv = new Pick(app, Pick.Style.ROW, MOVE_KEY, TileIcon.of(R.drawable.lumen_ic_move), s(R.string.lumen_qe_move), null);
         mv.onOk = () -> { moveFromAdd = false; startMove(ed.layout()); };
         sheet.add(sheet.list, mv);
         if (it.pinned()) {
             sheet.note(sheet.list, s(R.string.lumen_qe_pinned));
         } else {
-            Pick rm = new Pick(app, Pick.Style.ROW, REMOVE, R.drawable.lumen_ic_remove,
+            Pick rm = new Pick(app, Pick.Style.ROW, REMOVE, TileIcon.of(R.drawable.lumen_ic_remove),
                     s(R.string.lumen_qe_remove), null);
             rm.onOk = this::remove;
             sheet.add(sheet.list, rm);
@@ -385,7 +380,7 @@ final class QuickEditMode {
         beforeMove = before;
         mode = Mode.MOVE;
         sheet.clear();
-        sheet.head.set(0, s(R.string.lumen_qe_moving), app.getString(R.string.lumen_qe_move_line, host.title(selected)),
+        sheet.head.set(TileIcon.NONE, s(R.string.lumen_qe_moving), app.getString(R.string.lumen_qe_move_line, host.title(selected)),
                 s(R.string.lumen_qe_edit));
         card().setHeading(s(R.string.lumen_qe_moving), app.getString(R.string.lumen_qe_move_new_place, host.title(selected)));
         sheet.legend(sheet.top, s(R.string.lumen_qe_move_keys), R.drawable.lumen_ic_key_left, R.drawable.lumen_ic_key_right,
