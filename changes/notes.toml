@@ -340,3 +340,28 @@ for = "all"
 from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
+
+[[note]]
+id = "screensaver-light"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "After the screensaver the picture could stay dark until you changed the brightness. Now your brightness should come back at once. Nobody has tried it on a projector yet, so please write how it went."
+ru = "После заставки картинка могла оставаться тёмной, пока вы не измените яркость. Теперь ваша яркость должна возвращаться сразу. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["Your brightness after the screensaver. Not tried yet.", "Ваша яркость после заставки. Ещё не проверено."]
+
+[[note]]
+id = "dynamic-laser-dims"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "Dynamic laser from Lumen Store never dimmed the light on this projector. That was our fault: Lumen OS took an ordinary picture for 3D and paused the add-on. It should work with this version and the next version of the add-on, and only in SDR: in HDR, in 3D and in game mode it stays paused. Nobody has tried it on a projector yet."
+ru = "Dynamic laser из Lumen Store на этом проекторе ни разу не менял яркость. Это была наша ошибка: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. С этой версией и следующей версией модуля он должен заработать, но только в SDR: в HDR, 3D и игровом режиме он остаётся на паузе. На проекторе это ещё никто не пробовал."
+
+[[note]]
+id = "dble-after-add-on"
+day = "2026-12-31"
+for = "x50 titan rs30 mira aura dangbei"
+from = "light-way-back-1231.md"
+en = "Dynamic laser and ClipGuard turn DBLE off for a while, and after that it could stay off in some picture modes and inputs. Now your own setting should come back in each of them, also after a restart. If DBLE is off somewhere since an earlier version, turn it on there once. Nobody has tried it on a projector yet."
+ru = "Dynamic laser и ClipGuard на время выключают DBLE, и потом он мог остаться выключенным в некоторых режимах изображения и на некоторых входах. Теперь в каждом из них должна возвращаться ваша настройка, в том числе после перезагрузки. Если DBLE где-то остался выключен после прежней версии, включите его там один раз. На проекторе это ещё никто не пробовал."
