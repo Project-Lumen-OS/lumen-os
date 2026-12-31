@@ -29,6 +29,12 @@ public final class PictureChecks {
 
     public static void use(NarrowLight narrow) { sNarrow = narrow; }
 
+    /**
+     * Held by whoever sends a stop of the iris, or a light level for the stop that he has read. The menu writes on one thread, the checks and the iris of
+     * another format come on the other, and a level that is right at one stop can be brighter than the stock at the next.
+     */
+    public static final Object IRIS = new Object();
+
     private static boolean narrowHolds() {
         NarrowLight n = sNarrow;
         return n != null && n.holding();
@@ -45,16 +51,20 @@ public final class PictureChecks {
      * app the iris can move before that, and then the laser tables are read here. HAL thread.
      */
     static int irisSend(PictureHal h, int stop, String bootModel) throws Exception {
-        NarrowLight n = sNarrow;
-        boolean own = n != null && n.on() && PictureHolds.rows().contains(FeatureId.PICTURE_IRIS_LIGHT)
-                && (n.top(PicturePageSequences.IRIS_F7) > 0 || n.offer(bootModel));
-        return own ? n.irisSend(h, stop, StockLight.boost(bootModel)) : PicturePageSequences.irisSend(h, stop);
+        synchronized (IRIS) {
+            NarrowLight n = sNarrow;
+            boolean own = n != null && n.on() && PictureHolds.rows().contains(FeatureId.PICTURE_IRIS_LIGHT)
+                    && (n.top(PicturePageSequences.IRIS_F7) > 0 || n.offer(bootModel));
+            return own ? n.irisSend(h, stop, StockLight.boost(bootModel)) : PicturePageSequences.irisSend(h, stop);
+        }
     }
 
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
     public static int narrow(PictureHal h, boolean boost) throws Exception {
-        NarrowLight n = sNarrow;
-        return n == null ? PictureHold.SKIPPED : n.check(h, boost);
+        synchronized (IRIS) {
+            NarrowLight n = sNarrow;
+            return n == null ? PictureHold.SKIPPED : n.check(h, boost);
+        }
     }
 
     /**

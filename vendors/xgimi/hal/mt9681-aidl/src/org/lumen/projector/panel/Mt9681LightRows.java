@@ -14,6 +14,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.R;
 import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.picture.Mt9681PictureNow;
+import org.lumen.projector.picture.PictureChecks;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
@@ -51,7 +52,11 @@ final class Mt9681LightRows extends Mt9681Rows {
                 .sends(want -> PictureHolds.iris().option(iris, want));
         toggle(FeatureId.PICTURE_IRIS_LIGHT)
                 .reads(() -> env.narrow.on())
-                .sends(want -> env.narrow.optionSet(picture, want, env.boost));
+                .sends(want -> {
+                    synchronized (PictureChecks.IRIS) {
+                        return env.narrow.optionSet(picture, want, env.boost);
+                    }
+                });
         row(FeatureId.PICTURE_MODE, word -> word).readsInto(b -> readMode()).asks(this::question).writes(this::mode);
         toggle(FeatureId.PICTURE_DYNAMIC_CONTRAST)
                 .reads(picture::dynamicContrast)
@@ -84,13 +89,15 @@ final class Mt9681LightRows extends Mt9681Rows {
     }
 
     private Result light(int level) throws Exception {
-        int stop = has(FeatureId.PICTURE_IRIS) ? picture.irisLevel() : NO_IRIS;
-        if (narrowFree(stop)) {
-            int most = Math.min(level, env.narrow.top(stop));                    // never above the stock light there
-            return lightAnswer(most, env.narrow.lightSend(picture, most, env.boost));
+        synchronized (PictureChecks.IRIS) {
+            int stop = has(FeatureId.PICTURE_IRIS) ? picture.irisLevel() : NO_IRIS;
+            if (narrowFree(stop)) {
+                int most = Math.min(level, env.narrow.top(stop));                // never above the stock light there
+                return lightAnswer(most, env.narrow.lightSend(picture, most, env.boost));
+            }
+            String held = IrisRule.heldNote(IRIS.word(stop));
+            return held != null ? refused(held) : lightAnswer(level, PicturePageSequences.lightSend(picture, level, env.boost));
         }
-        String held = IrisRule.heldNote(IRIS.word(stop));
-        return held != null ? refused(held) : lightAnswer(level, PicturePageSequences.lightSend(picture, level, env.boost));
     }
 
     private Result lightAnswer(int want, int back) { return back == PictureHal.LIGHT_BOOST ? refused(R_BOOST) : check(back == want); }
