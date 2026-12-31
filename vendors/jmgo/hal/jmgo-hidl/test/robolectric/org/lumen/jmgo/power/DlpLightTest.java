@@ -453,6 +453,23 @@ public final class DlpLightTest {
         assertThat(sentBack).isEqualTo(1);
     }
 
+    /** An alarm in the night, on a unit whose flag read 0 then: the vendor's press of the power key wakes Android each time, and nothing is lit. */
+    @Test public void anAlarmInTheNightLightsNothing() {
+        screenOff();
+        sent(300);
+        for (int night = 1; night <= 3; night++) {
+            ShadowSystemClock.simulateDeepSleep(Duration.ofHours(1));
+            engine.resumed();
+            screenOn();
+            assertThat(sent(200)).containsExactly("put 215 0");
+            assertThat(sentBack).isEqualTo(night);
+            screenOff();
+            assertThat(sent(30_000)).isEmpty();
+            assertThat(engine.bare()).isFalse();
+        }
+        assertThat(engine.flag).isEqualTo("0");
+    }
+
     @Test public void anAndroidThatDoesNotGoBackToSleepIsAwake() {
         screenOff();
         sent(300);
@@ -472,6 +489,14 @@ public final class DlpLightTest {
         assertThat(sent(1_100)).containsExactly("put 205 0", "put 208 1", "put 205 1").inOrder();
         assertThat(sentBack).isEqualTo(0);
         endsWithAPicture();
+    }
+
+    @Test public void aSuspendThatIsGivenUpHoldsTheKeysBackOnceMore() {
+        screenOff();
+        sent(9_000);
+        ShadowSystemClock.advanceBy(Duration.ofMillis(700));
+        assertThat(sent(9_000)).containsExactly("put 215 0");
+        assertThat(sent(1_500)).containsExactly("flag 1");
     }
 
     /** Android tells of the end of the display late: it may be on again, and then the kernel must not drop the keys. */

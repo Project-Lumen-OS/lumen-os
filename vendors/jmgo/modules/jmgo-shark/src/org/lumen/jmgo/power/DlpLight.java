@@ -44,8 +44,8 @@ public final class DlpLight {
     /** So long the lasers are read after a stop. On a KD21CN they were lit at the resume, and once more 0.6 to 1 s later. */
     static final long GUARD_MS = 2_000L;
     /**
-     * Ours, not the stock's: a kernel that has not slept so long after a sleep takes keys again. Something keeps it awake then (a download, music), and
-     * without its keys nobody could wake the projector.
+     * Ours, not the stock's: a kernel that has not slept so long after a sleep takes keys again. Something keeps it awake then (on a KD21CN Android's
+     * HDMI service did for over a minute), and without its keys nobody could wake the projector. Once it has slept the flag is its own.
      */
     static final long KEYS_MS = 10_000L;
     /** JmgoPowerManager.checkWakeUpFlagStatus: back to sleep 100 ms after a wake that is none */
@@ -79,8 +79,10 @@ public final class DlpLight {
     private long readyUntil;
     /** the lasers are kept off */
     private boolean watching;
-    /** elapsed time of the last look; uptime until which the lasers are read, and at which the keys come back, 0 = neither */
-    private long looked, guardUntil, keysAt;
+    /** elapsed time of the last look, and how long the kernel had slept in this boot by then */
+    private long looked, sleptThen;
+    /** uptime until which the lasers are read, and at which the keys come back, 0 = neither */
+    private long guardUntil, keysAt;
 
     private DlpLight(Context app) { this(app, new DlpPower(new SharkHidl(), new FlagNode(), m -> Log.i(TAG, m))); }
 
@@ -116,8 +118,7 @@ public final class DlpLight {
                 return;
             }
             power.keysBack();
-            boolean slept = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis() >= STOPPED_MS;
-            if (slept && !dark && !power.shines()) {
+            if (slept() >= STOPPED_MS && !dark && !power.shines()) {
                 power.keepLasersOff();
                 watch();
                 waken();
@@ -235,9 +236,17 @@ public final class DlpLight {
     private void watch() {
         if (watching) return;
         watching = true;
+        lookAgain();
+    }
+
+    private void lookAgain() {
         looked = SystemClock.elapsedRealtime();
+        sleptThen = slept();
         worker.postDelayed(tick, TICK_MS);
     }
+
+    /** How long the kernel has slept in this boot: uptime does not count it. */
+    private static long slept() { return SystemClock.elapsedRealtime() - SystemClock.uptimeMillis(); }
 
     private void unwatch() {
         watching = false;
@@ -252,6 +261,7 @@ public final class DlpLight {
             power.lasersOff();
             guard.acquire(GUARD_MS + STOPPED_MS);
             guardUntil = up + GUARD_MS;
+            if (keysAt != 0) keysAt = slept() - sleptThen >= STOPPED_MS ? 0 : up + KEYS_MS;
         } else if (guardUntil != 0) {
             power.keepLasersOff();
             if (up >= guardUntil) {
@@ -263,8 +273,7 @@ public final class DlpLight {
             keysAt = 0;
             power.keysBack();
         }
-        looked = SystemClock.elapsedRealtime();
-        worker.postDelayed(tick, TICK_MS);
+        lookAgain();
     }
 
     /** The thread of every call to the HAL. */

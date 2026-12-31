@@ -31,7 +31,8 @@ import java.util.function.Consumer;
 public final class DlpPower {
     /**
      * The kernel's flag of a real wake (stock /vendor/etc/init/init.jmgo.rc: chown system). While it reads 0 the kernel drops the keys of every
-     * remote and of the projector (input_handle_event). Only a suspend of the kernel sets it to 1 again, right before and right after it.
+     * remote and of the projector, and only a suspend that is not given up sets it to 1 (input_handle_event and suspend_devices_and_enter in the boot
+     * images of the KD21CN 1.1.31.18 and the KD11CN 1.1.31.25).
      */
     public static final String WAKEUP_FLAG = "/sys/power/power_wakeup_flag";
     /** DlpDisplayPolicy.setEnable(false, force): three tries */
@@ -96,8 +97,9 @@ public final class DlpPower {
     }
 
     /**
-     * Whether Android's wake is one of the user's (stock JmgoPowerManager.checkWakeUpFlagStatus). False: the flag still reads 0, so the kernel has not
-     * slept since {@link #sleep} and no key can have come through. A flag that cannot be read is a real wake, as in the stock.
+     * Whether Android's wake is one of the user's (stock JmgoPowerManager.checkWakeUpFlagStatus). False: the flag still reads the 0 of {@link #sleep}.
+     * After each way out of a suspend, also of one that an alarm stops, the vendor sends a press of the power key, and Android wakes by it. A flag that
+     * cannot be read is a real wake, as in the stock.
      */
     public synchronized boolean realWake() { return !asleep || !"0".equals(flag.read()); }
 
