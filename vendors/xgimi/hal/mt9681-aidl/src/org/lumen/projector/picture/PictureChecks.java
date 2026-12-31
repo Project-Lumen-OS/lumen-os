@@ -32,6 +32,12 @@ public final class PictureChecks {
         return n != null && n.holding();
     }
 
+    /** The light at the stop {@code iris} is a level of the user that the option holds there, and the vendor has it stored. */
+    static boolean narrowOwn(PictureHal h, int iris) throws Exception {
+        NarrowLight n = sNarrow;
+        return n != null && n.holding() && n.free(h, iris) && h.lightLevel() == n.shown(iris);
+    }
+
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
     public static int narrow(PictureHal h, boolean boost) throws Exception {
         NarrowLight n = sNarrow;

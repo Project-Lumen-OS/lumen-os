@@ -20,6 +20,7 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.picture.AiScenes;
@@ -249,6 +250,37 @@ public final class NarrowLightTest extends Mt9681Evening {
         sent();
         told(5, "picturemode:39");
         assertThat(sent()).isEmpty();
+    }
+
+    /** Beside the light row the add-ons and the screensaver lower the light, and they may do it only from a level of the user. */
+    @Test public void whoseLightItIsAtANarrowStop() throws Exception {
+        unit("g0111");
+        PictureGmpf vendor = new PictureGmpf();
+        assertThat(vendor.ownLight()).isNull();
+        for (int level : new int[] {4, 10}) {
+            FakeVendor.answers("getDlpLumensLevel", level);
+            for (String stop : new String[] {"dynamic", "f5_5", "f7"}) {
+                goes(IRIS, stop);
+                assertWithMessage(stop + " " + level).that(vendor.ownLight()).isEqualTo("the iris holds it");
+            }
+        }
+        goes(OPTION, "on");
+        assertWithMessage("no level of the user yet").that(vendor.ownLight()).isNotNull();
+        goes(LAMP, "6");
+        assertThat(vendor.ownLight()).isNull();
+        pictureMode(PC);
+        assertWithMessage("no table for this one").that(vendor.ownLight()).isNotNull();
+        pictureMode(ISF_DAY);
+        assertThat(vendor.ownLight()).isNull();
+        FakeVendor.answers("getDlpLumensLevel", 10);
+        assertWithMessage("another level is stored than the option holds").that(vendor.ownLight()).isNotNull();
+        FakeVendor.answers("getDlpLumensLevel", 6);
+        goes(IRIS, "dynamic");
+        assertThat(vendor.ownLight()).isNotNull();
+        goes(IRIS, "f4");
+        assertThat(vendor.ownLight()).isNull();
+        FakeVendor.answers("getLensDispMode", 1);
+        assertThat(vendor.ownLight()).isEqualTo("Boost is on");
     }
 
     /** The light of some picture modes has no table on the unit: there nobody knows what a level would do. */

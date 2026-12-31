@@ -25,11 +25,16 @@ import org.lumen.projector.picture.PictureHolds;
  */
 public final class RuntimeLightTest {
     private static final int MODE = 3, GAME_ON = 0, GAME_OFF = 1;
+    private static final String BOOST = "Boost is on", IRIS = "the iris holds it", LASER = "laser";
 
     private final List<String> sent = new ArrayList<>();
     private int level = 7, hdr, threeD = StereoGmpf.FORMAT_OFF, black;
     private int[] game = {GAME_OFF, 0, 0};
     private boolean on = true, refuses, mute, blackFrame;
+    /** Why the vendor has a light of its own, whether it tells it, and how often it was asked. */
+    private String own;
+    private boolean ownMute;
+    private int ownAsked;
     private final DimHal vendor = new DimHal() {
         @Override public int lightLevel() { return level; }
 
@@ -38,6 +43,12 @@ public final class RuntimeLightTest {
         @Override public boolean userLight(int mode, int permille) {
             sent.add(mode + " " + permille);
             return !refuses;
+        }
+
+        @Override public String ownLight() {
+            ownAsked++;
+            if (ownMute) throw new IllegalStateException("no answer");
+            return own;
         }
 
         @Override public int hdrType() {
@@ -57,7 +68,20 @@ public final class RuntimeLightTest {
             new PictureHold.Field("dble", () -> true, new PictureHold.Part(() -> black, v -> black = v, 0, 1)), () -> false);
     private long time = 100_000;
     private final List<String> lines = new ArrayList<>();
-    private final RuntimeLight.Light light = new RuntimeLight.Light(vendor, () -> blackFrame, new StateLog(() -> time, lines::add));
+    private final RuntimeLight.Light light = new RuntimeLight.Light(vendor, () -> blackFrame, () -> time, new StateLog(() -> time, lines::add));
+    private final Map<String, Boolean> marks = new HashMap<>();
+    /** The hand of Lumen Core on that light. */
+    private final LightGovernor core = new LightGovernor(new CoreLight(light, new CoreLight.Off() {
+        @Override public void off() { }
+
+        @Override public void on() { }
+
+        @Override public boolean userOff() { return false; }
+    }), CoreLight.LIMITS, new LightGovernor.Journal() {
+        @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
+
+        @Override public void owe(String kind, boolean held) { marks.put(kind, held); }
+    }, () -> time, null);
     private final List<Runnable> vendorThread = new ArrayList<>();
     private final Map<String, Integer> disk = new HashMap<>();
 
@@ -81,6 +105,7 @@ public final class RuntimeLightTest {
 
     @AfterEach
     void nobodyHoldsIt() {
+        CoreLight.governedBy(null, null);
         DbleSwitch.SHARED.install(() -> null);
         PictureHolds.use(null);
     }
@@ -117,38 +142,143 @@ public final class RuntimeLightTest {
     /** Dynamic laser in an ordinary film, through the hand of Core on the light: the dark scene is over, and the light is the user's again and not the lowest one. */
     @Test
     void aFilmWithDynamicLaserEndsAtTheLevelOfTheUser() throws Exception {
-        Map<String, Boolean> marks = new HashMap<>();
-        LightGovernor core = new LightGovernor(new CoreLight(light, new CoreLight.Off() {
-            @Override public void off() { }
-
-            @Override public void on() { }
-
-            @Override public boolean userOff() { return false; }
-        }), CoreLight.LIMITS, new LightGovernor.Journal() {
-            @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
-
-            @Override public void owe(String kind, boolean held) { marks.put(kind, held); }
-        }, () -> time, null);
-        assertThat(core.call("state", null, "laser")).containsEntry(CoreProtocol.KEY_PAUSED, false);
-        for (int permille : new int[] {500, 200, 0}) {
-            core.call("dim", Map.of(CoreProtocol.KEY_PERMILLE, permille), "laser");
-            time += CoreLight.LIMITS.writeMs;
-        }
-        core.call("back", null, "laser");
+        assertThat(paused()).isFalse();
+        for (int permille : new int[] {500, 200, 0}) dims(permille);
+        core.call("back", null, LASER);
         assertThat(sent).containsExactly("3 500", "3 200", "3 0", "3 700").inOrder();
         assertThat(marks).containsExactly(LightGovernor.DIM, false);
+    }
+
+    /** What Dynamic laser hears when it asks whether it may dim. */
+    private boolean paused() throws Exception { return (boolean) core.call("state", null, LASER).get(CoreProtocol.KEY_PAUSED); }
+
+    /** One step of it. */
+    private void dims(int permille) throws Exception {
+        core.call("dim", Map.of(CoreProtocol.KEY_PERMILLE, permille), LASER);
+        time += CoreLight.LIMITS.writeMs;
+    }
+
+    /** A choice in the menu for which the vendor puts a light on: from then on {@code why} is told, and the level {@code told}. {@code meanwhile}: what happens during the call. */
+    private void chooses(String why, int told, Runnable meanwhile) throws Exception {
+        CoreLight.governedBy(core, light);
+        CoreLight.lights(() -> {
+            sent.clear();                                                          // none of them is on the light any more
+            own = why;
+            level = told;
+            meanwhile.run();
+            return true;
+        });
+    }
+
+    /**
+     * The user turns the Boost on, or closes the iris, in the middle of a dark scene. The vendor puts its own light on for it. Whatever level it
+     * tells then, nothing that the add-on does or lets go of may take that light away.
+     */
+    @Test
+    void theLightThatTheVendorPutsOnInTheMiddleOfADimStays() throws Exception {
+        for (String why : new String[] {BOOST, IRIS}) {
+            for (int told : new int[] {6, 10, 11}) {
+                chooses(null, 6, () -> { });
+                dims(200);
+                chooses(why, told, () -> { });
+                assertThrows(IllegalStateException.class, () -> dims(100));
+                assertWithMessage(why).that(paused()).isTrue();
+                core.call("back", null, LASER);
+                time += CoreLight.LIMITS.leaseMs + 1;
+                core.tick();
+                assertWithMessage(why + " " + told).that(sent).isEmpty();
+                assertWithMessage(why + " " + told).that(marks).containsExactly(LightGovernor.DIM, false);
+            }
+        }
+    }
+
+    /** A dim on its way while the vendor puts its light on may be the last word of the two. */
+    @Test
+    void aDimThatComesWithTheChoiceOfTheUserDoesNotStay() throws Exception {
+        chooses(null, 6, () -> { });
+        dims(300);
+        chooses(IRIS, 6, () -> {
+            try {
+                light.set(200);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        });
+        assertThat(paused()).isTrue();
+        core.call("back", null, LASER);
+        assertThat(sent).containsExactly("3 200", "3 1000").inOrder();
+    }
+
+    /** Nobody has told Lumen of it. The add-on dims until the light is looked at again, and then the most that its call can bring comes back and not the stored level. */
+    @Test
+    void aLightOfTheVendorThatNobodyToldOfIsSeenWithTheNextLook() throws Exception {
+        for (String why : new String[] {BOOST, IRIS}) {
+            chooses(null, 6, () -> { });
+            assertThat(paused()).isFalse();
+            dims(300);
+            own = why;
+            sent.clear();
+            dims(200);
+            assertWithMessage("not with every frame").that(paused()).isFalse();
+            time += CoreLight.LIMITS.userMs;
+            assertThat(paused()).isTrue();
+            core.call("back", null, LASER);
+            assertWithMessage(why).that(sent).containsExactly("3 200", "3 1000").inOrder();
+            core.call("back", null, LASER);
+            light.restore();
+            assertWithMessage(why + ", once").that(sent).hasSize(2);
+        }
+    }
+
+    /** An add-on asks ten times a second, and each question to the vendor holds its thread. */
+    @Test
+    void whoseLightItIsIsAskedAsOftenAsTheLevelOfTheUser() {
+        for (long end = time + CoreLight.LIMITS.userMs; time < end; time += 100) assertThat(light.paused()).isFalse();
+        assertThat(ownAsked).isEqualTo(1);
+        assertThat(light.paused()).isFalse();
+        assertThat(ownAsked).isEqualTo(2);
+        ownMute = true;
+        light.changed();
+        assertThat(light.paused()).isTrue();
+        assertThat(lines).contains("add-ons may not dim the light: the vendor does not answer");
+        ownMute = false;
+        assertWithMessage("asked again at once").that(light.paused()).isFalse();
+    }
+
+    /** The light must not stay low for a question that has no answer. */
+    @Test
+    void aVendorThatDoesNotTellWhoseLightItIsGetsTheLevelOfTheUser() throws Exception {
+        light.set(200);
+        ownMute = true;
+        light.restore();
+        assertThat(sent).containsExactly("3 200", "3 700").inOrder();
+        light.changed();
+        assertThrows(IllegalStateException.class, () -> light.set(200));
+        assertThat(sent).hasSize(2);
+    }
+
+    /** The full light of the vendor's own is the ceiling of nobody's dim, and what the HUD shows. */
+    @Test
+    void aLightOfTheVendorsOwnIsTheFullOne() throws Exception {
+        level = 11;
+        own = BOOST;
+        assertThat(light.user()).isEqualTo(1000);
+        level = 6;
+        own = IRIS;
+        assertThat(light.user()).isEqualTo(1000);
     }
 
     /** Each of these has a light of its own. What an ordinary film answers is in the fields above: for 2D the vendor says 1, and an add-on that took that for 3D never dimmed. */
     @Test
     void theLightIsTheProjectorsInThese() {
         assertThat(light.paused()).isFalse();
-        Runnable[] own = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB,
-                () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> mute = true};
-        String[] why = {"it is off", "it is off", "HDR", "3D", "3D", "3D", "game mode", "the vendor does not answer"};
+        Runnable[] states = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB,
+                () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> own = BOOST, () -> own = IRIS, () -> mute = true};
+        String[] why = {"it is off", "it is off", "HDR", "3D", "3D", "3D", "game mode", BOOST, IRIS, "the vendor does not answer"};
         lines.clear();
-        for (int i = 0; i < own.length; i++) {
-            own[i].run();
+        for (int i = 0; i < states.length; i++) {
+            states[i].run();
+            light.changed();
             assertWithMessage("" + i).that(light.paused()).isTrue();
             assertWithMessage("a problem report names it").that(lines).containsExactly("add-ons may not dim the light: " + why[i]);
             blackFrame = mute = false;
@@ -156,6 +286,8 @@ public final class RuntimeLightTest {
             hdr = 0;
             threeD = StereoGmpf.FORMAT_OFF;
             game = new int[] {GAME_OFF, 0, 0};
+            own = null;
+            light.changed();
             assertThat(light.paused()).isFalse();
             assertThat(lines).containsExactly("add-ons may not dim the light: " + why[i], "the light is free for add-ons").inOrder();
             lines.clear();

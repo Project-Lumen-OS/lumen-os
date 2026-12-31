@@ -230,8 +230,12 @@ The family hands over the calls it already makes and its limits; Core enforces f
 
 MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and
 before the first dim after a change of it by the user; dim = DisplayManager 116 with bSave 0, back = the same call at
-the user level (a hundred for each of its ten steps), off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a vendor DBLE turned on against a
-module's hold. Before level 18 the pause took the vendor's word for 2D (1) for 3D and never ended, and the way back sent the
+the user level (a hundred for each of its ten steps), off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a light of the
+vendor's own, a vendor DBLE turned on against a module's hold. The vendor has a light of its own with the Boost and at a stop
+of the iris that holds the light (`PicturePageSequences.ownLight`, the rule of the screensaver too). The stored level is not
+what the lasers do then, so a dim is refused, nothing goes back to that level, and `user` answers the full light. It is read as
+often as the user's level, and after each choice of the user that moves the light (`CoreLight.lights`).
+Before level 18 the pause took the vendor's word for 2D (1) for 3D and never ended, and the way back sent the
 lowest light. The log says when a pause begins and ends and why, and who held DBLE off and why it came back, at most six lines
 a minute each (`StateLog`): a problem report has the lines of Core and none of a module.
 
@@ -286,7 +290,7 @@ when its session dies, closes or its lease runs out (kill switch, ModuleDbleTest
 again while nobody holds DBLE. `owner=1` on off: the module
 drives the laser (Dynamic laser) and owns DBLE while it holds it; the others' off answers `busy` and holds nothing, an
 owner arriving takes over from the switchers (ClipGuard), who learn `busy` at their next call; one owner at a time.
-Dynamic laser holds DBLE only while its rule acts (`DynamicLightRun.active`): paused for HDR, 3D, game, Full frame to
+Dynamic laser holds DBLE only while its rule acts (`DynamicLightRun.active`): paused for HDR, 3D, game, a light of the vendor's own, Full frame to
 black or a DBLE turned on, it gives DBLE back at once. On the HAL side a DBLE that is on because nobody holds it is no
 pause; only one that the user turned on against a hold is (`DbleSwitch.user`, no fight). The answers carry `dble_ms` (what
 the vendor's last DBLE call took on the HAL thread, outside the capture) and `dble_level`, the user's DBLE strength

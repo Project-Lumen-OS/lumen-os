@@ -4,8 +4,8 @@ package org.lumen.projector.modules;
 /**
  * The calls of the option "Dynamic laser (beta)" (org.lumen.aipq.DynamicLight) on the MT9681
  * projectors, implemented by {@code PictureGmpf} and faked by the host tests. The light: DisplayManager 116
- * setUserLumensModeAndLevel, always runtime only; what pauses the rule: HDR, 3D, game mode, the light off, the vendor's
- * own dynamic black. Off the main thread only.
+ * setUserLumensModeAndLevel, always runtime only; what pauses the rule: HDR, 3D, game mode, the light off, a light of the vendor's own, the
+ * vendor's own dynamic black. Off the main thread only.
  */
 public interface DimHal {
     /** DisplayManager 7 getDlpLumensLevel: the user's stored level 0..10. */
@@ -19,6 +19,9 @@ public interface DimHal {
      * balance and low power kept, bSave 0}): {@code permille} 0..1000 of the light's scale. The user's level n is 100 n.
      */
     boolean userLight(int mode, int permille) throws Exception;
+
+    /** Why the lasers have a light of the vendor's own now and not the level of the user (PicturePageSequences.ownLight), null while they have his. */
+    String ownLight() throws Exception;
 
     /** GmTvManager 78 getHdrType: the HDR type of the signal now (StereoGmpf.HDR_SDR, 0). */
     int hdrType() throws Exception;

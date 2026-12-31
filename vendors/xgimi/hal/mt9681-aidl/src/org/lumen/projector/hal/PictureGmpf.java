@@ -9,6 +9,7 @@ import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.RealCinema;
+import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
 import org.lumen.projector.modules.DimHal;
@@ -33,12 +34,10 @@ public class PictureGmpf extends Gmpf implements PictureHal, DimHal {
         stockGuard(FeatureId.LAMP, "lightLevelSet");
         if (level == PictureHal.LIGHT_BOOST) boostGuard("lightLevelSet " + level);     // the Boost step: Boost models only
         else if (level < PictureHal.LIGHT_MIN || level > PictureHal.LIGHT_MAX) throw new IllegalArgumentException("light level " + level);
-        try {
-            call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null);
-        } finally {
-            CoreLight.userChanged();                     // also after a bad answer: the vendor may have taken it
-        }
+        CoreLight.lights(() -> call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null));
     }
+
+    @Override public String ownLight() throws Exception { return PicturePageSequences.ownLight(this, StockLight.of(Unit.model())); }
 
     /**
      * GmTvManager 124 switchDisplayImax(true): the answer to the vendor's TV event 18 IMAX_LOGO_ON / IMAX_LOGO_OFF
@@ -108,7 +107,7 @@ public class PictureGmpf extends Gmpf implements PictureHal, DimHal {
         if (!ModelMenu.of(Unit.model()).offered(id)) {
             throw new IllegalArgumentException("setPictureMode " + id + " is not a stock picture mode of this model's menu");
         }
-        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(id); }, Parcel::readBoolean);
+        return CoreLight.lights(() -> call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(id); }, Parcel::readBoolean));
     }
 
     @Override public int customCreate() throws RemoteException {
@@ -192,7 +191,7 @@ public class PictureGmpf extends Gmpf implements PictureHal, DimHal {
     @Override public void irisLevelSet(int level) throws RemoteException {
         stockGuard(FeatureId.PICTURE_IRIS, "irisLevelSet");
         if (MenuTokens.IRIS.word(level) == null) throw new IllegalArgumentException("iris level " + level);
-        call(GmpfCall.SET_IRIS_LEVEL, p -> p.writeInt(level), Parcel::readInt);
+        CoreLight.lights(() -> call(GmpfCall.SET_IRIS_LEVEL, p -> p.writeInt(level), Parcel::readInt));
     }
 
     /** The Dolby Vision start of the stock system UI (Mt9681VideoFormat): DisplayManager 139. */

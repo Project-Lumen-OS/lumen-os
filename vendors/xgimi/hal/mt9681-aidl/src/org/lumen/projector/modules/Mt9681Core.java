@@ -11,7 +11,6 @@ import org.lumen.core.CoreCalls;
 import org.lumen.core.LightGovernor;
 import org.lumen.core.android.LumenCore;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.IrisRule;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.dream.GovernedLight;
 import org.lumen.projector.dream.Screensaver;
@@ -20,8 +19,6 @@ import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.MenuHost;
-import org.lumen.projector.panel.MenuTokens;
-import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.power.Mt9681LampOff;
@@ -60,14 +57,13 @@ public final class Mt9681Core {
         DimHal hal = CoreLight.dimHal();
         LongSupplier clock = SystemClock::uptimeMillis;
         CoreLight.Off off = Mt9681LampOff.blackFrameLight(app);
-        LightGovernor light = LumenCore.light(
-                new CoreLight(new RuntimeLight.Light(hal, () -> "1".equals(SystemProperties.get(BLACK_FRAME_OFF, "")), log(clock)), off),
-                CoreLight.LIMITS, new LightGovernor.Journal() {
-                    @Override public boolean owed(String kind) { return "1".equals(SystemProperties.get(mark(kind), "")); }
+        RuntimeLight.Light dim = new RuntimeLight.Light(hal, () -> "1".equals(SystemProperties.get(BLACK_FRAME_OFF, "")), clock, log(clock));
+        LightGovernor light = LumenCore.light(new CoreLight(dim, off), CoreLight.LIMITS, new LightGovernor.Journal() {
+            @Override public boolean owed(String kind) { return "1".equals(SystemProperties.get(mark(kind), "")); }
 
-                    @Override public void owe(String kind, boolean held) { SystemProperties.set(mark(kind), held ? "1" : "0"); }
-                });
-        CoreLight.governedBy(light);
+            @Override public void owe(String kind, boolean held) { SystemProperties.set(mark(kind), held ? "1" : "0"); }
+        });
+        CoreLight.governedBy(light, dim);
         PictureGmpf vendor = new PictureGmpf();
         // a model whose light calls nobody has read has no light row, and its light stays as it is
         Screensaver.install(app, StockLight.has(Unit.model(), FeatureId.LAMP)
@@ -108,18 +104,13 @@ public final class Mt9681Core {
     }
 
     /**
-     * Why a screensaver leaves the light as it is, null when it may lower it. The Boost and the vendor's dynamic black drive the lasers by
-     * themselves, and the dynamic black is stored by the vendor, so nobody takes it off for this. With the dynamic iris and at the small stops
-     * the vendor holds a level of its own (the stock refuses the light row there, IrisRule), and the call that gives the user's level back
-     * would leave another light than before.
+     * Why a screensaver leaves the light as it is, null when it may lower it: the vendor has a light of its own ({@link PicturePageSequences#ownLight},
+     * the rule of the add-ons too), or its dynamic black drives the lasers. That one is stored by the vendor, so nobody takes it off for this.
      */
     static String screensaverStays(PictureGmpf g) throws Exception {
-        String model = Unit.model();
         if (!g.screenOn()) return "it is off";
-        if (StockLight.boost(model) && g.lensDispMode() == PictureHal.LENS_DISP_BOOST) return "Boost is on";
-        if (StockLight.has(model, FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return "the dynamic black is on";
-        boolean held = StockLight.has(model, FeatureId.PICTURE_IRIS) && IrisRule.heldNote(MenuTokens.IRIS.word(g.irisLevel())) != null;
-        return held ? "the iris holds it" : null;
+        if (StockLight.has(Unit.model(), FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return "the dynamic black is on";
+        return g.ownLight();
     }
 
     /** The RAM mark of what a module holds: off (Turn off light on black frames) or dimmed (Dynamic laser). */
