@@ -133,15 +133,15 @@ public final class CoreProtocol {
     public static final String CAP_SYSTEM = "system";
     /**
      * system.load, a new look at most once per the limit min_ms: {@link #KEY_CPU} and {@link #KEY_CORE} (percent: the whole processor, its busiest core),
-     * {@link #KEY_TEMP_SOC} (degrees C), {@link #KEY_MEM_TOTAL}, {@link #KEY_MEM_FREE}, {@link #KEY_SWAP_TOTAL}, {@link #KEY_SWAP_FREE} (MB), {@link #KEY_MEM_LOW} (Android
-     * calls the memory short), {@link #KEY_MEM_WAIT} and {@link #KEY_DISK_WAIT} (percent of the time in which something stood still for want of memory, or for the
-     * storage), {@link #KEY_NET_DOWN} and {@link #KEY_NET_UP} (kbit/s). A share is one of the time since the last look, so the first one after a pause has none.
+     * {@link #KEY_TEMP_SOC} (degrees C), {@link #KEY_MEM_TOTAL}, {@link #KEY_MEM_FREE}, {@link #KEY_SWAP_TOTAL}, {@link #KEY_SWAP_FREE} (MB), {@link #KEY_MEM_LOW} (the
+     * memory is short: Android says so, or something waits for it so long that Android begins to close apps on this projector), {@link #KEY_MEM_WAIT} and
+     * {@link #KEY_DISK_WAIT} (percent of the time in which something stood still for want of memory, or for the storage), {@link #KEY_NET_DOWN} and {@link #KEY_NET_UP} (kbit/s). A share is one of the time since the last look, so the first one after a pause has none.
      */
     public static final String SYSTEM_LOAD = "load";
     /**
      * system.apps, a new look at most once per the limit apps_ms: who takes the most, the first few. {@link #KEY_CPU_APPS} with {@link #KEY_CPU_SHARES} (percent of the
      * whole processor), {@link #KEY_MEM_APPS} with {@link #KEY_MEM_SIZES} (MB, as Android last measured them), parallel arrays. A name is that of Lumen Home in the
-     * language of the projector, "" is the system itself.
+     * language of the projector, "" is the system itself. Only the first list has it, for Android does not say what all of its services and those of the vendor have of the memory.
      */
     public static final String SYSTEM_APPS = "apps";
     public static final String KEY_CPU = "cpu", KEY_CORE = "core", KEY_TEMP_SOC = "temp_soc", KEY_MEM_TOTAL = "mem_total", KEY_MEM_FREE = "mem_free",

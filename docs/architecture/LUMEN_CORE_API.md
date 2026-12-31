@@ -715,12 +715,17 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
 ## How busy the projector is (system, SystemCap, level 19)
 
 `system.load` has the processor (`cpu`, and its busiest `core`), its temperature (`temp_soc`), the memory and the swap in MB, what stood still for want of memory
-(`mem_wait`) or for the storage (`disk_wait`), whether Android calls the memory short (`mem_low`), and the network (`net_down`, `net_up`). `system.apps` has who takes the most of
-the processor and of the memory, three of each, by the name that Lumen Home shows; `""` is Android and the vendor together. A number that this projector does not tell is not in the
+(`mem_wait`) or for the storage (`disk_wait`), whether the memory is short (`mem_low`), and the network (`net_down`, `net_up`). `system.apps` has who takes the most of
+the processor and of the memory, three of each, by the name that Lumen Home shows. `""` in the list of the processor is Android and the vendor together. The list of the memory has only
+apps: Android lists what it has started itself, and not the services that run beside it, so a number for the system would be far too small. A number that this projector does not tell is not in the
 answer. A share is one of the time since the look before, so the first look after a pause of 15 s has none.
 
+`mem_low` is true when Android itself says so, or when something waits for memory as long as lmkd lets it before it begins to close apps. That limit is the one of the projector:
+`ro.lmk.psi_partial_stall_ms`, or without it the default of lmkd, 70 ms of a second and 200 ms on a projector with `ro.config.low_ram`.
+
 There is one look for all who ask, the sensor card too (`SystemLoad` of lumen-sensors), at most one a second, and none while nobody asks. It costs six short files of the kernel and
-one question to Android. `system.apps` takes one more file at most every 5 s, for which the kernel adds up the time of all threads, and at most every 30 s the list of processes.
+one question to Android. `system.apps` takes one more file at most every 5 s, for which the kernel adds up the time of all threads, and every 30 s the list of processes,
+earlier when a page of a browser has started: only that list knows whose page it is. When Android does not answer in time, the sizes of the last list stay.
 
 | what | where | needs |
 |---|---|---|
@@ -729,7 +734,7 @@ one question to Android. `system.apps` takes one more file at most every 5 s, fo
 | waiting for memory and storage | `/proc/pressure/memory`, `/proc/pressure/io` | a kernel with `CONFIG_PSI`: those of the Z9X, the Z9X HB, the Play 6 and the MT9681 models have it. Readable for everybody. The policy gives them to no app |
 | temperature | `/sys/class/thermal/thermal_zone0/temp` | readable for everybody. The policy gives `sysfs_thermal` to no app |
 | network | `/proc/net/dev` | readable for everybody. The policy gives it to `platform_app`, the domain of most projector apps, and not to `system_app`, that of the MT9681 models |
-| memory is short | `ActivityManager.getMemoryInfo` | nothing |
+| memory is short | `ActivityManager.getMemoryInfo`, `ro.lmk.psi_partial_stall_ms`, `isLowRamDevice` | nothing. The policy lets every domain of Android's own apps read the property |
 | processor of each app | `/proc/uid_cputime/show_uid_stat` | a kernel with `CONFIG_UID_SYS_STATS`: the same ones have it. Readable for everybody. The policy gives it to no app |
 | memory of each app | `dumpsys activity oom` (`ServiceDump` of lumen-system) | `DUMP` and `PACKAGE_USAGE_STATS`, which the projector app of every family has |
 

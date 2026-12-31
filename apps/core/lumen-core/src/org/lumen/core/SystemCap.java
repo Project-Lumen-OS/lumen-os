@@ -22,8 +22,11 @@ import org.lumen.sensors.SystemLoad;
 public final class SystemCap implements CoreCalls.Capability {
     /** Android's side. */
     public interface Unit {
-        /** Android itself calls the memory short: it begins to close apps. */
+        /** Android itself calls the memory short. */
         boolean lowMemory();
+
+        /** Percent of the time that something waits for memory, at which Android begins to close apps on this projector. */
+        int closesAppsAt();
 
         /** {@code dumpsys activity oom}: the processes with their sizes, null when Android does not say it. */
         String processes();
@@ -40,6 +43,8 @@ public final class SystemCap implements CoreCalls.Capability {
     static final String TIMES = "/proc/uid_cputime/show_uid_stat";
     /** All of Android and of the vendor: below it no user id is an app. */
     private static final int FIRST_APP = 10_000, FIRST_ISOLATED = 99_000, SYSTEM = 0;
+    /** From here on a user id is that of an isolated process, as a page of a browser: Android gives it anew for each one, and only its list knows the app. */
+    private static final int FIRST_PAGE = 90_000;
     /** "4321:com.app:remote/u0a123 (", the page of a browser "u0a123i45", the system "/1000". */
     private static final Pattern PROCESS = Pattern.compile("\\d+:\\S+/(?:u\\d+a(\\d+)(?:i(-?\\d+))?|\\S+) \\(");
     /** "lastPss=182MB", "1.2GB". The digits and the point are those of the language that the projector has. */
@@ -58,7 +63,7 @@ public final class SystemCap implements CoreCalls.Capability {
     private Map<String, Object> apps;
     private long appsAt, sizesAt;
     private Map<Integer, Long> times = Map.of(), sizes = Map.of();
-    /** The app that an isolated process belongs to. */
+    /** The app that an isolated process belongs to, {@link #SYSTEM} for one that Android's list did not have. */
     private final Map<Integer, Integer> owners = new HashMap<>();
 
     public SystemCap(SystemLoad load, SystemLoad.Files files, Unit unit, LongSupplier clock) {
@@ -91,7 +96,7 @@ public final class SystemCap implements CoreCalls.Capability {
         m.put(CoreProtocol.KEY_MEM_FREE, l.memoryFree);
         m.put(CoreProtocol.KEY_SWAP_TOTAL, l.swap);
         m.put(CoreProtocol.KEY_SWAP_FREE, l.swapFree);
-        m.put(CoreProtocol.KEY_MEM_LOW, unit.lowMemory());
+        m.put(CoreProtocol.KEY_MEM_LOW, unit.lowMemory() || l.memoryWait != null && l.memoryWait >= unit.closesAppsAt());
         m.put(CoreProtocol.KEY_MEM_WAIT, l.memoryWait);
         m.put(CoreProtocol.KEY_DISK_WAIT, l.storageWait);
         m.put(CoreProtocol.KEY_NET_DOWN, l.down);
@@ -112,8 +117,11 @@ public final class SystemCap implements CoreCalls.Capability {
 
     private Map<String, Object> apps(long now) {
         Map<Integer, Long> is = times();
-        if (apps == null || now - sizesAt >= SIZES_MS) {
-            sizes(unit.processes());
+        List<Integer> strangers = is.keySet().stream().filter(uid -> uid >= FIRST_PAGE && !owners.containsKey(uid) && is.get(uid) > times.getOrDefault(uid, 0L)).toList();
+        if (apps == null || now - sizesAt >= SIZES_MS || !strangers.isEmpty()) {
+            String processes = unit.processes();
+            if (processes != null) sizes(processes);                       // a busy Android does not answer in time: what it said before is better than nothing
+            strangers.forEach(uid -> owners.putIfAbsent(uid, SYSTEM));
             sizesAt = now;
         }
         Map<Integer, Long> used = new HashMap<>();
@@ -124,8 +132,9 @@ public final class SystemCap implements CoreCalls.Capability {
             used.replaceAll((app, us) -> Math.round(us / percent));
         }
         Map<String, Object> m = new LinkedHashMap<>();
-        most(m, used, CoreProtocol.KEY_CPU_APPS, CoreProtocol.KEY_CPU_SHARES);
-        most(m, sizes, CoreProtocol.KEY_MEM_APPS, CoreProtocol.KEY_MEM_SIZES);
+        most(m, used, true, CoreProtocol.KEY_CPU_APPS, CoreProtocol.KEY_CPU_SHARES);
+        // without the system: the list has only what Android has started, not the services of Android and of the vendor beside it, so that number would be far too small
+        most(m, sizes, false, CoreProtocol.KEY_MEM_APPS, CoreProtocol.KEY_MEM_SIZES);
         times = is;
         appsAt = now;
         return m;
@@ -148,7 +157,7 @@ public final class SystemCap implements CoreCalls.Capability {
     private void sizes(String processes) {
         Map<Integer, Long> all = new HashMap<>();
         int app = SYSTEM;
-        for (String line : processes == null ? List.<String>of() : processes.lines().toList()) {
+        for (String line : processes.lines().toList()) {
             Matcher p = PROCESS.matcher(line);
             if (p.find()) {
                 app = p.group(1) == null ? SYSTEM : FIRST_APP + Integer.parseInt(p.group(1));
@@ -173,12 +182,13 @@ public final class SystemCap implements CoreCalls.Capability {
         return app < FIRST_APP ? SYSTEM : app;
     }
 
-    /** The first {@link #TOP} with their names. Only they are looked up. What has no name, as an app that was just removed, counts to the system. */
-    private void most(Map<String, Object> m, Map<Integer, Long> amounts, String names, String numbers) {
+    /** The first {@link #TOP} with their names. Only they are looked up. What has no name, as an app that was just removed, counts to the system, or to nobody without {@code system}. */
+    private void most(Map<String, Object> m, Map<Integer, Long> amounts, boolean system, String names, String numbers) {
         Map<String, Integer> top = new LinkedHashMap<>();
         for (Map.Entry<Integer, Long> e : amounts.entrySet().stream().filter(a -> a.getValue() > 0).sorted(Map.Entry.<Integer, Long>comparingByValue().reversed()).toList()) {
             if (top.size() == TOP) break;
             String name = e.getKey() == SYSTEM ? null : unit.name(e.getKey());
+            if (name == null && !system) continue;
             top.merge(name == null ? "" : name, e.getValue().intValue(), Integer::sum);
         }
         m.put(names, top.keySet().toArray(new String[0]));

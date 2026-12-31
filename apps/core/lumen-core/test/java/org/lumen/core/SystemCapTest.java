@@ -23,12 +23,13 @@ import org.lumen.sensors.SystemLoad;
  * blamed on the wrong app, a look for each who asks, and a player that is stopped only because somebody wants to know its size.
  */
 final class SystemCapTest {
-    private static final int PLAYER = 10_123, BROWSER = 10_045, HOME = 10_000, PAGE = 99_007;
+    private static final int PLAYER = 10_123, BROWSER = 10_045, HOME = 10_000, REMOVED = 10_088, PAGE = 99_007, NEW_PAGE = 90_000, IDLE_PAGE = 99_006;
 
     private final Map<String, String> files = new HashMap<>();
     private final Map<Integer, String> names = new HashMap<>(Map.of(PLAYER, "Lumen Play", BROWSER, "Browser", HOME, "Lumen Home", 10_070, "Weather"));
-    private long now = 100_000;
-    private int looks, lists, sums;
+    private long now = 100_000, waited;
+    private int looks, lists, sums, closesAppsAt = 7;
+    private boolean low = true;
     private String processes;
     private Runnable during = () -> { };
     private final SystemLoad.Files kernel = path -> {
@@ -40,8 +41,10 @@ final class SystemCapTest {
     private final SystemCap cap = new SystemCap(new SystemLoad(kernel, () -> now), kernel, new SystemCap.Unit() {
         @Override public boolean lowMemory() {
             looks++;
-            return true;
+            return low;
         }
+
+        @Override public int closesAppsAt() { return closesAppsAt; }
 
         @Override public String processes() {
             lists++;
@@ -91,6 +94,28 @@ final class SystemCapTest {
         assertThat(r).containsEntry(CoreProtocol.KEY_TEMP_SOC, 68);
     }
 
+    /** Whether the memory is short after a second in which something has waited for it for {@code ms}. */
+    private Object shortAfter(int ms) {
+        waited += ms * 1_000L;
+        files.put("/proc/pressure/memory", "some avg10=0.00 avg60=0.00 avg300=0.00 total=" + waited + "\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n");
+        now += 1_000;
+        return ask(CoreProtocol.SYSTEM_LOAD).get(CoreProtocol.KEY_MEM_LOW);
+    }
+
+    /** A projector with little memory lets everything wait three times as long before it closes an app: what is a shortage on one is nothing on the other. */
+    @Test void memoryIsShortFromTheWaitingAtWhichThisProjectorClosesApps() {
+        low = false;
+        assertWithMessage("a kernel that does not say it").that(ask(CoreProtocol.SYSTEM_LOAD).get(CoreProtocol.KEY_MEM_LOW)).isEqualTo(false);
+        shortAfter(0);
+        assertThat(shortAfter(60)).isEqualTo(false);
+        assertThat(shortAfter(70)).isEqualTo(true);
+        closesAppsAt = 20;
+        assertThat(shortAfter(190)).isEqualTo(false);
+        assertThat(shortAfter(200)).isEqualTo(true);
+        low = true;
+        assertWithMessage("Android says it").that(shortAfter(0)).isEqualTo(true);
+    }
+
     @Test void allWhoAskShareOneLook() {
         Map<String, Object> first = ask(CoreProtocol.SYSTEM_LOAD);
         now += SystemLoad.MIN_MS - 1;
@@ -131,12 +156,58 @@ final class SystemCapTest {
         assertThat((int[]) r.get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(40);
     }
 
+    /** The page starts between two lists of Android, and loads: just then it is the one that takes the most. */
+    @Test void aPageThatHasJustStartedCountsToItsBrowserToo() {
+        processes = process("com.browser/u0a45", "200MB");
+        ran(BROWSER, 100);
+        ask(CoreProtocol.SYSTEM_APPS);
+        processes += process("com.browser:sandboxed_process0:org.Renderer:1/u0a45i-9000", "150MB");
+        ran(BROWSER, 600, NEW_PAGE, 3_500);
+        Map<String, Object> r = appsAfter(5_000);
+        assertThat(names(r, CoreProtocol.KEY_CPU_APPS)).containsExactly("Browser");
+        assertThat((int[]) r.get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(40);
+        assertThat((int[]) r.get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(350);
+        ran(BROWSER, 1_100, NEW_PAGE, 7_000, IDLE_PAGE, 0);
+        assertThat(names(appsAfter(5_000), CoreProtocol.KEY_CPU_APPS)).containsExactly("Browser");
+        assertWithMessage("one list for the new page, none for one that does nothing").that(lists).isEqualTo(2);
+    }
+
+    @Test void aPageThatAndroidDoesNotKnowIsAskedForOnce() {
+        ask(CoreProtocol.SYSTEM_APPS);
+        for (int k = 1; k <= 4; k++) {
+            ran(NEW_PAGE, k * 2_000);
+            assertThat(names(appsAfter(5_000), CoreProtocol.KEY_CPU_APPS)).containsExactly("");
+        }
+        assertThat(lists).isEqualTo(2);
+    }
+
     @Test void theSizesAreReadInTheLanguageOfTheProjector() {
-        processes = process("org.lumen.play/u0a123", "1,2GB") + process("system/1000", "412MB") + process("com.android.phone/1001", "88MB")
-                + process("org.lumen.home/u0a0", "\u0662\u0661\u0660MB") + process("com.weather/u0a70", "900KB") + process("com.new/u0a71", "0.00");
+        processes = process("org.lumen.play/u0a123", "1,2GB") + process("org.lumen.home/u0a0", "\u0662\u0661\u0660MB") + process("com.weather/u0a70", "900KB")
+                + process("com.new/u0a71", "0.00");
         Map<String, Object> r = ask(CoreProtocol.SYSTEM_APPS);
-        assertThat(names(r, CoreProtocol.KEY_MEM_APPS)).containsExactly("Lumen Play", "", "Lumen Home").inOrder();
-        assertThat((int[]) r.get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(1229, 500, 210).inOrder();
+        assertThat(names(r, CoreProtocol.KEY_MEM_APPS)).containsExactly("Lumen Play", "Lumen Home", "Weather").inOrder();
+        assertThat((int[]) r.get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(1229, 210, 1).inOrder();
+    }
+
+    /** Android's list lacks most of what the system has in memory: a number for it would leave the player with the blame. */
+    @Test void theSystemHasNoSizeForNobodyKnowsIt() {
+        processes = process("system/1000", "412MB") + process("com.removed/u0a88", "300MB") + process("org.lumen.play/u0a123", "210MB");
+        ran(REMOVED, 0, 1000, 0);
+        Map<String, Object> r = ask(CoreProtocol.SYSTEM_APPS);
+        assertThat(names(r, CoreProtocol.KEY_MEM_APPS)).containsExactly("Lumen Play");
+        assertThat((int[]) r.get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(210);
+        ran(REMOVED, 1_000, 1000, 1_000);
+        r = appsAfter(5_000);
+        assertThat(names(r, CoreProtocol.KEY_CPU_APPS)).containsExactly("");
+        assertThat((int[]) r.get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(20);
+    }
+
+    @Test void theSizesStayWhenAndroidIsTooBusyToAnswer() {
+        processes = process("org.lumen.play/u0a123", "300MB");
+        ask(CoreProtocol.SYSTEM_APPS);
+        processes = null;
+        for (int k = 0; k < 7; k++) assertThat((int[]) appsAfter(5_000).get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(300);
+        assertWithMessage("and it is left in peace").that(lists).isEqualTo(2);
     }
 
     @Test void androidIsAskedForItsListSeldom() {

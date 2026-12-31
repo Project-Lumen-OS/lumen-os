@@ -4,6 +4,7 @@ package org.lumen.core.android;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -18,11 +19,20 @@ import org.lumen.system.ServiceDump;
 
 /** Core's capability "system" on a unit: what Android says of its memory and of its apps. Every family has the permissions (DUMP, PACKAGE_USAGE_STATS, QUERY_ALL_PACKAGES). */
 final class SystemCaps implements SystemCap.Unit {
+    /** After so many ms of waiting in a second lmkd, Android's own watch over the memory, begins to close apps. The image says it, or lmkd has one of its two defaults (lmkd.cpp). */
+    private static final String CLOSES_APPS_MS = "ro.lmk.psi_partial_stall_ms";
+    private static final int USUAL_MS = 70, LOW_RAM_MS = 200;
+
     private final Context app;
+    private final int closesAppsAt;
     private final Map<Integer, String> names = new HashMap<>();
     private Locale language;
 
-    private SystemCaps(Context app) { this.app = app; }
+    SystemCaps(Context app) {
+        this.app = app;
+        boolean lowRam = app.getSystemService(ActivityManager.class).isLowRamDevice();
+        closesAppsAt = SystemProperties.getInt(CLOSES_APPS_MS, lowRam ? LOW_RAM_MS : USUAL_MS) / 10;
+    }
 
     static void install(Context app) {
         LumenCore.capability(CoreProtocol.CAP_SYSTEM, new SystemCap(SystemLoad.HERE, SystemLoad.KERNEL, new SystemCaps(app), SystemClock::uptimeMillis));
@@ -33,6 +43,8 @@ final class SystemCaps implements SystemCap.Unit {
         app.getSystemService(ActivityManager.class).getMemoryInfo(now);
         return now.lowMemory;
     }
+
+    @Override public int closesAppsAt() { return closesAppsAt; }
 
     @Override public String processes() { return ServiceDump.read("activity", "oom"); }
 
