@@ -79,14 +79,23 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
 
         /** The shortest time between two reads. */
         long minMs();
+
+        /** The stock lets its user change the colour space in a game: its game menu has it. */
+        default boolean inGame() { return false; }
+
+        /** {@link #label} is there: the vendor has a call for the label alone. */
+        default boolean labels() { return false; }
+
+        /** The input on screen and its label, nothing else. */
+        default Facts label() throws Exception { return new Facts(); }
     }
 
     private final Unit unit;
     private final LongSupplier clock;
     private final Object io = new Object();
-    private Map<String, Object> last;
+    private Map<String, Object> last, lastLabel;
     private boolean lastValue;
-    private long lastAt;
+    private long lastAt, labelAt;
     /** What Auto stands for now and the client that said it (a module's own mark, cleared when it is gone). */
     private volatile String autoToken;
     private volatile Object autoClient;
@@ -110,7 +119,8 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     @Override public String[] verbs() {
-        return unit.options().isEmpty() ? new String[0]
+        if (unit.options().isEmpty()) return new String[0];
+        return unit.labels() ? new String[] {CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET, CoreProtocol.COLORSPACE_AUTO, CoreProtocol.COLORSPACE_LABEL}
                 : new String[] {CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET, CoreProtocol.COLORSPACE_AUTO};
     }
 
@@ -123,6 +133,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         if (unit.options().isEmpty()) return null;
         return switch (verb) {
             case CoreProtocol.COLORSPACE_INFO -> info(CorePort.b(args, CoreProtocol.KEY_ON));
+            case CoreProtocol.COLORSPACE_LABEL -> unit.labels() ? label() : null;
             case CoreProtocol.COLORSPACE_SET -> taken(client) ? CoreCalls.refused(CoreProtocol.KEY_BUSY) : set(CorePort.s(args, CoreProtocol.KEY_VALUE));
             case CoreProtocol.COLORSPACE_AUTO -> auto(CoreCalls.word(args, CoreProtocol.KEY_VALUE), client);
             default -> null;
@@ -150,9 +161,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         synchronized (io) {
             long now = clock.getAsLong();
             if (last != null && now - lastAt < unit.minMs() && (!withValue || lastValue)) {
-                Map<String, Object> m = new LinkedHashMap<>(last);
-                m.put(CoreProtocol.KEY_LIMITED, true);
-                return m;
+                return limited(last);
             }
             Map<String, Object> m = render(unit.read(withValue));
             last = m;
@@ -160,6 +169,24 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
             lastAt = now;
             return m;
         }
+    }
+
+    /** The label alone, at the pace of {@link #info}. Neither is an answer to the other. */
+    private Map<String, Object> label() throws Exception {
+        synchronized (io) {
+            long now = clock.getAsLong();
+            if (lastLabel != null && now - labelAt < unit.minMs()) return limited(lastLabel);
+            Facts f = unit.label();
+            lastLabel = known(CorePort.args(CoreProtocol.KEY_PORT, f.port, CoreProtocol.KEY_LABEL, f.label));
+            labelAt = now;
+            return lastLabel;
+        }
+    }
+
+    private static Map<String, Object> limited(Map<String, Object> last) {
+        Map<String, Object> m = new LinkedHashMap<>(last);
+        m.put(CoreProtocol.KEY_LIMITED, true);
+        return m;
     }
 
     private Map<String, Object> set(String want) throws Exception {
@@ -182,10 +209,15 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     private Map<String, Object> render(Facts f) {
-        Map<String, Object> m = CorePort.args(CoreProtocol.KEY_PORT, f.port, CoreProtocol.KEY_PRESENT, f.present, CoreProtocol.KEY_GAME, f.game,
+        return known(CorePort.args(CoreProtocol.KEY_PORT, f.port, CoreProtocol.KEY_PRESENT, f.present, CoreProtocol.KEY_GAME, f.game,
                 CoreProtocol.KEY_OPTIONS, unit.options().toArray(new String[0]), CoreProtocol.KEY_HDR_TYPE, f.hdrType, CoreProtocol.KEY_LABEL, f.label,
-                CoreProtocol.KEY_VALUE, f.value, CoreProtocol.KEY_MODE, f.mode, CoreProtocol.KEY_SWITCHABLE, f.switchable);
-        m.values().removeIf(Objects::isNull);                     // what was not read is left out
+                CoreProtocol.KEY_VALUE, f.value, CoreProtocol.KEY_MODE, f.mode, CoreProtocol.KEY_SWITCHABLE, f.switchable,
+                CoreProtocol.KEY_IN_GAME, unit.inGame() ? true : null));
+    }
+
+    /** What was not read is left out. */
+    private static Map<String, Object> known(Map<String, Object> m) {
+        m.values().removeIf(Objects::isNull);
         return m;
     }
 }

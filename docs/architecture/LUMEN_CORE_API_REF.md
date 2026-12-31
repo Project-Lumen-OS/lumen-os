@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 18, oldest level answered 1.
+API level 19, oldest level answered 1.
 
 ## Operations
 
@@ -112,6 +112,7 @@ API level 18, oldest level answered 1.
 | `KEY_IMG_W` | `img_w` |
 | `KEY_IMG` | `img` |
 | `KEY_INTERLACED` | `interlaced` |
+| `KEY_IN_GAME` | `in_game` |
 | `KEY_KEYS` | `keys` |
 | `KEY_KEY` | `key` |
 | `KEY_KINDS` | `kinds` |
@@ -261,3 +262,4 @@ works it out of the finished classes.
 | 15 | `kmod.param` with `keys` |
 | 16 | `control.corners`, `control.corner_step` |
 | 17 | `fan.info`, `fan.set` |
+| 19 | `colorspace.label` |

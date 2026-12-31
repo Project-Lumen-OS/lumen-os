@@ -42,8 +42,10 @@ public final class CoreProtocol {
      * Level 18: light.state says why the light is paused ({@link #LIGHT_IRIS} and the others). The light of the MT9681 projectors can be dimmed in 2D and comes back at
      * the user's level, and what the user has of the vendor's dynamic black outlives a hold in every picture. A module that dims asks for this level: a Core before it
      * paused the light for good.
+     * Level 19: {@link #COLORSPACE_LABEL} (the label of the input alone, for one call of the vendor) and {@link #KEY_IN_GAME} in colorspace.info. A module that asks for
+     * them gets along without: a Core before it does not know the operation, and its answer does not have the key.
      */
-    public static final int API = 18;
+    public static final int API = 19;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -428,7 +430,7 @@ public final class CoreProtocol {
      * type, the colour space the source labels in its AVI InfoFrame as the vendor reads it), the write is the menu's
      * colour space row with every stock refusal and its read-back (office mode, Boost, game locks). No call of
      * its own; present only where the unit has both halves on its stock (the row, and the label read on this
-     * firmware). Verbs {@link #COLORSPACE_INFO} and {@link #COLORSPACE_SET}.
+     * firmware). Verbs {@link #COLORSPACE_INFO}, {@link #COLORSPACE_LABEL} and {@link #COLORSPACE_SET}.
      */
     public static final String CAP_COLOR_SPACE = "colorspace";
     /**
@@ -436,12 +438,18 @@ public final class CoreProtocol {
      * 0 none), {@link #KEY_PRESENT} (the input shows a signal with a size), {@link #KEY_HDR_TYPE} (the vendor's HDR type
      * read now, absent when unread), {@link #KEY_LABEL} (the vendor's colour space code: 1 BT.2020, 2 DCI-P3, 3 BT.709,
      * -1 no label or a colorimetry the vendor does not map; absent when unread), {@link #KEY_GAME} (the game picture is
-     * on), {@link #KEY_OPTIONS} (the row's tokens); with {@link #KEY_VALUE} asked ({@link #KEY_ON} true): the row's
+     * on), {@link #KEY_IN_GAME} (level 19), {@link #KEY_OPTIONS} (the row's tokens); with {@link #KEY_VALUE} asked ({@link #KEY_ON} true): the row's
      * value now (the slot on screen), {@link #KEY_MODE} (the picture mode token) and {@link #KEY_SWITCHABLE} (false when
      * the vendor does not switch the colour space in the lens mode on now: the 5-segment Boost mode, dispcomm.ini
      * LensDispSupportColorSpace; absent when the unit does not tell).
      */
     public static final String COLORSPACE_INFO = "info";
+    /**
+     * colorspace.label (level 19): {@link #KEY_PORT} and {@link #KEY_LABEL} alone, as colorspace.info has them and at its pace. It costs one call of the vendor, none while an
+     * open signal panel or another module keeps the label fresh, and none over the apps: for a look every now and then, since the vendor sends no event when an SDR source
+     * changes only its colour space. Not there on a projector that has the label only from a report of its HDMI receiver, which costs too much for that.
+     */
+    public static final String COLORSPACE_LABEL = "label";
     /** colorspace.set {@link #KEY_VALUE} (a token of the row): written as the menu row writes it; refused with
      *  {@link #KEY_REFUSED} and {@link #KEY_REASON} (the menu's stock refusal, or {@link #COLORSPACE_VENDOR}). */
     public static final String COLORSPACE_SET = "set";
@@ -688,6 +696,11 @@ public final class CoreProtocol {
     public static final String KEY_MODE = "mode";
     /** colorspace.info: the vendor switches the colour space in the lens mode now (Boolean), absent = not told. */
     public static final String KEY_SWITCHABLE = "switchable";
+    /**
+     * colorspace.info (level 19): true where the game menu of the stock has the colour space, so that a write is at home in a game too. It is never false: not there means that the
+     * stock keeps it out of a game, or that nobody knows.
+     */
+    public static final String KEY_IN_GAME = "in_game";
 
     // ---- errors (KEY_ERROR)
     /** The caller is not signed by a key the Core trusts for this operation. */

@@ -99,6 +99,12 @@ public final class MenuOfModelsTest {
                         && !MenuSpec.allSettingsOnly(MenuSpec.PICTURE)).isTrue();
     }
 
+    /** Auto color space writes in a game where the stock lets its user do it there. The stock of the Z9X does not, and neither does a projector without a game menu. */
+    @Test void theColourSpaceIsInTheGameMenuOfItsStock() {
+        for (String dev : new String[] {"g0111", "h0063", "g0171"}) assertWithMessage(dev).that(Model.of(dev).menu.game().colourSpace()).isTrue();
+        for (String dev : new String[] {"g0082", "g0058"}) assertWithMessage(dev).that(Model.of(dev).menu.game().colourSpace()).isFalse();
+    }
+
     /** The page with the power-on source and the names of the inputs. */
     @Test void theHdmiOptionsAreReachedFromTheInputSource() {
         for (String dev : new String[] {"g0082", "g0130"}) {
