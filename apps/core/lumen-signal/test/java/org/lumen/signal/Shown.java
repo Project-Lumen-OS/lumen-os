@@ -13,7 +13,7 @@ final class Shown extends SignalValues {
 
     /** Every item answered, every rate as written. */
     Signal signal() {
-        return new Signal(1, this, rate, vrrMoving, videoRate, panelRate, rx, EnumSet.allOf(SignalItem.class));
+        return new Signal(1, this, rate, vrrMoving, FilmSize.of(videoWidth, videoHeight), videoRate, panelRate, rx, EnumSet.allOf(SignalItem.class));
     }
 
     SignalSheet sheet(Set<SignalItem> items, SignalText.Words w) { return new SignalSheet(signal(), auto, items, w); }

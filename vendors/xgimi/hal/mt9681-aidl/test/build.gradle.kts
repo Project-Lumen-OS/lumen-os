@@ -27,7 +27,8 @@
 //                    source, cec      Mt9681HdmiRowsTest, Mt9681InputTest (the input on screen), Mt9681RelinkTest (lumen-hdmi/test/relink: every HDMI input
 //                                     keeps the HDMI mode of its user), Mt9681CecTest
 //                    audio            Mt9681SoundRowsTest (sound, high altitude), Mt9681PeqTest (when the curve of the equalizer goes out), Mt9681EarcTest
-//                    panel            Mt9681ProjectionRowsTest (projection, keystone, angles), Mt9681MenuPagesTest, Mt9681GameMenuTest (its VRR rule), Mt9681SensorsTest
+//                    panel            Mt9681ProjectionRowsTest (projection, keystone, angles), Mt9681MenuPagesTest, Mt9681GameMenuTest (its VRR rule), Mt9681SensorsTest,
+//                                     Mt9681SignalReaderTest (the film of an app in the signal panel)
 //                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialConsoleTest (what a command writes)
 //                    game             Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model; Mt9681ConsolesTest: an input marked as a console
 //                    video            Mt9681FormatMarkTest: the cards of the video formats on the vendor's event, on every model

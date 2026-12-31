@@ -98,11 +98,15 @@ public enum SignalItem {
         to.screenRate = v.screenRate;
     }),
     /**
-     * the frame rate of the film a projector app plays, in mHz (GmTvManager 122 getVideoInfo: over the apps the field
-     * holds mHz, over HDMI 1/100 Hz, see HDMI_INFO), read only where the model's signal.tsv lists
-     * it (a unit whose local rate was measured) and shown only with fresh playback evidence ({@link LocalVideo})
+     * the film a projector app plays: its size and its frame rate in mHz (GmTvManager 122 getVideoInfo: over the apps the
+     * field holds mHz, over HDMI 1/100 Hz, see HDMI_INFO), read only where the model's signal.tsv lists it and shown only
+     * with fresh playback evidence ({@link LocalVideo})
      */
-    VIDEO("video", By.HAL, On.APPS, Owner.SIGNAL, ReadSpeed.CARD, (to, v) -> to.videoRate = v.videoRate),
+    VIDEO("video", By.HAL, On.APPS, Owner.SIGNAL, ReadSpeed.CARD, (to, v) -> {
+        to.videoWidth = v.videoWidth;
+        to.videoHeight = v.videoHeight;
+        to.videoRate = v.videoRate;
+    }),
     /**
      * the panel's own timing in whole Hz (DisplayManager 57 getOutputTimingInfo verticalFreq: 119 or 120 while a 24p
      * film plays), read only where the model's signal.tsv lists it

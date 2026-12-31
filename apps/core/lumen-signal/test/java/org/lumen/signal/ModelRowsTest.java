@@ -19,7 +19,7 @@ class ModelRowsTest {
     private static final String MT9681 = "vendors/xgimi/platforms/mt9681/signal.tsv";
     /** What every MT9681 projector has. */
     private static final String PLATFORM = "hdmi_info hdr vrr allm game chip_rate range aspect edid port_hw hgig tone_map temp_light temp_system"
-            + " picture_mode memc hdmi_format ";
+            + " picture_mode memc hdmi_format video ";
 
     private static String read(String file) {
         try {
@@ -42,7 +42,7 @@ class ModelRowsTest {
     @Test void mt9681() {
         has(MT9681, "vendors/xgimi/lines/x50/signal.model.tsv", PLATFORM + "freesync imax filmmaker dv_mode color_space", 2, 1, 0);
         has(MT9681, "vendors/xgimi/lines/rs30/signal.model.tsv", PLATFORM + "freesync imax dv_mode color_space", 2, 0, 1);
-        has(MT9681, "devices/g0171/signal.model.tsv", PLATFORM + "freesync imax dv_mode color_space video panel", 2, 0, 1);
+        has(MT9681, "devices/g0171/signal.model.tsv", PLATFORM + "freesync imax dv_mode color_space panel", 2, 0, 1);
         has(MT9681, "vendors/xgimi/lines/mira/signal.model.tsv", PLATFORM.trim(), 0, 1, 2);
         has(MT9681, "devices/g0104/signal.model.tsv", PLATFORM + "freesync imax filmmaker dv_mode", 0, 1, 2);
     }

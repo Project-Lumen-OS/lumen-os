@@ -425,7 +425,7 @@ public final class SignalState {
             if (steady.pending()) soon(SignalItem.HDMI_INFO, t);
         }
         if (got.contains(SignalItem.VIDEO)) {
-            if (answered.containsKey(SignalItem.VIDEO)) film.read(known.videoRate.milli, askedAt, t);
+            if (answered.containsKey(SignalItem.VIDEO)) film.read(known.videoRate.milli, FilmSize.of(known.videoWidth, known.videoHeight), askedAt, t);
             else film.failed();
             if (film.pending()) soon(SignalItem.VIDEO, t);
         }
@@ -487,7 +487,7 @@ public final class SignalState {
         holdUntil = 0;
         Long panelAt = answered.get(SignalItem.PANEL);
         Signal was = now;
-        now = new Signal(generation, known, rate, steady.vrrMoving(), Rate.milli(film.value(t)),
+        now = new Signal(generation, known, rate, steady.vrrMoving(), film.size(t), Rate.milli(film.rate(t)),
                 panelAt != null && t - panelAt <= PANEL_MS ? known.panelRate : Rate.NONE,
                 receiver.shown(known.width, known.height), answered.keySet());
         if (now.hasInput() && (was.width != now.width || was.height != now.height || !was.rate.equals(now.rate))) {
@@ -510,6 +510,6 @@ public final class SignalState {
     }
 
     private static Signal blank() {
-        return new Signal(0, new SignalValues(), Rate.NONE, false, Rate.NONE, Rate.NONE, null, Collections.emptySet());
+        return new Signal(0, new SignalValues(), Rate.NONE, false, null, Rate.NONE, Rate.NONE, null, Collections.emptySet());
     }
 }
