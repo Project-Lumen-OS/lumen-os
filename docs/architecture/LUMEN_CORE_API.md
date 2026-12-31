@@ -28,7 +28,7 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without, and `system`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -114,6 +114,7 @@ of this model has).
 | `dble` | family | off, back | vendor dynamic black off, held per module, busy while an owner holds it. The vendor stores that off as a choice of the user, so Core owes him his own in every picture (below) |
 | `signal` | every model with a signal panel | info | what the signal panel shows, from the projector's one signal state (section "The signal" below): port, size, rates, HDR type, VRR/ALLM/game, range, DV mode, chip timing, the receiver's report; ask once a second at most |
 | `sensors` | every model with a sensor card | read | the family's SensorReader, asked for what the model's sensors.tsv lists: temperatures (system, light, DMD, SoC), ToF; at most one read a second |
+| `system` | Core, every model | load, apps | level 19: how busy the projector is, and who takes the most of its processor and memory (section "How busy the projector is"). It only reads, and never asks the vendor; limits `min_ms`, `apps_ms` |
 | `hdmi_audio` | families whose image ships the EDID bridge (MT9681 today) | info, pcm, back | the HDMI inputs' EDID offers LPCM 5.1 / 7.1 while the sound goes to an eARC receiver (level 3, below) |
 | `kmod` | Core, every model; loads only where the image's kprofiles.tsv has a row for the running kernel | info, load, unload, param | level 7: the calling module's own kernel modules into the running stock kernel through the image's root loader `lumen_kmod` (below); limits `profile` (empty: this kernel loads nothing), `hub_api` |
 | `cec` | every family whose framework runs a CEC TV (`HdmiControlManager.getTvClient()`; installed at start, absent elsewhere) | info, devices, history, send | level 8: the HDMI-CEC bus through Android's HdmiControlService (section below); limits `history_ms`, `send_ms`, `sends` |
@@ -140,7 +141,7 @@ asks for a row here when a capability is new.
 | `hud.line` | the first one | refused `replaced` |
 | `overlay` | the newest card of a module whose row is on | refused `replaced`, until the panel is free |
 | `stereo` | the last one to set a mode, so the row of the user goes before Auto 3D | `busy` in `stereo.info`, and the event `stereo` |
-| `frames`, `signal`, `sensors`, `cec`, `edid`, `events` | everybody, from one capture and one read of the vendor | |
+| `frames`, `signal`, `sensors`, `system`, `cec`, `edid`, `events` | everybody, from one capture and one read of the vendor or of the kernel | |
 | `session`, `settings`, `rows`, `kmod` | each its own | |
 | a row of the menu (`set`) | the last writer, as if the user had written it. A module writes only what the user has asked of it | the event `feature` |
 
@@ -710,6 +711,32 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   through `SignalPanel.addEventListener` (the callback the app already holds). Event 13 is a trigger only: its
   `Hdrtype` number can be wrong (0 during low latency Dolby Vision).
 
+## How busy the projector is (system, SystemCap, level 19)
+
+`system.load` has the processor (`cpu`, and its busiest `core`), its temperature (`temp_soc`), the memory and the swap in MB, what stood still for want of memory
+(`mem_wait`) or for the storage (`disk_wait`), whether Android calls the memory short (`mem_low`), and the network (`net_down`, `net_up`). `system.apps` has who takes the most of
+the processor and of the memory, three of each, by the name that Lumen Home shows; `""` is Android and the vendor together. A number that this projector does not tell is not in the
+answer. A share is one of the time since the look before, so the first look after a pause of 15 s has none.
+
+There is one look for all who ask, the sensor card too (`SystemLoad` of lumen-sensors), at most one a second, and none while nobody asks. It costs six short files of the kernel and
+one question to Android. `system.apps` takes one more file at most every 5 s, for which the kernel adds up the time of all threads, and at most every 30 s the list of processes.
+
+| what | where | needs |
+|---|---|---|
+| processor | `/proc/stat` | readable for everybody. The policy of Android 14 gives `proc_stat` to no app |
+| memory, swap | `/proc/meminfo` | the policy gives `proc_meminfo` to every app |
+| waiting for memory and storage | `/proc/pressure/memory`, `/proc/pressure/io` | a kernel with `CONFIG_PSI`: those of the Z9X, the Z9X HB, the Play 6 and the MT9681 models have it. Readable for everybody. The policy gives them to no app |
+| temperature | `/sys/class/thermal/thermal_zone0/temp` | readable for everybody. The policy gives `sysfs_thermal` to no app |
+| network | `/proc/net/dev` | readable for everybody. The policy gives it to `platform_app`, the domain of most projector apps, and not to `system_app`, that of the MT9681 models |
+| memory is short | `ActivityManager.getMemoryInfo` | nothing |
+| processor of each app | `/proc/uid_cputime/show_uid_stat` | a kernel with `CONFIG_UID_SYS_STATS`: the same ones have it. Readable for everybody. The policy gives it to no app |
+| memory of each app | `dumpsys activity oom` (`ServiceDump` of lumen-system) | `DUMP` and `PACKAGE_USAGE_STATS`, which the projector app of every family has |
+
+Where the policy gives a file to no app, Core reads it only because every projector boots permissive (`androidboot.selinux=permissive` of its boot loader), as the sensor card does. On
+an enforcing boot the memory and the memory of the apps stay, and the network outside of the MT9681 models. The rest is absent. Two things are left out on purpose. The processes of other apps in `/proc` are hidden from every
+app (`hidepid`), also on a permissive boot. And `getProcessMemoryInfo` would measure an app anew, which goes through all of its memory and holds it up meanwhile, and that app can be the
+player: `mem_sizes` are the sizes that Android has measured for itself, of the app in front about once a minute, of the others every ten to twenty minutes.
+
 ## Modules that run (ModuleRuns, ModuleService)
 
 A module declares its own rows in `assets/lumen_module/rows.tsv` (`ModuleRows` of lumen-module-api has the grammar).
@@ -741,6 +768,7 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info want=`hgig` every four seconds while HDR10 plays or the pause lasts, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
+| `system-monitor` (System monitor, every model) | Monitor (the pace, what is short, the last five minutes) + Words | system.load at the pace of its row, system.apps every five seconds for the full look, overlay.show, rows.value, events feature |
 
 Parity: the tests of `black-frame` and `dynamic-light` drive the rule on one scripted scene twice (the projector
 app's old wiring and the module on Core) and require equal family light calls after every step (golden traces).

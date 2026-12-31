@@ -63,6 +63,7 @@ public final class LumenCore {
             hudHandover(sApp);                                   // the menu's old Picture HUD row, once
             OlderUpdater.start(sApp);                            // an image from before the common statistics choice
             ReadingCaps.install();                               // signal and sensors: what the two panels show
+            SystemCaps.install(sApp);                            // how busy the projector is and who takes the most
             OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);

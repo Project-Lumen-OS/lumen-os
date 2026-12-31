@@ -43,6 +43,7 @@ API level 19, oldest level answered 1.
 | `CAP_SETTINGS` | `settings` |
 | `CAP_SIGNAL` | `signal` |
 | `CAP_STEREO` | `stereo` |
+| `CAP_SYSTEM` | `system` |
 
 ## Events
 
@@ -78,6 +79,10 @@ API level 19, oldest level answered 1.
 | `KEY_CB` | `cb` |
 | `KEY_CHANNELS` | `channels` |
 | `KEY_CLAMPED` | `clamped` |
+| `KEY_CORE` | `core` |
+| `KEY_CPU_APPS` | `cpu_apps` |
+| `KEY_CPU_SHARES` | `cpu_shares` |
+| `KEY_CPU` | `cpu` |
 | `KEY_CR` | `cr` |
 | `KEY_CURRENT` | `current` |
 | `KEY_CURVE` | `curve` |
@@ -85,6 +90,7 @@ API level 19, oldest level answered 1.
 | `KEY_DBLE_LEVEL` | `dble_level` |
 | `KEY_DEVICE` | `device` |
 | `KEY_DIRS` | `dirs` |
+| `KEY_DISK_WAIT` | `disk_wait` |
 | `KEY_EARC` | `earc` |
 | `KEY_ERROR` | `error` |
 | `KEY_EVENT_SEQ` | `event_seq` |
@@ -134,12 +140,20 @@ API level 19, oldest level answered 1.
 | `KEY_MAX_W` | `max_w` |
 | `KEY_MAX` | `max` |
 | `KEY_MEAN` | `mean` |
+| `KEY_MEM_APPS` | `mem_apps` |
+| `KEY_MEM_FREE` | `mem_free` |
+| `KEY_MEM_LOW` | `mem_low` |
+| `KEY_MEM_SIZES` | `mem_sizes` |
+| `KEY_MEM_TOTAL` | `mem_total` |
+| `KEY_MEM_WAIT` | `mem_wait` |
 | `KEY_MIN` | `min` |
 | `KEY_MODEL` | `model` |
 | `KEY_MODE` | `mode` |
 | `KEY_MOVING` | `moving` |
 | `KEY_NAMES` | `names` |
 | `KEY_NAME` | `name` |
+| `KEY_NET_DOWN` | `net_down` |
+| `KEY_NET_UP` | `net_up` |
 | `KEY_NOISE_MAX` | `noise_max` |
 | `KEY_OFF` | `off` |
 | `KEY_OK` | `ok` |
@@ -183,7 +197,10 @@ API level 19, oldest level answered 1.
 | `KEY_STOCK` | `stock` |
 | `KEY_STRUCTURE` | `structure` |
 | `KEY_SUBTITLE` | `subtitle` |
+| `KEY_SWAP_FREE` | `swap_free` |
+| `KEY_SWAP_TOTAL` | `swap_total` |
 | `KEY_SWITCHABLE` | `switchable` |
+| `KEY_TEMP_SOC` | `temp_soc` |
 | `KEY_TEXT` | `text` |
 | `KEY_TIMES` | `times` |
 | `KEY_TITLE` | `title` |
@@ -263,4 +280,4 @@ works it out of the finished classes.
 | 15 | `kmod.param` with `keys` |
 | 16 | `control.corners`, `control.corner_step` |
 | 17 | `fan.info`, `fan.set` |
-| 19 | `colorspace.label` |
+| 19 | `system.load`, `system.apps`, `colorspace.label` |
