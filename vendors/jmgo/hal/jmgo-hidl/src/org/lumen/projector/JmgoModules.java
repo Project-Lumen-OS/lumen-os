@@ -75,22 +75,22 @@ final class JmgoModules implements ProjectorModules {
 
     /** The panels close, then the light goes off (stock: before Android sleeps). From here on the sleep has it, and its wake lights it. */
     @Override public void screenOff(Context c) {
-        ModuleStep.run("overlays", () -> OverlayHost.get(c).onScreenOff());
         ModuleStep.run("heat guard", () -> guard(c, JmgoGuard::stop));
+        ModuleStep.run("overlays", () -> OverlayHost.get(c).onScreenOff());
         ModuleStep.run("light off", () -> DlpLight.get(c).onScreenOff());
         ModuleStep.run("turn off screen", () -> JmgoLampOff.get(c).onSleep());
         ModuleStep.run("power key", () -> PowerKey.onScreenOff(c));
     }
 
-    private static void guard(Context c, Consumer<JmgoGuard> what) {
-        JmgoGuard g = JmgoGuard.get(c);
-        if (g != null) what.accept(g);
-    }
-
     /** The light comes back after the stock delay. */
     @Override public void screenOn(Context c) {
         ModuleStep.run("light on", () -> DlpLight.get(c).onScreenOn(() -> ScreenState.now(c).isOn()));
-        ModuleStep.run("heat guard", () -> guard(c, JmgoGuard::start));
         ModuleStep.run("power key", () -> PowerKey.onScreenOn(c));
+        ModuleStep.run("heat guard", () -> guard(c, JmgoGuard::start));
+    }
+
+    private static void guard(Context c, Consumer<JmgoGuard> what) {
+        JmgoGuard g = JmgoGuard.get(c);
+        if (g != null) what.accept(g);
     }
 }
