@@ -63,7 +63,12 @@ private class ImageQuestion(private val row: LayerLine, private val lists: Map<S
 
     private fun onlyThese(found: Map<String, String>, wanted: Map<String, String>) = unless(found == wanted) { "$first has $found of ${arguments[1]}, and not $wanted" }
 
-    private fun beginsAsBefore() = first in tree.files && tree.before(first).let { old -> tree.bytes(first).let { it.size >= old.size && it.copyOf(old.size).contentEquals(old) } }
+    /** One setting for every image is written into one file, and its keys go out of the lines of the base (edit first-start). So a row that names that file asks for all the other lines. */
+    private fun beginsAsBefore(): Boolean {
+        val gone = if (more.isEmpty()) emptySet() else layerRows(more[0], list()).map { it.second.substringBefore('=') }.toSet()
+        val old = tree.before(first).let { if (gone.isEmpty()) it else String(it, Charsets.ISO_8859_1).split('\n').filterNot { line -> line.substringBefore('=') in gone }.joinToString("\n").toByteArray(Charsets.ISO_8859_1) }
+        return first in tree.files && tree.bytes(first).let { it.size >= old.size && it.copyOf(old.size).contentEquals(old) }
+    }
 
     private fun naming(text: String, but: List<String>) = tree.files.filter { (path, length) -> path.startsWith("$first/") && path !in but && length < TEXT && text in String(tree.bytes(path), Charsets.ISO_8859_1) }.keys
 

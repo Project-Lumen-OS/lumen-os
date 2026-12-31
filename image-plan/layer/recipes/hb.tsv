@@ -62,4 +62,4 @@ ota	check	roles	.	-	app/LumenUpdater/LumenUpdater.apk:org.lumen.updater:plain	-	
 *	directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
-*	check	image-asked	.	vendors/xgimi/lines/hb/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	otach={ota_channel}	-	-	-	-
+*	check	image-asked	.	vendors/xgimi/lines/hb/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv,devices/_image/first_start_prop.txt	otach={ota_channel}	-	-	-	-

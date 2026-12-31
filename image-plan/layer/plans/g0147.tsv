@@ -101,4 +101,4 @@ edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
-check	image-asked	.	vendors/xgimi/lines/hb/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	otach=none	-	-	-	-
+check	image-asked	.	vendors/xgimi/lines/hb/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv,devices/_image/first_start_prop.txt	otach=none	-	-	-	-

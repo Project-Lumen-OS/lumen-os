@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # What the finished image of the Z9X HB and of the Z6X Pro is asked (image-plan/layer/FORMAT.md, "Image checks").
-# The block of props.tsv stands behind the lines of the base, so nothing of the base is lost.
-*	append	product/etc/build.prop
+# The block of props.tsv stands behind the lines of the base, so nothing of the base is lost but the keys that every image sets in one place.
+*	append	product/etc/build.prop	first_start_prop.txt
 *	prop-is	product/etc/build.prop	ro.lumen.version={v}
 # The updates: the partitions of vendors/xgimi/modules/lumen-fwcopy, the gate and the channel.
 ota	prop-is	product/etc/build.prop	ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system	ro.lumen.ota.last_copy=xgimiconfig	ro.lumen.ota.gate=1	ro.lumen.ota.device=hb	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-{otach}.json
