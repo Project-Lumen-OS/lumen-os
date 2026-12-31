@@ -29,12 +29,6 @@ public interface DimHal {
     /** The game mode properties (GameState.running). */
     int[] gameProp() throws Exception;
 
-    /** The vendor's dynamic black (DBLE) read: PicturePageSequences.dynamicBlackOn. */
-    int dynamicBlack() throws Exception;
-
-    /** The vendor's dynamic black on or off. */
-    boolean dynamicBlackSet(boolean on) throws Exception;
-
     /**
      * DisplayManager 175 getDynamicBlackLevel: the user's dynamic black level (3 high, else low), only on a firmware with
      * the level row (the transport's firmware guard throws everywhere else; DbleStrength then reads the vendor's ini).

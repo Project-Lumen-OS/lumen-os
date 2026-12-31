@@ -99,7 +99,7 @@ public final class PicturePageSequences {
     /**
      * The user's own write of the DBLE row (the picture settings row, the dynamic black page's switch; the quick menu and the favourite keys write the same rows): stock's write and read back
      * ({@link #dynamicBlackSet}), then DbleSwitch.user on the family's shared switch, so his on pauses Dynamic laser and
-     * his choice is the one given back. The vendor's own re-applies and Lumen's picture holds write DBLE without this.
+     * nothing older is given back over his choice. The vendor's own re-applies and Lumen's picture holds write DBLE without this.
      * Returns the read-back state.
      */
     public static boolean dynamicBlackUserSet(PictureHal h, boolean on) throws Exception {

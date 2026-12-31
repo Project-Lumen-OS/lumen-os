@@ -15,7 +15,8 @@ import java.util.Set;
  * The family's table of the user's option Same contrast and DBLE everywhere (PictureHolds, engine org.lumen.aipq.PictureHold):
  * one field per held setting whose row this model offers, over the stock calls of that row and the values it writes
  * (the list is in PictureHolds). The dynamic black is also the one of the option Turn off DBLE in 3D (engine
- * org.lumen.aipq.ThreeDBlack, {@link #look}); the hold leaves it alone while 3D is on or Lumen owes it back. The same
+ * org.lumen.aipq.ThreeDBlack, {@link #look}) and of the add-ons that hold it off (modules.DbleSwitch); the hold leaves it alone while 3D is on, an
+ * add-on holds it or Lumen owes it back. The same
  * engine turns off the rainbow reduction in 3D ({@link #rbe3d}, {@link #lookRbe}). Plain Java, the calls on the caller's
  * HAL thread.
  */
@@ -61,16 +62,17 @@ public final class PictureHoldTable {
         return dble(p, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
     }
 
+    private static boolean has3d() { return PictureHolds.rows().contains(FeatureId.PICTURE_3D); }
+
     /**
-     * The dynamic black of Turn off DBLE in 3D: the row's field, the 3D read (DisplayManager 24 not 1: any 3D) and the
-     * key the vendor keeps it under (GmTvManager 4 input, 34 picture mode, 78 video type); null on a model without the
-     * dynamic black or the 3D row.
+     * The dynamic black that Turn off DBLE in 3D and the add-ons borrow: the row's field, the 3D read (DisplayManager 24 not 1: any 3D, never on a
+     * model without the 3D row) and the key the vendor keeps it under (GmTvManager 4 input, 34 picture mode, 78 video type); null on a model
+     * without the dynamic black.
      */
-    static ThreeDBlack.Setting dble3d(PictureHal p, StereoGmpf td) {
+    public static ThreeDBlack.Setting lentDble(PictureHal p, StereoGmpf td) {
         PictureHold.Field f = dble(p);
-        if (f == null || !PictureHolds.rows().contains(FeatureId.PICTURE_3D)) return null;
-        return new ThreeDBlack.Setting(f, () -> td.format3d() != StereoGmpf.FORMAT_OFF, td::currentInputSource, p::pictureMode,
-                p::hdrType);
+        return f == null ? null : new ThreeDBlack.Setting(f, () -> has3d() && td.format3d() != StereoGmpf.FORMAT_OFF, td::currentInputSource,
+                p::pictureMode, p::hdrType);
     }
 
     /**
@@ -136,16 +138,31 @@ public final class PictureHoldTable {
         return m == null || r == null ? PictureHold.SKIPPED : PictureHolds.rbe3d().look(m.glasses(), r);
     }
 
-    /** The dynamic black of Same contrast and DBLE everywhere: never written while 3D is on or Lumen owes it back. */
+    /** The dynamic black of Same contrast and DBLE everywhere: never written while 3D is on, an add-on holds it off or Lumen owes it back. */
     public static PictureHold.Field black(PictureHal p, StereoGmpf td) {
-        ThreeDBlack.Setting d = dble3d(p, td);
-        return d != null ? PictureHolds.threeD().held(d) : dble(p);
+        ThreeDBlack.Setting d = lentDble(p, td);
+        return d == null ? null : PictureHolds.threeD().held(d);
     }
 
-    /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D; the engine's answer. */
+    /**
+     * HAL thread: the user has set the dynamic black or its level. With Same contrast and DBLE everywhere on it is the one held from now on, also
+     * while an add-on would have it off; a level that he sets while the switch is lent is the one that comes back with it.
+     */
+    public static void blackChosen(PictureHal p, StereoGmpf td) {
+        ThreeDBlack.Setting d = lentDble(p, td);
+        if (d == null) return;
+        PictureHolds.threeD().choseLevel(d);
+        PictureHolds.chose(PictureHolds.threeD().chosen(d));
+    }
+
+    /**
+     * HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D; the engine's answer. What an add-on has left owed on the
+     * key on screen comes back here too, also on a model without 3D.
+     */
     public static int look(ThreeDMode m, PictureHal p, StereoGmpf td) {
-        ThreeDBlack.Setting d = dble3d(p, td);
-        return m == null || d == null ? PictureHold.SKIPPED : PictureHolds.threeD().look(m.glasses(), d);
+        ThreeDBlack.Setting d = lentDble(p, td);
+        boolean stereo = has3d();
+        return d == null || stereo && m == null ? PictureHold.SKIPPED : PictureHolds.threeD().look(stereo && m.glasses(), d);
     }
 
     /**

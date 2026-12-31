@@ -2,17 +2,18 @@
 package org.lumen.projector.modules;
 
 import org.lumen.aipq.DynamicLight;
+import org.lumen.aipq.ThreeDBlack;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.StereoGmpf;
-import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
- * The light that a module may dim, and the vendor's dynamic black that it may hold off, both only at runtime: neither is stored, and the user's own values never change.
+ * The light that a module may dim, only at runtime, and when it has to leave it alone.
  * The light ({@link Light}) is DisplayManager 116 setUserLumensModeAndLevel with bSave 0, with the user's level (7) as the full light and the same call at that level as
- * the way back. The dynamic black goes off with a mark in RAM ({@link #dbleOff}, {@link #dbleBack}, {@link DbleSwitch}) while a module has the lease ({@link DbleLease}).
+ * the way back. The vendor's dynamic black, which a module may hold off beside it, is another matter: the vendor stores that off ({@link DbleSwitch}, {@link DbleLease}).
  *
  * <p>HDR, 3D, the game mode, the light off and a dynamic black that the user turned on against the lease pause the rule of the module. One that the vendor turned on by
  * itself after a new signal or picture mode goes off again.
@@ -20,57 +21,29 @@ import java.util.function.BooleanSupplier;
 final class RuntimeLight {
     private RuntimeLight() {}
 
-    /** A RAM mark of the vendor's dynamic black before a module took it off: "1" on, "0" off, "" none. */
-    interface Mark extends DbleSwitch.Mark {
-    }
-
-    /** The family's DBLE switch under the lease: the HAL's dynamic black, the app's mark. */
+    /** The family's DBLE switch under the lease. */
     private static final DbleSwitch DBLE = DbleSwitch.SHARED;
     /** The HAL thread: a DBLE the vendor re-applied under a hold goes off again there (DbleSwitch.retake). */
     private static volatile Executor hal = Runnable::run;
 
-    /** App start: the HAL and the mark; a DBLE an earlier run left off comes back (the module takes it again). */
-    static void install(DimHal dim, Mark dble, Executor halThread) {
-        DBLE.install(dim == null ? null : vendor(dim), dble);
+    /** App start: the dynamic black with its key; one that an earlier run left off comes back (the module takes it again). */
+    static void install(Supplier<ThreeDBlack.Setting> dble, Executor halThread) {
+        DBLE.install(dble);
         hal = halThread;
-        halThread.execute(RuntimeLight::dbleBack);
+        halThread.execute(DBLE::back);
     }
-
-    /** The vendor's dynamic black of the HAL (PicturePageSequences.dynamicBlackOn reads it as stock does). */
-    private static DbleSwitch.Vendor vendor(DimHal h) {
-        return new DbleSwitch.Vendor() {
-            @Override public boolean on() throws Exception { return PicturePageSequences.dynamicBlackOn(h.dynamicBlack()); }
-
-            @Override public void set(boolean on) throws Exception {
-                // stock goes by the read behind the call, not by its answer: refused is only what both say
-                if (!h.dynamicBlackSet(on) && on() != on) throw new IllegalStateException("dynamic black refused " + on);
-            }
-        };
-    }
-
-    /** The vendor's dynamic black off, its state marked first (never twice: the first mark is the user's). */
-    static void dbleOff() {
-        DBLE.off();
-    }
-
-    /** The vendor's dynamic black back as it was before the option, then the mark cleared. */
-    static void dbleBack() {
-        DBLE.back();
-    }
-
-    /** The vendor's dynamic black is not back yet ({@link DbleSwitch#owed}). */
-    static boolean dbleOwed() { return DBLE.owed(); }
 
     /** The light of the family: DM 116 runtime only, the user's stored level as the full light. */
     static final class Light {
         private final DimHal h;
-        private final DbleSwitch.Vendor dble;
         private final BooleanSupplier blackFrameOff;
+        private final StateLog log;
 
-        Light(DimHal h, BooleanSupplier blackFrameOff) {
+        /** {@code log}: a line for each pause and its end. */
+        Light(DimHal h, BooleanSupplier blackFrameOff, StateLog log) {
             this.h = h;
-            this.dble = vendor(h);
             this.blackFrameOff = blackFrameOff;
+            this.log = log;
         }
 
         /** The user's level on the scale of the light, a hundred for each of its ten steps, -1 for a value that is none. */
@@ -92,15 +65,23 @@ final class RuntimeLight {
         }
 
         public boolean paused() {
+            String why = pause();
+            log.is(why == null ? "the light is free for add-ons" : "add-ons may not dim the light: " + why);
+            return why != null;
+        }
+
+        /** Why the light has to stay the user's now, null when a module may dim it. */
+        private String pause() {
             try {
-                if (blackFrameOff.getAsBoolean() || !h.screenOn()) return true;      // Full frame to black has priority
-                if (h.hdrType() != StereoGmpf.HDR_SDR || h.format3d() != StereoGmpf.FORMAT_OFF) return true;
-                if (GameState.running(h.gameProp())) return true;
-                DbleSwitch.Check d = DBLE.check(dble);
+                if (blackFrameOff.getAsBoolean() || !h.screenOn()) return "it is off";      // Full frame to black has priority
+                if (h.hdrType() != StereoGmpf.HDR_SDR) return "HDR";
+                if (h.format3d() != StereoGmpf.FORMAT_OFF) return "3D";
+                if (GameState.running(h.gameProp())) return "game mode";
+                DbleSwitch.Check d = DBLE.check();
                 if (d == DbleSwitch.Check.RESTORED) hal.execute(DBLE::retake);       // the vendor re-applied it: off again
-                return d == DbleSwitch.Check.PAUSE;                                   // the user turned DBLE on
+                return d == DbleSwitch.Check.PAUSE ? "the user has turned DBLE on" : null;
             } catch (Exception e) {
-                return true;                                                          // cannot tell: stock light
+                return "the vendor does not answer";                                  // cannot tell: stock light
             }
         }
     }

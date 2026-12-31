@@ -49,7 +49,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
 
     private ScreensaverLight light(Executor vendorThread) {
         Map<String, Boolean> marks = new HashMap<>();
-        core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false), null), CoreLight.LIMITS,
+        core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false, new StateLog(SystemClock::uptimeMillis, line -> { })), null), CoreLight.LIMITS,
                 new LightGovernor.Journal() {
                     @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
 

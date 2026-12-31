@@ -13,9 +13,9 @@ import org.lumen.core.FrameFeed;
 /**
  * What the MT9681 family gives Lumen Store modules beyond the menu (lumen-core CoreCalls.Capability): "frames", numbers of the frame on screen from ONE capture thread for every
  * module ({@link FrameHub} over MediaTek's stock VSS service through the family's one HAL client, its Capture =
- * VssFrames), never the frame itself; and "dble", the vendor's dynamic black off at runtime as a lease per module
- * ({@link DbleLease}: RuntimeLight's RAM mark, the stored DBLE choice never changes; no new HAL call), with the user's
- * DBLE strength (DbleStrength).
+ * VssFrames), never the frame itself; and "dble", the vendor's dynamic black off as a lease per module
+ * ({@link DbleLease} over {@link DbleSwitch}: the vendor stores that off, so the user's own DBLE of each picture is owed on the disk; no new HAL
+ * call), with the user's DBLE strength (DbleStrength).
  *
  * <p>frames verbs: "info" (capture size, pace, the DBLE strength), "lit" (the lit pixels under a black level: Turn off
  * light on black frames), "stats" (mean, bright end, rows between bars, luma histogram: Dynamic laser; the peak and the
@@ -58,17 +58,6 @@ final class ModuleCaps {
         this.renew = renew;
         this.userOff = userOff;
         this.strength = strength;
-    }
-
-    /** The family's Dble: RuntimeLight's runtime off and back with its mark. */
-    static DbleLease.Dble vendorDble() {
-        return new DbleLease.Dble() {
-            @Override public void off() { RuntimeLight.dbleOff(); }
-
-            @Override public void back() { RuntimeLight.dbleBack(); }
-
-            @Override public boolean owed() { return RuntimeLight.dbleOwed(); }
-        };
     }
 
     static String[] frameVerbs() { return new String[] {"info", "lit", "stats", "level", "feed", "close"}; }
@@ -223,7 +212,7 @@ final class ModuleCaps {
     }
 
     /** A module's session ended or it died: its DBLE hold ends (DBLE back only with the last holder). */
-    void dbleGone(Object client) { dble.back(client); }
+    void dbleGone(Object client) { dble.gone(client); }
 
     /** A module lets go of the capture (its death): the capture closes with its last client. */
     void closeFor(Object client) { hub.close(client); }

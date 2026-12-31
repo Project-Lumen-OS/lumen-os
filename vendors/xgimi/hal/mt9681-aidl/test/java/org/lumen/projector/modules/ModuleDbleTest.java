@@ -5,11 +5,16 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.PictureHold;
+import org.lumen.aipq.ThreeDBlack;
 import org.lumen.core.CoreCalls;
+import org.lumen.projector.picture.PictureHolds;
 
 /** DBLE of the vendor while a Store module drives the light: off as long as one holds it, back as the user had it, and never against the user. */
 public final class ModuleDbleTest {
@@ -18,6 +23,9 @@ public final class ModuleDbleTest {
     private long time = 10_000;
     private final List<String> sent = new ArrayList<>();
     private final List<Runnable> vendorThread = new ArrayList<>();
+    private final List<String> lines = new ArrayList<>();
+    /** The vendor has switched it on by itself. */
+    private boolean onAgain;
     private final DbleLease lease = new DbleLease(new DbleLease.Dble() {
         @Override public void off() {
             sent.add("off");
@@ -25,7 +33,17 @@ public final class ModuleDbleTest {
         }
 
         @Override public void back() { sent.add("back"); }
-    }, vendorThread::add, () -> time);
+
+        @Override public boolean retake() {
+            if (!onAgain) return false;
+            sent.add("off again");
+            time += 9;
+            onAgain = false;
+            return true;
+        }
+    }, vendorThread::add, () -> time, log());
+
+    private StateLog log() { return new StateLog(() -> time, lines::add); }
     private final ModuleCaps caps = new ModuleCaps(null, lease, () -> time, c -> { }, () -> false, () -> "high", () -> "");
 
     private boolean busy(String module, Map<String, Object> args) { return (boolean) caps.dble("off", args, module).get("busy"); }
@@ -104,6 +122,59 @@ public final class ModuleDbleTest {
         assertThat(sent()).containsExactly("back");
     }
 
+    /** ClipGuard never asks whether it is still off, so the lease looks once in a second, and does not pile its looks up while the vendor is busy. */
+    @Test
+    void whatTheVendorSwitchesOnUnderAHoldGoesOffWithinASecond() {
+        lease.tick();
+        assertWithMessage("nobody holds it").that(vendorThread).isEmpty();
+        busy("clipguard", null);
+        sent();
+        lease.tick();
+        assertThat(sent()).isEmpty();
+        assertThat(caps.dble("off", null, "clipguard")).containsEntry("dble_ms", 7);
+        onAgain = true;
+        lease.tick();
+        lease.tick();
+        assertThat(vendorThread).hasSize(1);
+        assertThat(sent()).containsExactly("off again");
+        assertThat(caps.dble("off", null, "clipguard")).containsEntry("dble_ms", 9);
+        lease.tick();
+        assertThat(vendorThread).hasSize(1);
+        sent();
+        caps.dble("back", null, "clipguard");
+        sent();
+        onAgain = true;
+        lease.tick();
+        assertWithMessage("it is the user's again").that(sent()).isEmpty();
+    }
+
+    /** A problem report has the lines of Core and none of a module. */
+    @Test
+    void theLogSaysWhoHadItOffAndWhy() {
+        CoreCalls.Caller guard = new CoreCalls.Caller(true, false, "uid:10051 org.guard", 10051, "org.guard");
+        lease.off(guard, false);
+        lease.off(guard, false);
+        lease.off("laser", true);
+        lease.back("laser");
+        lease.off("laser", false);
+        lease.off(guard, false);
+        lease.gone(guard);
+        assertThat(lines).containsExactly("DBLE off for org.guard", "DBLE off for laser, which drives the light", "DBLE back from laser: it let go",
+                "DBLE off for laser", "DBLE off for org.guard", "DBLE stays off after org.guard: it has ended").inOrder();
+        lines.clear();
+        time += DbleLease.LEASE_MS + 1;
+        lease.tick();
+        assertWithMessage("six lines in a minute are enough").that(lines).isEmpty();
+        onAgain = true;
+        lease.off("laser", false);
+        lease.tick();
+        sent();
+        time += StateLog.SPAN_MS;
+        lease.off("laser", false);
+        lease.tick();
+        assertThat(lines).containsExactly("DBLE off again: the vendor had switched it on [2 changes before it left out]");
+    }
+
     /** Dynamic laser is back with a new process before Core came to the undo of the old one: DBLE stays off, and the light is its own at once. */
     @Test
     void theNewProcessOfAModuleKeepsWhatItTook() {
@@ -142,7 +213,7 @@ public final class ModuleDbleTest {
             @Override public void back() { calls.add("back"); }
 
             @Override public boolean owed() { return owed[0]; }
-        }, queue::add, () -> time);
+        }, queue::add, () -> time, log());
         l.off("laser", true);
         queue.remove(0).run();
         l.back("laser");
@@ -164,7 +235,7 @@ public final class ModuleDbleTest {
         queue.clear();
         time += 2_000;
         l.tick();
-        assertWithMessage("somebody holds it").that(queue).isEmpty();
+        assertWithMessage("somebody holds it, so it is only looked at").that(queue).hasSize(1);
         l.back("guard");
         while (!queue.isEmpty()) queue.remove(0).run();
         owed[0] = false;
@@ -174,79 +245,83 @@ public final class ModuleDbleTest {
         assertThat(calls).containsExactly("off", "back", "back", "back", "back").inOrder();
     }
 
-    /** An app that died in a hold leaves the mark: the lease of the next one brings DBLE back although nobody has ever held it there. */
+    /** An app that died in a hold leaves its debt on the disk: the lease of the next one brings DBLE back although nobody has ever held it there. */
     @Test
-    void theMarkOfADeadAppIsPaidToo() {
-        mark = "1";
-        on = false;
+    void whatADeadAppOwesIsPaidToo() {
+        installed().off();
+        assertThat(on()).isFalse();
         refuses = true;
         DbleSwitch s = installed();
         s.back();
         assertThat(s.owed()).isTrue();
-        DbleLease l = new DbleLease(new DbleLease.Dble() {
-            @Override public void off() { s.off(); }
-
-            @Override public void back() { s.back(); }
-
-            @Override public boolean owed() { return s.owed(); }
-        }, Runnable::run, () -> time);
+        DbleLease l = new DbleLease(s, Runnable::run, () -> time, log());
         l.tick();
-        assertThat(on).isFalse();
-        assertThat(mark).isEqualTo("1");
+        assertThat(on()).isFalse();
+        assertThat(s.owed()).isTrue();
         refuses = false;
         time += 2 * DbleLease.RETRY_MS;
         l.tick();
-        assertThat(on).isTrue();
-        assertThat(mark).isEmpty();
+        assertThat(on()).isTrue();
+        assertThat(s.owed()).isFalse();
     }
 
     // ------------------------------------------------------------------ the switch under it
-    private boolean on = true, refuses;
-    private String mark = "";
+    /** The vendor keeps DBLE for each picture, an off of a module too. */
+    private final Map<Integer, Boolean> pictures = new HashMap<>();
+    private int picture;
+    private boolean refuses;
     private int writes;
-    private final DbleSwitch.Vendor vendor = new DbleSwitch.Vendor() {
-        @Override public boolean on() { return on; }
+    private final Map<String, Integer> disk = new HashMap<>();
+    private final ThreeDBlack.Setting vendor = new ThreeDBlack.Setting(new PictureHold.Field("dble", () -> true, new PictureHold.Part(() -> on() ? 1 : 0, v -> {
+        if (refuses) throw new IllegalStateException("refused");
+        on(v == 1);
+        writes++;
+    }, 0, 1)), () -> false, () -> picture);
 
-        @Override public void set(boolean to) {
-            if (refuses) throw new IllegalStateException("refused");
-            on = to;
-            writes++;
-        }
-    };
+    private boolean on() { return pictures.getOrDefault(picture, true); }
 
+    private void on(boolean on) { pictures.put(picture, on); }
+
+    /** The app starts, with what it has on the disk. */
     private DbleSwitch installed() {
-        DbleSwitch s = new DbleSwitch();
-        s.install(vendor, new DbleSwitch.Mark() {
-            @Override public String get() { return mark; }
+        PictureHolds.use(new PictureHold.Store() {
+            @Override public int get(String key, int none) { return disk.getOrDefault(key, none); }
 
-            @Override public void set(String v) { mark = v; }
+            @Override public boolean put(String key, int value) {
+                disk.put(key, value);
+                return true;
+            }
         });
+        DbleSwitch s = new DbleSwitch();
+        s.install(() -> vendor);
         return s;
     }
 
-    private DbleSwitch.Check check(DbleSwitch s) {
+    @AfterEach
+    void nobodyHoldsIt() { PictureHolds.use(null); }
+
+    private static DbleSwitch.Check check(DbleSwitch s) {
         try {
-            return s.check(vendor);
+            return s.check();
         } catch (Exception e) {
             throw new AssertionError(e);
         }
     }
 
-    /** What the user had is stored before the write, so that it comes back after a crash too. */
     @Test
     void theUsersOwnComesBack() {
         new DbleSwitch().off();
-        assertWithMessage("a projector without the row").that(on).isTrue();
+        assertWithMessage("a projector without the row").that(check(new DbleSwitch())).isEqualTo(DbleSwitch.Check.FREE);
         for (boolean users : new boolean[] {true, false}) {
             DbleSwitch s = installed();
-            on = users;
+            on(users);
             s.off();
             s.off();
-            assertThat(on).isFalse();
-            assertThat(mark).isEqualTo(users ? "1" : "0");
+            assertThat(on()).isFalse();
+            assertThat(s.owed()).isEqualTo(users);
             s.back();
-            assertThat(on).isEqualTo(users);
-            assertThat(mark).isEmpty();
+            assertThat(on()).isEqualTo(users);
+            assertThat(s.owed()).isFalse();
         }
     }
 
@@ -255,45 +330,53 @@ public final class ModuleDbleTest {
     void whatTheVendorTurnsOnByItselfGoesOffAgain() {
         DbleSwitch s = installed();
         assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
+        assertThat(s.retake()).isFalse();
+        assertThat(on()).isTrue();
         s.off();
         for (int signal = 0; signal < 3; signal++) {
-            on = true;
+            on(true);
             assertThat(check(s)).isEqualTo(DbleSwitch.Check.RESTORED);
-            s.retake();
-            assertThat(on).isFalse();
+            assertThat(s.retake()).isTrue();
+            assertThat(on()).isFalse();
+            assertThat(s.retake()).isFalse();
             assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
         }
         s.back();
-        assertThat(on).isTrue();
+        assertThat(on()).isTrue();
     }
 
-    /** It is on in this picture and was off in the one before: what the vendor has stored for the picture on the screen comes back. */
+    /** A module that runs from one picture to the next: each had a DBLE of its own, and one mark for all of them gave the last one what the first one had. */
     @Test
-    void theOwnStateOfTheNewPictureComesBack() {
-        on = false;
+    void everyPictureKeepsItsOwn() {
+        pictures.put(2, false);
         DbleSwitch s = installed();
-        s.off();
-        on = true;
-        s.retake();
-        s.back();
-        assertThat(on).isTrue();
+        for (picture = 0; picture < 4; picture++) {
+            if (check(s) == DbleSwitch.Check.RESTORED) s.retake();
+            else s.off();
+            assertThat(on()).isFalse();
+        }
+        for (picture = 3; picture >= 0; picture--) {
+            s.back();
+            assertWithMessage("" + picture).that(on()).isEqualTo(picture != 2);
+        }
+        assertThat(s.owed()).isFalse();
     }
 
     @Test
     void whatTheUserTurnsOnStaysOnAndTheModuleWaits() {
         DbleSwitch s = installed();
         s.off();
-        on = true;
+        on(true);
         s.user(true);
         assertThat(check(s)).isEqualTo(DbleSwitch.Check.PAUSE);
         int before = writes;
-        s.retake();
+        assertThat(s.retake()).isFalse();
         assertThat(writes).isEqualTo(before);
         s.back();
         assertWithMessage("also when nobody holds it any more").that(check(s)).isEqualTo(DbleSwitch.Check.PAUSE);
-        on = false;
+        on(false);
         assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
-        on = true;
+        on(true);
         assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
     }
 
@@ -302,13 +385,28 @@ public final class ModuleDbleTest {
         DbleSwitch s = installed();
         s.off();
         s.user(false);
+        assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
+        on(true);
+        assertWithMessage("it is the vendor's").that(check(s)).isEqualTo(DbleSwitch.Check.RESTORED);
+        on(false);
         s.back();
-        assertThat(on).isFalse();
+        assertThat(on()).isFalse();
         s.user(true);
-        on = true;
+        on(true);
         assertWithMessage("nobody held it").that(check(s)).isEqualTo(DbleSwitch.Check.FREE);
-        s.retake();
-        assertThat(on).isTrue();
+        assertThat(s.retake()).isFalse();
+        assertThat(on()).isTrue();
+    }
+
+    /** The app starts anew: the pause of the user was about the hold of before. */
+    @Test
+    void aStartForgetsThePause() {
+        DbleSwitch s = installed();
+        s.off();
+        on(true);
+        s.user(true);
+        s.install(() -> vendor);
+        assertThat(check(s)).isEqualTo(DbleSwitch.Check.RESTORED);
     }
 
     // ------------------------------------------------------------------ how strong it is

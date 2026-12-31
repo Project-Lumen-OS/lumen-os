@@ -6,11 +6,18 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.PictureHold;
+import org.lumen.aipq.ThreeDBlack;
+import org.lumen.core.LightGovernor;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.hal.StereoGmpf;
+import org.lumen.projector.picture.PictureHolds;
 
 /**
  * The light that a Store module dims: the one call for it, never stored, the way back to the level of the user, and when the module has to leave
@@ -22,8 +29,7 @@ public final class RuntimeLightTest {
     private final List<String> sent = new ArrayList<>();
     private int level = 7, hdr, threeD = StereoGmpf.FORMAT_OFF, black;
     private int[] game = {GAME_OFF, 0, 0};
-    private boolean on = true, refuses, mute, blackFrame, blackStays, blackSaysNo;
-    private String mark = "";
+    private boolean on = true, refuses, mute, blackFrame;
     private final DimHal vendor = new DimHal() {
         @Override public int lightLevel() { return level; }
 
@@ -43,28 +49,29 @@ public final class RuntimeLightTest {
 
         @Override public int[] gameProp() { return game; }
 
-        @Override public int dynamicBlack() { return black; }
-
-        @Override public boolean dynamicBlackSet(boolean to) {
-            if (!blackStays) black = to ? 1 : 0;
-            sent.add("dynamic black " + to);
-            return !blackStays && !blackSaysNo;
-        }
-
         @Override public int dynamicBlackLevel() { return 1; }
 
         @Override public boolean screenOn() { return on; }
     };
-    private final RuntimeLight.Light light = new RuntimeLight.Light(vendor, () -> blackFrame);
+    private final ThreeDBlack.Setting dble = new ThreeDBlack.Setting(
+            new PictureHold.Field("dble", () -> true, new PictureHold.Part(() -> black, v -> black = v, 0, 1)), () -> false);
+    private long time = 100_000;
+    private final List<String> lines = new ArrayList<>();
+    private final RuntimeLight.Light light = new RuntimeLight.Light(vendor, () -> blackFrame, new StateLog(() -> time, lines::add));
     private final List<Runnable> vendorThread = new ArrayList<>();
+    private final Map<String, Integer> disk = new HashMap<>();
 
-    /** The app starts, over the mark that the one before has left. */
+    /** The app starts, over what the one before has left on the disk. */
     private void starts() {
-        RuntimeLight.install(vendor, new RuntimeLight.Mark() {
-            @Override public String get() { return mark; }
+        PictureHolds.use(new PictureHold.Store() {
+            @Override public int get(String key, int none) { return disk.getOrDefault(key, none); }
 
-            @Override public void set(String v) { mark = v; }
-        }, vendorThread::add);
+            @Override public boolean put(String key, int value) {
+                disk.put(key, value);
+                return true;
+            }
+        });
+        RuntimeLight.install(() -> dble, vendorThread::add);
         works();
     }
 
@@ -73,7 +80,10 @@ public final class RuntimeLightTest {
     }
 
     @AfterEach
-    void nobodyHoldsIt() { DbleSwitch.SHARED.install(null, null); }
+    void nobodyHoldsIt() {
+        DbleSwitch.SHARED.install(() -> null);
+        PictureHolds.use(null);
+    }
 
     @Test
     void theLevelOfTheUserIsTheFullLight() throws Exception {
@@ -104,21 +114,55 @@ public final class RuntimeLightTest {
         assertThrows(IllegalStateException.class, light::restore);
     }
 
+    /** Dynamic laser in an ordinary film, through the hand of Core on the light: the dark scene is over, and the light is the user's again and not the lowest one. */
+    @Test
+    void aFilmWithDynamicLaserEndsAtTheLevelOfTheUser() throws Exception {
+        Map<String, Boolean> marks = new HashMap<>();
+        LightGovernor core = new LightGovernor(new CoreLight(light, new CoreLight.Off() {
+            @Override public void off() { }
+
+            @Override public void on() { }
+
+            @Override public boolean userOff() { return false; }
+        }), CoreLight.LIMITS, new LightGovernor.Journal() {
+            @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
+
+            @Override public void owe(String kind, boolean held) { marks.put(kind, held); }
+        }, () -> time, null);
+        assertThat(core.call("state", null, "laser")).containsEntry(CoreProtocol.KEY_PAUSED, false);
+        for (int permille : new int[] {500, 200, 0}) {
+            core.call("dim", Map.of(CoreProtocol.KEY_PERMILLE, permille), "laser");
+            time += CoreLight.LIMITS.writeMs;
+        }
+        core.call("back", null, "laser");
+        assertThat(sent).containsExactly("3 500", "3 200", "3 0", "3 700").inOrder();
+        assertThat(marks).containsExactly(LightGovernor.DIM, false);
+    }
+
     /** Each of these has a light of its own. What an ordinary film answers is in the fields above: for 2D the vendor says 1, and an add-on that took that for 3D never dimmed. */
     @Test
     void theLightIsTheProjectorsInThese() {
         assertThat(light.paused()).isFalse();
-        Runnable[] own = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB, () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> mute = true};
+        Runnable[] own = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB,
+                () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> mute = true};
+        String[] why = {"it is off", "it is off", "HDR", "3D", "3D", "3D", "game mode", "the vendor does not answer"};
+        lines.clear();
         for (int i = 0; i < own.length; i++) {
             own[i].run();
             assertWithMessage("" + i).that(light.paused()).isTrue();
+            assertWithMessage("a problem report names it").that(lines).containsExactly("add-ons may not dim the light: " + why[i]);
             blackFrame = mute = false;
             on = true;
             hdr = 0;
             threeD = StereoGmpf.FORMAT_OFF;
             game = new int[] {GAME_OFF, 0, 0};
+            assertThat(light.paused()).isFalse();
+            assertThat(lines).containsExactly("add-ons may not dim the light: " + why[i], "the light is free for add-ons").inOrder();
+            lines.clear();
+            time += StateLog.SPAN_MS;
         }
         assertThat(light.paused()).isFalse();
+        assertWithMessage("nothing has changed").that(lines).isEmpty();
     }
 
     /** The vendor turns its dynamic black on again at a new signal: it goes off on the thread of the vendor's calls, and the module goes on. */
@@ -126,7 +170,7 @@ public final class RuntimeLightTest {
     void theDynamicBlackOfTheVendorGoesOffAgainAndTheUsersStays() {
         black = 1;
         starts();
-        RuntimeLight.dbleOff();
+        DbleSwitch.SHARED.off();
         assertThat(black).isEqualTo(0);
         black = 1;
         assertThat(light.paused()).isFalse();
@@ -138,35 +182,21 @@ public final class RuntimeLightTest {
         black = 1;
         DbleSwitch.SHARED.user(true);
         assertWithMessage("the user wants it").that(light.paused()).isTrue();
-        RuntimeLight.dbleBack();
+        assertThat(lines).contains("add-ons may not dim the light: the user has turned DBLE on");
+        DbleSwitch.SHARED.back();
         assertThat(black).isEqualTo(1);
-        assertThat(mark).isEmpty();
-    }
-
-    /** The vendor refuses the way back: the mark stays, or the user's dynamic black would be off until he turned it on himself. */
-    @Test
-    void aRefusedWayBackKeepsTheMark() {
-        black = 1;
-        starts();
-        RuntimeLight.dbleOff();
-        blackStays = true;
-        RuntimeLight.dbleBack();
-        assertThat(mark).isEqualTo("1");
-        assertThat(RuntimeLight.dbleOwed()).isTrue();
-        blackStays = false;
-        blackSaysNo = true;
-        RuntimeLight.dbleBack();
-        assertWithMessage("it says no and does it: what it reads counts, as in the stock").that(mark).isEmpty();
-        assertThat(black).isEqualTo(1);
-        assertThat(RuntimeLight.dbleOwed()).isFalse();
+        assertThat(DbleSwitch.SHARED.owed()).isFalse();
     }
 
     /** The app died while a module held the dynamic black off. */
     @Test
     void whatADeadAppHeldOffComesBackAtTheStart() {
-        mark = "1";
+        black = 1;
+        starts();
+        DbleSwitch.SHARED.off();
+        assertThat(black).isEqualTo(0);
         starts();
         assertThat(black).isEqualTo(1);
-        assertThat(mark).isEmpty();
+        assertThat(DbleSwitch.SHARED.owed()).isFalse();
     }
 }

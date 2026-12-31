@@ -58,7 +58,8 @@ public final class Mt9681PictureValues implements PictureValues {
 
     @Override public void setBlack(int[] was) throws Exception {
         boolean on = PicturePageSequences.dynamicBlackOn(was[0]);
-        if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackUserSet(hal, on);
+        // no choice of the user: under an add-on what was read is its off, and the user's own stays owed
+        if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackSet(hal, on);
         if (was.length > 1 && was[1] >= PictureHal.DYNAMIC_BLACK_LOW && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
     }
 

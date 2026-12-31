@@ -16,11 +16,13 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.dream.GovernedLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.hal.PictureGmpf;
+import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.MenuTokens;
 import org.lumen.projector.picture.PictureHal;
+import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.power.Mt9681LampOff;
 
@@ -46,8 +48,6 @@ import java.util.function.LongSupplier;
 public final class Mt9681Core {
     /** "1" while Dynamic laser left the light dimmed in this boot (RAM). */
     private static final String DYNAMIC_LIGHT_DIM = "sys.lumen.dynamic_light.dim";
-    /** The vendor's DBLE before Dynamic laser took it off: "1" / "0", "" none (RAM; the vendor keeps DBLE itself). */
-    private static final String DYNAMIC_LIGHT_DBLE = "sys.lumen.dynamic_light.dble";
     /** "1" while Full frame to black left the light off in this boot. */
     private static final String BLACK_FRAME_OFF = "sys.lumen.black_frame.off";
     /** "1" once this boot's first App start ran (a RAM property: a restart of the app in the same boot keeps it). */
@@ -58,9 +58,10 @@ public final class Mt9681Core {
     public static void install(Context app) {
         BlackFrame.Tuning capture = BlackFrame.Tuning.parse(tuning(app, "lumen_aipq/black_frame.tsv"), problems());
         DimHal hal = CoreLight.dimHal();
+        LongSupplier clock = SystemClock::uptimeMillis;
         CoreLight.Off off = Mt9681LampOff.blackFrameLight(app);
         LightGovernor light = LumenCore.light(
-                new CoreLight(new RuntimeLight.Light(hal, () -> "1".equals(SystemProperties.get(BLACK_FRAME_OFF, ""))), off),
+                new CoreLight(new RuntimeLight.Light(hal, () -> "1".equals(SystemProperties.get(BLACK_FRAME_OFF, "")), log(clock)), off),
                 CoreLight.LIMITS, new LightGovernor.Journal() {
                     @Override public boolean owed(String kind) { return "1".equals(SystemProperties.get(mark(kind), "")); }
 
@@ -72,16 +73,12 @@ public final class Mt9681Core {
         Screensaver.install(app, StockLight.has(Unit.model(), FeatureId.LAMP)
                 ? new GovernedLight(app, light, MenuHost.halThread(), () -> screensaverStays(vendor)) : null);
         LumenCore.lightThread(MenuHost.halThread(), firstStartOfBoot());
-        RuntimeLight.install(hal, new RuntimeLight.Mark() {
-            @Override public String get() { return SystemProperties.get(DYNAMIC_LIGHT_DBLE, ""); }
-
-            @Override public void set(String v) { SystemProperties.set(DYNAMIC_LIGHT_DBLE, v); }
-        }, MenuHost.halThread());
+        StereoGmpf stereo = new StereoGmpf();
+        RuntimeLight.install(() -> PictureHoldTable.lentDble(vendor, stereo), MenuHost.halThread());
         // what Store modules may ask beyond the menu: the frame numbers of one capture thread, a DBLE lease per module
         // and the user's DBLE strength (the firmware's level row, else the vendor's own dynamicBlack.ini)
-        LongSupplier clock = SystemClock::uptimeMillis;
         FrameHub frames = new FrameHub(new VssFrames(capture), clock, FrameHub.thread(), FrameHub.WAIT_MS);
-        DbleLease lease = new DbleLease(ModuleCaps.vendorDble(), MenuHost.halThread(), clock);
+        DbleLease lease = new DbleLease(DbleSwitch.SHARED, MenuHost.halThread(), clock, log(clock));
         DbleStrength strength = DbleStrength.of(Unit.model(), hal, clock);
         ModuleCaps caps = new ModuleCaps(frames, lease, clock, light::renew, off::userOff, strength,
                 LumenCore::transfer);                           // the feed's transfer: Core's last signal read
@@ -127,6 +124,9 @@ public final class Mt9681Core {
 
     /** The RAM mark of what a module holds: off (Turn off light on black frames) or dimmed (Dynamic laser). */
     private static String mark(String kind) { return LightGovernor.OFF.equals(kind) ? BLACK_FRAME_OFF : DYNAMIC_LIGHT_DIM; }
+
+    /** The lines about one thing that a module does, which every problem report has: those of a module itself are in none. */
+    private static StateLog log(LongSupplier clock) { return new StateLog(clock, line -> Log.i(Unit.TAG, line)); }
 
     /** The rows of a tuning asset of lumen-aipq (empty when missing: the defaults). */
     private static List<String> tuning(Context app, String asset) {

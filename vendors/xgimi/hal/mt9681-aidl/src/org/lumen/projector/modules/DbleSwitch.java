@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.modules;
 
+import java.util.function.Supplier;
+
+import org.lumen.aipq.PictureHold;
+import org.lumen.aipq.ThreeDBlack;
+import org.lumen.projector.picture.PictureHolds;
+
 /**
- * The vendor's dynamic black switched off at runtime for the DBLE lease ({@link DbleLease}) with a RAM mark of what it
- * was before ("1" on, "0" off, "" not held: the stored DBLE choice never changes), and the DBLE check of Dynamic laser's
- * pause. One lock over the mark, its read and write and the pause's check (HAL thread and binder threads), so a take of
- * the lease in flight is never read half done. The family gives the vendor's switch and the mark; plain Java.
+ * The vendor's dynamic black switched off for the DBLE lease ({@link DbleLease}), and the DBLE check of Dynamic laser's pause. The vendor stores
+ * each off for the input, the picture mode and the video type on screen, as if the user had chosen it, so what he had there is owed on the disk
+ * under that key and goes back when that picture is on screen again: the one debt that Turn off DBLE in 3D has too ({@link ThreeDBlack#lend}).
+ * One lock over the calls and the pause's check (HAL thread and binder threads), so a take of the lease in flight is never read half done. The
+ * family gives the vendor's switch with its key; plain Java.
  *
  * <p>Who turned DBLE on decides the pause: only the user's own write of the DBLE row ({@link #user}: the menu, the
  * quick menu, a favourite key) against a module's hold pauses Dynamic laser (no fight). The vendor re-applies the
@@ -14,24 +21,9 @@ package org.lumen.projector.modules;
  * ({@link #retake}): a pause for it would stop Dynamic laser for good with the first signal change of a user who has DBLE on in
  * his picture mode.
  */
-public final class DbleSwitch {
+public final class DbleSwitch implements DbleLease.Dble {
     /** The family's one switch: Dynamic laser's hold and the user's own DBLE row writes meet here. */
     public static final DbleSwitch SHARED = new DbleSwitch();
-
-    /** The vendor's dynamic black: on now, and its runtime switch. */
-    public interface Vendor {
-        boolean on() throws Exception;
-
-        /** Throws when the vendor refuses. */
-        void set(boolean on) throws Exception;
-    }
-
-    /** A RAM mark of the vendor's dynamic black before a module took it off: "1" on, "0" off, "" none. */
-    public interface Mark {
-        String get();
-
-        void set(String v);
-    }
 
     /** What the pause's DBLE check found. */
     public enum Check {
@@ -44,81 +36,60 @@ public final class DbleSwitch {
     }
 
     private final Object lock = new Object();
-    private volatile Vendor vendor;
-    private volatile Mark mark;
+    private volatile Supplier<ThreeDBlack.Setting> dble = () -> null;
     /** The user turned DBLE on while a module held it off: the rule stays paused while DBLE stays on (no fight). */
     private boolean userOn;
 
-    /** App start: the vendor's switch and the mark (null: no DBLE here); an earlier start's pause is forgotten. */
-    public void install(Vendor v, Mark m) {
+    /** App start: the vendor's switch with its key (null from it: no DBLE here); an earlier start's pause is forgotten. */
+    public void install(Supplier<ThreeDBlack.Setting> dble) {
         synchronized (lock) {
-            vendor = v;
-            mark = m;
+            this.dble = dble;
             userOn = false;
         }
     }
 
-    /** The vendor's dynamic black off, its state marked first (never twice: the first mark is the user's). */
-    public void off() {
-        Vendor v = vendor;
-        Mark m = mark;
-        if (v == null || m == null) return;
+    /** Who keeps what is owed: the store and the debts of Turn off DBLE in 3D. */
+    private static ThreeDBlack debts() { return PictureHolds.threeD(); }
+
+    /** The vendor's dynamic black off. What the user had is on the disk before that. */
+    @Override public void off() {
         synchronized (lock) {
-            try {
-                boolean on = v.on();
-                if (m.get().isEmpty()) m.set(on ? "1" : "0");
-                if (on) v.set(false);
-            } catch (Exception e) {
-                // a model without the DBLE row: nothing to take off
-            }
+            debts().lend(dble.get());
         }
     }
 
     /**
-     * The vendor's dynamic black back as it was before the first off, then the mark cleared. When the vendor refuses the mark stays
-     * ({@link #owed}), and the lease asks again. A call that it took is enough: whether the picture of now has a dynamic black is its own matter.
+     * No module wants it off any more: what the user had in the picture on screen comes back, that of another picture when it is on screen again.
+     * What the vendor does not take stays owed ({@link #owed}), and the lease asks again.
      */
-    public void back() {
-        Vendor v = vendor;
-        Mark m = mark;
-        if (v == null || m == null) return;
+    @Override public void back() {
         synchronized (lock) {
-            if (m.get().isEmpty()) return;
-            try {
-                if ("1".equals(m.get())) v.set(true);
-                m.set("");
-            } catch (Exception e) {
-                // stays marked
-            }
+            debts().giveBack(dble.get());
         }
     }
 
-    /** The mark is still there: a module holds the dynamic black off, or the vendor did not take it back. Never waits for the vendor. */
-    public boolean owed() {
-        Mark m = mark;
-        return m != null && !m.get().isEmpty();
-    }
+    /** The dynamic black of the user is still off in one of his pictures. Never waits for the vendor. */
+    @Override public boolean owed() { return debts().owesAny(); }
 
     /**
-     * The user wrote the DBLE row and it reads {@code on} now. Under a module's hold his choice becomes the state given
-     * back (the mark) and an on pauses Dynamic laser while DBLE stays on (no fight); his off ends that pause. With
+     * The user wrote the DBLE row and it reads {@code on} now. His choice is his value of this picture from now on, so nothing is owed there. Under
+     * a module's hold an on pauses Dynamic laser while DBLE stays on (no fight); his off ends that pause. With
      * nobody holding DBLE it is no pause: the rule takes it off again when it acts.
      */
     public void user(boolean on) {
         synchronized (lock) {
-            Mark m = mark;
-            boolean held = m != null && !m.get().isEmpty();
-            if (held) m.set(on ? "1" : "0");
-            userOn = held && on;
+            userOn = on && debts().lent();
+            ThreeDBlack.Setting d = dble.get();
+            if (d != null) debts().chose(d);
         }
     }
 
-    /** The pause's DBLE check with the vendor's dynamic black reading {@code on} ({@link Check}). */
-    public Check check(boolean on) {
+    /** The pause's DBLE check, with the vendor's dynamic black as it reads now ({@link Check}). */
+    public Check check() throws Exception {
         synchronized (lock) {
-            Mark m = mark;
-            boolean held = m != null && !m.get().isEmpty();
-            if (!on) {
+            ThreeDBlack.Setting d = dble.get();
+            boolean held = debts().lent();
+            if (d == null || !d.on()) {
                 if (!held) userOn = false;                         // off with nobody holding it: his pause is over
                 return Check.FREE;
             }
@@ -127,30 +98,14 @@ public final class DbleSwitch {
         }
     }
 
-    /** The pause's DBLE check on {@code v} now ({@link #check(boolean)}), its read under the lock. */
-    public Check check(Vendor v) throws Exception {
-        synchronized (lock) {
-            return check(v.on());
-        }
-    }
-
     /**
      * A DBLE the vendor turned on again by itself while a module holds it off (a signal or picture mode change): off
-     * again, and the mark says on (the vendor's own state of the picture on screen, given back at the end). Nothing
-     * when the hold ended, the user turned it on, or it is off by now.
+     * again, and what the user has in the picture on screen is owed too. True when it had to be switched. Nothing
+     * when the hold ended, the user turned it on, or it is off, which is one read of the vendor.
      */
-    public void retake() {
-        Vendor v = vendor;
-        Mark m = mark;
-        if (v == null || m == null) return;
+    @Override public boolean retake() {
         synchronized (lock) {
-            try {
-                if (m.get().isEmpty() || userOn || !v.on()) return;
-                m.set("1");
-                v.set(false);
-            } catch (Exception e) {
-                // the next check finds it on again and asks once more
-            }
+            return debts().lent() && !userOn && debts().lend(dble.get()) == PictureHold.WRITTEN;
         }
     }
 }
