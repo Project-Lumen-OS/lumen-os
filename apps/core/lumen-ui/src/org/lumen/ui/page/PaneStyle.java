@@ -23,7 +23,7 @@ public final class PaneStyle {
     static final int GUIDE_W = 800, GUIDE_PAD_START = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_START, GUIDE_PAD_END = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_END,
             PAD_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_PAD_BOTTOM;
     static final int PANE_PAD_START = Theme.Space.PAGE_PAD_H_PANE_PAD_START, PANE_PAD_END = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_START, GAP = Theme.Space.ITEM_GAP_PANE_GAP,
-            GAP_DENSE = Theme.Space.ITEM_GAP_PANE_GAP_DENSE;
+            GAP_DENSE = Theme.Space.ITEM_GAP_PANE_GAP_DENSE, EDGE = Theme.Space.PAGE_PAD_V;
     static final int FOOT_W = 620, FOOT_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_FOOT_BOTTOM, FOOT_ICON = 26, FOOT_GAP = Theme.Space.SECTION_GAP;
     /** The field's glow: centre at 30 % / 10 % of the screen, radius in design px. */
     static final float GLOW_X = 0.3f, GLOW_Y = 0.1f;
