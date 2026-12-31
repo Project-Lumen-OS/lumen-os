@@ -15,10 +15,10 @@ public interface DimHal {
     int lightMode() throws Exception;
 
     /**
-     * DisplayManager 116 setUserLumensModeAndLevel(mode, {sys, all, colour levels -1, white balance and low power kept,
-     * bSave 0}): {@code sys} -1 with {@code all} 0..1000, or {@code sys} 0..10 with {@code all} 0 (the user's level).
+     * DisplayManager 116 setUserLumensModeAndLevel(mode, {the step of the light row unset, permille, colour levels unset, white
+     * balance and low power kept, bSave 0}): {@code permille} 0..1000 of the light's scale. The user's level n is 100 n.
      */
-    boolean userLight(int mode, int sys, int all) throws Exception;
+    boolean userLight(int mode, int permille) throws Exception;
 
     /** The HDR type of the signal now (0 = SDR). */
     int hdrType() throws Exception;

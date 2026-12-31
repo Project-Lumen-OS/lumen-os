@@ -72,21 +72,22 @@ final class RuntimeLight {
             this.blackFrameOff = blackFrameOff;
         }
 
+        /** The user's level on the scale of the light, a hundred for each of its ten steps, -1 for a value that is none. */
         public int user() throws Exception {
             int level = h.lightLevel();
             return level < 0 || level > 10 ? -1 : level * 100;
         }
 
         public void set(int permille) throws Exception {
-            if (!h.userLight(h.lightMode(), -1, Math.max(0, Math.min(DynamicLight.FULL, permille)))) {
+            if (!h.userLight(h.lightMode(), Math.max(0, Math.min(DynamicLight.FULL, permille)))) {
                 throw new IllegalStateException("setUserLumensModeAndLevel refused " + permille);
             }
         }
 
         public void restore() throws Exception {
-            int level = h.lightLevel();
-            if (level < 0 || level > 10) throw new IllegalStateException("user level " + level);
-            if (!h.userLight(h.lightMode(), level, 0)) throw new IllegalStateException("user level refused " + level);
+            int user = user();
+            if (user < 0) throw new IllegalStateException("no level of the user");
+            set(user);
         }
 
         public boolean paused() {

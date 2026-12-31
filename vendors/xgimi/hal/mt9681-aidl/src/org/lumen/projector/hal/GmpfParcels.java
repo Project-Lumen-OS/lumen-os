@@ -76,13 +76,15 @@ public final class GmpfParcels {
 
     /**
      * DisplayManager 116 setUserLumensModeAndLevel(mode, cfg) as the stock AIDL proxy writes it (IDisplayManager
-     * transact 116, UserLumensLvlCfg_st / UserLevel_st / XGIMI_RGB_LED writeToParcel): {@code sys} -1 with {@code all}
-     * 0..1000 = the light at all/1000, or {@code sys} 0..10 = the user's level; the 8 colour levels -1 (unset, as the
+     * transact 116, UserLumensLvlCfg_st / UserLevel_st / XGIMI_RGB_LED writeToParcel): the light at {@code permille}/1000 of its
+     * scale (s16AllLevelBy1000), where the step n of the light row is 100 n. s16SysSettingLevel, that step itself, stays -1 (unset): the
+     * vendor (libxgimi CustomSettingSceneHandle::getDeviceParamFromHandle) reads it only while s16AllLevelBy1000 is below 0, so a step
+     * beside a 0 there was the lowest light. The 8 colour levels -1 (unset, as the
      * vendor's own ReCoverLumensMode sends them: 0 is read as explicit levels and pins the light to the level 0 floor),
      * bIgnoreWhiteBalance 0, bIgnoreLowPowerCfg 0, bSave 0 (runtime only), adjTime 0, reserved 0.
      */
-    static int[] userLight(int mode, int sys, int all) {
-        return new int[] {mode, NON_NULL, USER_LUMENS_CFG_SIZE, NON_NULL, USER_LEVEL_SIZE, sys, all, NON_NULL,
+    static int[] userLight(int mode, int permille) {
+        return new int[] {mode, NON_NULL, USER_LUMENS_CFG_SIZE, NON_NULL, USER_LEVEL_SIZE, -1, permille, NON_NULL,
                 RGB_LED_SIZE, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0};
     }
 

@@ -114,7 +114,7 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_TILT_SHIFT_MOVE(GmpfIface.FOCUS, 88, "setTiltShiftMove", "1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20", null),
     SET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, 6, "setDlpLumensLevel", "1..11", null),
     GET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, 7, "getDlpLumensLevel", "-", null),
-    SET_USER_LUMENS_MODE_AND_LEVEL(GmpfIface.DISPLAY, 116, "setUserLumensModeAndLevel", "0..31,1,80,1,52,-1,0..1000,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", null),
+    SET_USER_LUMENS_MODE_AND_LEVEL(GmpfIface.DISPLAY, 116, "setUserLumensModeAndLevel", "0..31,1,80,1,52,-1,0..1000,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", null),
     GET_LENS_DISP_MODE(GmpfIface.DISPLAY, 152, "getLensDispMode", "-", null),
     SET_LENS_DISP_MODE(GmpfIface.DISPLAY, 151, "setLensDispMode", "0..1", null),
     IS_IMAX_VIDEO_PLAYING(GmpfIface.TV, 127, "isImaxVideoPlaying", "-", null),

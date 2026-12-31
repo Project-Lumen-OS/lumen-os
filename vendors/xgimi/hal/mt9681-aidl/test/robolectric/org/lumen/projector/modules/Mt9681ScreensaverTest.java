@@ -73,9 +73,12 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
         FakeVendor.answers("GetIrisLevel", 20);
     }
 
-    /** The runtime call that the vendor does not store (the last words): a share of the full light, or the level of the user; no colour has a level. */
-    private static String call(int level, int thousandth) {
-        return "setUserLumensModeAndLevel " + MODE + ",1,80,1,52," + level + "," + thousandth + ",1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0";
+    /**
+     * The runtime call that the vendor does not store (the last words): a share of the full light, which the level of the user is too. The step of the light row stays
+     * unset beside it, for the vendor does not look at one there, and no colour has a level.
+     */
+    private static String call(int thousandth) {
+        return "setUserLumensModeAndLevel " + MODE + ",1,80,1,52,-1," + thousandth + ",1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0";
     }
 
     private List<String> screensaver(ScreensaverLight light) {
@@ -93,7 +96,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
     @Test public void downToAFifthAndBackToTheLevelOfTheUser() {
         everyModelWith(FeatureId.LAMP, m -> {
             lit();
-            assertWithMessage(m).that(screensaver(light())).containsExactly(call(-1, 200), call(LEVEL, 0)).inOrder();
+            assertWithMessage(m).that(screensaver(light())).containsExactly(call(200), call(100 * LEVEL)).inOrder();
         });
     }
 
@@ -105,7 +108,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
         running(true);
         light.lower(2, () -> { });
         settle();
-        assertThat(sent()).containsExactly(call(-1, 200));
+        assertThat(sent()).containsExactly(call(200));
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(false);
         running(false);
         light.giveBack();
@@ -115,7 +118,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(true);
         MenuHost.halThread().execute(core.waking());
         settle();
-        assertThat(sent()).containsExactly(call(LEVEL, 0));
+        assertThat(sent()).containsExactly(call(100 * LEVEL));
         light.giveBack();
         settle();
         assertThat(sent()).isEmpty();

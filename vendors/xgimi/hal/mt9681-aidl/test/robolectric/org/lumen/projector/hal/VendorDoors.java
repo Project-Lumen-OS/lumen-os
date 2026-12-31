@@ -241,9 +241,7 @@ final class VendorDoors {
         door("getLensDispMode", "", "boost", (a, v) -> a.vendor.picture.lensDispMode());
         door("setLensDispMode", "#", "boost", (a, v) -> a.boost.lensDispModeSet(v[0]), to(0, 1));
         door("isImaxVideoPlaying", "", "boost", (a, v) -> a.boost.imaxVideoPlaying());
-        door("setUserLumensModeAndLevel", "#,1,80,1,52,#,0,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", "lamp", (a, v) -> a.vendor.picture.userLight(v[0], v[1], 0), to(0, 31), to(-1, 10));
-        door("setUserLumensModeAndLevel", "#,1,80,1,52,-1,#,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", "lamp", (a, v) -> a.vendor.picture.userLight(v[0], -1, v[1]), to(0, 31), to(0, 1000));
-        door("setUserLumensModeAndLevel", "10,1,80,1,52,5,#,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", "lamp", (a, v) -> a.vendor.picture.userLight(10, 5, v[0]), or(0));
+        door("setUserLumensModeAndLevel", "#,1,80,1,52,-1,#,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0", "lamp", (a, v) -> a.vendor.picture.userLight(v[0], v[1]), to(0, 31), to(0, 1000));
         door("GetIrisLevel", "", "picture.iris", (a, v) -> a.vendor.picture.irisLevel());
         door("SetIrisLevel", "#", "picture.iris", (a, v) -> { a.vendor.picture.irisLevelSet(v[0]); return 0; }, or(0, 20, 30, 35, 40, 50, 55, 70));
         door("getDynamicBlackType", "", "picture.dynamic_black", (a, v) -> a.vendor.picture.dynamicBlack());

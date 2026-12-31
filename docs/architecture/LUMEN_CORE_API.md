@@ -230,7 +230,7 @@ The family hands over the calls it already makes and its limits; Core enforces f
 
 MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and
 before the first dim after a change of it by the user; dim = DisplayManager 116 with bSave 0, back = the same call at
-the user level, off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a vendor DBLE turned on against a
+the user level (a hundred for each of its ten steps), off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a vendor DBLE turned on against a
 module's hold.
 
 ## The fans (FanCap, MT9681 `FanFamily`)

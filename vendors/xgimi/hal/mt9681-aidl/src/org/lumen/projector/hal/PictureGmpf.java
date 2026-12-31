@@ -324,11 +324,10 @@ public class PictureGmpf extends Gmpf implements PictureHal, DimHal {
 
     private static final int W = PictureHal.WINDOW;
 
-    @Override public boolean userLight(int mode, int sys, int all) throws RemoteException {
+    @Override public boolean userLight(int mode, int permille) throws RemoteException {
         stockGuard(FeatureId.LAMP, "userLight");
-        boolean level = sys >= 0 && sys <= 10 && all == 0, thousand = sys == -1 && all >= 0 && all <= 1000;
-        if (mode < 0 || mode > 31 || !(level || thousand)) throw new IllegalArgumentException("userLight " + mode + " " + sys + " " + all);
-        int[] w = GmpfParcels.userLight(mode, sys, all);
+        if (mode < 0 || mode > 31 || permille < 0 || permille > 1000) throw new IllegalArgumentException("userLight " + mode + " " + permille);
+        int[] w = GmpfParcels.userLight(mode, permille);
         return call(GmpfCall.SET_USER_LUMENS_MODE_AND_LEVEL, p -> write(p, w), Parcel::readBoolean);
     }
 

@@ -28,8 +28,8 @@ public final class RuntimeLightTest {
 
         @Override public int lightMode() { return MODE; }
 
-        @Override public boolean userLight(int mode, int sys, int all) {
-            sent.add(mode + " " + sys + " " + all);
+        @Override public boolean userLight(int mode, int permille) {
+            sent.add(mode + " " + permille);
             return !refuses;
         }
 
@@ -81,7 +81,7 @@ public final class RuntimeLightTest {
             assertThat(light.user()).isEqualTo(100 * l);
             sent.clear();
             light.restore();
-            assertThat(sent).containsExactly(MODE + " " + l + " 0");
+            assertThat(sent).containsExactly(MODE + " " + 100 * l);
         }
         for (int none : new int[] {-1, 11}) {
             level = none;
@@ -97,7 +97,7 @@ public final class RuntimeLightTest {
         light.set(420);
         light.set(-5);
         light.set(1200);
-        assertThat(sent).containsExactly("3 -1 420", "3 -1 0", "3 -1 1000").inOrder();
+        assertThat(sent).containsExactly("3 420", "3 0", "3 1000").inOrder();
         refuses = true;
         assertThrows(IllegalStateException.class, () -> light.set(420));
         assertThrows(IllegalStateException.class, light::restore);
