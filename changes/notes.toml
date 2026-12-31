@@ -35,7 +35,6 @@ jmgo = "kd11cn"
 n5s-ultra = "kd21cn"
 
 [left_out]
-"reports-1231.md" = "the automatic problem reports, which nobody sees on the projector"
 
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 
@@ -196,15 +195,6 @@ en = "Auto keystone, the four corners, picture rotation and digital zoom should 
 ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
-id = "zoom-names"
-day = "2026-12-30"
-for = "x50 titan rs30 dangbei"
-from = "zoom-names-1230.md"
-en = "Two rows have clearer names: \"Optical zoom\" is now \"Optical zoom and shift\", and \"Screen shift\" is \"Digital shift\". The first one moves the lens. The second one moves a corrected picture inside the panel."
-ru = "Два пункта названы понятнее: «Оптический зум» теперь «Оптический зум и сдвиг», а «Сдвиг изображения» теперь «Цифровой сдвиг». Первый двигает объектив, второй сдвигает откорректированную картинку внутри матрицы."
-short = ["Clearer names for the zoom and the digital shift.", "Понятнее названия зума и цифрового сдвига."]
-
-[[note]]
 id = "zoom-row-name"
 day = "2026-12-30"
 for = "z9x rs20 t10"
@@ -229,14 +219,6 @@ from = "lens-shift-1230.md"
 en = "Zoom: OK now switches between the size and the position of the picture, as in the system of {maker}. The test chart opens with a held OK there."
 ru = "Зум: OK теперь переключает размер и положение картинки, как в системе {maker}. Тестовая картинка открывается там удержанием OK."
 short = ["Zoom: OK switches size and position.", "Зум: OK переключает размер и положение."]
-
-[[note]]
-id = "screen-shift-stand"
-day = "2026-12-30"
-for = "rs30 dangbei"
-from = "lens-shift-1230.md"
-en = "Digital shift (before: Screen shift) no longer says that the projector turns: its stand is moved by hand. When the picture fills the whole panel, there is nowhere to shift it, and the screen says so."
-ru = "«Цифровой сдвиг» (раньше «Сдвиг изображения») больше не пишет, что проектор поворачивается: подставка у него ручная. Если картинка занимает всю матрицу, сдвигать её некуда, и экран теперь так и говорит."
 
 [[note]]
 id = "hb-keystone-follows"
