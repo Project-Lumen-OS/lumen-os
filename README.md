@@ -42,8 +42,14 @@ AURA, and as Lumen OS Live on the JMGO N5S Ultra Max and the Dangbei S9 Ultra Ma
 | XGIMI RS 20 Pro Max Highlight | G0089 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
 | XGIMI RS 20 Ultra | G0067 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
 | XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS30 Pro | G0125 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI RS30 Pro Flagship | G0171 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
+| XGIMI RS30 Pro Highlight | G0168 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
+| XGIMI RS30 Pro Max | G0124 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra | G0114 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI RS30 Ultra Flagship | G0169 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Highlight | G0170 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Max | G0115 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI RS30 Ultra Max Flagship | G0155 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI T10 | G0070 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
 | XGIMI TITAN Noir | H0061 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
@@ -56,11 +62,6 @@ AURA, and as Lumen OS Live on the JMGO N5S Ultra Max and the Dangbei S9 Ultra Ma
 | XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI MIRA 4K | G0109 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI MIRA 4K Pro | G0110 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS30 Pro | G0125 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS30 Pro Max | G0124 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS30 Ultra | G0114 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS30 Ultra Highlight | G0170 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS30 Ultra Max | G0115 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI Z6X Pro Flagship | G0147 | Lumen OS Live only, beta | [guide](docs/install/aidl/en.md) |
 <!-- models:end -->
 
