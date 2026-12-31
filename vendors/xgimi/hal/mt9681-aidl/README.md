@@ -48,7 +48,7 @@ the row and its words        the stock's order of calls        one method, one c
 - **Nothing is taken without its mark.** `GeometryOwed.owe` and `Marks` say whether the disk has it, and without it the call does not go out ([docs/STATE.md](../../../../docs/STATE.md#what-lumen-borrows)).
 - **The light has to come back.** Whoever puts it out asks again until the vendor has taken the on (`Mt9681LampOff`, `VendorSleep`, `Mt9681SwitchBlank`), until the next word about the light.
 - **A vendor that starts again knows nothing.** `VendorEvents` waits for each new process, gives it the callbacks, and then everybody who asked with `whenConnected` tells it
-  what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values, the stop of a motor that got lost. `VendorRestartTest` plays it over the whole app.
+  what it has to know. The callback for the heat is among them: the guard is the vendor's, and only the app turns the projector off (`HeatEvents`). The others are the path of the sound, the input on the window, the equalizer, the held picture values, the stop of a motor that got lost. `VendorRestartTest` plays it over the whole app.
 - Calls never go out on the main thread. The menu, "lumen-hal", the focus and the cards of the geometry have a thread each, and on each one call follows the other.
 
 Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself), the numbers for XGIMI's statistics, and the factory channel for brightness.
