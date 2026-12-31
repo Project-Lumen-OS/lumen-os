@@ -19,6 +19,7 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.system.SettingsPage;
+import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeMode;
 
 import java.util.List;
@@ -64,15 +65,21 @@ final class SettingTiles implements QuickSource {
             case EYE -> new Face(menu.text.now(f, st), null, false, true,
                     st != null && RowForm.OFF.equals(st.get(f)) ? TileIcon.of(R.drawable.lumen_qpd_ic_eyeoff) : null, null);
             case LAMP -> lamp(st);
-            case THEME -> row(f, st, TileIcon.of(MenuLabels.themeIcon(ThemeMode.parse(st == null ? null : st.get(f)))));
-            default -> spec.ownTile(id) ? Face.PLAIN : row(f, st, null);
+            case THEME -> theme(st);
+            default -> spec.ownTile(id) ? Face.PLAIN : row(f, st);
         };
     }
 
     /** The words of its row, and closed when the row is. */
-    private Face row(FeatureId f, MenuState st, TileIcon icon) {
+    private Face row(FeatureId f, MenuState st) {
         RowLook l = rows.look(f, st);
-        return new Face(rows.words(f, st), null, Boolean.TRUE.equals(l.on), l.shown && l.open, icon, null);
+        return new Face(rows.words(f, st), null, Boolean.TRUE.equals(l.on), l.shown && l.open, null, null);
+    }
+
+    /** The one in force: the menu has its colours at once, and {@code st} only when the whole projector has been read again. */
+    private Face theme(MenuState st) {
+        ThemeMode m = LumenTheme.mode(menu.app);
+        return new Face(menu.text.option(FeatureId.THEME, m.id, st), null, false, true, TileIcon.of(MenuLabels.themeIcon(m)), null);
     }
 
     private Face stereo(MenuState st) {
@@ -145,7 +152,7 @@ final class SettingTiles implements QuickSource {
 
     private boolean slides(FeatureId f) { return MenuItems.kindOf(spec, f) == ItemKind.SLIDER; }
 
-    /** Eye protection has its modes there, a choice its options. */
+    /** Eye protection has its modes there, a choice its options, and both behind them the way to move or remove the tile (MenuPages). */
     @Override public Runnable held(String id) {
         FeatureId f = FeatureId.of(id);
         if (f == FeatureId.EYE && rows.form(f) == RowForm.MODES) return () -> menu.window.openPopup(id);
