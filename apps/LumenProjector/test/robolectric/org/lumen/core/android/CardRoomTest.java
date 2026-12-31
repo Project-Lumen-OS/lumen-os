@@ -37,7 +37,7 @@ import org.robolectric.util.ReflectionHelpers;
 public final class CardRoomTest {
     private static final String TITLE = "The memory was short 12 min ago.", LINE = "Largest: Lumen Play 1512 MB, Lumen Home 210 MB, ";
 
-    @Before public void aProjector() {
+    @Before public void aProjector() throws Exception {
         Legible.inter(new File(System.getProperty("projector.font")));
         NamedResources.use(R.class);
         noWindows();

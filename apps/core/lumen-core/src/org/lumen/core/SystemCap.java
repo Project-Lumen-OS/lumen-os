@@ -39,9 +39,9 @@ public final class SystemCap implements CoreCalls.Capability {
     /** "10123: USER_US SYSTEM_US": the time of the processor that each user id has had since the start, all of its processes together, also those that have ended. */
     static final String TIMES = "/proc/uid_cputime/show_uid_stat";
     /** All of Android and of the vendor: below it no user id is an app. */
-    private static final int FIRST_APP = 10_000, FIRST_ISOLATED = 99_000, USER = 100_000, SYSTEM = 0;
+    private static final int FIRST_APP = 10_000, FIRST_ISOLATED = 99_000, SYSTEM = 0;
     /** "4321:com.app:remote/u0a123 (", the page of a browser "u0a123i45", the system "/1000". */
-    private static final Pattern PROCESS = Pattern.compile("\\d+:\\S+/(?:u(\\d+)a(\\d+)(?:i(-?\\d+))?|\\S+) \\(");
+    private static final Pattern PROCESS = Pattern.compile("\\d+:\\S+/(?:u\\d+a(\\d+)(?:i(-?\\d+))?|\\S+) \\(");
     /** "lastPss=182MB", "1.2GB". The digits and the point are those of the language that the projector has. */
     private static final Pattern SIZE = Pattern.compile(" last(?:Pss|Rss)=(\\p{Nd}+(?:\\P{Nd}\\p{Nd}+)?)([KMG])B");
 
@@ -147,13 +147,12 @@ public final class SystemCap implements CoreCalls.Capability {
     /** MB of each app, all of its processes together. */
     private void sizes(String processes) {
         Map<Integer, Long> all = new HashMap<>();
-        owners.clear();
         int app = SYSTEM;
         for (String line : processes == null ? List.<String>of() : processes.lines().toList()) {
             Matcher p = PROCESS.matcher(line);
             if (p.find()) {
-                app = p.group(2) == null ? SYSTEM : Integer.parseInt(p.group(1)) * USER + FIRST_APP + Integer.parseInt(p.group(2));
-                if (p.group(3) != null) owners.put(Integer.parseInt(p.group(1)) * USER + FIRST_ISOLATED + Integer.parseInt(p.group(3)), app);
+                app = p.group(1) == null ? SYSTEM : FIRST_APP + Integer.parseInt(p.group(1));
+                if (p.group(2) != null) owners.put(FIRST_ISOLATED + Integer.parseInt(p.group(2)), app);
                 continue;
             }
             Matcher s = SIZE.matcher(line);
@@ -171,7 +170,7 @@ public final class SystemCap implements CoreCalls.Capability {
 
     private int app(int uid) {
         int app = owners.getOrDefault(uid, uid);
-        return app % USER < FIRST_APP ? SYSTEM : app;
+        return app < FIRST_APP ? SYSTEM : app;
     }
 
     /** The first {@link #TOP} with their names. Only they are looked up. What has no name, as an app that was just removed, counts to the system. */

@@ -2,6 +2,7 @@
 package org.lumen.core;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.nio.file.NoSuchFileException;
 import java.util.Arrays;
@@ -13,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.sensors.SystemLoad;
 
@@ -21,15 +23,16 @@ import org.lumen.sensors.SystemLoad;
  * blamed on the wrong app, a look for each who asks, and a player that is stopped only because somebody wants to know its size.
  */
 final class SystemCapTest {
-    private static final int PLAYER = 10_123, BROWSER = 10_045, HOME = 10_060, PAGE = 99_007;
+    private static final int PLAYER = 10_123, BROWSER = 10_045, HOME = 10_000, PAGE = 99_007;
 
     private final Map<String, String> files = new HashMap<>();
     private final Map<Integer, String> names = new HashMap<>(Map.of(PLAYER, "Lumen Play", BROWSER, "Browser", HOME, "Lumen Home", 10_070, "Weather"));
     private long now = 100_000;
-    private int looks, lists;
+    private int looks, lists, sums;
     private String processes;
     private Runnable during = () -> { };
     private final SystemLoad.Files kernel = path -> {
+        if (path.equals(SystemCap.TIMES)) sums++;
         String text = files.get(path);
         if (text == null) throw new NoSuchFileException(path);
         return text;
@@ -95,7 +98,18 @@ final class SystemCapTest {
         assertThat(looks).isEqualTo(1);
         ask(CoreProtocol.SYSTEM_APPS);
         appsAfter(SystemCap.APPS_MS - 1);
-        assertThat(lists).isEqualTo(1);
+        assertThat(sums).isEqualTo(1);
+        appsAfter(1);
+        assertThat(sums).isEqualTo(2);
+    }
+
+    @Test void aModuleLearnsFromTheCapsWhatItMayAskAndHowOften() {
+        CoreCalls core = new CoreCalls(() -> null, () -> "", () -> 0L, Map.of(CoreProtocol.CAP_SYSTEM, cap));
+        Map<String, Object> caps = core.call(CoreApiTest.A, CoreProtocol.OP_CAPS, new HashMap<>());
+        assertThat(CorePort.has(caps, CoreProtocol.CAP_SYSTEM, CoreProtocol.SYSTEM_LOAD)).isTrue();
+        assertThat(CorePort.has(caps, CoreProtocol.CAP_SYSTEM, CoreProtocol.SYSTEM_APPS)).isTrue();
+        assertThat(CorePort.limit(caps, CoreProtocol.CAP_SYSTEM, "min_ms")).isEqualTo("1000");
+        assertThat(CorePort.limit(caps, CoreProtocol.CAP_SYSTEM, "apps_ms")).isEqualTo("5000");
     }
 
     @Test void theProcessorGoesToTheAppsByTheirTimeAndEverythingBelowThemIsTheSystem() {
@@ -109,17 +123,17 @@ final class SystemCapTest {
 
     @Test void aPageOfTheBrowserCountsToTheBrowser() {
         processes = process("com.browser/u0a45", "200MB") + process("com.browser:sandboxed_process0:org.Renderer:0/u0a45i7", "310MB");
-        ran(BROWSER, 100, PAGE, 100);
+        ran(BROWSER, 100, PAGE, 100, HOME, 50);
         assertThat((int[]) ask(CoreProtocol.SYSTEM_APPS).get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(510);
-        ran(BROWSER, 1_100, PAGE, 3_100);
+        ran(BROWSER, 1_100, PAGE, 3_100, HOME, 50);
         Map<String, Object> r = appsAfter(5_000);
-        assertThat(names(r, CoreProtocol.KEY_CPU_APPS)).containsExactly("Browser");
+        assertWithMessage("who did nothing is not among them").that(names(r, CoreProtocol.KEY_CPU_APPS)).containsExactly("Browser");
         assertThat((int[]) r.get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(40);
     }
 
     @Test void theSizesAreReadInTheLanguageOfTheProjector() {
         processes = process("org.lumen.play/u0a123", "1,2GB") + process("system/1000", "412MB") + process("com.android.phone/1001", "88MB")
-                + process("org.lumen.home/u0a60", "\u0662\u0661\u0660MB") + process("com.weather/u0a70", "900KB") + process("com.new/u0a71", "0.00");
+                + process("org.lumen.home/u0a0", "\u0662\u0661\u0660MB") + process("com.weather/u0a70", "900KB") + process("com.new/u0a71", "0.00");
         Map<String, Object> r = ask(CoreProtocol.SYSTEM_APPS);
         assertThat(names(r, CoreProtocol.KEY_MEM_APPS)).containsExactly("Lumen Play", "", "Lumen Home").inOrder();
         assertThat((int[]) r.get(CoreProtocol.KEY_MEM_SIZES)).asList().containsExactly(1229, 500, 210).inOrder();
@@ -140,8 +154,8 @@ final class SystemCapTest {
         ask(CoreProtocol.SYSTEM_APPS);
         ran(PLAYER, 90_000);
         assertThat(names(appsAfter(SystemLoad.STALE_MS + 1), CoreProtocol.KEY_CPU_APPS)).isEmpty();
-        ran(PLAYER, 95_000);
-        assertThat((int[]) appsAfter(5_000).get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(50);
+        ran(PLAYER, 105_000);
+        assertThat((int[]) appsAfter(SystemLoad.STALE_MS).get(CoreProtocol.KEY_CPU_SHARES)).asList().containsExactly(50);
     }
 
     @Test void aProjectorThatDoesNotSayWhoHasTwoEmptyLists() {
