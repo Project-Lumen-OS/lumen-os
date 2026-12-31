@@ -141,19 +141,23 @@ What the stock does, read in hippo of 1.1.31.16, 1.1.31.18 and 1.1.52.6. The num
 | --- | --- | --- |
 | how often | the fans every 2 seconds (`BaseFanPolicy.TemperaturePIDControl`), the limits every 10, and every 5 while something is wrong (`JmGOSystemCheckThread`) | the same. The fans every 2 seconds only from 54.5 degrees on, before that with the limits |
 | the hottest of the four lasers, up to 54.5 degrees | a PID keeps it at 48 (KD21CN 43) and gives the fans 20 / 25 to 35 / 40 % | both fans at 50 %, as the kernel starts them. Never slower |
-| from 54.5, 55.5, 56.5, 57.5 degrees | 45 / 50, 55 / 60, 70 / 75, 95 / 100 % (`FAN_CONFIG`, `FAN_CURVE`), one step slower when it is about a degree cooler | the same, but not under 50 |
+| from 54.5, 55.5, 56.5, 57.5 degrees | 45 / 50, 55 / 60, 70 / 75, 95 / 100 % (`FAN_CONFIG`, `FAN_CURVE`), one step slower when it is about a degree cooler. Sent every 2 seconds, changed or not | the same, but not under 50 |
 | 58 degrees | the light goes down by 30 of 100 at each look, and that becomes the setting of the user. Nothing at 30 and less. It never comes back by itself | down by three of the ten levels at each look, to level 1 at the lowest. The wish of the user stays what it was. The higher levels are open again below 54.5 degrees, and the light goes up when he chooses it |
-| 58.5 degrees | three looks in a row, nine in the first three minutes: a warning that counts 12 seconds, then the projector turns off. The next start says why (`AlarmUIController`). Cooler before the end: the warning goes | the same, after one more look, and the light goes off first |
+| 58.5 degrees | three looks in a row, nine in the first three minutes: a warning that counts 12 seconds, then the projector turns off. The next start says why (`AlarmUIController`). Only a look that has read every temperature and found none too high takes the warning or the count back | the same, after one more look. The light goes off first, and stays off whatever it reads (`DlpPower.end`) |
 | the DMD | the end at 55 degrees by its thermistor. On a KD11CN whose light engine is 6.0.0 or later the light engine says it itself, less light at 73 and the end at 75 (71 and no step before it in 1.1.31.18, nothing of it in 1.1.31.16) | the same |
 | the lens | is only shown | the same |
-| a fan that stands still while it should turn | as 58.5 degrees, with a warning of its own | the same |
-| a thermistor that says less than -10 degrees | as 58.5 degrees (`NTC_ERROR`) | no level above the one of the start from that look on. After three looks the light itself goes back there. The fans at 70 / 75 % when no laser has a temperature |
+| a fan that stands still while it should turn, or fans that do not say whether they turn | as 58.5 degrees, with a warning and a count of its own (`FAN_ERROR`) | the same. After three looks the light goes back to the one of the start, too |
+| fans that do not take their speed | is not looked at | no level above the one of the start, and after three looks the light goes back there. They turn, so it does not end |
+| a thermistor that says less than -10 degrees | as 58.5 degrees (`NTC_ERROR`) | no level above the one of the start from that look on. After three looks the light itself goes back there, **and without a temperature it stays there**: with a stock that stood at level 10 that is level 10. Where the light cannot be read or does not go down it ends, as in the stock |
+| no laser with a temperature at all | the fans go to 20 / 25 %, the slowest of the PID, until it ends | the fans at 70 / 75 %, the middle of their table. That is a choice of Lumen, no number of the stock |
+| a vendor service that does not answer | every thermistor reads -273 and the fans say nothing, so it ends | the same |
 | the iris at f/5.99 or narrower | the light no higher than 44 of 100 (`aperture_birghtness_limit`) | no higher than level 5, which is 44, until the iris is known to be open, see below |
 | the level "auto" | the light sensor chooses the level (`AutoAdjustBrightnessPolicy`). At 58 degrees it is left for a fixed one | not offered |
-| the performance mode | more current (mode 16), both fans at 95 / 100 %, an hour at the most (`FAN_PID_CONTROL_CONFIG`, third row; `DlpDisplayPolicy`, message 112) | not offered |
+| the performance mode | more current (mode 16), both fans at 95 / 100 %, an hour at the most (`FAN_PID_CONTROL_CONFIG`, third row; `DlpDisplayPolicy`, message 112). The stock keeps it for the next start | not offered. A light that has more than level 10 for a laser, because the stock was left in this mode, goes down to level 10 at the first look |
 | "Turn off screen" | the fans stop, and turn at 20 / 25 % when the processor has 80 degrees (`FAN_CONFIG_SLEEP`). The limits go on | nothing changes: 50 % and more by the lasers, and the same limits |
 | a sleep | the fans to 35 / 40 % right before it, and no more looks | the fans to 50 %, and no more looks. What the kernel does with them then is its own business |
-| after a start | the stored level at once, the first look 10 seconds later | the first look at once. Only then the level that the user chose in Lumen, once for each start, if every sensor answers |
+| after a start | the stored level at once, the first look 10 seconds later | the first look at once. Then the level that the user chose in Lumen, once for each start: one that is no brighter than the light of the start right away, a brighter one when every sensor answers and nothing is hot |
+| when the app hangs | the looks and the fans have threads of their own, the warning and the end need the main thread | the looks, the fans, the light and its end run on the thread of the light engine, the window and Android's power off on the main thread |
 
 The brighter sisters (hardware 4 and 5) begin half a degree later in their stock. Lumen has the lower numbers for them, too.
 
@@ -164,8 +168,8 @@ a guard: the light of the start is the most.
 one has an optocoupler at its open end, GPIO 1023, which hippo expects at 1 for f/2.0 (`SingleOptMotorDevice`); the next stop is 28 steps away, and the optocoupler ends at 8. The device tree exports the pin
 (`jmgo_gpio_export gpios = 25 19 1023`, KD21CN 1.1.31.18). So 1 is an open iris, and 0 or no answer may be a closed one. **Nobody has read the pin on a projector yet.**
 
-What the user hears is in `strings_heat.xml`: a note when the light goes down, the warning with its seconds, and the reason on the page of the brightness and behind a press past the end of its slider. The log has the tags
-`LumenJmgoGuard` (what was wrong), `LumenJmgoLevel` (each level that was written) and `LumenJmgoShark` (each speed that the fans got).
+What the user hears is in `strings_heat.xml`: a note when the light goes down, the warning with its seconds, and the reason on the page of the brightness and behind a press past the end of its slider, with heat, temperature,
+fans and iris each by its name. The log has the tags `LumenJmgoGuard` (what was wrong, and how many looks in a row for each fault: `HOT`, `UNREAD`, `FAN`), `LumenJmgoLevel` (each level that was written) and `LumenJmgoShark` (each speed that the fans got).
 
 ## The menu
 
