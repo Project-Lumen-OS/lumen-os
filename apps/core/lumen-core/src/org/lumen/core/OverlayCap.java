@@ -19,7 +19,8 @@ import org.lumen.moduleapi.CoreProtocol;
  *
  * <p>Rules: ONE card at a time in the panel slot, the newest {@code overlay.show} of a module whose own row is on takes
  * it and the module that held it hears {@link CoreProtocol#WHY_REPLACED} on its shows until the panel is free again
- * (the holder hides, dies or is turned off) or it hides its own card; one show per
+ * (the holder hides, dies or is turned off) or it hides its own card. A sleep ends all modules and is no choice of the user: who was
+ * pushed out before it does not push the other card out behind it, whoever starts first; one show per
  * {@link CoreProtocol#CARD_RATE_MS} a module; a card over the limits is refused ({@link #check}); while a Lumen panel,
  * menu, tool screen or notice is up, or the screen is off, the card is kept but not drawn ({@link #setHidden}) and comes
  * back by itself, so no menu screenshot ever shows it; the module's death, close or removal takes it away at once
@@ -41,6 +42,8 @@ public final class OverlayCap implements CoreCalls.Capability {
     private Object holder;
     private Map<String, Object> card;
     private final Set<Object> replaced = new HashSet<>();
+    /** The apps that were pushed out when the screen went off, until they have the panel, end by themselves or find it free. */
+    private final Set<Object> behind = new HashSet<>();
     /** What hides the card now, "" when nothing does. */
     private String hiddenBy = "";
 
@@ -86,6 +89,7 @@ public final class OverlayCap implements CoreCalls.Capability {
             lastShow.put(client, clock.getAsLong());
             if (holder != null && !CoreCalls.sameApp(holder, client)) replaced.add(holder);
             holder = client;
+            behind.remove(CoreCalls.app(client));
             card = new HashMap<>(args);
             card.remove(CoreProtocol.KEY_TOKEN);
             if (!hiddenBy.isEmpty()) return Map.of(CoreProtocol.KEY_SHOWN, false, CoreProtocol.KEY_REASON, CoreProtocol.WHY_HIDDEN);
@@ -96,16 +100,20 @@ public final class OverlayCap implements CoreCalls.Capability {
 
     /** Under the lock: why no card of {@code client} is taken now, null when one is. */
     private String refusal(Object client) {
-        if (replaced.contains(client)) return CoreProtocol.WHY_REPLACED;
+        if (replaced.contains(client) || holder != null && behind.contains(CoreCalls.app(client))) return CoreProtocol.WHY_REPLACED;
         if (!rowOn.test(client)) return CoreProtocol.WHY_ROW_OFF;
         Long last = lastShow.get(client);
         return last != null && clock.getAsLong() - last < CoreProtocol.CARD_RATE_MS ? CoreProtocol.WHY_RATE : null;
     }
 
     @Override public synchronized void clientGone(Object client) {
+        boolean held = client.equals(holder);
+        if (CoreProtocol.HIDDEN_SCREEN.equals(hiddenBy)) replaced.stream().filter(r -> held || r.equals(client)).map(CoreCalls::app).forEach(behind::add);
+        else if (held) behind.clear();
+        else behind.remove(CoreCalls.app(client));
         lastShow.remove(client);
         replaced.remove(client);
-        if (!client.equals(holder)) return;
+        if (!held) return;
         holder = null;
         card = null;
         replaced.clear();                // the panel is free: the modules it pushed out may show again
