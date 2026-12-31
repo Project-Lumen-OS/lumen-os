@@ -39,6 +39,7 @@ section picture  (stock order: settings_tree_product_optimusprime image (G0153 V
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [f2, f3, f4, f5_5, f7] ordered
+  toggle picture.iris_format
   toggle picture.iris_light
   -- image
   choice picture.mode [ai, movie, sport, color_accuracy, bright, performance, dv_bright, dv_dark]  support color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
@@ -239,6 +240,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_format
   picture.iris_light
   -- image
   picture.mode

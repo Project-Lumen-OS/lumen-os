@@ -50,6 +50,9 @@
     <string name="lumen_m_iris_dynamic">動態</string>
     <string name="lumen_m_iris_lamp_dynamic">光圈為動態時無法調整亮度。</string>
     <string name="lumen_m_iris_lamp_held">此光圈設定下無法調整亮度。</string>
+    <string name="lumen_m_iris_format">SDR 和 HDR 使用不同光圈</string>
+    <string name="lumen_m_iris_format_sdr">SDR 光圈：%1$s</string>
+    <string name="lumen_m_iris_format_hdr">HDR 光圈：%1$s</string>
     <string name="lumen_m_iris_light">允許在 F5.5 和 F7 時降低亮度</string>
     <string name="lumen_m_elder_mode_lock">目前影像模式下不支援</string>
 </resources>

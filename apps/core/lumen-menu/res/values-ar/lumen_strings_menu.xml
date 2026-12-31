@@ -51,6 +51,9 @@
     <string name="lumen_m_iris_dynamic">ديناميكي</string>
     <string name="lumen_m_iris_lamp_dynamic">لا يمكن تغيير السطوع عندما يكون IRIS ديناميكيًا.</string>
     <string name="lumen_m_iris_lamp_held">لا يمكن تغيير السطوع مع إعداد IRIS هذا.</string>
+    <string name="lumen_m_iris_format">IRIS منفصل لـ SDR و HDR</string>
+    <string name="lumen_m_iris_format_sdr">IRIS في SDR: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">IRIS في HDR: %1$s</string>
     <string name="lumen_m_iris_light">السماح بخفض السطوع عند F5.5 و F7</string>
     <string name="lumen_m_elder_mode_lock">غير متاح في وضع الصورة هذا</string>
 </resources>

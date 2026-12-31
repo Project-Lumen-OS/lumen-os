@@ -242,6 +242,11 @@ public enum FeatureId {
      */
     PICTURE_IRIS("picture.iris", FeatureKind.CHOICE, R.string.lumen_m_iris, Choices.IRIS, icon(R.drawable.lumen_qpd_ic_iris)),
     /**
+     * the user's option "Separate iris for SDR and HDR" (every model with an iris, off = stock): the stop that the user picks belongs to SDR or to HDR,
+     * whichever is on screen, and the adapter brings the other one with a picture of the other group; the line under it names that one
+     */
+    PICTURE_IRIS_FORMAT("picture.iris_format", FeatureKind.TOGGLE, R.string.lumen_m_iris_format, icon(R.drawable.lumen_qpd_ic_iris), Trait.NOTED),
+    /**
      * the user's option "Allow lowering brightness at F5.5 and F7" (models whose stock iris has f5.5 and f7,
      * whose picture database forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
      * whose unit's own laser tables are read there: the lumens_mode rows of the model's hal/stock_rows.tsv): on, the light level row stays open

@@ -219,7 +219,7 @@ final class StockPagesTest {
     /**
      * The rows of Lumen that the stock page does not have, each behind the last of its anchors that a group has: the Dolby Vision screen (the
      * stock has it at the end of its list of modes), Picture on every input, Same contrast behind the settings that it holds, what 3D turns
-     * off, and the light level at the narrow stops of the iris.
+     * off, a second stop of the iris for HDR, and the light level at its narrow stops.
      */
     private static final Map<String, List<String>> LUMEN_BEHIND = new LinkedHashMap<>();
 
@@ -232,6 +232,7 @@ final class StockPagesTest {
         LUMEN_BEHIND.put("picture.native_fps_off_3d", List.of("picture.3d", "picture.dble_off_3d"));
         LUMEN_BEHIND.put("picture.anti_rbe_off_3d", List.of("picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d"));
         LUMEN_BEHIND.put("picture.iris_light", List.of("picture.iris"));
+        LUMEN_BEHIND.put("picture.iris_format", List.of("picture.iris"));
     }
 
     /** The tree does not say which model offers these two, the adapter does. They have their place where the profile lists them. */

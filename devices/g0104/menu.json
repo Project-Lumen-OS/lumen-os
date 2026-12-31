@@ -63,6 +63,7 @@
       ],
       "ordered": true
     },
+    "picture.iris_format": {},
     "picture.custom_base": {
       "options": [
         "sport",
@@ -132,6 +133,7 @@
           "rows": [
             "lamp",
             "picture.iris",
+            "picture.iris_format",
             "picture.iris_light"
           ]
         },

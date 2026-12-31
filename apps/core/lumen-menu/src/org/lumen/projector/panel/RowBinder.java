@@ -175,7 +175,7 @@ final class RowBinder {
         Binding b = follow(p, f, row, st -> showRow(f, form, row, its, st));
         b.row = true;
         b.steps = steps;
-        if (steps != null) note(p, f, f.id);
+        if (steps != null || f.is(Trait.NOTED)) note(p, f, f.id);
         return row;
     }
 

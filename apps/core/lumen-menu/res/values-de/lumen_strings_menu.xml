@@ -50,6 +50,9 @@
     <string name="lumen_m_iris_dynamic">Dynamisch</string>
     <string name="lumen_m_iris_lamp_dynamic">Bei dynamischer Blende lässt sich die Helligkeit nicht ändern.</string>
     <string name="lumen_m_iris_lamp_held">Bei dieser Blendeneinstellung lässt sich die Helligkeit nicht ändern.</string>
+    <string name="lumen_m_iris_format">Eigene Blende für SDR und HDR</string>
+    <string name="lumen_m_iris_format_sdr">Blende in SDR: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">Blende in HDR: %1$s</string>
     <string name="lumen_m_iris_light">Helligkeit bei F5.5 und F7 verringern erlauben</string>
     <string name="lumen_m_elder_mode_lock">In diesem Bildmodus nicht verfügbar</string>
 </resources>
