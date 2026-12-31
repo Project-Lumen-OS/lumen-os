@@ -19,6 +19,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.model.StockLight;
+import org.lumen.projector.panel.MenuHost;
 
 /**
  * A dark scene that an add-on has dimmed, and somebody at the remote control who turns on the Boost or closes the iris in the middle of it. The vendor puts a light of
@@ -72,15 +73,20 @@ public final class DimmedLightTest extends Mt9681Evening {
         try {
             core.call("dim", Map.of(CoreProtocol.KEY_PERMILLE, DARK), ADD_ON);
         } catch (Exception refused) {
-            assertThat(refused).isInstanceOf(IllegalStateException.class);
+            assertThat(refused).hasMessageThat().startsWith("no dim: ");
         }
     }
 
     private void frames(int n) {
         for (int i = 0; i < n; i++) {
-            frame();
+            MenuHost.halThread().execute(this::frame);
             pass(100);
         }
+    }
+
+    private void ends() {
+        MenuHost.halThread().execute(() -> core.clientGone(ADD_ON));
+        settle();
     }
 
     private void goes(String model, FeatureId row, String value) { assertWithMessage(model + " " + row + " " + value).that(yes(row, value).kind).isEqualTo(ResultKind.DONE); }
@@ -116,7 +122,7 @@ public final class DimmedLightTest extends Mt9681Evening {
                 String last = lights.get(lights.size() - 1);
                 if (!held) assertWithMessage(m + " " + stop).that(last).isEqualTo(dimTo(DARK));
                 else assertWithMessage(m + " " + stop).that(last).isEqualTo(dimTo(1000));  // a dim came with the call of the iris
-                core.clientGone(ADD_ON);
+                ends();
                 if (!held) assertWithMessage(m + " " + stop).that(sentOf(DIM)).containsExactly(dimTo(100 * STORED));
                 else assertWithMessage(m + " " + stop).that(sentOf(DIM)).isEmpty();
             }

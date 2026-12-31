@@ -20,7 +20,6 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
-import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.picture.AiScenes;
@@ -33,6 +32,7 @@ import org.lumen.projector.picture.PictureChecks;
  */
 public final class NarrowLightTest extends Mt9681Evening {
     private static final FeatureId OPTION = FeatureId.PICTURE_IRIS_LIGHT, IRIS = FeatureId.PICTURE_IRIS, LAMP = FeatureId.LAMP;
+    private static final String HELD = "the iris holds it";
     private static final int TOP_55 = 8, TOP_70 = 7, FORCED = 10, F4 = 40, PC = 6, OWN = 100, ISF_DAY = 38;
 
     @Rule public final TemporaryFolder disk = new TemporaryFolder();
@@ -252,35 +252,42 @@ public final class NarrowLightTest extends Mt9681Evening {
         assertThat(sent()).isEmpty();
     }
 
+    /** Why the light is the vendor's own, as the thread of the vendor's calls hears it. */
+    private static String own() {
+        String[] out = {"nobody answered"};
+        HalThread.post("own", g -> out[0] = g.picture.ownLight());
+        settle();
+        return out[0];
+    }
+
     /** Beside the light row the add-ons and the screensaver lower the light, and they may do it only from a level of the user. */
-    @Test public void whoseLightItIsAtANarrowStop() throws Exception {
+    @Test public void whoseLightItIsAtANarrowStop() throws IOException {
         unit("g0111");
-        PictureGmpf vendor = new PictureGmpf();
-        assertThat(vendor.ownLight()).isNull();
+        assertThat(own()).isNull();
         for (int level : new int[] {4, 10}) {
             FakeVendor.answers("getDlpLumensLevel", level);
             for (String stop : new String[] {"dynamic", "f5_5", "f7"}) {
                 goes(IRIS, stop);
-                assertWithMessage(stop + " " + level).that(vendor.ownLight()).isEqualTo("the iris holds it");
+                assertWithMessage(stop + " " + level).that(own()).isEqualTo(HELD);
             }
         }
         goes(OPTION, "on");
-        assertWithMessage("no level of the user yet").that(vendor.ownLight()).isNotNull();
+        assertWithMessage("no level of the user yet").that(own()).isEqualTo(HELD);
         goes(LAMP, "6");
-        assertThat(vendor.ownLight()).isNull();
+        assertThat(own()).isNull();
         pictureMode(PC);
-        assertWithMessage("no table for this one").that(vendor.ownLight()).isNotNull();
+        assertWithMessage("no table for this one").that(own()).isEqualTo(HELD);
         pictureMode(ISF_DAY);
-        assertThat(vendor.ownLight()).isNull();
+        assertThat(own()).isNull();
         FakeVendor.answers("getDlpLumensLevel", 10);
-        assertWithMessage("another level is stored than the option holds").that(vendor.ownLight()).isNotNull();
+        assertWithMessage("another level is stored than the option holds").that(own()).isEqualTo(HELD);
         FakeVendor.answers("getDlpLumensLevel", 6);
         goes(IRIS, "dynamic");
-        assertThat(vendor.ownLight()).isNotNull();
+        assertThat(own()).isNotNull();
         goes(IRIS, "f4");
-        assertThat(vendor.ownLight()).isNull();
+        assertThat(own()).isNull();
         FakeVendor.answers("getLensDispMode", 1);
-        assertThat(vendor.ownLight()).isEqualTo("Boost is on");
+        assertThat(own()).isEqualTo("Boost is on");
     }
 
     /** The light of some picture modes has no table on the unit: there nobody knows what a level would do. */

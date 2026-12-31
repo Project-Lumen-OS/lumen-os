@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.modules;
 
-import android.os.RemoteException;
-
 import org.lumen.core.LightGovernor;
 import org.lumen.projector.hal.PictureGmpf;
 
@@ -34,8 +32,8 @@ public final class CoreLight implements LightGovernor.Hal {
     static final LightGovernor.Limits LIMITS = new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000);
 
     /** A call to the vendor. */
-    public interface Call<T> {
-        T send() throws RemoteException;
+    public interface Call<T, E extends Exception> {
+        T send() throws E;
     }
 
     /** Core's governor over this light and the light, null until the app start made them. */
@@ -59,7 +57,7 @@ public final class CoreLight implements LightGovernor.Hal {
      * Sends {@code setter}, a choice of the user for which the vendor puts a light on: the level, the Boost, the iris, the picture mode. A dim from before is gone with
      * it, and Core holds the modules to the new light at once, also after a bad answer: the vendor may have taken it.
      */
-    public static <T> T lights(Call<T> setter) throws RemoteException {
+    public static <T, E extends Exception> T lights(Call<T, E> setter) throws E {
         RuntimeLight.Light light = sLight;
         LightGovernor g = sGovernor;
         if (light != null) light.changing();
