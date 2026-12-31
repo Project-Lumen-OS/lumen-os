@@ -39,7 +39,6 @@ public final class SensorPanel {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final PanelToggle TOGGLE = new PanelToggle();
-    private static final SystemStats STATS = new SystemStats();
     private static Handler sWorker;
     private static Context sApp;
     private static SensorReader sReader;
@@ -150,8 +149,7 @@ public final class SensorPanel {
             if (now - sSystemAt >= SensorItem.CPU.periodMs) {
                 sSystemAt = now;
                 worker().post(() -> {
-                    SensorValues v = new SensorValues();
-                    STATS.read(v);
+                    SensorValues v = system(SystemLoad.HERE.look());
                     MAIN.post(() -> {
                         if (!TOGGLE.mode().visible()) return;
                         sValues.merge(v, EnumSet.of(SensorItem.TEMP_SOC, SensorItem.CPU, SensorItem.RAM));
@@ -177,6 +175,14 @@ public final class SensorPanel {
             MAIN.postDelayed(this, TICK_MS);
         }
     };
+
+    private static SensorValues system(SystemLoad.Look now) {
+        SensorValues v = new SensorValues();
+        v.tempSoc = now.temp;
+        v.cpuPercent = now.cpu;
+        v.ramPercent = now.memoryUsed();
+        return v;
+    }
 
     private static Handler worker() {
         if (sWorker == null) {

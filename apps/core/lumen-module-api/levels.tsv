@@ -33,6 +33,8 @@ frames.stats	2
 frames.close	2
 signal.info	2
 sensors.read	2
+system.load	19
+system.apps	19
 hdmi_audio.info	3
 hdmi_audio.pcm	3
 hdmi_audio.back	3

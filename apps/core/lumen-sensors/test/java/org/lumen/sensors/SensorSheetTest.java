@@ -80,11 +80,4 @@ public final class SensorSheetTest {
         assertThat(SensorValues.tof(25_000)).isNull();
         assertThat(SensorValues.tof(1200)).isEqualTo(1200);
     }
-
-    @Test
-    void theLoadIsTheShareBetweenTwoLooks() {
-        SystemStats s = new SystemStats();
-        assertThat(s.cpu("cpu  100 0 100 800 0 0 0 0 0 0")).isNull();
-        assertThat(s.cpu("cpu  150 0 150 900 0 0 0 0 0 0")).isEqualTo(50);
-    }
 }

@@ -46,6 +46,7 @@ public final class CoreProtocol {
      * tone curve of its own.
      * And {@link #COLORSPACE_LABEL} (the label of the input alone, for one call of the vendor) and {@link #KEY_IN_GAME} in colorspace.info. A module that asks for
      * them gets along without: a Core before it does not know the operation, and its answer does not have the key.
+     * And {@link #CAP_SYSTEM} (how busy the projector is, and which apps take the most).
      */
     public static final int API = 19;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
@@ -125,6 +126,28 @@ public final class CoreProtocol {
     public static final String CAP_SIGNAL = "signal";
     /** sensors.read: temperatures and fans the family reads. */
     public static final String CAP_SENSORS = "sensors";
+    /**
+     * system.VERB (level 19): how busy the projector is, read only, from the files of the kernel and from Android, never from the vendor. Every model. All who ask share one
+     * look, and nothing is looked at while nobody asks. What this projector does not tell is not in the answer.
+     */
+    public static final String CAP_SYSTEM = "system";
+    /**
+     * system.load, a new look at most once per the limit min_ms: {@link #KEY_CPU} and {@link #KEY_CORE} (percent: the whole processor, its busiest core),
+     * {@link #KEY_TEMP_SOC} (degrees C), {@link #KEY_MEM_TOTAL}, {@link #KEY_MEM_FREE}, {@link #KEY_SWAP_TOTAL}, {@link #KEY_SWAP_FREE} (MB), {@link #KEY_MEM_LOW} (the
+     * memory is short: Android says so, or something waits for it so long that Android begins to close apps on this projector), {@link #KEY_MEM_WAIT} and
+     * {@link #KEY_DISK_WAIT} (percent of the time in which something stood still for want of memory, or for the storage), {@link #KEY_NET_DOWN} and {@link #KEY_NET_UP} (kbit/s). A share is one of the time since the last look, so the first one after a pause has none.
+     */
+    public static final String SYSTEM_LOAD = "load";
+    /**
+     * system.apps, a new look at most once per the limit apps_ms: who takes the most, the first few. {@link #KEY_CPU_APPS} with {@link #KEY_CPU_SHARES} (percent of the
+     * whole processor), {@link #KEY_MEM_APPS} with {@link #KEY_MEM_SIZES} (MB, as Android last measured them), parallel arrays. A name is that of Lumen Home in the
+     * language of the projector, "" is the system itself. Only the first list has it, for Android does not say what all of its services and those of the vendor have of the memory.
+     */
+    public static final String SYSTEM_APPS = "apps";
+    public static final String KEY_CPU = "cpu", KEY_CORE = "core", KEY_TEMP_SOC = "temp_soc", KEY_MEM_TOTAL = "mem_total", KEY_MEM_FREE = "mem_free",
+            KEY_MEM_LOW = "mem_low", KEY_MEM_WAIT = "mem_wait", KEY_SWAP_TOTAL = "swap_total", KEY_SWAP_FREE = "swap_free", KEY_DISK_WAIT = "disk_wait",
+            KEY_NET_DOWN = "net_down", KEY_NET_UP = "net_up", KEY_CPU_APPS = "cpu_apps", KEY_CPU_SHARES = "cpu_shares", KEY_MEM_APPS = "mem_apps",
+            KEY_MEM_SIZES = "mem_sizes";
     /**
      * hdmi_audio.info / pcm / back (level 3): the HDMI inputs' EDID says LPCM 5.1 or 7.1 ({@link #KEY_CHANNELS} 6 or 8)
      * while the sound output is HDMI eARC with the link up; Core refuses it without eARC, takes it back when eARC

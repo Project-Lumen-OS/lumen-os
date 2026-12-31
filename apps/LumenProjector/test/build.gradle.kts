@@ -35,6 +35,7 @@
 //                    projector app, from its start to the display and the language
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
+//                    CardRoomTest: the largest card that Lumen Core takes from a module, on the screen
 //                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    MarksTest: the marks of what is owed on a disk that is full, late or loses its power

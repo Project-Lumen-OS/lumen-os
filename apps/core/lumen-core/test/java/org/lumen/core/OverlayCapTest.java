@@ -15,7 +15,7 @@ import org.lumen.moduleapi.CoreProtocol;
 /** The one card a module may show over the picture (Core API level 9): whose it is, its limits, and when it is hidden. */
 public class OverlayCapTest {
     static final CoreCalls.Caller A = new CoreCalls.Caller(true, false, "a", 10001, "org.lumen.module.a"),
-            B = new CoreCalls.Caller(true, false, "b", 10002, "org.lumen.module.b");
+            B = new CoreCalls.Caller(true, false, "b", 10002, "org.lumen.module.b"), C = new CoreCalls.Caller(true, false, "c", 10003, "org.lumen.module.c");
 
     static final class Drawn implements OverlayCap.Sink {
         final List<Map<String, Object>> cards = new ArrayList<>();
@@ -52,6 +52,71 @@ public class OverlayCapTest {
         assertThat(o.call(CoreProtocol.OVERLAY_SHOW, card("Waveform"), A).get(CoreProtocol.KEY_SHOWN)).isEqualTo(true);
         o.clientGone(A);                                                 // its death takes the card away
         assertThat(d.last()).isNull();
+    }
+
+    private static boolean shown(OverlayCap o, CoreCalls.Caller who) { return Boolean.TRUE.equals(o.call(CoreProtocol.OVERLAY_SHOW, card(who.pkg), who).get(CoreProtocol.KEY_SHOWN)); }
+
+    /** The screen goes off, and the modules end one after the other. */
+    private static void sleep(OverlayCap o, CoreCalls.Caller... ends) {
+        o.setHidden(CoreProtocol.HIDDEN_SCREEN);
+        for (CoreCalls.Caller who : ends) o.clientGone(who);
+        o.setHidden("");
+    }
+
+    /** After a sleep all modules start anew, in any order. The fault: the slower one takes the panel, although the user has turned on the other one after it. */
+    @Test
+    public void aSleepLeavesThePanelToTheCardThatTheUserChoseLast() {
+        for (boolean holderEndsFirst : new boolean[] {true, false}) {
+            for (boolean holderStartsFirst : new boolean[] {true, false}) {
+                AtomicLong now = new AtomicLong(0);
+                Drawn d = new Drawn();
+                OverlayCap o = new OverlayCap(() -> now.addAndGet(CoreProtocol.CARD_RATE_MS), c -> true, d);
+                shown(o, A);
+                shown(o, B);
+                for (int nights = 0; nights < 3; nights++) {
+                    if (holderEndsFirst) sleep(o, B, A);
+                    else sleep(o, A, B);
+                    if (!holderStartsFirst) assertThat(shown(o, A)).isTrue();
+                    assertThat(shown(o, B)).isTrue();
+                    assertThat(o.call(CoreProtocol.OVERLAY_SHOW, card("a"), A)).containsEntry(CoreProtocol.KEY_REASON, CoreProtocol.WHY_REPLACED);
+                    assertThat(d.last()).containsEntry(CoreProtocol.KEY_TITLE, B.pkg);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void afterASleepTheUserChoosesAnew() {
+        AtomicLong now = new AtomicLong(0);
+        OverlayCap o = new OverlayCap(() -> now.addAndGet(CoreProtocol.CARD_RATE_MS), c -> true, new Drawn());
+        shown(o, A);
+        shown(o, B);
+        sleep(o, A, B);
+        shown(o, B);
+        assertThat(shown(o, A)).isFalse();
+        o.clientGone(A);                                                 // its row off and on again
+        assertThat(shown(o, A)).isTrue();
+        assertThat(shown(o, B)).isFalse();
+        sleep(o, A, B);
+        shown(o, A);
+        assertThat(shown(o, B)).isFalse();
+        o.clientGone(A);                                                 // the other one off: the panel is free, and nobody stands behind
+        shown(o, C);
+        assertThat(shown(o, B)).isTrue();
+    }
+
+    /** Who had the panel when the screen went off has it again, although it once stood behind another one. */
+    @Test
+    public void whoeverHadThePanelLastPushesTheOthersOut() {
+        AtomicLong now = new AtomicLong(0);
+        OverlayCap o = new OverlayCap(() -> now.addAndGet(CoreProtocol.CARD_RATE_MS), c -> true, new Drawn());
+        shown(o, A);
+        shown(o, B);
+        sleep(o, A, B);
+        shown(o, A);
+        sleep(o, A);
+        shown(o, C);
+        assertThat(shown(o, A)).isTrue();
     }
 
     /** The module before it ends while the card of the next one is on its way: what is drawn last is the card, not the end of the old one. */

@@ -49,6 +49,7 @@ final class ModulesTogetherTest {
             Map.entry(CoreProtocol.CAP_SESSION, Rule.EACH), Map.entry(CoreProtocol.CAP_SETTINGS, Rule.EACH),
             Map.entry(CoreProtocol.CAP_ROWS, Rule.EACH), Map.entry(CoreProtocol.CAP_EVENTS, Rule.EACH),
             Map.entry(CoreProtocol.CAP_SIGNAL, Rule.EACH), Map.entry(CoreProtocol.CAP_SENSORS, Rule.EACH),
+            Map.entry(CoreProtocol.CAP_SYSTEM, Rule.EACH),
             Map.entry(CoreProtocol.CAP_CEC, Rule.EACH), Map.entry(CoreProtocol.CAP_EDID, Rule.EACH),
             Map.entry(CoreProtocol.CAP_CONTROL, Rule.EACH), Map.entry(CoreProtocol.CAP_FRAMES, Rule.FAMILY),
             Map.entry(CoreProtocol.CAP_DBLE, Rule.FAMILY)));
