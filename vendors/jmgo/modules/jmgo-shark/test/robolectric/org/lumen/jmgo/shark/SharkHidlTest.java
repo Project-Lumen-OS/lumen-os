@@ -28,6 +28,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowLog;
 
 /** The calls as the service of the stock reads them (vendors/jmgo/hal-tables/shark/transactions.tsv), and a service that is gone or has started again. */
 @RunWith(RobolectricTestRunner.class)
@@ -38,6 +39,7 @@ public final class SharkHidlTest {
     /** What reached the vendor. */
     private static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
     private static boolean running, refuses;
+    private static int level;
     /** The process of the service: a binder of an earlier one is dead. */
     private static int process;
 
@@ -80,7 +82,7 @@ public final class SharkHidlTest {
             if (of != process) throw new DeadObjectException();
             CALLS.add(code + " " + Shadow.<Words>extract(q).values);
             Deque<Object> answer = Shadow.<Words>extract(r).values;
-            answer.add(code == SharkWire.GET_STRING.code ? "a text" : code == SharkWire.GET_INT_ARRAY.code ? new ArrayList<>(List.of(41, 42)) : (Object) LEVEL);
+            answer.add(code == SharkWire.GET_STRING.code ? "a text" : code == SharkWire.GET_INT_ARRAY.code ? new ArrayList<>(List.of(41, 42)) : (Object) level);
         }
 
         @Override public IHwInterface queryLocalInterface(String descriptor) { return null; }
@@ -94,6 +96,7 @@ public final class SharkHidlTest {
         CALLS.clear();
         running = true;
         refuses = false;
+        level = LEVEL;
     }
 
     /** Off the main thread, as the app calls. */
@@ -153,6 +156,17 @@ public final class SharkHidlTest {
         refuses = true;
         assertThrows(SharkException.class, () -> worker(() -> shark.put(put, 8)));
         assertThat(sent()).hasSize(1);
+    }
+
+    /** The lasers are read every second of a sleep that something keeps from the kernel: those lines pushed the rest of the night out of the log. */
+    @Test public void aReadThatSaysTheSameIsInTheLogOnce() throws Exception {
+        SharkCall get = first(SharkWire.GET_INT);
+        ShadowLog.clear();
+        for (int i = 0; i < 3; i++) worker(() -> shark.get(get));
+        assertThat(ShadowLog.getLogsForTag(SharkHidl.TAG)).hasSize(1);
+        level++;
+        worker(() -> shark.get(get));
+        assertThat(ShadowLog.getLogsForTag(SharkHidl.TAG)).hasSize(2);
     }
 
     @Test public void nothingIsSentFromTheMainThreadOrOnAnotherWire() {

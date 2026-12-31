@@ -11,14 +11,17 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
  * The one transact path from Lumen to JMGO's vendor HAL vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default
  * (HIDL over hwbinder, the service stock's hippo reaches through libjmgohw_service_client). Two-way calls only, on a
  * worker thread (the main thread is refused), codes from {@link SharkWire}, calls from {@link SharkCall}, module 0
- * and the key of the stock, which is empty for most. Every call gets one INFO line under {@link #TAG}. A service that has started again gets
- * the call that its dead binder refused: without that the light of a wake, or a press, was lost until the next one.
+ * and the key of the stock, which is empty for most. Every write gets one INFO line under {@link #TAG}, a read one when it says something else than
+ * before. A service that has started again gets the call that its dead binder refused: without that the light of a wake, or a press, was lost until
+ * the next one.
  */
 public final class SharkHidl implements Shark {
     public static final String TAG = "LumenJmgoShark";
@@ -30,6 +33,8 @@ public final class SharkHidl implements Shark {
     private interface Words { void write(HwParcel q); }
 
     private IHwBinder binder;
+    /** What each read said last. One that is repeated every second for hours would push everything else out of the log. */
+    private final Map<SharkCall, String> said = new ConcurrentHashMap<>();
 
     @Override
     public int put(SharkCall call, int value) throws SharkException {
@@ -68,8 +73,9 @@ public final class SharkHidl implements Shark {
         return got.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    private static <T> T read(SharkCall call, T value) {
-        Log.i(TAG, call.client + "." + call.method + " id " + call.id + " -> " + value);
+    private <T> T read(SharkCall call, T value) {
+        String now = String.valueOf(value);
+        if (!now.equals(said.put(call, now))) Log.i(TAG, call.client + "." + call.method + " id " + call.id + " -> " + now);
         return value;
     }
 

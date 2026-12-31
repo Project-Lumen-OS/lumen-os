@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. The light currents are kept
- * as the vendor keeps them: what was written is read.
+ * A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. The light currents, the light with
+ * its lasers and the flag are kept as the vendor and the kernel keep them: what was written is read, and the light takes its lasers along.
  */
 public class FakeShark implements Shark, DlpPower.Flag {
     public final List<String> calls = new ArrayList<>();
@@ -26,6 +26,12 @@ public class FakeShark implements Shark, DlpPower.Flag {
     public final Map<Integer, Integer> volts = new HashMap<>();
     public boolean dead;
     public boolean deadGet;
+    /** 205 and 215 as the driver has them. */
+    public int enable = 1, lasers = 1;
+    /** The next reads of the freeze that the driver refuses, because the chip starts. */
+    public int starting;
+    /** The kernel's flag; null = it cannot be read. */
+    public String flag = "1";
     /** The light currents of the vendor. */
     public String currents = "R1023G950B920C0";
     /** The vendor takes this many writes of the currents, then it answers no. */
@@ -38,7 +44,10 @@ public class FakeShark implements Shark, DlpPower.Flag {
         Shark.require(call, SharkWire.PUT_INT);
         calls.add("put " + call.id + " " + value);
         if (dead) throw new SharkException("not running");
-        return putAnswers.isEmpty() ? 0 : putAnswers.poll();
+        int answer = putAnswers.isEmpty() ? 0 : putAnswers.poll();
+        if (answer >= 0 && call == SharkCall.DISPLAY_SET_ENABLE) enable = lasers = value;
+        if (answer >= 0 && call == SharkCall.DISPLAY_SET_LSR_ENABLE) lasers = value;
+        return answer;
     }
 
     @Override
@@ -46,7 +55,10 @@ public class FakeShark implements Shark, DlpPower.Flag {
         Shark.require(call, SharkWire.GET_INT);
         calls.add("get " + call.id);
         if (dead || deadGet) throw new SharkException("not running");
-        return getAnswers.isEmpty() ? 0 : getAnswers.poll();
+        if (!getAnswers.isEmpty()) return getAnswers.poll();
+        if (call == SharkCall.DISPLAY_IS_ENABLE) return enable;
+        if (call == SharkCall.DISPLAY_GET_LSR_ENABLE) return lasers;
+        return call == SharkCall.DISPLAY_IS_FREEZE && starting-- > 0 ? -1 : 0;
     }
 
     @Override
@@ -78,7 +90,11 @@ public class FakeShark implements Shark, DlpPower.Flag {
     @Override
     public void write(String value) {
         calls.add("flag " + value);
+        flag = value;
     }
+
+    @Override
+    public String read() { return flag; }
 
     DlpPower power() {
         return new DlpPower(this, this, log::add);

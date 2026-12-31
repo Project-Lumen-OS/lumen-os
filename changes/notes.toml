@@ -350,3 +350,12 @@ from = "quick-menu-1231.md"
 en = "Quick menu: only the pencil and the settings button are round now, and you choose everything else. Each HDMI input and each installed app can be a tile, beside every setting. Hold OK on a tile to move or remove it; where that opens a list, it is the last line. The list behind the pencil begins with what people add most, and on a full card you choose which tile the new one replaces. Network and theme are in that list and in All settings. If you arranged the menu yourself, your round buttons become small tiles where there is room. Nobody has tried it on a projector yet."
 ru = "Быстрое меню: круглыми остались только карандаш и кнопка настроек, всё остальное выбираете вы. Плиткой может быть каждый вход HDMI и каждое установленное приложение, а не только настройка. Удерживайте OK на плитке, чтобы переместить её или убрать; если открылся список, это его последняя строка. Список за карандашом начинается с того, что добавляют чаще всего, а на заполненной карточке вы выбираете, какую плитку заменит новая. Сеть и тема есть в этом списке и во «Всех настройках». Если вы сами собирали меню, ваши круглые кнопки станут маленькими плитками там, где есть место. На проекторе это ещё никто не проверял."
 short = ["Quick menu: apps and inputs as tiles. Not tried yet.", "Быстрое меню: приложения и входы. Не проверено."]
+
+[[note]]
+id = "jmgo-light"
+day = "2027-01-01"
+for = "jmgo n5s-ultra"
+from = "jmgo-light-1231.md"
+en = "Sleep: the wall should no longer light up white while the projector sleeps or wakes, and the picture should come back every time. If the projector turns itself on while it is still going to sleep, it goes back to sleep. An alarm that an app has set can still turn it on at night. The cause was found on an N5S Ultra. Nobody has tried the repair on a projector yet, so please write how it went."
+ru = "Сон: стена больше не должна светиться белым, пока проектор спит или просыпается, а картинка должна возвращаться каждый раз. Если проектор включился сам, ещё не успев заснуть, он засыпает снова. Ночью его всё ещё может включить будильник, который поставило какое-нибудь приложение. Причина найдена на N5S Ultra. Само исправление на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["No white wall after a sleep. Not tried yet.", "Стена не светится белым после сна. Не проверено."]
