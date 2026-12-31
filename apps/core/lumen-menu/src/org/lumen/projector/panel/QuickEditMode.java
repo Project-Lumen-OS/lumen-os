@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.FocusFinder;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import org.lumen.menu.Arrow;
@@ -215,7 +216,8 @@ final class QuickEditMode {
             case LEFT -> View.FOCUS_LEFT;
             case RIGHT -> View.FOCUS_RIGHT;
         };
-        View n = FocusFinder.getInstance().findNextFocus(sheet, f, fd);   // inside the sheet only
+        // LEFT and RIGHT only between two cards of one line: from a row they would find the button at the bottom, which is narrower
+        View n = FocusFinder.getInstance().findNextFocus(dir.sideways() ? (ViewGroup) f.getParent() : sheet, f, fd);
         if (n != null) { n.requestFocus(fd); return; }
         if (dir.toward(right()) == Arrow.LEFT) {         // the key towards the card
             line = sheet.focused();
