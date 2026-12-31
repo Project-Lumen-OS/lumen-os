@@ -20,8 +20,8 @@ import org.lumen.release.sha256
 /**
  * The Store side of a release. Some apps have left every image, `devices/_image/bare_apps.tsv` has them, and their users get them from Lumen Store. So an image goes out only while the
  * Store serves each of them for its model, at least in the version of the table:
- *  - in `store/v3`, the catalog of the images that still have the apps inside, if it names the model at all: as a preinstalled app. So those projectors take the copy of the Store first,
- *    which survives the image that has the app no more,
+ *  - in `store/v3`, the catalog of the images that still have the apps inside, if it has any app for the model: as a preinstalled app. So those projectors take the copy of the Store first,
+ *    which survives the image that has the app no more. A press for the Store writes a module into both catalogs, so a module there says nothing about who reads this one,
  *  - in `store/v4`, the catalog of the images without them: as an app that the Store installs.
  *
  * A catalog counts only with the signature that the Store itself asks for.
@@ -44,7 +44,7 @@ class StoreGate(private val root: Path, private val store: String = "https://api
             said == null -> listOf("$catalog has no catalog with the signature of the Store")
             said["format"] != JsonPrimitive(catalog.format) -> listOf("$catalog has the format ${said["format"]?.line()}, not ${catalog.format}")
             // No projector of this model reads this one, so there is nothing to carry over.
-            catalog.preinstalled && said.modules().none { module -> module.builds().any { model in it.models() } } -> emptyList()
+            catalog.preinstalled && said.modules().none { entry -> entry["kind"].textOrNull() == "app" && entry.builds().any { model in it.models() } } -> emptyList()
             else -> apps.mapNotNull { app -> lack(app, catalog, said.modules(), model)?.let { "$catalog: $it" } }
         }
     }

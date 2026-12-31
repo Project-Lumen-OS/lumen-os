@@ -65,6 +65,9 @@ class StoreGateTest {
         assertThat(lacks()).isEmpty()
         put("v4", 4, *whole(false, 5, "m1", "m2"))
         assertThat(lacks("m2")).isEmpty() // no projector of this model reads v3
+        put("v3", 3, *whole(true), app("gamma", false, build(1, "m1", "m2"), kind = "module"))
+        assertThat(lacks("m2")).isEmpty() // and a module for it, which a press writes into both catalogs, changes nothing in that
+        assertThat(lacks()).isEmpty()
     }
 
     /** The server counts the questions of a client, and several models are on their way at a time, each with a gate of its own. */
