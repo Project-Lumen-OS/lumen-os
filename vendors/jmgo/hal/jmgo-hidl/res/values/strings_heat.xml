@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The guard over the heat of a JMGO projector -->
+<resources>
+    <!-- the guard over the heat took light away (light/JmgoGuard): the title of its note, and why -->
+    <string name="heat_lowered">Brightness lowered</string>
+    <string name="heat_lowered_hot">The projector is getting too hot. Check that its air vents are not blocked.</string>
+    <string name="heat_lowered_unread">The temperature cannot be read. The projector is back at the brightness it had at the start.</string>
+    <!-- the warning before the projector turns off; %1$d = the seconds that are left -->
+    <string name="heat_off">The projector is too hot</string>
+    <string name="heat_off_text">It turns off in %1$d s. Check that its air vents are not blocked.</string>
+    <string name="heat_fan">A fan is not turning</string>
+    <string name="heat_fan_text">The projector turns off in %1$d s, before it gets too hot.</string>
+    <!-- at the next start -->
+    <string name="heat_was_off">The projector turned itself off</string>
+    <string name="heat_was_off_text">It was too hot. Do not keep it in a hot place, and check that its air vents are not blocked.</string>
+    <!-- why the brightness ends before 10: on the page of the brightness, and after a press past the end; %1$d = the highest level now -->
+    <string name="heat_limit_hot">Only up to %1$d while the projector is hot. The higher levels come back when it has cooled down.</string>
+    <string name="heat_limit_unread">Only up to %1$d, because the temperature cannot be read.</string>
+    <string name="heat_limit_iris">Only up to %1$d, because the iris is not fully open. You can open it in the JMGO settings.</string>
+</resources>

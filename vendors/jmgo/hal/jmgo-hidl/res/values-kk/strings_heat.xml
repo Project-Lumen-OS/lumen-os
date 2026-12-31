@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Жарықтық төмендетілді</string>
+    <string name="heat_lowered_hot">Проектор қатты қызып барады. Желдету саңылаулары жабылып қалмағанын тексеріңіз.</string>
+    <string name="heat_lowered_unread">Температураны білу мүмкін емес. Жарықтық қайтадан іске қосылған кездегідей.</string>
+    <string name="heat_off">Проектор тым ыстық</string>
+    <string name="heat_off_text">%1$d с кейін өшеді. Желдету саңылаулары жабылып қалмағанын тексеріңіз.</string>
+    <string name="heat_fan">Желдеткіш айналмай тұр</string>
+    <string name="heat_fan_text">Проектор қызып кетпей тұрып, %1$d с кейін өшеді.</string>
+    <string name="heat_was_off">Проектор өздігінен өшті</string>
+    <string name="heat_was_off_text">Ол тым ыстық болды. Оны ыстық жерде ұстамаңыз және желдету саңылаулары жабылып қалмағанын тексеріңіз.</string>
+    <string name="heat_limit_hot">Проектор ыстық кезде тек %1$d дейін. Жоғары деңгейлер ол суыған соң қайтады.</string>
+    <string name="heat_limit_unread">Тек %1$d дейін, себебі температураны білу мүмкін емес.</string>
+    <string name="heat_limit_iris">Тек %1$d дейін, себебі диафрагма толық ашылмаған. Оны JMGO параметрлерінде ашуға болады.</string>
+</resources>

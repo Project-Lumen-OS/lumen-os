@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.light;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManagerGlobal;
+
+import java.nio.file.Files;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.jmgo.heat.DlpHeat;
+import org.lumen.jmgo.heat.DmdHeat;
+import org.lumen.jmgo.heat.GuardTable;
+import org.lumen.jmgo.heat.HeatGuard;
+import org.lumen.jmgo.heat.HeatTable;
+import org.lumen.jmgo.light.DlpBrightness;
+import org.lumen.jmgo.light.LightTable;
+import org.lumen.jmgo.power.FakeShark;
+import org.lumen.menu.Model;
+import org.lumen.projector.R;
+import org.lumen.projector.SafeHandler;
+import org.lumen.projector.power.JmgoSleep;
+import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.TextRow;
+import org.lumen.testkit.AndroidCalls;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+/** The guard over the heat in the app, with the tables that the finished app of the model has: when it looks, what it says, and what waits for it. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class, AndroidCalls.Power.class})
+public final class JmgoGuardTest {
+    private static final String START = "R460G450B440C0", EIGHT = "R820G810B780C0";
+    /** The fourth laser at 58.5 degrees, and at 28. */
+    private static final int HOT = 245, COOL = 480;
+
+    private final Application app = RuntimeEnvironment.getApplication();
+    private final FakeShark hal = new FakeShark();
+    private final List<String> dark = new ArrayList<>();
+    private DlpBrightness light;
+
+    private static String table(String name) throws Exception { return Files.readString(Model.of("kd21cn").asset("lumen_jmgo/" + name)); }
+
+    private JmgoGuard guard(String boot) throws Exception {
+        light = new DlpBrightness(hal, LightTable.parse(table("light.tsv")), new FirstLight(app, boot), ms -> { }, hal.log::add);
+        DlpHeat heat = new DlpHeat(hal, HeatTable.parse(table("heat.tsv")));
+        DmdHeat dmd = new DmdHeat(hal, heat, table("dmd.tsv"));
+        GuardTable numbers = GuardTable.parse(table("heat_guard.tsv"));
+        return new JmgoGuard(app, light, new LightWish(app, boot), Runnable::run, then -> {
+            dark.add("dark");
+            then.run();
+        }, host -> new HeatGuard(hal, heat, dmd, numbers, light, host, hal.log::add));
+    }
+
+    @Before public void aCoolProjector() {
+        NamedResources.use(R.class);
+        for (int channel : new int[] {0, 2, 3, 4, 5}) hal.volts.put(channel, COOL);
+        hal.currents = START;
+        after(200_000);                                            // past the first three minutes
+    }
+
+    @After public void theNextTestHasNoWindow() {
+        OverlayHost.get(app).onScreenOff();
+        after(1_000);
+    }
+
+    private static void after(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    /** How often it has looked since the last question. */
+    private int looks() {
+        int reads = (int) hal.calls.stream().filter(c -> c.endsWith("saradc 5")).count();
+        hal.calls.clear();
+        return reads / 5;
+    }
+
+    /** Every text in a window of the app. */
+    private static List<String> onScreen() {
+        List<String> out = new ArrayList<>();
+        for (View v : WindowManagerGlobal.getInstance().getWindowViews()) texts(v, out);
+        return out;
+    }
+
+    private static void texts(View v, List<String> out) {
+        if (v instanceof TextRow) out.add(String.valueOf(((TextRow) v).getText()));
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) texts(((ViewGroup) v).getChildAt(i), out);
+    }
+
+    @Test public void itLooksWhileTheDisplayIsOn() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        guard.start();
+        assertThat(looks()).isEqualTo(1);
+        assertThat(light.read().top).isEqualTo(10);
+        guard.start();
+        assertThat(looks()).isEqualTo(0);
+        after(30_000);
+        assertThat(looks()).isEqualTo(3);
+        guard.stop();
+        assertThat(light.read().top).isEqualTo(3);
+        after(60_000);
+        assertThat(looks()).isEqualTo(0);
+        guard.start();
+        after(10_000);
+        assertThat(looks()).isEqualTo(2);
+    }
+
+    @Test public void theLevelOfTheUserComesBackBehindTheFirstGoodLook() throws Exception {
+        new LightWish(app, "boot 1").chosen(8);
+        hal.volts.remove(5);
+        JmgoGuard guard = guard("boot 2");
+        guard.start();
+        after(20_000);
+        assertThat(hal.currents).isEqualTo(START);
+        hal.volts.put(5, COOL);
+        after(5_000);
+        assertThat(hal.currents).isEqualTo(EIGHT);
+        // once: what happens to the light later in this boot is no matter of the start
+        light.set(2);
+        guard.stop();
+        guard.start();
+        after(20_000);
+        assertThat(light.level()).isEqualTo(2);
+    }
+
+    /** The pin of the iris is there when the start is complete, some looks after the first one. */
+    @Test public void theLevelOfTheUserWaitsForTheIris() throws Exception {
+        new LightWish(app, "boot 1").chosen(8);
+        hal.pin = "";
+        guard("boot 2").start();
+        after(20_000);
+        assertThat(hal.currents).isEqualTo(START);
+        hal.pin = "1";
+        after(10_000);
+        assertThat(hal.currents).isEqualTo(EIGHT);
+    }
+
+    @Test public void whoWaitsIsCalledBehindEachStart() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        List<Integer> tops = new ArrayList<>();
+        guard.whenOpen(() -> tops.add(light.read().top));
+        guard.start();
+        after(30_000);
+        assertThat(tops).containsExactly(10);
+        guard.stop();
+        guard.start();
+        assertThat(tops).containsExactly(10, 10);
+    }
+
+    @Test public void eachLimitHasItsWords() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        assertThat(guard.why(3)).isEqualTo("heat_limit_unread");
+        hal.pin = "0";
+        guard.start();
+        assertThat(guard.why(5)).isEqualTo("heat_limit_iris");
+        hal.pin = "1";
+        after(10_000);
+        assertThat(guard.why(10)).isNull();
+        hal.volts.put(5, HOT);
+        after(10_000);
+        assertThat(guard.why(1)).isEqualTo("heat_limit_hot");
+        assertThat(light.level()).isEqualTo(1);
+    }
+
+    @Test public void theWarningCountsAndGoesWithTheHeat() throws Exception {
+        guard("boot 1").start();
+        hal.volts.put(5, HOT);
+        after(10_000);
+        assertThat(onScreen()).doesNotContain("heat_off");
+        after(10_500);
+        assertThat(onScreen()).containsAtLeast("heat_off", "heat_off_text").inOrder();
+        hal.volts.put(5, COOL);
+        after(6_000);
+        assertThat(onScreen()).doesNotContain("heat_off");
+        after(30_000);
+        assertThat(dark).isEmpty();
+    }
+
+    @Test public void theLightGoesOffBeforeTheProjector() throws Exception {
+        PowerActions.install(app, new JmgoSleep());
+        AndroidCalls.reset();
+        guard("boot 1").start();
+        hal.volts.put(5, HOT);
+        after(20_500);
+        assertThat(dark).isEmpty();
+        after(12_000);
+        assertThat(dark).containsExactly("dark");
+        SafeHandler halt = ReflectionHelpers.getStaticField(PowerActions.class, "sWorker");
+        shadowOf(halt.getLooper()).idle();
+        List<String> asked = AndroidCalls.calls();
+        assertThat(asked).hasSize(1);
+        assertThat(asked.get(0)).endsWith("shutdown userrequested");
+    }
+
+    @Test public void theNextStartSaysThatItWasTooHot() throws Exception {
+        JmgoGuard guard = guard("boot 1");
+        guard.bootCompleted();
+        after(500);
+        assertThat(onScreen()).doesNotContain("heat_was_off");
+        app.createDeviceProtectedStorageContext().getSharedPreferences("jmgo_heat", 0).edit().putString("turned_off", "the boot before").commit();
+        guard.bootCompleted();
+        after(500);
+        assertThat(onScreen()).containsAtLeast("heat_was_off", "heat_was_off_text").inOrder();
+        OverlayHost.get(app).dismissAll(false);
+        after(1_000);
+        guard.bootCompleted();
+        after(500);
+        assertThat(onScreen()).doesNotContain("heat_was_off");
+    }
+}

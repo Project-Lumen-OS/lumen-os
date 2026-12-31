@@ -9,6 +9,7 @@ import org.lumen.jmgo.shark.Shark;
 import org.lumen.jmgo.shark.SharkCall;
 import org.lumen.sensors.DiagPanel;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.concurrent.Executor;
@@ -16,7 +17,7 @@ import java.util.function.Consumer;
 
 /**
  * The text of the row Diagnostics on a JMGO projector: which projector and which stock this is, and what the light engine says of itself, its light,
- * the currents of its lasers, how the picture stands, and how warm the lasers and the lens are. Only reads.
+ * the currents of its lasers, how the picture stands, how warm the lasers, the lens and the DMD are, and what else the guard over the heat asks for. Only reads.
  */
 public final class JmgoDiagnostics implements DiagPanel.Source {
     private final Context app;
@@ -50,6 +51,9 @@ public final class JmgoDiagnostics implements DiagPanel.Source {
                 .read("205 light on", () -> shark.get(SharkCall.DISPLAY_IS_ENABLE))
                 .read("201 currents of the lasers", () -> shark.getText(SharkCall.DISPLAY_GET_BRIGHTNESS))
                 .read("202 picture stands", () -> shark.get(SharkCall.DISPLAY_GET_FLIP))
+                .read("212 light engine", () -> shark.getText(SharkCall.DISPLAY_GET_VERSION))
+                .read("233 fans", () -> Arrays.toString(shark.getArray(SharkCall.FAN_GET_TACHOMETER, "")))
+                .read("1023 iris open", () -> shark.readNode(SharkCall.GPIO_GET_VALUE).trim())
                 .read("530 temperatures", this::warm).toString();
     }
 

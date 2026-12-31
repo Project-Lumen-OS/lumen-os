@@ -48,6 +48,9 @@ public final class JmgoFeaturesTest {
     private final Vendor hal = new Vendor();
     private final FakeTv tv = new FakeTv();
     private final Deque<Runnable> thread = new ArrayDeque<>();
+    /** What the guard over the heat says of a light that has not all its levels. */
+    private String why;
+    private DlpBrightness light;
     private final JmgoFeatures menu = menu(TABLE);
 
     /** The numbers that were written are read. */
@@ -67,8 +70,8 @@ public final class JmgoFeaturesTest {
     }
 
     private JmgoFeatures menu(LightTable table) {
-        DlpBrightness light = table == null ? null : new DlpBrightness(hal, table, new FirstLight(app), ms -> { }, hal.log::add);
-        return new JmgoFeatures(app, hal, light, tv.picture(), thread::add, thread::add, Runnable::run);
+        light = table == null ? null : new DlpBrightness(hal, table, new FirstLight(app), ms -> { }, hal.log::add);
+        return new JmgoFeatures(app, hal, light, top -> why == null ? null : why + top, tv.picture(), thread::add, thread::add, Runnable::run);
     }
 
     private void work() { while (!thread.isEmpty()) thread.poll().run(); }
@@ -101,6 +104,37 @@ public final class JmgoFeaturesTest {
         assertThat(set(FeatureId.LAMP, "2").kind).isEqualTo(ResultKind.DONE);
         assertThat(hal.currents).isEqualTo("R400G350B380C0");
     }
+
+    /** Fewer levels than the model has come with their reason, and it goes with them. */
+    @Test public void aLightThatIsHeldSaysWhy() {
+        hal.currents = "R500G400B460C0";
+        why = "hot ";
+        assertThat(read(menu).note(FeatureId.LAMP)).isNull();
+        light.room(3, 2);
+        MenuState now = read(menu);
+        assertThat(now.top(FeatureId.LAMP)).isEqualTo(2);
+        assertThat(now.note(FeatureId.LAMP)).isEqualTo("hot 2");
+        light.room(3, 1);
+        now = read(menu);
+        assertWithMessage("the row stays, or nobody would read the reason").that(now.hidden(FeatureId.LAMP)).isFalse();
+        assertThat(now.note(FeatureId.LAMP)).isEqualTo("hot 1");
+        light.room(3, 3);
+        assertThat(read(menu).note(FeatureId.LAMP)).isNull();
+    }
+
+    /** What he chose, and never what the guard or a refusal left of it. */
+    @Test public void onlyTheChoiceOfTheUserIsKeptForTheNextStart() {
+        hal.currents = "R500G400B460C0";
+        assertThat(kept()).isEqualTo(0);
+        assertThat(set(FeatureId.LAMP, "2").kind).isEqualTo(ResultKind.DONE);
+        assertThat(kept()).isEqualTo(2);
+        light.room(3, 1);
+        assertThat(light.fit()).isTrue();
+        assertThat(set(FeatureId.LAMP, "3").kind).isEqualTo(ResultKind.FAILED);
+        assertThat(kept()).isEqualTo(2);
+    }
+
+    private int kept() { return app.createDeviceProtectedStorageContext().getSharedPreferences("jmgo_light_wish", 0).getInt("level", 0); }
 
     @Test public void noRowForALightWithNothingToChoose() {
         hal.currents = "R300G300B300C0";
