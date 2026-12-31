@@ -120,7 +120,7 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 |---|---|
 | `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days. Beside it, in the folder `programs`, the stages keep [what they have downloaded and compiled](../image-plan/CACHE.md#what-the-stages-of-a-release-keep), about 700 MB for each of the last two commits of their programs. The folder around both has to belong to the account of this runner alone, with the mode 700, or each stage begins with nothing |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
-| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
+| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else. The stage `take` never sees it: it asks GitHub with the token of its job, which can only read |
 
 It also needs what `./gradlew doctor -Prelease=true` asks for.
 
@@ -153,7 +153,7 @@ A beta has to have something new to say to the users of each of its models. The 
 
 ## Signatures
 
-An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a trial, a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`, so no job waits on a runner. A question is named by its content, so the same files are never asked twice. The stages of a release ask in the same way.
+An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a trial, a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`. A question is named by its content, so the same files are never asked twice. The stages of a release ask in the same way.
 
 Then nobody has to do anything:
 
@@ -164,7 +164,9 @@ Then nobody has to do anything:
    * the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)),
    * the commit of the images is on `main`, and `check` has ended well for it there, for a beta or a stable `thorough` too,
    * the question is one that this stage asks, about a model and a kind of version that the form has. A press for the Store asks two kinds of its own, and a press for images never asks them ([The Store](#the-store)).
-4. The public job starts the waiting jobs again after three minutes, and then less and less often.
+4. The public job starts the waiting jobs again after 15 seconds, while that computer is still at work. The answer is mostly there when they need it.
+
+**A runner waits six minutes at most.** A new question ends its job, because nobody can answer it before the public run has hung out its name. The next start finds the same question in the table of the run before, and only then the program that needs the answer waits and looks every five seconds ([Patience.kt](../release/src/main/kotlin/org/lumen/release/publish/Patience.kt)). Behind such a wait a step begins once more: whether the release is out, what the channels and the lists say and whether the word of a person still stands is asked directly before a change, and not some minutes earlier. The six minutes are for all questions of a job together. The table of an answer comes last and in one move, so nobody reads a half of it. Behind the six minutes the job ends with `waits` again, and the public job starts it after three minutes, and then less and less often. What a person starts by hand never waits.
 
 A question that is refused gets the reason in the place of an answer, and the report shows it. One that no run of the button asks is left alone. The report also says when the computer with the keys has looked into the folder last, so nobody waits for one that is off.
 
@@ -203,12 +205,12 @@ The report of the images ends with their word, `<run>.<40 signs of a digest>`: t
 |---|---|
 | a computer that makes images | GitHub gives its waiting jobs to the others. The job that was running there fails after some minutes and is started again elsewhere |
 | the first computer | it alone has the common part, the store of the images and the publication. Nothing goes on without it. Jobs wait for it, the public run says so after a quarter of an hour, and it goes on by itself. A job of GitHub lasts six hours at most, then `Re-run failed jobs` |
-| the computer with the keys | the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
+| the computer with the keys | each start waits six minutes for it, and the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
 | one model of many, because another press has published its version meanwhile | that version stays as it is, the report names it, and the others go on |
 | a stage in the middle of a publication | it is tried three times. Its programs go on behind the last step that they have finished. Each release comes before its channel, so no installed system is offered a file that is not there |
-| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it |
+| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it. If that has asked for a signature meanwhile, the new attempt hangs the question out first and then starts it again |
 
-These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)).
+These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)). Inside of a stage up to three models are on their way at the same time, and a group of [wave.tsv](../tools/release/wave.tsv) still goes out behind the one before it ([what goes side by side](../tools/release/README.md#several-models-at-a-time)).
 
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 

@@ -49,6 +49,9 @@ private fun Ground.fakeCurl(root: Path): Path {
         esac
     """.trimIndent().trim() + "\n")
     fake.resolve("curl").toFile().setExecutable(true)
+    // Nobody rests in a test, and the seconds are written down.
+    Files.writeString(fake.resolve("sleep"), "#!/usr/bin/bash\necho \"\$1\" >> \"\$FAKE/naps\"\n")
+    fake.resolve("sleep").toFile().setExecutable(true)
     return fake
 }
 
@@ -355,7 +358,7 @@ internal class ScriptTest : Ground() {
             fun go(vararg steps: String): Int {
                 Files.deleteIfExists(file("output"))
                 val (exit, said) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "GITHUB_OUTPUT" to "${file("output")}", "LUMEN_INFRA_TOKEN" to token,
-                    "LUMEN_START" to start, "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
+                    "LUMEN_START" to start, "IMAGES" to images), "lumen.sh", environment, *steps)
                 check(listOf(said, read("page"), read("asked"), read("data"), read("lumen/made")).none { neutral in it }) { "the token is in a command line or on a page" }
                 text = said
                 return exit
@@ -379,6 +382,16 @@ internal class ScriptTest : Ground() {
         check(waits.go("images", "take") == 0) { waits.text }
         same(listOf("rerun-failed-jobs", "image.yml/dispatches", "stage.yml/dispatches").map(waits::count), listOf(2, 1, 2))
         same(waits.read("output") to waits.read("lumen/made"), "" to "word=$word\nmodels=g0111\n")
+        // Behind each new question the next start comes at once. If the same one waits still, also because the programs over there are older ones that do not stay for it, the next looks come later and later.
+        val other = "asked-${"cd".repeat(32)}"
+        val slow = Job(List(2) { "failure" to "waits, asked as `$asked`" } + List(7) { "failure" to "waits, asked as `$other`" } + ("success" to "`$word`"))
+        fun naps(): List<Int> { Files.deleteIfExists(slow.file("naps")); check(slow.go("images") == 0) { slow.text }; return Files.readAllLines(slow.file("naps")).map(String::toInt).filter { it != 30 } }
+        same(naps() to slow.read("output"), emptyList<Int>() to "asked=$asked\n")
+        Files.copy(waits.file("found"), slow.file("found"))
+        same(naps() to slow.read("output"), listOf(15, 180) to "asked=$other\n")
+        check("has not answered" !in slow.read("page"))
+        same(naps() to slow.read("output"), listOf(15, 180, 180, 300, 300, 600, 600) to "")
+        check("The computer with the keys has not answered for more than a quarter of an hour" in slow.read("page"))
         // A run that an attempt before has started is found by the end of its title, and only one of this very number.
         fun title(title: String, end: String = "success") = """{"workflow_runs":[{"id":42,"run_attempt":1,"status":"completed","conclusion":"$end","display_title":"$title"}]}"""
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 1")).let { found ->
@@ -387,6 +400,23 @@ internal class ScriptTest : Ground() {
             same(found.read("lumen/made"), "word=$word\nmodels=\n")
         }
         Job(listOf("success" to "`$word`"), found = title("beta g0111 for 11")).let { other -> check(other.go("images") == 0 && other.count("dispatches") == 1) { other.text } }
+        // The job before had no time left, and what it had started has asked since. That hangs nowhere, so nobody answers it, and the new attempt says it before it starts anything.
+        fun left(job: Job) = job.also { Files.writeString(it.file("tries"), "x\n") }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "`$word`"), found = title("beta g0111 for 1", "failure"))).let { late ->
+            check(late.go("images") == 0 && late.read("output") == "asked=$asked\n" && late.count("rerun-failed-jobs") == 0) { late.text }
+            check(late.go("images") == 0 && late.count("rerun-failed-jobs") == 1 && late.count("dispatches") == 0) { late.text }
+            same(late.read("output") to late.read("lumen/made"), "" to "word=$word\nmodels=\n")
+        }
+        left(Job(listOf("failure" to "waits, asked as `$asked`", "success" to "* g0111 1.0.10: done"), "lumen-release", images = word, found = title("ota $word", "failure"))).let { late ->
+            check(late.go("ota") == 0 && late.read("output") == "asked=$asked\n" && late.count("dispatches") == 0) { late.text }
+            check(late.go("ota") == 0 && late.read("output").isEmpty() && late.count("dispatches") == 1) { late.text }
+        }
+        // Whatever else had stopped it, also a refusal, is tried again once, and a stage that ended well begins anew.
+        for ((step, title) in listOf("images" to "beta g0111 for 1", "take" to "take $word"))
+            left(Job(listOf("failure" to "### Lumen images: plan refused", "success" to "`$word`"), images = if (step == "images") "" else word, found = title(title, "failure"))).let { late ->
+                check(late.go(step) == 0 && late.read("output").isEmpty() && late.count("rerun-failed-jobs") + late.count("dispatches") == 1) { late.text }
+            }
+        left(Job(listOf("success" to "", "success" to "* g0111 1.0.10: done"), images = word, found = title("take $word"))).let { again -> check(again.go("take") == 0 && again.count("dispatches") == 1 && again.read("lumen/made").endsWith("models=g0111\n")) { again.text } }
         // A run over there that has called something else than the branch main of this repository has been written by nobody knows whom. What it asks is hung out nowhere, so nothing gets a signature.
         for (called in listOf("""[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/tags/main"}]""", """[{"path":"somebody/lumen-os/$JOBS@main","ref":"refs/heads/main"}]""", "[]", "null"))
             Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
@@ -422,23 +452,27 @@ internal class ScriptTest : Ground() {
         val root = place("signed")
         val ci = Files.createDirectories(root.resolve("image-plan/ci"))
         Files.copy(module.resolve("ci/signed.sh"), ci.resolve("signed.sh"))
-        // In the place of Gradle: it refuses the models in the file refuses, and lets those in the file waits wait.
+        // In the place of Gradle: it refuses the models in the file refuses, and lets those in the file waits wait. Each look takes a hundred seconds of the clock.
         Files.writeString(ci.resolve("step.sh"), """
             #!/usr/bin/bash
             echo "${'$'}*" >> called
             [[ ${'$'}1 == :release:signedFiles ]] || exit 0
+            echo ${'$'}((${'$'}(< clock) + 100)) > clock
             models=${'$'}{2#-Pmodels=}; waiting=${'$'}{7#-Pwaiting=}
             ! grep -qx "${'$'}models" refuses || exit 1
             ! grep -qx "${'$'}models" waits || { mkdir -p "${'$'}waiting"; echo question > "${'$'}waiting/${'$'}{models%%,*}"; exit 1; }
         """.trimIndent().trim() + "\n")
-        ci.resolve("step.sh").toFile().setExecutable(true)
+        val clock = Files.createDirectory(root.resolve("bin")).resolve("date")
+        Files.writeString(clock, "#!/usr/bin/bash\ncat clock\n")
+        for (program in listOf(ci.resolve("step.sh"), clock)) program.toFile().setExecutable(true)
+        Files.writeString(Files.createDirectories(root.resolve("handover/plan")).resolve("plan.tsv"), "imageplan\t1\nrun\t9001\napproval\t77\nkind\tbeta\n")
         val work = root.resolve("image-plan/build/image-run")
         for ((n, models) in listOf("g0111,g0063", "g0155", "g0171").withIndex()) for ((name, text) in listOf("models" to models, "version" to "1.0.10-beta$n", "order.args" to ":order", "wanted.args" to ":images\n-Pmodels=$models\n", "image.args" to "of before"))
             Files.writeString(Files.createDirectories(work.resolve("calls/${n + 1}")).resolve(name), text)
-        fun go(refuses: String, waits: String): Pair<Int, String> {
-            Files.writeString(root.resolve("refuses"), refuses); Files.writeString(root.resolve("waits"), waits); Files.deleteIfExists(root.resolve("called"))
+        fun go(refuses: String, waits: String, more: Map<String, String> = emptyMap()): Pair<Int, String> {
+            Files.writeString(root.resolve("refuses"), refuses); Files.writeString(root.resolve("waits"), waits); Files.deleteIfExists(root.resolve("called")); Files.writeString(root.resolve("clock"), "1000\n")
             val process = ProcessBuilder("/usr/bin/bash", "${ci.resolve("signed.sh")}").redirectErrorStream(true)
-            process.environment().run { clear(); putAll(mapOf("PATH" to "/usr/bin:/bin", "RUNNER_TEMP" to "$root", "LUMEN_HANDOVER" to "$root")) }
+            process.environment().run { clear(); putAll(mapOf("PATH" to "$root/bin:/usr/bin:/bin", "RUNNER_TEMP" to "$root", "LUMEN_HANDOVER" to "$root") + more) }
             return process.start().let { run -> val text = run.inputStream.bufferedReader().readText(); run.waitFor() to text }
         }
         fun call(n: Int) = work.resolve("calls/$n/image.args").let { if (Files.exists(it)) Files.readAllLines(it) else null }
@@ -448,6 +482,11 @@ internal class ScriptTest : Ground() {
         go("", "g0111,g0063\n").let { (exit, text) -> check(exit == 0) { text } }
         same(call(1), listOf(":images", "-Pmodels=g0063", "-PsignedFiles=${root.resolve("signed-files-1")}"))
         same(Files.readString(work.resolve("waits/g0111")), "question\n")
+        // Six minutes are for all calls together, and each one hears what is left of them and which press it is.
+        fun left() = Files.readAllLines(root.resolve("called")).mapNotNull { Regex(".* -Papproval=77 -Ppatience=([0-9]+)").matchEntire(it)?.groupValues?.get(1)?.toInt() }
+        same(left(), listOf(360, 260, 160))
+        go("", "", mapOf("LUMEN_PATIENCE" to "150"))
+        same(left(), listOf(150, 50, 0))
     }
 
     /** The lines of the one job that may write into this repository, with a GitHub that is a folder here: the change behind a wave gets a branch of its own, and nothing else goes there. */

@@ -131,7 +131,7 @@ internal class GraphTest : Ground() {
         same(ran.log.count { "IMAGE PLAN kind=" in it }, 1) // only what has failed is made again
     }
 
-    /** The computer with the keys is off, or refuses. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
+    /** The computer with the keys is off, or refuses. The run ends, says who waits, and goes on where it stopped. */
     @Test fun graphWaits() {
         val root = place("graph-waits")
         val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small)

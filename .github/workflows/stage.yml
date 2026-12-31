@@ -176,6 +176,7 @@ jobs:
         shell: bash
         env:
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
+          LUMEN_ASK_TOKEN: ${{ github.token }}
         run: ./image-plan/ci/release.sh
       - name: Say what the stage asks the computer with the keys
         if: always() && steps.do.outputs.waits

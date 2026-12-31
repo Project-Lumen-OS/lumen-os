@@ -21,7 +21,9 @@ import org.lumen.imageplan.text
 import org.lumen.release.Refused
 import org.lumen.release.Web
 import org.lumen.release.offers.State
+import org.lumen.release.publish.Patience
 import org.lumen.release.publish.Unsigned
+import org.lumen.release.publish.hangOut
 import org.lumen.release.sha256
 
 /** A press for Lumen Store from what the job has built to the page for the owner, and whatever goes wrong on the way. */
@@ -33,7 +35,7 @@ class StoreStageTest {
     @AfterEach fun end() = scene.close()
 
     private val handover get() = dir.resolve("handover")
-    private fun stage(place: Path, refuses: List<String> = emptyList()) = StoreStage(scene.desk, place, handover) { refuses }
+    private fun stage(place: Path, refuses: List<String> = emptyList(), patience: Patience = Patience.NONE) = StoreStage(scene.desk, place, handover, patience) { refuses }
     private fun place(): Path = Files.createDirectories(dir.resolve("press-${presses++}"))
     /** As many rounds as the button would go, with the computer with the keys in between. */
     private fun take(place: Path): List<String> {
@@ -73,6 +75,21 @@ class StoreStageTest {
         stage(place).release()
         assertThat(up()).isEqualTo(before)
         offers(place)
+    }
+
+    @Test fun `a stage waits for what its press has asked and not for what comes behind that`() {
+        val place = place().also { scene.lay(it) }
+        var rests = 0
+        val patience = Patience(7, 360, { rests * 5L }, { rests++; scene.answer(handover) })
+        assertThrows<Unsigned> { stage(place, patience = patience).take() }
+        assertThat(rests).isEqualTo(0)
+        hangOut(handover)
+        // The packages come while it waits. The question about the lists is new, and its answer needs another run.
+        assertThat(assertThrows<Unsigned> { stage(place, patience = patience).take() }.questions.keys.single()).startsWith("store-modules-")
+        assertThat(rests).isEqualTo(1)
+        hangOut(handover)
+        assertThat(stage(place, patience = patience).take().first()).isEqualTo("the lists go from 106 to 110, v3 stays at 13")
+        assertThat(rests).isEqualTo(2)
     }
 
     /** What a user gets, asked on the day of that press. */

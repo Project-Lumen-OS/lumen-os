@@ -91,22 +91,24 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
 /** One that brings the lists of Lumen OS Live to what is out, see [LiveLists.renew]. */
 internal typealias Renew = (root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, gone: Collection<String>, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit) -> Boolean
 
-/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub. */
-internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew) {
+/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub, and does something in the [rest] between two looks for a signature. */
+internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew, private val rest: (Long) -> Unit = { Thread.sleep(it * 1000) }) {
     private val models by lazy { Models.of(root) }
     private val wave by lazy { Wave.read(Files.readString(root.resolve(Wave.FILE))) }
     private val tags by lazy { ReleaseTags(models.all) }
     private val certificates by lazy { Certificates(root, models.all) }
+    /** The scripts of the workflows name the press and the seconds that are left. Whoever starts a step by hand names none, and hears at once what it waits for. */
+    private val patience by lazy { Patience(given["approval"]?.toLongOrNull(), given["patience"]?.toLongOrNull() ?: 0, rest = rest, say = say) }
 
     private fun path(name: String) = root.resolve(given.need(name).single())
     private fun token() = env["GH_TOKEN"]?.takeIf { it.isNotBlank() }
-    private fun hub(token: String? = token(), repository: String = REPOSITORY) = GitHub(repository, token)
+    private fun hub(token: String? = token(), repository: String = REPOSITORY, asksOnly: Boolean = false) = GitHub(repository, token, asksOnly = asksOnly)
     /** For the steps of Lumen Store, whose modules lie in a repository of their own. -PlumenModules is a checkout of it, for a rehearsal without GitHub. */
     private fun desk(hub: GitHub = hub()) = StoreDesk(root, models, env, hub, ModulesSource(hub(repository = ModulesSource.REPOSITORY), given["lumenModules"]?.let(root::resolve)), say)
     private fun facts(model: String, version: String): ReleaseFacts = ReleaseFacts.of(models[model], ReleaseVersion.read(version) ?: throw Refused("$version is no version of a release"), wave)
     private fun handover(work: Path): Path = (given["handover"] ?: env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() })?.let(root::resolve) ?: work.resolve("handover")
 
-    private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates))
+    private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates, patience))
     private fun own(work: Path) = OwnUpdates(root, models, certificates, Signatures(handover(work), certificates), say)
     /** A trial tries the version that comes next, or the projector would pass over the ones between them. A version that was taken back keeps its number. */
     private fun follows(model: Model, next: ReleaseVersion) {
@@ -187,7 +189,7 @@ internal class Release(private val root: Path, private val given: Given, private
         "storeAfter" -> StoreAfter(desk()).run()
         "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> if (kind == StoreForm.KIND) StoreReport(desk()).write(given["store"].orEmpty(), given["storeVersion"] ?: StorePress.AUTO, given.list("models"), ends, Files.createDirectories(root.resolve(to))) else RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
         "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
-            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to))
+            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to), patience)
             // For signed.sh: one file for each model that waits, with its question.
             given["waiting"]?.let { folder -> for ((model, question) in waits) Files.writeString(Files.createDirectories(root.resolve(folder)).resolve(model), "${question.first}\t${question.second}\n") }
             if (waits.isNotEmpty()) throw Unsigned(waits.keys.joinToString(" "))
@@ -197,9 +199,10 @@ internal class Release(private val root: Path, private val given: Given, private
     }
 
     /** Brings the lists of Lumen OS Live to what is out now, with [only] for these models alone, and without the projectors in [gone] if nothing is out for them. False if they say it already. */
-    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = renew(root, work, token, really, only, gone, { certificate, folder, serial, names ->
-        Signatures(handover, certificates).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
-    }, say)
+    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null, gone: Collection<String> = emptyList()): Boolean = Signatures(handover, certificates, patience).run {
+        // A list is made of what is out. Behind a wait for its signature that is asked again, or the list would name a release that somebody has taken back meanwhile.
+        patiently { renew(root, work, token, really, only, gone, { certificate, folder, serial, names -> sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names) }, say) }
+    }
 
     private fun check() {
         val out = given["tags"]?.let { Files.readString(root.resolve(it)).split(Regex("\\s+")).filter(String::isNotEmpty) }
@@ -219,12 +222,14 @@ internal class Release(private val root: Path, private val given: Given, private
         val stage = Stage.of(word)
         val lines = mutableListOf<String>()
         try {
-            val token = if (stage == Stage.TAKE) null else env["LUMEN_PUBLISH_TOKEN_FILE"]?.let(Path::of)?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it).trim() } ?: throw Refused("this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
+            // `take` writes nothing out there. Without any token GitHub answers an address sixty questions an hour, and all computers of the project share one. That of the job can only read.
+            val token = if (stage == Stage.TAKE) env["LUMEN_ASK_TOKEN"]?.takeIf { it.isNotBlank() } else env["LUMEN_PUBLISH_TOKEN_FILE"]?.let(Path::of)?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it).trim() } ?: throw Refused("this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
+            val github = hub(token, asksOnly = stage == Stage.TAKE)
             val place = root.resolve(releases)
             val store = place.resolve(images).resolve(StoreMade.PLACE)
             if (StoreStage.isOne(place.resolve(images))) {
-                val desk = desk(hub(token))
-                val step = StoreStage(desk, store, root.resolve(handover)) { set -> StoreReaders(Git(root), Git(Path.of(given.need("programs").single())), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
+                val desk = desk(github)
+                val step = StoreStage(desk, store, root.resolve(handover), patience) { set -> StoreReaders(Git(root), Git(Path.of(given.need("programs").single())), Files.createDirectories(store.resolve("readers")), desk.certificate.sha256).wrong(set) }
                 lines += try { when (stage) { Stage.TAKE -> step.take(); Stage.RELEASE -> step.release(); else -> throw Refused("a press for the Store has no stage $word") } } catch (unsigned: Unsigned) { lines += "${unsigned.message?.substringAfter(": ")} wait for their signature"; throw unsigned }
             } else if (stage == Stage.LIVE_CATALOGUE) {
                 // The owner has pressed for these models. What is out for another one may wait for his word, so its row stays as it is.
@@ -234,7 +239,7 @@ internal class Release(private val root: Path, private val given: Given, private
                 // The last stage. A `take` that was started again for images that are out has copied them once more.
                 place.resolve(images).resolve("images").toFile().deleteRecursively()
             } else {
-                val said = Stages(wave, place.resolve(images), commit, { work -> queue(work, hub(token)) }, say).run(stage)
+                val said = Stages(wave, place.resolve(images), commit, { work -> queue(work, github) }, say).run(stage)
                 lines += said.lines
                 if (said.waits) throw Unsigned("some models, they are named above", said.questions)
                 need(said.done) { "the stage $word is not done, the reasons are above" }

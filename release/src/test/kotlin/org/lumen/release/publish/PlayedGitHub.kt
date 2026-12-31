@@ -55,7 +55,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     private val place = "http://127.0.0.1:${server.address.port}"
     /** The address of the public pages of the repository. */
     val web get() = "$place/web/$repository"
-    fun hub(token: String? = "t") = GitHub(repository, token, Sites("$place/api", "$place/uploads", "$place/web", "$place/sources"), Duration.ZERO)
+    fun hub(token: String? = "t", asksOnly: Boolean = false) = GitHub(repository, token, Sites("$place/api", "$place/uploads", "$place/web", "$place/sources"), Duration.ZERO, asksOnly)
     override fun close() = server.stop(0)
 
     fun release(tag: String, vararg files: Pair<String, String>, draft: Boolean = false, beta: Boolean = true): Entry =

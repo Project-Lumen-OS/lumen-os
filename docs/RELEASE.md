@@ -17,7 +17,7 @@ The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)
 
 ## From the signed images to the publication
 
-One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, and goes on from there when it is started again. Every step is described in [tools/release/README.md](../tools/release/README.md).
+One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, with up to three of them on their way at the same time, and goes on from there when it is started again. Every step is described in [tools/release/README.md](../tools/release/README.md).
 
 ```sh
 ./gradlew doctor -Prelease=true                                  # what this computer lacks for a release
@@ -34,7 +34,7 @@ GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true
 
 ### What the computer with the keys is asked
 
-It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has pressed it, and answers ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
+It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has pressed it, and answers, and the next start waits some minutes for that if it has to ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
 
 | question | who asks | what is signed |
 |---|---|---|

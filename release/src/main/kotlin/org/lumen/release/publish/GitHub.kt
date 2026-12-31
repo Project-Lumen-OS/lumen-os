@@ -52,9 +52,9 @@ class Sites(val api: String = "https://api.github.com", val uploads: String = "h
  * Reading and writing both go through the HTTP client of the JDK and not through the program gh. So there is one way and one set of errors, no program that a computer lacks or has in
  * another version, the token is in no command line, and a test plays GitHub itself and sees every request.
  */
-class GitHub(val repository: String, private val token: String? = null, private val sites: Sites = Sites(), private val second: Duration = Duration.ofSeconds(1)) {
+class GitHub(val repository: String, private val token: String? = null, private val sites: Sites = Sites(), private val second: Duration = Duration.ofSeconds(1), /** The token is only good for asking. */ private val asksOnly: Boolean = false) {
     private val web = Web(second, HttpClient.Redirect.NEVER)
-    val mayWrite: Boolean get() = token != null
+    val mayWrite: Boolean get() = token != null && !asksOnly
 
     /** Between two tries. */
     fun rest(seconds: Int) = web.rest(seconds)

@@ -19,6 +19,8 @@ internal class WorkflowTest : Ground() {
         // And step.sh lets them through.
         val open = Regex("=~ (\\S+) ]]").find(Files.readString(module.resolve("ci/step.sh")))!!.groupValues[1].toRegex()
         check(started.all(open::matches)) { "step.sh refuses a task of the workflows" }
+        // A runner that waits for a signature is busy: six minutes at most, in the jobs of the images and in the stages.
+        same(Regex("LUMEN_PATIENCE:-([0-9]+)").findAll(scripts).map { it.groupValues[1] }.toList(), listOf("360", "360"))
     }
 
     /** What the files have to be, and what a later change must not lose unseen. */
@@ -116,6 +118,8 @@ internal class WorkflowTest : Ground() {
             same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageAsk"))
             // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
             same(steps.single { it["name"] == "Do the stage" }["if"], null)
+            // Without a token GitHub answers one address sixty questions an hour. This one can read and nothing else, see permissions above.
+            same((steps.single { it["name"] == "Do the stage" }["env"] as Map<*, *>)["LUMEN_ASK_TOKEN"], "\${{ github.token }}")
             // What the next stages begin with has its word at GitHub before anything of a release starts, under the name for which before.sh asks. A stage that could not hang it out goes on.
             same(names.indexOf("Do the stage"), names.indexOf("Hang out the word of what is kept for the next stages") + 1)
             same(steps.filter { it["id"] == "gate" }.map { it["name"] }, listOf("Let the stage in if the owner has pressed the button for it"))
