@@ -197,6 +197,7 @@ final class VendorDoors {
         door("autoKst", "", null, (a, v) -> a.vendor.geometry.autoKeystone());
         door("newAutoKst", "#", "keystone.fit_now", (a, v) -> a.vendor.geometry.screenFit(v[0]), or(11, 12));
         door("setFocusCallback", "(object)", null, (a, v) -> a.vendor.events.focusCallbackSet((t, m) -> { }));
+        door("setTemperatureCallback", "(object)", null, (a, v) -> a.vendor.events.temperatureCallbackSet((t, m) -> { }));
         door("correctKeystoneReset", "0", "keystone.restore", (a, v) -> { a.vendor.geometry.keystoneReset(); return 0; });
         door("getCurrentKeystoneMode", "", null, (a, v) -> a.vendor.geometry.keystoneMode());
         door("switchKeystoneMode", "0,0", null, (a, v) -> a.vendor.geometry.keystoneModeNormal());

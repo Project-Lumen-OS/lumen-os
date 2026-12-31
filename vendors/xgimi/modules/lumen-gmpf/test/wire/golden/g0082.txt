@@ -3190,6 +3190,14 @@ C hasStrPrepareSleep()() s2
   = true
 C hasStrPrepareSleep()() s3
   = true
+C hasTemperatureListener()() s0
+  = true
+C hasTemperatureListener()() s1
+  = true
+C hasTemperatureListener()() s2
+  = true
+C hasTemperatureListener()() s3
+  = true
 C hasTvListener()() s0
   = true
 C hasTvListener()() s1
@@ -16217,6 +16225,14 @@ C hasStrPrepareSleep()() s2
   = true
 C hasStrPrepareSleep()() s3
   = true
+C hasTemperatureListener()() s0
+  = true
+C hasTemperatureListener()() s1
+  = true
+C hasTemperatureListener()() s2
+  = true
+C hasTemperatureListener()() s3
+  = true
 C hasTvListener()() s0
   = true
 C hasTvListener()() s1
@@ -26427,6 +26443,36 @@ C callback onTransact 256067662
   = null
 C callback onTransact 256136003
   REPLY status:0 s:xgimi.hardware.gmpf@1.0::IGmTvCallback
+  = null
+C callback onTransact 256921159
+  REPLY status:0
+  = null
+C callback onTransact 256398152
+  REPLY status:0 blob:00000000000000000200000000000000
+  = null
+C callback onTransact 257049926
+  REPLY status:0 blob:921000000000000000000000000000000000000000000000
+  = null
+C callback onTransact 256131655
+  REPLY status:0
+  = null
+C callback onTransact 256462420
+  = null
+C callback onTransact 99
+  = null
+C callback setTemperatureListener(TemperatureEventSink)
+  TX xgimi.hardware.gmpf@1.0::IGmpf 432 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  TX xgimi.hardware.gmpf@1.0::IGmpf 440 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
+  = null
+C callback onTransact 1
+  REPLY status:0 b:true
+  EVENT onTemperatureEvent[5, value]
+  = null
+C callback onTransact 256067662
+  REPLY status:0 sv:[xgimi.hardware.gmpf@1.0::ITemperatureCallback, android.hidl.base@1.0::IBase]
+  = null
+C callback onTransact 256136003
+  REPLY status:0 s:xgimi.hardware.gmpf@1.0::ITemperatureCallback
   = null
 C callback onTransact 256921159
   REPLY status:0

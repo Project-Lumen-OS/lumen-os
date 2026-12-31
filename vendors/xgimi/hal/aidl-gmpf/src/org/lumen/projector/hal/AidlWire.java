@@ -9,6 +9,7 @@ import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.AudioEventSink;
+import org.lumen.hal.gmpf.TemperatureEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 
 /**
@@ -176,6 +177,14 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
      */
     @Override public void audioCallback(GmpfCall k, AudioEventSink sink) throws RemoteException {
         sendCallback(k, PKG + "IAudioCallback", sink == null ? null : sink::onAudioEvent);
+    }
+
+    /**
+     * TemperatureManager 1 setTemperatureCallback(cb), the stock registration of the heat events (TemperatureManagerWrapper.initCallback). Once per vendor binder: the
+     * vendor adds each one to its list and has no call that takes one out.
+     */
+    @Override public void temperatureCallback(GmpfCall k, TemperatureEventSink sink) throws RemoteException {
+        registerCallback(k, PKG + "ITemperatureCallback", sink == null ? null : sink::onTemperatureEvent);
     }
 
     @Override public int[] i32Struct(GmpfCall k, int n) throws RemoteException {

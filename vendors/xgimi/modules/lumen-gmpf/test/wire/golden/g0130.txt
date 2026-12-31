@@ -3429,6 +3429,14 @@ C hasStrPrepareSleep()() s2
   = true
 C hasStrPrepareSleep()() s3
   = true
+C hasTemperatureListener()() s0
+  = true
+C hasTemperatureListener()() s1
+  = true
+C hasTemperatureListener()() s2
+  = true
+C hasTemperatureListener()() s3
+  = true
 C hasTvListener()() s0
   = true
 C hasTvListener()() s1
@@ -15796,6 +15804,14 @@ C hasStrPrepareSleep()() s2
   = true
 C hasStrPrepareSleep()() s3
   = true
+C hasTemperatureListener()() s0
+  = true
+C hasTemperatureListener()() s1
+  = true
+C hasTemperatureListener()() s2
+  = true
+C hasTemperatureListener()() s3
+  = true
 C hasTvListener()() s0
   = true
 C hasTvListener()() s1
@@ -28067,6 +28083,14 @@ C hasStrPrepareSleep()() s2
   = true
 C hasStrPrepareSleep()() s3
   = true
+C hasTemperatureListener()() s0
+  = true
+C hasTemperatureListener()() s1
+  = true
+C hasTemperatureListener()() s2
+  = true
+C hasTemperatureListener()() s3
+  = true
 C hasTvListener()() s0
   = true
 C hasTvListener()() s1
@@ -37327,6 +37351,18 @@ C callback setTvListener(TvEventSink)
   = null
 C callback transact 1
   EVENT onTvEvent[5, value]
+  = true reply 0
+C callback transact 16777215
+  = true reply 8
+C callback transact 16777214
+  = true reply 92
+C callback transact 77
+  = false reply 0
+C callback setTemperatureListener(TemperatureEventSink)
+  TX xgimi.hardware.gmpf.ITemperatureManager 1 f0 1651076708
+  = null
+C callback transact 1
+  EVENT onTemperatureEvent[5, value]
   = true reply 0
 C callback transact 16777215
   = true reply 8
