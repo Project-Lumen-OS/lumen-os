@@ -115,6 +115,20 @@ final class FormatIrisTest {
         assertWithMessage("on again begins with the iris of now").that(option.stop(Group.SDR)).isEqualTo(F7);
     }
 
+    /** Off and on again in the pause after a film: the iris of that film is the one of both now, and it has nowhere to go. */
+    @Test
+    void onAgainWaitsForNothing() throws Exception {
+        on(F2, F7);
+        film(HDR10);
+        screen = SDR;
+        look();
+        option.option(iris, false);
+        option.option(iris, true);
+        assertThat(option.waits()).isFalse();
+        film(SDR);
+        moved(F7);
+    }
+
     /** The network can say on to a switch that is on. */
     @Test
     void onTwiceForgetsNothing() throws Exception {

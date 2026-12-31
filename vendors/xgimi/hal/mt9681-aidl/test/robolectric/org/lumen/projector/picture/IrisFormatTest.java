@@ -37,8 +37,8 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 public final class IrisFormatTest extends Mt9681Evening {
     private static final FeatureId SWITCH = FeatureId.PICTURE_IRIS_FORMAT, IRIS = FeatureId.PICTURE_IRIS;
     private static final int HDR10_PLUS = 5, GAME_PICTURE = 4, F2 = 20, F4 = 40, F7 = 70;
-    /** Longer than SDR has to stay, and longer than a film in HDR waits. */
-    private static final long PAUSE_IS_OVER = 18_000, FILM_HAS_BEGUN = 4_000;
+    /** Longer than SDR has to stay, and longer than a film in HDR waits, each with the look behind the move. */
+    private static final long PAUSE_IS_OVER = 20_000, FILM_HAS_BEGUN = 4_000;
     private static final String TO_F2 = "SetIrisLevel 20", TO_F7 = "SetIrisLevel 70";
 
     private final Object page = new Object();
