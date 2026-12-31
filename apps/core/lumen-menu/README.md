@@ -76,7 +76,8 @@ The card and the editor know one interface, `QuickSource`. `QuickSources` has th
 | `AddOnTiles` | the rows of Store modules | Core does it |
 
 A source says which items it has (id, kind, group, the words that the search finds it by), the name and the icon of each, what the tile says now (`Face`: the value, on or off,
-whether it can be used), what OK does, and if there is more, what a held OK and the arrow behind the last tile do. A held OK that a source does not take opens the editor with that tile.
+whether it can be used), what OK does, and if there is more, what a held OK and the arrow behind the last tile do. A held OK that a source does not take opens the editor with that tile. One that it does take opens a list,
+and `MenuPages` puts "Move or remove tile" behind it.
 
 A new source is one class and one line in `QuickSources`. What it has to keep:
 
@@ -84,7 +85,8 @@ A new source is one class and one line in `QuickSources`. What it has to keep:
 2. Everything is asked on the main thread, also while the focus moves. A source that needs Android or another app reads on a thread of its own when `look` says so, answers with what it knew
    last until then, and tells `Card` what has changed. Nobody pays for a source whose tiles he does not have: `look` names the tiles of his menu, and only the list of the editor asks for `every` one.
 3. `watch` says when the card is on screen. Nothing follows anything without it.
-4. A source that fails costs its own tiles and no others.
+4. `settled` runs what it is given once the answer has come. The Lumen Store asks: the place of an app that is not read yet looks free.
+5. A source that fails costs its own tiles and no others: `QuickSources` catches what any call throws, and what the source could not say is empty.
 
 ## Rows of Store modules
 
