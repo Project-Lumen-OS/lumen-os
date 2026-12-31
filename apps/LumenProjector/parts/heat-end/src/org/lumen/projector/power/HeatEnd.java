@@ -7,6 +7,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.Marks;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
@@ -27,6 +28,9 @@ import org.lumen.projector.ui.Stay;
  * <p>The end depends on nothing that the user sees. Its clock is a thread of its own, so it comes over a film, an input, 3D, a screensaver and the first setup, also when no window can
  * be shown or the main thread hangs. An app that starts again meanwhile goes on with the time of before. The projector does not sleep any more once the seconds run: a sleep is
  * the power off ({@link SleepRule}), as in the stock of XGIMI. Android is asked again until it is off.
+ *
+ * <p>There is no window where it would light the lamp (in a standby and with the light off) or lie on the cover for somebody's eyes. The projector turns off at the same second, and a
+ * picture that comes back before it has the warning.
  *
  * <p>Where the stocks say nothing, Lumen takes the safe side:
  * <ul>
@@ -212,6 +216,9 @@ public final class HeatEnd {
         return path == null ? null : path.host(app);
     }
 
+    /** There is a picture. Without one nobody reads a window, and it may light the lamp: a standby takes another window for the user who is back. Not without a path. */
+    private boolean lit() { return !PowerActions.path().dark(app) && !ScreenState.now(app).isOff(); }
+
     private void show(HeatFault why, long end, Runnable now) {
         hide();
         shown = why;
@@ -233,12 +240,13 @@ public final class HeatEnd {
         if (shown == null) return;
         Ui.main().postDelayed(keep, TICK_MS);
         PanelHost windows = windows();
-        if (windows == null || notice != null && (notice.isShowing() || PowerKey.menuOpen())) return;
+        if (windows == null || notice != null && (notice.isShowing() || PowerKey.menuOpen()) || !lit()) return;
+        if (!(windows instanceof OverlayPanelHost)) Ui.wakeFromDream(app);      // a screensaver lies over an activity, and under an overlay
+        if (Family.eyeCovered(app)) return;                                     // it would lie on the cover for somebody's eyes, and take the keys that give the picture back
         HeatFault why = shown;
         int title = why == HeatFault.HOT ? R.string.heat_off : why == HeatFault.FAN ? R.string.heat_fan : R.string.heat_unread;
         int text = why == HeatFault.HOT ? R.string.heat_off_text : R.string.heat_fan_text;
         notice = new HeatNotice(app, app.getString(title), left -> app.getString(text, left), shownAt, button);
-        if (!(windows instanceof OverlayPanelHost)) Ui.wakeFromDream(app);      // a screensaver lies over an activity, and under an overlay
         if (!windows.show(notice)) Log.i(HeatLog.TAG, "the warning cannot be shown now, the end comes without it");
     }
 }

@@ -40,7 +40,7 @@
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    MarksTest: the marks of what is owed on a disk that is full, late or loses its power
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays;
-//                    HeatEndTest: the end of a projector that is too hot, without a window, with an Android that refuses, over a new start of the app
+//                    HeatEndTest: the end of a projector that is too hot, without a window, without a picture, with an Android that refuses, over a new start of the app
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    home/FailedStartTest: apps that crash before their first window
 //                    cec/EarcLinkTest: the link of an eARC soundbar between its events and the reads

@@ -22,6 +22,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.projector.SafeHandler;
+import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
@@ -45,9 +46,17 @@ public final class HeatEndTest extends Projector {
 
     @After public void theNextTestMaySleep() {
         ReflectionHelpers.setStaticField(SleepRule.class, "sEnd", null);
+        StandbyState.to(StandbyState.Phase.NONE);
+        cover("NONE");
         OverlayHost.get(app).dismissAll(false);
         AppProcess.quit("lumen-heat");
         AppProcess.settle();
+    }
+
+    /** What the eye protection has over the picture. */
+    private static void cover(String what) {
+        Class<?> covers = ReflectionHelpers.getStaticField(EyeGuard.class, "sShown").getClass();
+        for (Object c : covers.getEnumConstants()) if (((Enum<?>) c).name().equals(what)) ReflectionHelpers.setStaticField(EyeGuard.class, "sShown", c);
     }
 
     /** The process of the app starts: of the one before is left what lies on the disk. */
@@ -129,7 +138,7 @@ public final class HeatEndTest extends Projector {
         offAfter(15_000);
     }
 
-    /** The cover of the eye protection is up, or the power module has not started: nobody reads a warning, and the end comes. */
+    /** Android refuses the window, or the power module has not started: nobody reads a warning, and the end comes. */
     @Test public void itNeedsNoWindow() {
         shut = true;
         end.in(HeatFault.HOT, 15);
@@ -141,6 +150,37 @@ public final class HeatEndTest extends Projector {
         end.in(HeatFault.HOT, 15);
         go(15_100);
         assertThat(asked()).isEqualTo(1);
+    }
+
+    /**
+     * The light is off: the window that waits for a key in a standby closes for another one, and takes that for the user who is back. Or somebody stands near the lens: on its cover the
+     * warning would shine, and take the keys. So the end comes in its time without a word, and the word comes with the picture.
+     */
+    @Test public void thereIsNoWindowWithoutAPictureAndOnTheCoverForTheEyes() {
+        Object[][] states = {
+                {"a standby", (Runnable) () -> StandbyState.to(StandbyState.Phase.HELD), (Runnable) () -> StandbyState.to(StandbyState.Phase.NONE)},
+                {"turn off screen", (Runnable) () -> path.lampOff.turnOff(ok -> { }), (Runnable) path.lampOff::turnOn},
+                {"a sleep", (Runnable) () -> display(false), (Runnable) () -> display(true)},
+                {"the eyes", (Runnable) () -> cover("LIGHT_DOWN"), (Runnable) () -> cover("NONE")}};
+        int boot = 2;
+        for (Object[] s : states) {
+            end = process("boot " + boot++);
+            ReflectionHelpers.setStaticField(PowerActions.class, "sBusy", false);
+            did.clear();
+            ((Runnable) s[1]).run();
+            AndroidCalls.began();
+            end.in(HeatFault.HOT, 15);
+            go(16_000);
+            assertWithMessage((String) s[0]).that(did).doesNotContain("window HeatNotice");
+            offAfter(15_000);
+            end = process("boot " + boot++);
+            end.in(HeatFault.HOT, 15);
+            go(5_000);
+            assertWithMessage((String) s[0]).that(onScreen()).isEmpty();
+            ((Runnable) s[2]).run();
+            go(1_100);
+            assertWithMessage((String) s[0] + " is over").that(onScreen()).contains("heat_off");
+        }
     }
 
     /** A call of Android that does not come back holds the main thread. */

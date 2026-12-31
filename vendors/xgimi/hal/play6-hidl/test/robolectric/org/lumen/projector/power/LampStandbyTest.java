@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
@@ -12,6 +13,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.View;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -33,6 +35,8 @@ import org.lumen.projector.panel.LampOffHost;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.Stay;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.Disk;
@@ -61,7 +65,7 @@ public final class LampStandbyTest {
     private static final AppProcess PROCESS = new AppProcess(Ui.class, LampStandby.class, StandbyState.class, PowerMarks.class,
             QuietSession.class, Play6Sleep.class, PowerUi.class, PowerActions.class,
             PowerKey.class, SleepTimer.class, TimerFade.class, WakeCurtain.class, OverlayHost.class, OverlayPanelHost.class, LampOffHost.class,
-            Notify.class, EyeGuard.class, Battery.class, CecPolicy.class, CecVendorWake.class, HdmiWake.class);
+            Notify.class, EyeGuard.class, Battery.class, CecPolicy.class, CecVendorWake.class, HdmiWake.class, HeatEnd.class, SleepRule.class);
 
     /** The lamp of the projector: it does what it is asked at once. */
     @Implements(Lamp.class)
@@ -155,6 +159,64 @@ public final class LampStandbyTest {
         run(2 * 60_000);
         assertThat(AndroidCalls.calls()).containsExactly("7200100 focus back", "7200100 unmute", "7200100 let go p6:standby",
                 "7200100 broadcast STANDBY_CHANGED standby=false", "7202100 shutdown userrequested").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the guard of the vendor over the heat goes on in it
+    /** What came since the last look, without its times. */
+    private static String came() { return String.join("\n", AndroidCalls.calls()); }
+
+    /** The window of the warning took the place of the one that waits for a key, which is how the standby knows that somebody is back: a projector without a fan lit up at night. */
+    @Test public void aProjectorThatIsTooHotTurnsOffWithoutItsLight() {
+        standby();
+        AndroidCalls.calls();
+        HeatEnd.get(app).in(HeatFault.FAN, 15);
+        run(14_000);
+        assertThat(StandbyState.isActive()).isTrue();
+        String calls = came();
+        assertThat(calls).doesNotContain("light on");
+        assertThat(calls).doesNotContain("shutdown");
+        run(2_000);
+        calls = came();
+        assertThat(calls).contains("shutdown userrequested");
+        assertThat(calls).doesNotContain("light on");
+        assertThat(key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN)).isTrue();        // while Android goes down
+        run(1_000);
+        assertThat(came()).doesNotContain("light on");
+    }
+
+    /** Whoever comes back meanwhile gets his picture, and reads why it goes again. */
+    @Test public void aKeyBringsThePictureAndTheWarning() {
+        standby();
+        HeatEnd.get(app).in(HeatFault.HOT, 15);
+        run(3_000);
+        assertThat(OverlayHost.get(app).current()).isNotInstanceOf(HeatNotice.class);
+        key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN);
+        run(2_000);
+        assertThat(came()).contains("light on: standby exit");
+        assertThat(OverlayHost.get(app).current()).isInstanceOf(HeatNotice.class);
+    }
+
+    /** The ambient light without a colour and the speaker mode: the page gives the lamp back when its window closes. */
+    @Test public void aPageWithoutLightStaysDarkToo() {
+        SharedPreferences file = LampLoan.file(app, "a_page");
+        LampLoan loan = new LampLoan("LumenLamp", "a page");
+        loan.recover(() -> file, () -> true);
+        OverlayHost.get(app).show(new Panel() {
+            @Override protected View onCreateView(Context c) { return new View(c); }
+
+            @Override protected Stay stay() { return Stay.OPEN; }
+
+            @Override protected void onDismissed() { loan.giveBack(file, "end"); }
+        });
+        loan.putOut(file);
+        run(200);
+        assertThat(came()).contains("light off: a page");
+        HeatEnd.get(app).in(HeatFault.HOT, 15);
+        run(16_000);
+        String calls = came();
+        assertThat(calls).contains("shutdown userrequested");
+        assertThat(calls).doesNotContain("light on");
+        loan.giveBack(file, "the test is over");
     }
 
     @Test public void aMuteOfTheUserStays() {
