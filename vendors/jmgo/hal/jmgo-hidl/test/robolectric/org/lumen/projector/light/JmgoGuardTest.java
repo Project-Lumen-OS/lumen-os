@@ -32,6 +32,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.AndroidCalls;
@@ -70,6 +71,8 @@ public final class JmgoGuardTest {
 
     @Before public void aCoolProjector() {
         NamedResources.use(R.class);
+        NewProcess.start();
+        noPowerAction();
         for (int channel : new int[] {0, 2, 3, 4, 5}) hal.volts.put(channel, COOL);
         hal.currents = START;
         after(200_000);                                            // past the first three minutes
@@ -78,6 +81,12 @@ public final class JmgoGuardTest {
     @After public void theNextTestHasNoWindow() {
         OverlayHost.get(app).onScreenOff();
         after(1_000);
+        noPowerAction();
+    }
+
+    /** One that a test before began never ends, for nothing turns off here. */
+    private static void noPowerAction() {
+        for (String of : new String[] {"sBusy", "sHaltInFlight"}) ReflectionHelpers.setStaticField(PowerActions.class, of, false);
     }
 
     private static void after(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
