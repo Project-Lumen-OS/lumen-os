@@ -80,6 +80,9 @@ public final class QuickCatalog {
     /** The items of {@code group}, in catalogue order (the card's own items first, then the page's rows). */
     public List<QuickItem> group(String group) { return items.values().stream().filter(i -> i.group.equals(group)).toList(); }
 
+    /** Every group in the editor's order, also those that have no item now. */
+    public List<String> order() { return order; }
+
     /** The groups that have items, in the editor's order. */
     public List<String> groups() { return order.stream().filter(g -> !group(g).isEmpty()).toList(); }
 

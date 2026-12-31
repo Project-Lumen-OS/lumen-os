@@ -109,6 +109,15 @@ final class QuickEditSheet extends FrameLayout {
         into.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
+    /** A part of the list with a heading of its own, which can be filled anew while the others stay. */
+    LinearLayout section() {
+        LinearLayout part = new LinearLayout(getContext());
+        part.setOrientation(LinearLayout.VERTICAL);
+        part.setClipChildren(false);
+        list.addView(part, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return part;
+    }
+
     /** Two cards side by side (the menu look, two looks of an item). */
     LinearLayout pair(LinearLayout into) {
         LinearLayout row = new LinearLayout(getContext());
@@ -164,15 +173,18 @@ final class QuickEditSheet extends FrameLayout {
         return null;
     }
 
-    /** The first line of the group behind the one that {@code from} stands in; from outside of the list, or null, that of the first group. Null behind the last one. */
+    /** The first line of the {@link #section} behind the one that {@code from} stands in; from outside of them, or null, that of the first one. Null behind the last one. */
     Pick nextGroup(View from) {
-        boolean other = false;
-        for (int i = list.indexOfChild(from) + 1; i < list.getChildCount(); i++) {
-            View v = list.getChildAt(i);
-            if (v instanceof Label) other = true;
-            else if (other && v instanceof Pick p) return p;
+        for (int i = from == null ? 0 : list.indexOfChild((View) from.getParent()) + 1; i < list.getChildCount(); i++) {
+            if (list.getChildAt(i) instanceof LinearLayout part && firstIn(part) instanceof Pick p) return p;
         }
         return null;
+    }
+
+    /** What stands above the line with the focus may have grown or gone: it is on screen again. */
+    void keepInSight() {
+        View f = findFocus();
+        if (f != null) f.getParent().requestChildFocus(f, f);
     }
 
     /** The key of the pick with the focus, null: none has it. */
@@ -332,9 +344,12 @@ final class QuickEditSheet extends FrameLayout {
 
         final Style style;
         final String key;
-        private final TileIcon picture;
-        private final Drawable icon;
-        private final CharSequence title, sub;
+        final TileIcon picture;
+        final CharSequence title;
+        /** Loaded when it is drawn first: most lines of the list are never seen. */
+        private Drawable icon;
+        private boolean loaded;
+        private final CharSequence sub;
         CharSequence newText;
         /** Null: none. */
         Badge badge;
@@ -353,7 +368,6 @@ final class QuickEditSheet extends FrameLayout {
             this.style = style;
             this.key = key;
             this.picture = picture;
-            this.icon = picture.load(c);
             this.title = title == null ? "" : title;
             this.sub = sub;
             setFocusable(true);
@@ -496,6 +510,8 @@ final class QuickEditSheet extends FrameLayout {
 
         /** The picture of the pick itself. */
         private void drawIcon(Canvas c, float cx, float cy, float size, int tint) {
+            if (!loaded) icon = picture.load(getContext());
+            loaded = true;
             if (icon != null) MenuStyle.icon(c, icon, cx, cy, picture.size(size), picture.coloured() ? 0 : tint);
         }
 

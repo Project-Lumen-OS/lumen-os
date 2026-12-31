@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.util.Log;
 
 import java.util.function.Supplier;
 
@@ -22,10 +23,15 @@ record TileIcon(int res, Supplier<Drawable> source, boolean coloured) {
 
     static TileIcon coloured(Supplier<Drawable> source) { return new TileIcon(0, source, true); }
 
-    /** A copy that nobody else draws, null: none. */
+    /** A copy that nobody else draws, null: none, also when it cannot be had. */
     Drawable load(Context c) {
-        Drawable d = source != null ? source.get() : res == 0 ? null : c.getDrawable(res);
-        return d == null ? null : d.mutate();
+        try {
+            Drawable d = source != null ? source.get() : res == 0 ? null : c.getDrawable(res);
+            return d == null ? null : d.mutate();
+        } catch (RuntimeException e) {
+            Log.w(MenuController.TAG, "icon: " + e);
+            return null;
+        }
     }
 
     /** How wide it is drawn where a glyph is {@code size} wide. */

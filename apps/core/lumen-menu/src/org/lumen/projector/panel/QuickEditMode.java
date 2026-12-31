@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.FocusFinder;
 import android.view.KeyEvent;
 import android.view.View;
@@ -23,6 +24,7 @@ import org.lumen.ui.KeySound;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -81,8 +83,10 @@ final class QuickEditMode {
     /** The list the inspector and a move go back to: the catalogue or what the search of {@link #query} found. */
     private Mode list = Mode.CATALOGUE;
     private String query;
-    /** The line that the focus comes back to from the card, a move or the inspector; null: it came from the tile. */
+    /** The line of the list that the focus comes back to from the card, a move or the inspector; null: it came from the tile. */
     private String line;
+    /** The same in the inspector, where a look at the card leads back to. */
+    private String inspected;
     /** The line for after an item was added: the next one of the short group, else its own. */
     private String next;
     /** The editor is there for one tile alone (a held OK, the Store): BACK from it ends the editor. */
@@ -90,6 +94,8 @@ final class QuickEditMode {
     /** The tile with the focus at the end: the pencil, or the one that the editor is there for. */
     private String home = QuickCatalog.EDIT;
     private boolean listed;
+    /** The parts of the list on screen by group, {@link #OFTEN} is the short one. */
+    private final Map<String, LinearLayout> parts = new LinkedHashMap<>();
     /** Whether an item of the kind has room, asked once for a list. */
     private final Map<ItemKind, Boolean> room = new EnumMap<>(ItemKind.class);
 
@@ -131,13 +137,16 @@ final class QuickEditMode {
         host.preview(ed.layout());
     }
 
-    /** Other items can be had now. The list on screen shows them, and the focus stays on its line. */
+    /** Other items can be had now. The groups on screen that have them are filled anew, and the focus stays on its line. */
     void offer(QuickCatalog now) {
         ed.offer(now);
         if (mode != Mode.CATALOGUE && mode != Mode.FOUND) return;     // the next list has them
         String at = sheet.focused();
-        if (mode == Mode.FOUND) showRows(at);
-        else showCatalogue(at);
+        if (mode == Mode.FOUND) { showRows(at); return; }
+        for (String g : parts.keySet()) if (!stands(g)) fill(g);
+        if (at == null) return;
+        if (!at.equals(sheet.focused())) focusSheet(at);
+        sheet.keepInSight();
     }
 
     private CharSequence s(int res) { return app.getText(res); }
@@ -169,7 +178,7 @@ final class QuickEditMode {
             return true;
         }
         if (dir != null) {
-            if (down) sheetMove(dir);
+            if (down) sheetMove(dir, ev.getRepeatCount() == 0);
             return true;
         }
         if (sheet.findFocus() != null) return false;          // OK: the focused pick runs itself
@@ -197,7 +206,7 @@ final class QuickEditMode {
         if (at == rows.size()) { c.focusRemembered(); return; }
         MenuLayout.Step to = MenuLayout.move(rows, at, rows.get(at).indexOf(key), dir, k -> false, k -> false, false, c::span);
         if (to != null) focusTile(rows.get(to.row()).get(to.col()));
-        else if (mode != Mode.REPLACE && dir.toward(right()) == Arrow.RIGHT) focusSheet(line);   // the key towards the sheet
+        else if (mode != Mode.REPLACE && dir.toward(right()) == Arrow.RIGHT) focusSheet(mode == Mode.INSPECTOR ? inspected : line);   // the key towards the sheet
     }
 
     private void focusTile(String key) {
@@ -207,7 +216,7 @@ final class QuickEditMode {
         if (mode == Mode.REPLACE) card().setHeading(s(R.string.lumen_qe_replace_title), app.getString(R.string.lumen_qe_replace_line, host.title(selected), host.title(key)));
     }
 
-    private void sheetMove(Arrow dir) {
+    private void sheetMove(Arrow dir, boolean fresh) {
         View f = sheet.findFocus();
         if (f == null) { focusSheet((String) null); return; }
         int fd = switch (dir) {
@@ -220,17 +229,22 @@ final class QuickEditMode {
         View n = FocusFinder.getInstance().findNextFocus(dir.sideways() ? (ViewGroup) f.getParent() : sheet, f, fd);
         if (n != null) { n.requestFocus(fd); return; }
         if (dir.toward(right()) == Arrow.LEFT) {         // the key towards the card
-            line = sheet.focused();
+            if (mode == Mode.INSPECTOR) inspected = sheet.focused();
+            else line = sheet.focused();
             if (selected != null && card().cell(selected) != null) card().cell(selected).requestFocus();
             else card().focusRemembered();
-        } else if (mode == Mode.CATALOGUE || mode == Mode.FOUND) focusSheet(over(dir, f));
+        } else if (mode == Mode.CATALOGUE || mode == Mode.FOUND) beyond(dir, f, fresh);
     }
 
-    /** Beyond the edge of the list: UP and DOWN go round, the key away from the card goes to the next group, behind the last one to Reset. */
-    private Pick over(Arrow dir, View from) {
-        if (dir == Arrow.DOWN) return null;
-        Pick to = dir.sideways() ? sheet.nextGroup(from) : null;
-        return to != null ? to : sheet.pick(RESET);
+    /**
+     * No line lies that way: the key away from the card goes to the next group, behind the last one to Reset. From there it goes round, as UP and DOWN
+     * do at the ends, but not while a key is held: it rests at the end instead of running through the list again and again.
+     */
+    private void beyond(Arrow dir, View from, boolean fresh) {
+        Pick reset = sheet.pick(RESET), on = !dir.sideways() || from == reset ? null : sheet.nextGroup(from);
+        if (on == null && dir.sideways() && from != reset) on = reset;
+        if (on == null && !fresh) return;
+        focusSheet(on != null ? on : dir == Arrow.UP ? reset : dir == Arrow.DOWN ? null : sheet.nextGroup(null));
     }
 
     /** Null: the first line. */
@@ -301,9 +315,10 @@ final class QuickEditMode {
         card().setHeading(s(R.string.lumen_qe_your_menu), s(R.string.lumen_qe_hint_select));
         if (items.isEmpty()) sheet.note(sheet.list, s(R.string.lumen_qe_nothing));
         String shown = null;
+        LinearLayout part = null;
         for (QuickItem it : items) {
-            if (!it.group.equals(shown)) sheet.label(sheet.list, host.groupTitle(shown = it.group), true);
-            sheet.add(sheet.list, itemPick(it.id, it, it.id));
+            if (!it.group.equals(shown)) sheet.label(part = sheet.section(), host.groupTitle(shown = it.group), true);
+            sheet.add(part, itemPick(it.id, it, it.id));
         }
         keys(s(R.string.lumen_qe_back));
         if (focusKey != null) sheet.post(() -> focusSheet(focusKey));
@@ -353,15 +368,10 @@ final class QuickEditMode {
                 s(R.string.lumen_qe_search_title), query);
         find.onOk = this::search;
         sheet.add(sheet.list, find);
-        often(ed.often(stored));
-        for (String g : ed.catalog().groups()) {           // every setting of the full menu, by category
-            sheet.label(sheet.list, host.groupTitle(g), true);
-            for (QuickItem it : ed.catalog().group(g)) {
-                Pick p = itemPick(it.id, it, it.id);
-                if (QuickEditor.isNew(stored, it)) p.newText = s(R.string.lumen_qe_new);
-                sheet.add(sheet.list, p);
-            }
-        }
+        parts.clear();
+        parts.put(OFTEN, sheet.section());
+        for (String g : ed.catalog().order()) parts.put(g, sheet.section());
+        parts.keySet().forEach(this::fill);
         Pick reset = new Pick(app, Pick.Style.PILL, RESET, TileIcon.of(R.drawable.lumen_ic_restore),
                 s(R.string.lumen_qe_reset), null);
         reset.onOk = this::reset;
@@ -370,13 +380,41 @@ final class QuickEditMode {
         if (focusKey != null) sheet.post(() -> focusSheet(focusKey));
     }
 
-    /** The short group. An added item leaves it, so the focus goes on to the one behind it: several come on the card one after the other. */
-    private void often(List<QuickItem> items) {
-        if (!items.isEmpty()) sheet.label(sheet.list, s(R.string.lumen_qe_often), true);
+    private List<QuickItem> items(String group) { return group.equals(OFTEN) ? ed.often(stored) : ed.catalog().group(group); }
+
+    /** The key of an item's line in {@code group}. */
+    private static String key(String group, QuickItem it) { return group.equals(OFTEN) ? OFTEN + it.id : it.id; }
+
+    /**
+     * The lines of {@code group}, nothing when it has none. An added item leaves the short group, so the focus goes on to the one behind it: several
+     * come on the card one after the other.
+     */
+    private void fill(String group) {
+        LinearLayout part = parts.get(group);
+        part.removeAllViews();
+        List<QuickItem> items = items(group);
+        boolean often = group.equals(OFTEN);
+        if (!items.isEmpty()) sheet.label(part, often ? s(R.string.lumen_qe_often) : host.groupTitle(group), true);
         for (int i = 0; i < items.size(); i++) {
-            int behind = i + 1 < items.size() ? i + 1 : i > 0 ? i - 1 : i;
-            sheet.add(sheet.list, itemPick(OFTEN + items.get(i).id, items.get(i), OFTEN + items.get(behind).id));
+            QuickItem it = items.get(i);
+            int behind = !often ? i : i + 1 < items.size() ? i + 1 : Math.max(0, i - 1);
+            Pick p = itemPick(key(group, it), it, key(group, items.get(behind)));
+            if (!often && QuickEditor.isNew(stored, it)) p.newText = s(R.string.lumen_qe_new);
+            sheet.add(part, p);
         }
+    }
+
+    /** The lines of {@code group} on screen are those that it has now. */
+    private boolean stands(String group) {
+        LinearLayout part = parts.get(group);
+        List<QuickItem> items = items(group);
+        if (Math.max(0, part.getChildCount() - 1) != items.size()) return false;      // the first one is the heading
+        for (int i = 0; i < items.size(); i++) {
+            Pick p = (Pick) part.getChildAt(i + 1);
+            String id = items.get(i).id;
+            if (!p.key.equals(key(group, items.get(i))) || !p.picture.equals(host.icon(id)) || !TextUtils.equals(p.title, host.title(id))) return false;
+        }
+        return true;
     }
 
     private void density(Density d) {
