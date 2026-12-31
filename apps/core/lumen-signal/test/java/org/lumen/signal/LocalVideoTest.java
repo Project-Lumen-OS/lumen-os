@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.EnumSet;
@@ -9,8 +10,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The "Video" line of the apps card: the frame rate of the film an app plays, from the vendor's
- * getVideoInfo in mHz, shown only under fresh playback evidence and never stale. Measured on the maintainer's Flagship
+ * The "Video" line of the apps card: the size and the frame rate of the film an app plays, from the vendor's
+ * getVideoInfo, the rate in mHz, shown only under fresh playback evidence and never stale. Measured on the maintainer's Flagship
  * (Live, Lumen Play): the rate follows the file (23976 then 24000 in one app, one mode, with the panel timing 119 and
  * Android 60 unchanged); on Home the read is invalid while the panel timing still says 119 for a moment; playing is
  * not told by the motion smoothing's FD boost read (161), so it plays no part here.
@@ -30,7 +31,10 @@ public final class LocalVideoTest {
         void playback(boolean on, long at) { film.playback(on ? "org.example.player/1" : null, at); }
 
         /** One answer of the video read: {@code milli} (0 = invalid), asked at {@code asked}, answered at {@code at}. */
-        void video(int milli, long asked, long at) { film.read(milli, asked, at); }
+        void video(int milli, long asked, long at) { film.read(milli, null, asked, at); }
+
+        /** The same with the size of the decoder's buffer. */
+        void video(int milli, int width, int height, long at) { film.read(milli, FilmSize.of(width, height), at, at); }
 
         /** The card's rows at {@code now}. */
         String card(long now) { return card(now, ITEMS); }
@@ -38,7 +42,9 @@ public final class LocalVideoTest {
         String card(long now, Set<SignalItem> items) {
             Shown v = new Shown();
             v.screenWidth = 1920; v.screenHeight = 1080; v.screenRate = Rate.centi(6000, 0);
-            v.videoRate = Rate.milli(film.value(now));
+            v.videoRate = Rate.milli(film.rate(now));
+            FilmSize size = film.size(now);
+            if (size != null) { v.videoWidth = size.width(); v.videoHeight = size.height(); }
             v.panelRate = panel;
             return v.sheet(items, SignalTest.WORDS).cardRows.toString();
         }
@@ -60,7 +66,7 @@ public final class LocalVideoTest {
                 .that(v.card(3100)).contains("r_video = fps|23,976");
         assertWithMessage("a model whose data lists no video row has none")
                 .that(v.card(3100, EnumSet.of(SignalItem.SCREEN)))
-                .isEqualTo("[" + SCREEN_ROW + "]");
+                .isEqualTo("[]");
     }
 
     @Test
@@ -210,6 +216,41 @@ public final class LocalVideoTest {
     }
 
     @Test
+    void aFilmAtARateNobodyMeasuredHasItsSizeAlone() {
+        Apps v = new Apps();
+        v.video(60000, 1920, 1080, 500);                // the idle answer, ok as ever
+        v.video(60000, 1920, 1080, 900);
+        assertWithMessage("nothing plays").that(v.card(950)).contains("r_video = unknown");
+        v.playback(true, 1000);
+        v.video(50000, 3840, 2176, 1000);
+        assertWithMessage("one read is not enough").that(v.card(1000)).contains("r_video = unknown");
+        assertWithMessage("it is asked again soon").that(v.film.pending()).isTrue();
+        v.video(50000, 3840, 2176, 1500);
+        assertThat(v.card(1500)).startsWith("[r_video = 3840\u00d72160, ");
+        assertWithMessage("no rate to wait for").that(v.film.pending()).isFalse();
+        v.playback(false, 2000);
+        assertWithMessage("paused or left").that(v.card(2000)).contains("r_video = unknown");
+        v.playback(true, 2500);
+        assertWithMessage("the size does not come back by itself").that(v.card(2500)).contains("r_video = unknown");
+    }
+
+    /** A film from the network changes its size on the way. */
+    @Test
+    void theSizeAndTheRateDoNotWaitForEachOther() {
+        Apps v = new Apps();
+        v.playback(true, 1000);
+        v.video(24000, 1920, 1088, 1000);
+        v.video(24000, 1920, 1088, 1500);
+        assertThat(v.card(1500)).startsWith("[r_video = 1920\u00d71080 @ fps|24, ");
+        v.video(24000, 3840, 2176, 2000);
+        assertWithMessage("never the old size, and the rate stays").that(v.card(2000)).startsWith("[r_video = fps|24, ");
+        v.video(24000, 3840, 2176, 2500);
+        assertThat(v.card(2500)).startsWith("[r_video = 3840\u00d72160 @ fps|24, ");
+        v.film.failed();
+        assertWithMessage("a read that failed as a whole").that(v.card(2500)).contains("r_video = unknown");
+    }
+
+    @Test
     void theApplicationScreenIsNeverTheVideoRateAndNeverOverHdmi() {
         Apps v = new Apps();
         assertWithMessage("Android's 60 Hz is its own line, the video stays unknown")
@@ -217,6 +258,8 @@ public final class LocalVideoTest {
         // an HDMI input: the video row does not exist, whatever a stale local rate says
         Shown h = SignalTest.full();
         h.videoRate = Rate.milli(24000);
+        h.videoWidth = 3840;
+        h.videoHeight = 2160;
         h.panelRate = Rate.wholeHz(119);
         SignalSheet s = h.sheet(ITEMS, SignalTest.WORDS);
         assertWithMessage("over HDMI no video row").that(s.valueRows().toString()).doesNotContain("r_video");

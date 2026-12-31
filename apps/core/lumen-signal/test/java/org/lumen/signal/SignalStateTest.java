@@ -680,6 +680,23 @@ class SignalStateTest {
         assertThat(now().videoRate).isEqualTo(Rate.NONE);
     }
 
+    /** The panel over an app: the size out of the same answer, without a call of its own. */
+    @Test
+    void aFilmHasItsSizeWhateverItsRate() {
+        film();
+        sim.unit.videoRate = Rate.milli(59_940);
+        sim.unit.videoWidth = 3840;
+        sim.unit.videoHeight = 2176;
+        sim.state.want(CORE, Need.of(2_000, SignalItem.VIDEO));
+        sim.run(1_500);
+        assertThat(now().videoSize).isEqualTo(new FilmSize(3840, 2160));
+        assertThat(now().videoRate).isEqualTo(Rate.NONE);
+        assertThat(sim.read(0)).containsExactly(SignalItem.VIDEO, SignalItem.VIDEO);
+        sim.film = null;
+        sim.run(1_000);
+        assertThat(now().videoSize).isNull();
+    }
+
     @Test
     void aRefusedReadOfTheFilmTakesItsRate() {
         film();

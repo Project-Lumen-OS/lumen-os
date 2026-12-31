@@ -99,15 +99,16 @@ public final class SignalSheet {
         // the picture mode and motion smoothing as the menu reads and names them (over apps too)
         Row picture = menuRow(SignalItem.PICTURE_MODE, MENU_PICTURE_MODE, v.pictureMode);
         Row memc = menuRow(SignalItem.MEMC, MENU_MEMC, v.memc);
-        // Over the apps, three different rates, each on its own labelled row: the video (only where the
-        // model reads it, and "unknown" until it is trustworthy: LocalVideo), Android's screen, the panel's own timing.
-        // The card has no big mode line there: Android's display mode (60 Hz) is the screen's, not the film's.
-        Row video = row(SignalText.R_VIDEO, read(SignalItem.VIDEO, orUnknown(SignalText.FPS, v.videoRate)));
+        // Over the apps, the film (only where the model reads it, and "unknown" until it is trustworthy: LocalVideo),
+        // Android's screen and the panel's own timing, each on its own labelled row. The card has no big mode line there:
+        // Android's display mode (1920x1080 at 60 Hz) is the screen's, not the film's, and where no film can stand beside
+        // it, it is left to the full panel. Testers took it for the size of their 4K files.
+        Row video = row(SignalText.R_VIDEO, read(SignalItem.VIDEO, film()));
         Row screen = row(SignalText.R_SCREEN, hdmi || v.screenWidth <= 0 ? null
                 : read(SignalItem.SCREEN, mode(v.screenWidth, v.screenHeight, v.screenRate)));
         Row panel = row(SignalText.R_PANEL, read(SignalItem.PANEL, orUnknown(SignalText.HZ, v.panelRate)));
 
-        cardRows = present(aspect, format, range, bare(space), depth, bare(hdr), video, screen, panel, picture);
+        cardRows = present(aspect, format, range, bare(space), depth, bare(hdr), video, reads(SignalItem.VIDEO) ? screen : null, panel, picture);
 
         section(SignalText.SEC_INPUT,
                 row(SignalText.R_SOURCE, hdmi ? null : w.get(SignalText.SOURCE_APPS)),
@@ -248,6 +249,13 @@ public final class SignalSheet {
     private Row onChip() {
         if (!readsChip()) return null;
         return row(SignalText.R_CHIP, v.chipWidth > 0 && v.chipHeight > 0 ? mode(v.chipWidth, v.chipHeight, v.chipRate) : hz(v.chipRate));
+    }
+
+    /** What is proven of the film: its size and rate, or one of them. */
+    private String film() {
+        String size = v.videoSize == null ? null : SignalFormat.size(v.videoSize.width(), v.videoSize.height());
+        return size == null ? orUnknown(SignalText.FPS, v.videoRate)
+                : SignalFormat.mode(size, v.videoRate.known() ? w.get(SignalText.FPS, number(v.videoRate)) : null);
     }
 
     private Row cadence() {

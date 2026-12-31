@@ -84,20 +84,22 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 - The 1000/1001 rates print in full (`23.976`, `59.94`), whole rates stay whole.
 - The small card reads VRR too (every 10 s and at every new signal): under VRR the reads move, and only who knows that can
   say "VRR" instead of the first rate it saw.
-- Over the projector's apps the card has three different rates, each on its own labelled row: **Video** (the film's frame rate, `23.976 fps` / `24 fps`), **Android screen** (the display
-  mode, 60 Hz) and **Panel timing** (the panel's own timing, 119 or 120 Hz). The card has no big mode line there: the
-  Android 60 is the screen, never the content. Video and Panel timing exist only where the model's rows have
-  `video` / `panel` (a unit whose local rates were measured: today `devices/g0171/signal.model.tsv`; the other Flagship
-  editions share the library but keep the rows of the line until they are measured). Where a model lists them, a value that
+- Over the projector's apps the card has the film, the screen and the panel, each on its own labelled row: **Video** (the film's size and frame rate, `3840×2160 @ 23.976 fps`), **Android screen** (the display
+  mode, `1920×1080 @ 60 Hz`) and **Panel timing** (the panel's own timing, 119 or 120 Hz). The card has no big mode line there: the
+  Android mode is the interface, never the content. Testers took its 1920×1080 for the size of their 4K files, so where a model has no Video row
+  the card leaves Android screen out too, and only the full panel names it. Such a card has the line Projector apps, the picture mode and the hint that opens the details.
+  Video is a row of every MT9681 projector (`vendors/xgimi/platforms/mt9681/signal.tsv`). Panel timing exists only where a unit was
+  measured: today `devices/g0171/signal.model.tsv`. Where a model lists them, a value that
   is not trustworthy reads "unknown", never zero, never the last value, never Android's rate. Over HDMI nothing
   changes: the input rate stays GmTvManager 122 in 1/100 Hz; over the apps the same call answers in mHz (24000,
   23976), so the unit is the source's, set by the read (`SignalItem.VIDEO` is read over the apps only, never with an
-  input on screen). `LocalVideo` decides what is shown: fresh playback evidence (`PlaybackEvidence`: a media session
+  input on screen). The size in that answer is the decoder's buffer, 3840×2176 for a film in 3840×2160: `FilmSize` takes it back to
+  the film's. `LocalVideo` decides what is shown: fresh playback evidence (`PlaybackEvidence`: a media session
   PLAYING or a started media player, asked every 500 ms; the FD boost read 161 of the MEMC row says nothing about a
-  film), the answer ok and one of the measured rates (24000, 23976; the idle answer 60000 never counts), two reads in a
-  row agreeing, nothing older than 5 s, no answer to a question asked before the evidence began or before a newer
+  film), the answer ok, for the rate one of the measured ones (24000, 23976; the idle answer 60000 never counts, so a film at
+  another rate shows its size alone), two reads in a row agreeing, nothing older than 5 s, no answer to a question asked before the evidence began or before a newer
   answer was taken. A pause, Home, an invalid or failed read, a new file (unknown until confirmed), a source switch
-  and a closed panel drop the rate at once. The panel timing reads DisplayManager 57 `verticalFreq` in whole Hz as the vendor
+  and a closed panel drop both at once. The panel timing reads DisplayManager 57 `verticalFreq` in whole Hz as the vendor
   tells it.
 - The judder line compares ranges, not printed numbers: each reader gives its input rate and chip rate with the
   step of the read (`Rate`). Every family today reads the input in 0.1 Hz steps (MI_EXTIN timing,
@@ -127,6 +129,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | colour range setting, input mode (EDID) | 634, 661 | TV 64, 39 | TV 64, 39 | 634, 661 |
 | port: CEC, ARC, physical address | no getter | TV 153 | TV 153 | no |
 | ALLM, VRR, FreeSync | IGmpf2 310, 300, 271 | TV 131, 146, 173 | TV 131, 146, 173 | IGmpf2 212 |
+| the film of an app: size @ frame rate | no | no | TV 122 | no |
 | picture on the chip size @ rate, judder line | 157 | no (its client refuses DM 57) | DM 179 (rate) | no |
 | game mode, HGiG, HDR tone mapping | IGmpf2 55, no, 269 | DM 148, TV 192, 175 | DM 148, TV 192, 175 | no |
 | Dolby Vision mode (with Dolby Vision only) | no (no Dolby Vision) | no (no Dolby Vision) | TV 75 | no |
@@ -207,7 +210,8 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalPlace` | where the card and the full panel sit (title safe, below the header) |
 | `Judder` | the judder line: chip rate a whole multiple of the source rate or not |
 | `SteadyRate` | the input rate that may be shown: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (133 Hz was read once in game mode on the HB) |
-| `LocalVideo`, `PlaybackEvidence` | the frame rate of the film an app plays (apps only, mHz): what may show and the evidence it needs: the app in front's own PLAYING media session, and a video (content type MOVIE, video category or fast forward/rewind; music never), named by app and session so another playback starts a new run; other apps' sessions and started players (background music) are no evidence, an unreadable source is "unknown" |
+| `FilmSize` | the size of a film out of the buffer of its decoder: 3840×2176 is 3840×2160, 1920×1088 is 1920×1080 |
+| `LocalVideo`, `PlaybackEvidence` | the size and the frame rate of the film an app plays (apps only, mHz): what may show and the evidence it needs: the app in front's own PLAYING media session, and a video (content type MOVIE, video category or fast forward/rewind; music never), named by app and session so another playback starts a new run; other apps' sessions and started players (background music) are no evidence, an unreadable source is "unknown" |
 | `SignalSheet`, `SignalFormat`, `SignalText` | what to draw, numbers and texts, a row this model cannot read is not there |
 | `SignalItems` | the model's rows as data: `signal.tsv` of the model or its family, in the app as `assets/lumen_signal/items.tsv`. The MT9681 projectors share one (`vendors/xgimi/platforms/mt9681`), and `signal.model.tsv` of the line or the model says what it has otherwise (`model.tsv` in the app): `-item` takes a row away, a row of the same item takes its place, another one comes on top |
 | `SignalPanel`, `SignalWindow`, `SignalReceiver` | the panel: controller (a client of the state), overlay window, the intent `SIGNAL_PANEL` |

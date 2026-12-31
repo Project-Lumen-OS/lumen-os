@@ -45,8 +45,11 @@ public class SignalValues {
     /** Android display mode (SCREEN) */
     public int screenWidth, screenHeight;
     public Rate screenRate = Rate.NONE;
-    /** the frame rate of the film a projector app plays (VIDEO) and the panel's own timing (PANEL), over the apps */
-    public Rate videoRate = Rate.NONE, panelRate = Rate.NONE;
+    /** the film a projector app plays (VIDEO), over the apps: the size of the decoder's buffer ({@link FilmSize}) and the frame rate */
+    public int videoWidth, videoHeight;
+    public Rate videoRate = Rate.NONE;
+    /** the panel's own timing (PANEL), over the apps */
+    public Rate panelRate = Rate.NONE;
     /** media sound output (AUDIO_OUT): SignalFormat.OUT_*; sound format setting (SOUND_FORMAT): SignalFormat.FMT_* */
     public String audioOut, soundFormat;
 
