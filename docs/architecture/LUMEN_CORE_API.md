@@ -512,7 +512,8 @@ draws it.
   trusted overlay where the app holds INTERNAL_SYSTEM_WINDOW (`lumen-ui Overlays.passive`), translucent, on the UI
   plane only (video keeps its plane, `./gradlew :kt:guardVideoPlane`).
 - Slots: `line` = the HUD line at the top edge (the module Picture HUD's, with fields of the others: section 3);
-  `panel` = ONE module card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
+  `panel` = ONE module card, top right by default, as large as its text and its chart are (max 480 x 270 dp of a screen of 960 x 540 dp; Core scales a larger image down, never up).
+  A Core below level 19 gives it half of that each way: there a line is cut after about 30 characters, and a title with six lines does not fit.
 - One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held
   it gets `refused` `replaced` on every show until the panel is free again (the new holder hides, dies or is turned
   off) or it calls `overlay.hide` itself; then its next show takes the panel. The HUD line and one card may show together.

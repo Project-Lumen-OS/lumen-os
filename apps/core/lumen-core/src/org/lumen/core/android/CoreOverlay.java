@@ -27,6 +27,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Lumen Core's overlay windows over the picture (Core API level 9): the
@@ -257,8 +258,8 @@ final class CoreOverlay {
             padV = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_V);
             gap = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_TEXT_GAP);
             radius = PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS);
-            maxW = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_W_DP);
-            maxH = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_H_DP);
+            maxW = Ui.boxDp(c, CoreProtocol.CARD_MAX_W_DP);          // dp of the 960 x 540 box, or six lines of 48 characters would be cut
+            maxH = Ui.boxDp(c, CoreProtocol.CARD_MAX_H_DP);
         }
 
         /**
