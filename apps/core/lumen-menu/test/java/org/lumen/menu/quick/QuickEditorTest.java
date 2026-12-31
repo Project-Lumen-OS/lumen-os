@@ -164,6 +164,29 @@ final class QuickEditorTest {
         assertWithMessage("no app is written down as seen").that(kept.seen).doesNotContain("app:a.film");
     }
 
+    /** He took an app off the projector, filled its place, and installs it again: what he put there stays, and so do the sliders below it. */
+    @Test void whatComesBackTakesNoPlaceFromTheOthers() {
+        QuickLayout d = QuickDefaults.of(z9x, ALL);
+        List<Placement> items = new ArrayList<>(d.items);
+        items.add(d.indexOf("lamp"), new Placement("app:a.film", Presentation.WIDE));
+        QuickLayout stored = d.with(items);
+        List<QuickItem> inputs = List.of(Catalogs.input(1), Catalogs.input(2));
+        QuickCatalog without = Catalogs.with(z9x, inputs), with = Catalogs.with(z9x, List.of(inputs.get(0), inputs.get(1), Catalogs.app("a.film")));
+        QuickEditor e = new QuickEditor(without, d, QuickLayoutJson.reconcile(stored, without, d));
+        assertWithMessage("two inputs fill the line").that(e.add("input:1") == EditResult.DONE && e.add("input:2") == EditResult.DONE).isTrue();
+        QuickLayout full = QuickLayoutJson.parse(QuickLayoutJson.write(e.toStore(stored)));
+        assertWithMessage("the app is kept, and known as away").that(full.has("app:a.film") && full.away.equals(List.of("app:a.film"))).isTrue();
+        QuickLayout now = QuickLayoutJson.reconcile(full, with, d);
+        assertWithMessage("the card is as he left it " + now).that(now.items).isEqualTo(e.layout().items);
+        QuickEditor again = new QuickEditor(with, d, now);
+        assertWithMessage("the list begins with the app").that(again.often(full).get(0).id).isEqualTo("app:a.film");
+        assertWithMessage("another change").that(again.remove("sound")).isEqualTo(EditResult.DONE);
+        assertWithMessage("does not cost him the brightness").that(again.toStore(full).has("lamp")).isTrue();
+        List<Placement> room = new ArrayList<>(full.items);
+        room.removeIf(p -> p.id.equals("input:2"));
+        assertWithMessage("with room the app is back in its place").that(QuickLayoutJson.reconcile(full.with(room), with, d).has("app:a.film")).isTrue();
+    }
+
     @Test void aFullCardTakesNoMore() {
         QuickCatalog cat = Catalogs.of(z9x, ALL);
         QuickLayout d = QuickDefaults.of(z9x, ALL);

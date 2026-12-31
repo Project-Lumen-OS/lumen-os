@@ -40,9 +40,13 @@ public final class QuickLayoutJson {
             if (!(e instanceof Map<?, ?> item) || !(item.get("id") instanceof String id) || id.isEmpty()) return null;
             items.add(new Placement(FormerIds.now(id), Presentation.of(item.get("as") instanceof String as ? as : "")));
         }
-        List<String> seen = new ArrayList<>();
-        if (m.get("seen") instanceof List<?> ids) for (Object id : ids) if (id instanceof String s) seen.add(FormerIds.now(s));
-        return upgrade(new QuickLayout(v.intValue(), d, items, seen));
+        return upgrade(new QuickLayout(v.intValue(), d, items, ids(m.get("seen")), ids(m.get("away"))));
+    }
+
+    private static List<String> ids(Object stored) {
+        List<String> out = new ArrayList<>();
+        if (stored instanceof List<?> ids) for (Object id : ids) if (id instanceof String s) out.add(FormerIds.now(s));
+        return out;
     }
 
     /** The object that a setting of the menu holds; null when there is none or it cannot be read. */
@@ -72,6 +76,7 @@ public final class QuickLayoutJson {
         all.put("density", l.density.token);
         all.put("items", items);
         all.put("seen", l.seen);
+        if (!l.away.isEmpty()) all.put("away", l.away);
         return GSON.toJson(all);
     }
 
@@ -79,8 +84,9 @@ public final class QuickLayoutJson {
      * The menu to show for {@code stored} on this projector now (null: the default). Ids this catalogue lacks are left
      * out (the stored value keeps them, the feature may come back), duplicates after the first go, a look the item
      * does not have becomes its preferred one, All settings and the pencil come back where they are missing, and a
-     * menu too tall for the screen loses items from its end until it fits (the card never scrolls). Any item could be a
-     * circle once: such a one becomes a small tile where the others leave it room ({@link #placed}).
+     * menu too tall for the screen loses items from its end until it fits (the card never scrolls). What was away when
+     * the user filled the card ({@link QuickLayout#away}) comes back to its place only if it takes none from the others.
+     * Any item could be a circle once: such a one becomes a small tile where the others leave it room ({@link #placed}).
      */
     public static QuickLayout reconcile(QuickLayout stored, QuickCatalog cat, QuickLayout defaults) {
         if (stored == null) return defaults;
@@ -100,7 +106,8 @@ public final class QuickLayoutJson {
             out.add(new Placement(pin, d != null ? d.as : it.preferred()));
             ids.add(pin);
         }
-        QuickLayout l = new QuickLayout(QuickLayout.VERSION, stored.density, out, stored.seen);
+        QuickLayout all = new QuickLayout(QuickLayout.VERSION, stored.density, out, stored.seen);
+        QuickLayout l = all.with(out.stream().filter(p -> !stored.away.contains(p.id) || cat.get(p.id).pinned()).toList());
         while (!QuickPacker.pack(l).fits()) {
             int drop = -1;
             for (int i = l.items.size() - 1; i >= 0 && drop < 0; i--) {
@@ -112,8 +119,15 @@ public final class QuickLayoutJson {
             fewer.remove(drop);
             l = l.with(fewer);
         }
+        for (String id : stored.away) if (all.has(id)) l = back(l, all, id);
         for (String circle : circles) l = placed(l, circle);
         return l;
+    }
+
+    /** {@code l} with the item {@code id} where {@code all} has it, else {@code l}. */
+    private static QuickLayout back(QuickLayout l, QuickLayout all, String id) {
+        QuickLayout next = l.with(all.items.stream().filter(p -> p.id.equals(id) || l.has(p.id)).toList());
+        return QuickPacker.pack(next).fits() ? next : l;
     }
 
     /**
@@ -132,16 +146,18 @@ public final class QuickLayoutJson {
 
     /**
      * What to store after the user changed {@code edited}: those items, the ones {@code stored} keeps for features
-     * missing now after the item they followed, and every catalogue id as seen (not the inputs and apps, which are never marked as new).
+     * missing now after the item they followed, as away, and every catalogue id as seen (not the inputs and apps, which are never marked as new).
      */
     public static QuickLayout toStore(QuickLayout stored, QuickLayout edited, QuickCatalog cat) {
         List<Placement> out = new ArrayList<>(edited.items);
+        List<String> away = new ArrayList<>();
         if (stored != null) {
             Placement before = null;
             for (Placement p : stored.items) {
                 if (!cat.has(p.id) && !edited.has(p.id) && indexOf(out, p.id) < 0) {
                     int at = before == null ? 0 : indexOf(out, before.id) + 1;
                     out.add(Math.max(0, at), p);
+                    away.add(p.id);
                 }
                 before = p;
             }
@@ -149,7 +165,7 @@ public final class QuickLayoutJson {
         Set<String> seen = new LinkedHashSet<>();
         if (stored != null) seen.addAll(stored.seen);
         for (QuickItem i : cat.items()) if (i.kind != ItemKind.SHORTCUT) seen.add(i.id);
-        return new QuickLayout(QuickLayout.VERSION, edited.density, out, seen);
+        return new QuickLayout(QuickLayout.VERSION, edited.density, out, seen, away);
     }
 
     private static int indexOf(List<Placement> l, String id) {

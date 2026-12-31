@@ -9,8 +9,8 @@ import java.util.List;
 
 /**
  * A quick menu as the user arranged it (Settings.Secure lumen_quick_menu, one JSON per Android user): the look of the
- * card, the items in menu order with their looks, and every catalogue id that there was when he changed it last (others
- * get the "Новое" mark in the editor, nothing is added by itself). Immutable.
+ * card, the items in menu order with their looks, every catalogue id that there was when he changed it last (others
+ * get the "Новое" mark in the editor, nothing is added by itself), and those of his items that had nothing behind them then. Immutable.
  */
 public final class QuickLayout {
     public static final int VERSION = 1;
@@ -19,19 +19,24 @@ public final class QuickLayout {
     public final Density density;
     public final List<Placement> items;
     public final List<String> seen;
+    /** What he did not see on the card when he changed it last: an app that was not installed, a module that was off. He filled the card without it. */
+    public final List<String> away;
 
-    public QuickLayout(int version, Density density, List<Placement> items, Collection<String> seen) {
+    public QuickLayout(int version, Density density, List<Placement> items, Collection<String> seen) { this(version, density, items, seen, List.of()); }
+
+    QuickLayout(int version, Density density, List<Placement> items, Collection<String> seen, Collection<String> away) {
         this.version = version;
         this.density = density == null ? Density.TILES : density;
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         this.seen = Collections.unmodifiableList(new ArrayList<>(new LinkedHashSet<>(seen)));
+        this.away = List.copyOf(away);
     }
 
-    public QuickLayout with(List<Placement> items) { return new QuickLayout(version, density, items, seen); }
+    public QuickLayout with(List<Placement> items) { return new QuickLayout(version, density, items, seen, away); }
 
-    public QuickLayout with(Density d) { return new QuickLayout(version, d, items, seen); }
+    public QuickLayout with(Density d) { return new QuickLayout(version, d, items, seen, away); }
 
-    public QuickLayout seen(Collection<String> ids) { return new QuickLayout(version, density, items, ids); }
+    public QuickLayout seen(Collection<String> ids) { return new QuickLayout(version, density, items, ids, away); }
 
     public int indexOf(String id) {
         for (int i = 0; i < items.size(); i++) if (items.get(i).id.equals(id)) return i;
