@@ -15,10 +15,18 @@ private fun Ground.fakeCurl(root: Path): Path {
     val fake = Files.createDirectory(root.resolve("bin"))
     Files.writeString(fake.resolve("curl"), """
         #!/usr/bin/bash
-        address=; out=; words=()
-        while [[ ${'$'}# -gt 0 ]]; do case ${'$'}1 in --output) out=${'$'}2; shift ;; --data) echo "${'$'}2" >> "${'$'}FAKE/data"; shift ;; --header) [[ ${'$'}2 == @- ]] && head -n 1 > "${'$'}FAKE/header"; shift ;; --max-time|--retry|--request) shift ;; http*) address=${'$'}1 ;; esac; words+=("${'$'}1"); shift; done
+        address=; out=; words=(); tell=
+        while [[ ${'$'}# -gt 0 ]]; do case ${'$'}1 in --output) out=${'$'}2; shift ;; --data) echo "${'$'}2" >> "${'$'}FAKE/data"; shift ;; --header) [[ ${'$'}2 == @- ]] && head -n 1 > "${'$'}FAKE/header"; shift ;; --write-out) tell=x; shift ;; --max-time|--retry|--request) shift ;; http*) address=${'$'}1 ;; esac; words+=("${'$'}1"); shift; done
         echo "${'$'}address ${'$'}{words[*]}" >> "${'$'}FAKE/asked"
         answer() { if [[ -n ${'$'}out ]]; then cp "${'$'}FAKE/${'$'}1" "${'$'}out"; else cat "${'$'}FAKE/${'$'}1"; fi; }
+        code() { if [[ -n ${'$'}tell ]]; then printf '\n%s' "${'$'}1"; fi; }
+        # GitHub breaks down once for each line of the file broken: the number that it answers with, and behind it `began` if it has begun all the same, which shows in the list of the runs from then on.
+        breaks() {
+          [[ -s ${'$'}FAKE/broken ]] || return 0
+          read -r number began < "${'$'}FAKE/broken"; sed -i 1d "${'$'}FAKE/broken"
+          if [[ -n ${'$'}began ]]; then touch "${'$'}FAKE/next"; if [[ -e ${'$'}FAKE/late ]]; then cp "${'$'}FAKE/late" "${'$'}FAKE/found"; fi; fi
+          echo '{"message":"Failed to run workflow dispatch"}'; code "${'$'}number"; exit 22
+        }
         case ${'$'}address in
           */actions/runs/1) answer pressed ;;
           */actions/runs/9001) answer made ;;
@@ -39,9 +47,9 @@ private fun Ground.fakeCurl(root: Path): Path {
             echo x >> "${'$'}FAKE/looks-${'$'}name"; n=${'$'}(wc -l < "${'$'}FAKE/looks-${'$'}name" | tr -d ' ')
             if [[ -e ${'$'}FAKE/${'$'}name-${'$'}n ]]; then cp "${'$'}FAKE/${'$'}name-${'$'}n" "${'$'}FAKE/${'$'}name"; fi
             if grep -qx down "${'$'}FAKE/${'$'}name"; then exit 22; fi; answer "${'$'}name" ;;
-          */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; exit 22; fi; touch "${'$'}FAKE/next"; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}' ;;
-          */runs/42/rerun-failed-jobs) touch "${'$'}FAKE/next" ;;
-          */runs/42) if [[ -e ${'$'}FAKE/next ]]; then rm "${'$'}FAKE/next"; echo x >> "${'$'}FAKE/tries"; echo '{"run_attempt":1,"status":"in_progress","conclusion":null}'
+          */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; code 401; exit 22; fi; breaks; touch "${'$'}FAKE/next"; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}'; code 200 ;;
+          */runs/42/rerun-failed-jobs) breaks; touch "${'$'}FAKE/next"; code 201 ;;
+          */runs/42) if [[ -e ${'$'}FAKE/next ]]; then rm "${'$'}FAKE/next"; echo x >> "${'$'}FAKE/tries"; printf '{"run_attempt":%s,"status":"in_progress","conclusion":null}' "${'$'}(wc -l < "${'$'}FAKE/tries")"
             else n=${'$'}(wc -l < "${'$'}FAKE/tries"); printf '{"run_attempt":%s,"status":"completed","conclusion":"%s","referenced_workflows":%s}' "${'$'}n" "${'$'}(sed -n "${'$'}{n}p" "${'$'}FAKE/ends")" "${'$'}(cat "${'$'}FAKE/called")"; fi ;;
           */runs/42/artifacts*) echo '{"artifacts":[{"id":5}]}' ;;
           */artifacts/5/zip) cp "${'$'}FAKE/zip-${'$'}(wc -l < "${'$'}FAKE/tries" | tr -d ' ')" "${'$'}out" ;;
@@ -433,6 +441,23 @@ internal class ScriptTest : Ground() {
         check(lost.go("release", "ota") == 1 && lost.count("stage.yml/dispatches") == 3 && "run 42 ended with failure" in lost.text && "Re-run failed jobs of this run goes on" in lost.text && "| neutral |" in lost.read("page")) { lost.text }
         val refused = Job(List(3) { "failure" to "### Lumen images: release refused\nBLOCKED: neutral" }, "lumen-release", images = word)
         check(refused.go("release", "ota") == 1 && refused.count("dispatches") == 1 && "BLOCKED: neutral" in refused.read("page")) { refused.text }
+        // GitHub breaks down at a start. If it has begun nothing, the start is made again, a minute later. If it has, that run is taken, and there is no second one. A run that was there before is none of this.
+        val done = "success" to "* g0111 1.0.10: done"
+        fun broken(job: Job, vararg lines: String) = job.also { Files.writeString(it.file("broken"), lines.joinToString("") { line -> "$line\n" }) }
+        broken(Job(listOf(done), "lumen-release", images = word), "500", "000").let { again -> check(again.go("ota") == 0 && again.count("dispatches") == 3 && again.read("tries").lines().count { it == "x" } == 1) { again.text } }
+        broken(Job(listOf(done), "lumen-release", images = word), "502 began").let { once ->
+            Files.writeString(once.file("late"), """{"workflow_runs":[{"id":42,"run_attempt":1,"status":"queued","conclusion":null,"display_title":"ota $word"}]}""")
+            check(once.go("ota") == 0 && once.count("dispatches") == 1 && once.read("lumen/made") == "word=$word\nmodels=\n") { once.text }
+        }
+        left(broken(Job(listOf("success" to "", done), images = word, found = title("take $word")), "500")).let { before -> check(before.go("take") == 0 && before.count("dispatches") == 2) { before.text } }
+        // The same for a run that starts again. A second try would be refused there, because it is at work.
+        for ((line, posts) in listOf("500" to 2, "500 began" to 1))
+            left(broken(Job(listOf("failure" to "a line broke", "success" to "`$word`"), found = title("beta g0111 for 1", "failure")), line)).let { late ->
+                check(late.go("images") == 0 && late.count("rerun-failed-jobs") == posts && late.count("dispatches") == 0) { "$line: ${late.text}" }
+            }
+        // It does not go on for ever, and what is an answer is not asked twice.
+        broken(Job(emptyList(), "lumen-release", images = word), *Array(20) { "503" }).let { off -> check(off.go("ota") == 1 && off.count("dispatches") == 11 && "goes on where it stopped" in off.text) { off.text } }
+        broken(Job(emptyList(), "lumen-release", images = word), "422").let { no -> check(no.go("ota") == 1 && no.count("dispatches") == 1 && "Failed to run workflow dispatch" in no.text) { no.text } }
         // Without the secret, pressed or started again by somebody else, and with a token that is over nothing starts, and one line says why.
         val foreign = "only the owner presses this button, or starts its run again"
         for ((job, step, reason) in listOf(Triple(Job(emptyList(), token = ""), "images", "has no secret LUMEN_INFRA_TOKEN"), Triple(Job(emptyList(), actor = "9"), "images", foreign), Triple(Job(emptyList(), again = "9"), "images", foreign),
