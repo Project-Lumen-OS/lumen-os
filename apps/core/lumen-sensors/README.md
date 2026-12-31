@@ -46,7 +46,7 @@ again. Opened from the same group (`FeatureId.SETTINGS_DIAGNOSTICS`, the device 
 | `SensorItem`, `SensorItems` | the values and the model's table |
 | `SensorReader` | the per-model part: the app's adapter over its own HAL client |
 | `SensorItem.every` | card items only on the small card, the distance once a minute; the calls are counted by `SignalBudget` of lumen-signal |
-| `SystemStats` | processor temperature, load, memory from kernel files |
+| `SystemLoad` | the processor, the memory, the network and what waits for them, from kernel files: one look for the card and for the capability `system` of Lumen Core |
 | `SensorSheet` | what to draw, rows without a value are not there |
 | `SensorPanel`, `SensorWindow`, `SensorReceiver` | controller, overlay window, the intent |
 | `DiagPanel` | the diagnostics sheet |
