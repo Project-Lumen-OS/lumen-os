@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Redução do arco-íris</string>
     <string name="lumen_m_keep_contrast">Mesmo contraste e DBLE em todo lugar</string>
-    <string name="lumen_m_keep_contrast_note">Contraste IA, preto dinâmico, contraste local e dinâmico ficam iguais em todo lugar: SDR e HDR, cada modo de imagem e cada entrada.</string>
+    <string name="lumen_m_keep_contrast_note">O contraste e o DBLE, se este projetor os tiver, ficam iguais em SDR e HDR10, em cada modo de imagem e em cada entrada. Em outros formatos HDR, o projetor usa seus próprios valores.</string>
+    <string name="lumen_m_keep_contrast_note_dble">Os contrastes IA, local e dinâmico ficam iguais em SDR e HDR10, e o DBLE também em HDR10+, HLG e Dolby Vision. Isso vale para cada modo de imagem e cada entrada.</string>
     <string name="lumen_m_anti_rbe_mode">Modo de redução do arco-íris</string>
     <string name="lumen_m_anti_rbe_enhanced">Aprimorado</string>
     <string name="lumen_m_optical_zoom_and_shift">Zoom ótico e deslocamento</string>

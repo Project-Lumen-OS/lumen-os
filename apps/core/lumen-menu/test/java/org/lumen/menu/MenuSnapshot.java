@@ -107,6 +107,7 @@ public final class MenuSnapshot {
                 if (f.kind == FeatureKind.SLIDER) {
                     b.append(" ").append(p.number(f, "min", 0)).append("..").append(p.number(f, "max", 0));
                 }
+                if (FeatureId.PICTURE_KEEP_CONTRAST == f && p.dbleInEveryFormat()) b.append("  DBLE in every format");
                 String h = p.hint(f);
                 if (h != null) b.append("  hint picture ").append(h);
                 b.append('\n');

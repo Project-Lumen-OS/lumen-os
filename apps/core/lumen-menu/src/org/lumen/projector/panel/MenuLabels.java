@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuProfile;
 import org.lumen.projector.R;
 import org.lumen.ui.ThemeMode;
 
@@ -65,6 +66,11 @@ final class MenuLabels {
     /** The Boost hint of the profile's boost.summary token (what Boost means on that model's stock). */
     static int boostSummary(String token) {
         return "brighter".equals(token) ? R.string.lumen_m_boost_effect_brighter : R.string.lumen_m_boost_effect;
+    }
+
+    /** The line under the row of {@code f}, 0 for none: that of the row, unless the profile says something else of this model. */
+    static int line(FeatureId f, MenuProfile profile) {
+        return f == FeatureId.PICTURE_KEEP_CONTRAST && profile.dbleInEveryFormat() ? R.string.lumen_m_keep_contrast_note_dble : f.line;
     }
 
     /** The first sentence under the projection picture: how the projector is placed (projection.mode token). */

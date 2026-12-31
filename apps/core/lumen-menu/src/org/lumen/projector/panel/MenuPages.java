@@ -300,7 +300,8 @@ final class MenuPages {
         final Runnable ok = open;
         boolean first = rows.row(f) == null;                 // a moved row has a second one on another page
         Row row = rows.add(p, f, ok == null ? null : () -> MenuController.safe("open " + f, ok));
-        if (f.line != 0) rows.line(p, f, menu.s(f.line));
+        int line = MenuLabels.line(f, profile);
+        if (line != 0) rows.line(p, f, menu.s(line));
         if (form == RowForm.MODES && first) {                 // the stock modes under the switch
             List<String> modes = new ArrayList<>(profile.options(f));
             modes.remove(RowForm.OFF);

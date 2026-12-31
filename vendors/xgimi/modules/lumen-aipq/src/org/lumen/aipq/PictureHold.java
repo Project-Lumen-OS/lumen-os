@@ -8,8 +8,8 @@ package org.lumen.aipq;
  * -> dynamic black, HDR tone mapping -> AI contrast), so a picture mode change, a new signal (SDR / HDR10, another
  * input), the wake and the boot can load another value than the one the user chose. With the option on, every setting
  * of the family's table keeps the user's value, its switch and its level, as chosen on the setting's own row (or the
- * one on screen when the option was switched on), in every picture mode, for SDR and HDR10, on every input. Off (the
- * default) = stock: nothing is read or written.
+ * one on screen when the option was switched on), in every picture mode, on every input, in SDR and HDR10 and where the gate
+ * of the setting is open in other formats. Off (the default) = stock: nothing is read or written.
  *
  * <p>Each family gives one data table of {@link Field}s over its own stock calls (getter, setter, the values its stock
  * row writes, a gate for where stock lets the setting be written) and feeds the triggers it sees: the vendor event 5

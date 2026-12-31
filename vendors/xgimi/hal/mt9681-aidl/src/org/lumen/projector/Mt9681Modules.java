@@ -133,7 +133,7 @@ public final class Mt9681Modules implements ProjectorModules {
         // rows of the unit later
         s.add(ModuleStep.of("PictureHolds", () -> {
             PictureHolds.use(new PictureHoldStore(app));
-            PictureHolds.offer(ModelRows.of(Unit.model(), SystemProperties.get(HashRule.FIRMWARE_PROP, "")));
+            PictureHolds.offer(ModelRows.of(Unit.model(), SystemProperties.get(HashRule.FIRMWARE_PROP, "")), ModelMenu.dbleInEveryFormat(Unit.model()));
         }));
         // the light under Lumen Core, and the screensaver that lowers it
         s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));

@@ -19,6 +19,7 @@
     "picture.db_page.subtitle_bottom": {},
     "picture.db_page.reset": {},
     "picture.black_tuning": {"min": -40, "max": 40},
+    "picture.keep_contrast": {"dble": "every_format", "note": "the X50 pair and the TITANs hold DBLE in Dolby Vision, HDR10+ and HLG too (dble_every_format in hal/stock_rows.tsv of both lines), and the line under the row says so"},
     "settings.high_altitude": {},
     "settings.serial": {},
     "serial.switch": {},

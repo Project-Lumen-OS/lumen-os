@@ -27,7 +27,7 @@ import org.lumen.projector.panel.MenuTokens;
  */
 public final class HeldPictureTest extends Mt9681Evening {
     private static final FeatureId SAME = FeatureId.PICTURE_KEEP_CONTRAST, GAME = FeatureId.GAME_MODE, GAME_FRAME = FeatureId.GAME_NATIVE_FPS, MOTION = FeatureId.PICTURE_MEMC;
-    private static final int IMAX = 2, VIVID = 6;
+    private static final int IMAX = 2, HDR10_PLUS = 5, VIVID = 6;
 
     private static int now(String getter) { return FakeVendor.answer(getter); }
 
@@ -56,6 +56,13 @@ public final class HeldPictureTest extends Mt9681Evening {
         if (has(FeatureId.PICTURE_DYNAMIC_BLACK) || has(FeatureId.PICTURE_DB_SWITCH)) all.put("getDynamicBlackType", new int[] {1, 0});
         if (hasBlackLevel()) all.put("getDynamicBlackLevel", new int[] {3, 0});
         return all;
+    }
+
+    /** DBLE of them, with its level. */
+    private Map<String, int[]> dble() {
+        Map<String, int[]> black = held();
+        black.keySet().removeIf(getter -> !getter.startsWith("getDynamicBlack"));
+        return black;
     }
 
     private static final Map<String, String> BACK = Map.of("getAIContrastStatus", "toggleAIContrast 0,0", "getUcdLevel", "setUcdLevel 0,2", "getTvDynamicContrastEnable",
@@ -94,11 +101,14 @@ public final class HeldPictureTest extends Mt9681Evening {
                 assertWithMessage(m + hdr).that(anotherPicture()).containsExactlyElementsIn(back(all));
             }
             assertWithMessage(m + ", with HDR10 its rows stay").that(read().hidden(FeatureId.PICTURE_AI_CONTRAST)).isFalse();
-            are(all, 1);
-            for (int other : new int[] {DOLBY, HLG, VIVID}) {
+            boolean everyFormat = ModelMenu.dbleInEveryFormat(code(m));
+            for (int other : new int[] {DOLBY, HDR10_PLUS, HLG, VIVID}) {
                 content(other);
-                assertWithMessage(m + ", a picture of its own " + other).that(anotherPicture()).isEmpty();
+                are(all, 1);
+                assertWithMessage(m + ", of a picture of its own at most DBLE " + other).that(anotherPicture())
+                        .containsExactlyElementsIn(everyFormat && other != VIVID ? back(dble()) : List.of());
             }
+            are(all, 1);
             content(HDR10);
             pictureMode(IMAX);
             assertWithMessage(m + ", IMAX").that(anotherPicture()).isEmpty();
@@ -125,6 +135,44 @@ public final class HeldPictureTest extends Mt9681Evening {
         assertThat(anotherPicture()).containsExactly("setUcdLevel 0,3", "setTvDynamicContrastEnable 0,0", "toggleAIContrast 0,1", "setDynamicBlackLevel 1");
         FakeVendor.answers("getDynamicBlackType", 2);                                // the switch of the stock never writes this
         assertThat(anotherPicture()).isEmpty();
+    }
+
+    /** The user puts DBLE on in a film in Dolby Vision, where the vendor has it off until then, and wants it in the next film too. */
+    @Test public void aChoiceInDolbyVisionCountsWhereItIsHeldThere() {
+        for (String m : new String[] {"h0063", "g0111", "g0170"}) {
+            on(m);
+            List<String> back = ModelMenu.dbleInEveryFormat(code(m)) ? List.of("setDynamicBlackType 1") : List.of();
+            FeatureId dble = has(FeatureId.PICTURE_DB_SWITCH) ? FeatureId.PICTURE_DB_SWITCH : FeatureId.PICTURE_DYNAMIC_BLACK;
+            FakeVendor.answers("getDynamicBlackType", 0);
+            goes(SAME, "on");
+            content(DOLBY);
+            goes(dble, "on");
+            content(SDR);
+            FakeVendor.answers("getDynamicBlackType", 0);
+            assertWithMessage(m).that(anotherPicture()).containsExactlyElementsIn(back);
+            goes(SAME, "off");
+            content(DOLBY);
+            FakeVendor.answers("getDynamicBlackType", 1);
+            goes(SAME, "on");
+            FakeVendor.answers("getDynamicBlackType", 0);
+            assertWithMessage(m + ", switched on in the film").that(anotherPicture()).containsExactlyElementsIn(back);
+        }
+    }
+
+    /** 3D for glasses has DBLE off, or the user has it as he likes: the option waits for its end in every format. */
+    @Test public void nothingOfDbleIsSentIn3d() {
+        for (int film : new int[] {SDR, HDR10, DOLBY, HDR10_PLUS, HLG}) {
+            on("h0063");
+            FakeVendor.answers("getDynamicBlackType", 1);
+            goes(SAME, "on");
+            content(film);
+            FakeVendor.answers("getCurrent3DFormat", 2);
+            FakeVendor.answers("getDynamicBlackType", 0);
+            anotherPicture();
+            assertWithMessage("type " + film).that(now("getDynamicBlackType")).isEqualTo(0);
+            FakeVendor.answers("getCurrent3DFormat", 1);
+            assertWithMessage("type " + film + ", at its end").that(anotherPicture()).contains("setDynamicBlackType 1");
+        }
     }
 
     /** The vendor says several times that it has loaded a picture. Each word brought two checks of its own, and that of the light level writes every time. */

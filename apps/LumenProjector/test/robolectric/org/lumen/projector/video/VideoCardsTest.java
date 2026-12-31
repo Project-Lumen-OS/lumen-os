@@ -56,7 +56,7 @@ import org.w3c.dom.NodeList;
 /**
  * The cards of a video format start as they are drawn (VideoCards, with Inter and the app's own texts): in every
  * language, on the 1080p and on the 4K interface, no letter leaves its card, every mark goes by itself after its three
- * seconds, and HDR10+ gets its own screen tip when it follows HDR10, and its mark after that.
+ * seconds, HDR10+ gets its own screen tip when it follows HDR10, and its mark after that, and HDR10 and HLG have a mark at every start.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -266,28 +266,125 @@ public final class VideoCardsTest {
         assertThat(OwnWindows.of(MARKS)).isNull();
     }
 
-    /** What the vendor sends for a film whose HDR10+ data comes a moment after its HDR10 picture: "the card of HDR10+ does not come at all". */
-    @Test
-    public void hdr10PlusAfterHdr10HasItsOwnTip() throws Exception {
+    /** What getHdrType answers. */
+    private int hdrType;
+
+    /** The app of an X50, whose stock has a tip for every format. */
+    private void anX50() throws Exception {
         app = start(SCREENS[0], "");
-        int[] hdrType = {1};
         VideoFormat.install(app, VideoFormatRules.Model.parse("<feature key=\"display_picture_mode_version\" value=\"3\"/>"
                 + "<feature key=\"support_dolby_vision\" value=\"true\"/><feature key=\"capacity_hdr_screen\" value=\"63\"/>"),
                 Runnable::run, new VideoFormat.Hal() {
-                    @Override public int hdrType() { return hdrType[0]; }
+                    @Override public int hdrType() { return hdrType; }
                     @Override public int dolbyDefaultMode() { return 0; }
-                    @Override public void setDolbyDefaultMode(int mode) { throw new AssertionError("no Dolby Vision here"); }
+                    @Override public void setDolbyDefaultMode(int mode) { assertThat(hdrType).isEqualTo(2); }
                     @Override public int audioOutput() { return 0; }
                     @Override public int soundProcessType() { return 0; }
                 });
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:1");
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
+    }
+
+    /** The vendor sees a signal of this type and says so. */
+    private void signal(int type) {
+        hdrType = type;
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:" + type);
+    }
+
+    /** It has loaded the picture of the signal, which takes a second or two. */
+    private static void pictureMode() { VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24"); }
+
+    /** Every tip has had its one time. */
+    private void tipsAreOver() {
+        for (Format f : Format.values()) app.getSharedPreferences(VideoFormat.PREFS, 0).edit().putBoolean(f.key(), true).commit();
+    }
+
+    /** "The tag for regular HDR10 content is still not populating": after the one tip nothing ever named HDR10 or HLG again. */
+    @Test
+    public void hdr10AndHlgHaveTheirMarkAtEveryStart() throws Exception {
+        anX50();
+        tipsAreOver();
+        for (int film = 0; film < 2; film++) {
+            for (Object[] f : new Object[][] {{1, "HDR10"}, {4, "HLG"}}) {
+                signal((int) f[0]);
+                idle(500);
+                pictureMode();
+                assertThat(OwnWindows.of(MARKS)).isNull();
+                idle(600);
+                assertThat(OwnWindows.words(MARKS)).containsExactly(f[1]);
+                idle(VideoFormatRules.BADGE_MS);
+                assertThat(OwnWindows.of(MARKS)).isNull();
+                signal(0);
+                idle(2_000);
+                assertWithMessage("SDR after " + f[1]).that(OwnWindows.of(MARKS)).isNull();
+            }
+        }
+    }
+
+    @Test
+    public void aFilmThatOnlyBeginsAsHdr10IsNotNamedSo() throws Exception {
+        anX50();
+        tipsAreOver();
+        for (Object[] f : new Object[][] {{5, "HDR10+"}, {2, "Dolby Vision"}}) {
+            signal(1);
+            idle(800);
+            signal((int) f[0]);
+            for (int t = 0; t < 2_500; t += 100) {
+                idle(100);
+                assertThat(OwnWindows.words(MARKS)).containsExactly(f[1]);
+            }
+            idle(1_000);
+            assertThat(OwnWindows.of(MARKS)).isNull();
+        }
+        signal(1);
+        idle(500);
+        signal(0);
+        idle(2_000);
+        assertWithMessage("over before it was named").that(OwnWindows.of(MARKS)).isNull();
+    }
+
+    /** The picture mode, on which the tip of HDR10 waits, comes before or after the second in which the signal settles. */
+    @Test
+    public void theMarkOfThePictureNeverStandsWithTheTip() throws Exception {
+        for (int later : new int[] {300, 1_600}) {
+            anX50();
+            app.getSharedPreferences(VideoFormat.PREFS, 0).edit().clear().commit();
+            signal(1);
+            idle(later);
+            if (later > VideoFormatRules.SETTLE_MS) assertThat(OwnWindows.words(MARKS)).containsExactly("HDR10");
+            pictureMode();
+            for (int t = 0; t < VideoFormatRules.TIP_MS - 100; t += 100) {
+                idle(100);
+                assertThat(OwnWindows.words(TIP).get(0)).isEqualTo("HDR10");
+                assertWithMessage("the picture mode after " + later).that(OwnWindows.of(MARKS)).isNull();
+            }
+            idle(300);
+            assertThat(OwnWindows.of(TIP)).isNull();
+            signal(1);
+            idle(1_100);
+            assertWithMessage("the next film").that(OwnWindows.words(MARKS)).containsExactly("HDR10");
+        }
+    }
+
+    /** A signal without a picture mode after it, so without a tip. */
+    @Test
+    public void aTipThatNeverCameKeepsNoMarkAway() throws Exception {
+        anX50();
+        signal(1);
+        idle(1_100);
+        assertThat(OwnWindows.of(TIP)).isNull();
+        assertThat(OwnWindows.words(MARKS)).containsExactly("HDR10");
+    }
+
+    /** What the vendor sends for a film whose HDR10+ data comes a moment after its HDR10 picture: "the card of HDR10+ does not come at all". */
+    @Test
+    public void hdr10PlusAfterHdr10HasItsOwnTip() throws Exception {
+        anX50();
+        signal(1);
+        pictureMode();
         idle(1_000);
         View first = OwnWindows.of(TIP);
         assertThat(OwnWindows.words(TIP).get(0)).isEqualTo("HDR10");
-        hdrType[0] = 5;
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
+        signal(5);
+        pictureMode();
         idle(100);
         assertThat(OwnWindows.of(TIP)).isNotSameInstanceAs(first);
         assertThat(OwnWindows.words(TIP).get(0)).isEqualTo("HDR10+");
@@ -296,8 +393,8 @@ public final class VideoCardsTest {
         assertThat(OwnWindows.of(TIP)).isNotNull();                                  // its whole time, not the rest of HDR10's
         idle(200);
         assertThat(OwnWindows.of(TIP)).isNull();
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:0");
-        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
+        signal(0);
+        signal(5);
         idle(100);
         assertThat(OwnWindows.of(TIP)).isNull();                                     // once for good, as stock
         assertWithMessage("the next film").that(OwnWindows.words(MARKS)).containsExactly("HDR10+");

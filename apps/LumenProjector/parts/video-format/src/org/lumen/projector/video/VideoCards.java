@@ -37,7 +37,8 @@ import org.lumen.ui.theme.Ui;
  * picture_dolby_curtain; the others picture.hdr, stock page_float_custom picture_hdr_enhancement), other keys do nothing, as
  * stock.</li>
  * <li>The logos (stock VideoLogoWindow: top right, 246 x 64, right margin 96, {@link VideoFormatRules#BADGE_MS}): a
- * video slot (Dolby Vision, HDR10+) and an audio slot (Dolby Audio, Dolby Atmos), each with its own timer; never takes keys.</li>
+ * video slot (Dolby Vision, HDR10+, HDR10, HLG) and an audio slot (Dolby Audio, Dolby Atmos), each with its own timer; never takes keys. The tip
+ * names the format in the same corner, so no mark of the picture stands with it.</li>
  * </ul>
  */
 final class VideoCards {
@@ -129,6 +130,8 @@ final class VideoCards {
         }
         card.requestFocus();
         sTip = card;
+        MAIN.removeCallbacks(VIDEO_OFF);
+        slotOff(true);
         sTipOff = () -> closeTip(app);
         MAIN.postDelayed(sTipOff, VideoFormatRules.TIP_MS);
     }
@@ -154,6 +157,8 @@ final class VideoCards {
         switch (b) {
             case DOLBY_VISION: return name(Format.DOLBY_VISION);
             case HDR10_PLUS: return name(Format.HDR10_PLUS);
+            case HDR10: return name(Format.HDR10);
+            case HLG: return name(Format.HLG);
             case DOLBY_AUDIO: return R.string.video_badge_dolby_audio;
             default: return R.string.video_badge_dolby_atmos;
         }
@@ -171,6 +176,7 @@ final class VideoCards {
     }
 
     static void badge(Context app, Badge b) {
+        if (b.picture && sTip != null) return;
         if (sLogos == null) {
             LinearLayout row = new LinearLayout(app);
             row.setOrientation(LinearLayout.HORIZONTAL);

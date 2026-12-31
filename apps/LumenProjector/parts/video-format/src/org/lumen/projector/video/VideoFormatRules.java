@@ -24,6 +24,9 @@ import java.util.regex.Pattern;
  * film that begins as HDR10 shows two tips one after the other that look the same, and the next one nothing. The mark HDR10+ is
  * Lumen's own: at every "Hdrtype:5" that the tip did not take, on every family (each vendor sends it, over HDMI once the
  * signal is stable and over the apps with the film).</li>
+ * <li>HDR10 and HLG start: a mark of Lumen's own too, for the stock has only the tip of each, once for good. It is not that of the event, whose number can be
+ * wrong, but what getHdrType says {@link #SETTLE_MS} later: a film in HDR10+ or Dolby Vision can begin as one of the two. The event itself comes for both: a
+ * TITAN Noir Max on 1.3.44 sent it over HDMI at each start (2026-12-31).</li>
  * <li>Dolby audio logos (InputActivity.updateAudioInfo of the HDMI player): event 3 "status:5" (AC3) and "status:6"
  * (E-AC3) Dolby Audio, event 12 Dolby Atmos only with the audio output 0 (speaker) and the sound process type 3; the
  * same type is not shown twice in a row.</li>
@@ -34,14 +37,18 @@ public final class VideoFormatRules {
     public static final int EVENT_PICTURE_MODE = 5;
     public static final int EVENT_AUDIO_ATMOS = 12;
     public static final int EVENT_HDR_TYPE = 13;
-    /** getHdrType of an HDR10 signal. */
-    static final int HDR_TYPE_HDR10 = 1;
+    /** How the text of {@link #EVENT_HDR_TYPE} begins. */
+    private static final String HDR_TYPE = "Hdrtype:";
+    /** getHdrType of an HDR10 signal and of an HLG one. */
+    static final int HDR_TYPE_HDR10 = 1, HDR_TYPE_HLG = 4;
     /** The audio codes of the player's logo table (TV.SHOW_GMTV_STATUS_*): AC3, E-AC3 and its own Atmos code. */
     static final int AUDIO_AC3 = 5, AUDIO_EAC3 = 6, AUDIO_ATMOS = 12001;
     /** getAudioOutput of the projector's speaker, getSoundProcessType of the Dolby sound. */
     static final int OUTPUT_SPEAKER = 0, SOUND_DOLBY = 3;
     /** GlobalNoticeDialog.show(10500) of the tip; VideoLogoWindow's auto-hide. */
     public static final long TIP_MS = 10_500, BADGE_MS = 3_000;
+    /** How long HDR10 or HLG has to stand before it is named. The vendor looks at the signal every 200 ms. */
+    public static final long SETTLE_MS = 1_000;
 
     /** The formats of the screen tip with their capacity_hdr_screen bit. */
     public enum Format {
@@ -57,7 +64,7 @@ public final class VideoFormatRules {
 
     /** The marks, each in the slot of the picture or in the one of the sound. */
     public enum Badge {
-        DOLBY_VISION(true), HDR10_PLUS(true), DOLBY_AUDIO(false), DOLBY_ATMOS(false);
+        DOLBY_VISION(true), HDR10_PLUS(true), HDR10(true), HLG(true), DOLBY_AUDIO(false), DOLBY_ATMOS(false);
 
         final boolean picture;
 
@@ -141,6 +148,9 @@ public final class VideoFormatRules {
         void showBadge(Badge b);
 
         void hideBadge();
+
+        /** Calls {@link #settled} once, {@link #SETTLE_MS} after the last time that this was asked. */
+        void lookLater();
     }
 
     /** The player's last logo type (mLastLogoType). */
@@ -159,7 +169,17 @@ public final class VideoFormatRules {
         }
         if (tip(m, type, msg, io)) return;
         dolby(m, type, msg, io);
-        if (type == EVENT_HDR_TYPE && msg != null && hdrFormat(msg) == Format.HDR10_PLUS) io.showBadge(Badge.HDR10_PLUS);
+        if (type != EVENT_HDR_TYPE || msg == null || !msg.startsWith(HDR_TYPE)) return;
+        Format f = hdrFormat(msg);
+        if (f == Format.HDR10_PLUS) io.showBadge(Badge.HDR10_PLUS);
+        else if (f == null || f == Format.HLG) io.lookLater();
+    }
+
+    /** The format has had its time to settle. */
+    public void settled(Io io) throws Exception {
+        int type = io.hdrType();
+        if (type == HDR_TYPE_HDR10) io.showBadge(Badge.HDR10);
+        else if (type == HDR_TYPE_HLG) io.showBadge(Badge.HLG);
     }
 
     private static Format hdrFormat(String msg) {
@@ -190,7 +210,7 @@ public final class VideoFormatRules {
     }
 
     private static void dolby(Model m, int type, String msg, Io io) throws Exception {
-        if (type != EVENT_HDR_TYPE || msg == null || !msg.startsWith("Hdrtype:") || !m.dolbyStart()) return;
+        if (type != EVENT_HDR_TYPE || msg == null || !msg.startsWith(HDR_TYPE) || !m.dolbyStart()) return;
         if (msg.equals("Hdrtype:2")) {
             io.setDolbyDefaultMode(1);
             io.showBadge(Badge.DOLBY_VISION);

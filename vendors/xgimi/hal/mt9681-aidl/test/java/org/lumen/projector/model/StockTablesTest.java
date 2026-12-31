@@ -80,6 +80,12 @@ public final class StockTablesTest {
         });
     }
 
+    /** The line under the option says in which formats it holds DBLE. */
+    @Test
+    void theMenuSaysWhereDbleIsHeld() {
+        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(menu.dbleInEveryFormat()).isEqualTo(table.dbleInEveryFormat()));
+    }
+
     @Test
     void aRowThatTheModelDoesNotHaveIsInNoMenu() {
         everyModel((model, menu, table, modes) -> {

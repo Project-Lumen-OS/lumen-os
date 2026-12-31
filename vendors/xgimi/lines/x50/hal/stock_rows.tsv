@@ -10,7 +10,9 @@ G0111 G0100	rows	zoom.move settings.high_altitude settings.serial serial.switch 
 # original_frame: image_mode_motion_compensation_v4 offers it, on every firmware. af_tips: xlab/Autofocus.ini [AF_UI_CONFIG]
 # noPicAFUIType = 1 (V1.2.54, V1.2.99), the projector draws its own autofocus tips. halt_stop: services.jar of V1.2.54, one package
 # for both models, sends goToSleep(mode, 0) and goToSleep(mode, 1) in PowerManagerService.shutdownOrRebootInternal.
-G0111 G0100	traits	dolby_modes original_frame af_tips halt_stop
+# dble_every_format: DBLE is the work of the FPGA here (dlp/dynamicBlack.ini type 2). A G0111 on V1.3.38 took it in Dolby Vision, HDR10+ and HLG and kept
+# it (2026-11-13: setDynamicBlackType 1, bSave 1, read back 1, nothing switched it off again). The G0100 has the same libxgimi.
+G0111 G0100	traits	dolby_modes original_frame af_tips dble_every_format halt_stop
 # root/hide_root/hide_fan in the trees of both models, Auto and the steps 1 to 10 of hide.json. The way back to Auto at the warning temperature:
 # libxgimi.so, Msrv_Temperature_Control_Pid::SetFanMode and innerThread::run, the same in these three. Not V1.2.66, which has another libxgimi.so
 # (sha256 cf099fef...) that nobody has read.
