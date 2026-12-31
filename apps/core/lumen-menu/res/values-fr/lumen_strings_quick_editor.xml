@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Sous les tuiles</string>
     <string name="lumen_qe_panel_note">Une tuile et une tuile large ouvrent le panneau à côté du menu.</string>
     <string name="lumen_qe_remove">Retirer du menu</string>
+    <string name="lumen_qe_this_tile">Déplacer ou retirer la tuile</string>
     <string name="lumen_qe_moving">Déplacement</string>
     <string name="lumen_qe_move_hint">Les tuiles bougent entre les lignes. La rangée du haut est réservée au crayon et au bouton des réglages.</string>
     <string name="lumen_qe_put">Poser ici</string>

@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">在圖塊下方</string>
     <string name="lumen_qe_panel_note">圖塊和寬圖塊會在選單旁邊開啟面板。</string>
     <string name="lumen_qe_remove">從選單移除</string>
+    <string name="lumen_qe_this_tile">移動或移除圖塊</string>
     <string name="lumen_qe_moving">正在移動</string>
     <string name="lumen_qe_move_hint">圖塊在各列之間移動。最上列只放鉛筆和設定按鈕。</string>
     <string name="lumen_qe_put">放在這裡</string>

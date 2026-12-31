@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Kutucukların altında</string>
     <string name="lumen_qe_panel_note">Kutucuk ve geniş kutucuk menünün yanındaki paneli açar.</string>
     <string name="lumen_qe_remove">Menüden kaldır</string>
+    <string name="lumen_qe_this_tile">Kutucuğu taşı veya kaldır</string>
     <string name="lumen_qe_moving">Taşınıyor</string>
     <string name="lumen_qe_move_hint">Kutucuklar satırlar arasında hareket eder. Üst sıra yalnızca kalem ve ayarlar düğmesi içindir.</string>
     <string name="lumen_qe_put">Buraya koy</string>

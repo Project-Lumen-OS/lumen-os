@@ -480,6 +480,7 @@ final class MenuPages {
      * A section of All settings only (General with its eye protection row) never opens as a popup ({@link #popup}).
      */
     void tilePopup(String sec) {
+        if (MenuSpec.EYE.equals(sec)) { eyePopup(); return; }
         Page full = pages.get(sec), p = popups.get(sec);
         List<FeatureId> keep = spec.popupRowsOf(sec);
         if (full == null || MenuSpec.allSettingsOnly(sec) || keep.isEmpty() || keep.equals(spec.rowsOf(sec))
@@ -503,7 +504,27 @@ final class MenuPages {
         }
     }
 
-    /** The panel of an item the user put on the card as a tile (a slider, a mode, the output): its row on a page. */
+    /** Eye protection's page beside its tile, with the way to move or remove the tile while the card has it. */
+    private void eyePopup() {
+        Page full = pages.get(MenuSpec.EYE), p = popups.get(MenuSpec.EYE);
+        if (full == null || rows.form(FeatureId.EYE) != RowForm.MODES) return;
+        if (eyeLine == null) eyeLine = tileLine(MenuSpec.EYE);
+        if (p == null) {
+            popups.put(MenuSpec.EYE, p = new Page(full.getTitle()));
+            if (pageTips.containsKey(full)) pageTips.put(p, pageTips.get(full));
+            p.setOnShown(() -> {
+                eyeLine.setVisibility(menu.quick.card.tile(MenuSpec.EYE) != null ? View.VISIBLE : View.GONE);
+                shown(MenuSpec.EYE);
+            });
+        }
+        p.clear();
+        for (View v : full.rows()) p.add(v);
+        p.add(eyeLine);
+    }
+
+    private NavRow eyeLine;
+
+    /** The panel of an item the user put on the card as a tile (a slider, a mode, the output): its row on a page, and the tile itself behind it. */
     Page quickPage(FeatureId f) {
         if (f == null) return null;
         if (f == FeatureId.LAMP) return pages.get(MenuSpec.LAMP);
@@ -513,9 +534,15 @@ final class MenuPages {
         if (rows.row(f) != null) p.add(rows.row(f));
         else if (f == FeatureId.SOUND_VOLUME) rows.add(p, f, null);     // it stands on no page of the menu
         else return null;
+        p.add(tileLine(f.id));
         p.setOnShown(menu::refresh);
         quickPages.put(f, p);
         return p;
+    }
+
+    /** "Move or remove tile": a held OK on the tile {@code id} opens this list, so the way to the editor is in it. */
+    private NavRow tileLine(String id) {
+        return new NavRow(app, menu.s(R.string.lumen_qe_this_tile), () -> MenuController.safe("edit " + id, () -> menu.window.editTile(id)));
     }
 
     /** The item whose own panel {@code p} is, else null. */

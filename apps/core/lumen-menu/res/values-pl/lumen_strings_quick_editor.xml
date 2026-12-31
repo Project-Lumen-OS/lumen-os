@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Pod kafelkami</string>
     <string name="lumen_qe_panel_note">Kafelek i szeroki kafelek otwierają panel obok menu.</string>
     <string name="lumen_qe_remove">Usuń z menu</string>
+    <string name="lumen_qe_this_tile">Przenieś lub usuń kafelek</string>
     <string name="lumen_qe_moving">Przenoszenie</string>
     <string name="lumen_qe_move_hint">Kafelki przesuwają się między wierszami. Górny rząd jest tylko dla ołówka i przycisku ustawień.</string>
     <string name="lumen_qe_put">Postaw tutaj</string>

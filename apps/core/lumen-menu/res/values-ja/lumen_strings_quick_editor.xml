@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">タイルの下</string>
     <string name="lumen_qe_panel_note">タイルとワイドタイルはメニューの横にパネルを開きます。</string>
     <string name="lumen_qe_remove">メニューから外す</string>
+    <string name="lumen_qe_this_tile">タイルを移動または外す</string>
     <string name="lumen_qe_moving">移動中</string>
     <string name="lumen_qe_move_hint">タイルは行の間を動きます。上の列は鉛筆と設定ボタン専用です。</string>
     <string name="lumen_qe_put">ここに置く</string>

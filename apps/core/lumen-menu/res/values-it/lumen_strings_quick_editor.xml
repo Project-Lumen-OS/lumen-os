@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Sotto i riquadri</string>
     <string name="lumen_qe_panel_note">Un riquadro e un riquadro largo aprono il pannello accanto al menu.</string>
     <string name="lumen_qe_remove">Togli dal menu</string>
+    <string name="lumen_qe_this_tile">Sposta o togli il riquadro</string>
     <string name="lumen_qe_moving">Spostamento</string>
     <string name="lumen_qe_move_hint">I riquadri si spostano tra le righe. La riga in alto è solo per la matita e il pulsante delle impostazioni.</string>
     <string name="lumen_qe_put">Metti qui</string>

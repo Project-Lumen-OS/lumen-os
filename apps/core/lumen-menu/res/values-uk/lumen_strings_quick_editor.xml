@@ -33,13 +33,14 @@
     <string name="lumen_qe_footer_sub">Під плитками</string>
     <string name="lumen_qe_panel_note">Плитка і широка плитка відкривають панель поруч із меню.</string>
     <string name="lumen_qe_remove">Прибрати з меню</string>
+    <string name="lumen_qe_this_tile">Перемістити або прибрати плитку</string>
     <string name="lumen_qe_moving">Переміщення</string>
     <string name="lumen_qe_move_hint">Плитки рухаються між рядками. У верхньому ряду лише олівець і кнопка налаштувань.</string>
     <string name="lumen_qe_put">Поставити сюди</string>
-    <string name="lumen_qe_full">Меню заповнене. Виберіть плитку, яку замінити.</string>
+    <string name="lumen_qe_full">Меню заповнене. Виберіть, яку плитку замінити.</string>
     <string name="lumen_qe_replace">Замінити</string>
     <string name="lumen_qe_replace_title">Що замінити?</string>
-    <string name="lumen_qe_replace_line" formatted="true">%1$s замість «%2$s»</string>
+    <string name="lumen_qe_replace_line" formatted="true">«%1$s» замість «%2$s»</string>
     <string name="lumen_qe_replace_keys">Вибрати плитку</string>
     <string name="lumen_qe_replace_note">Прибрана плитка залишиться у списку.</string>
     <string name="lumen_qe_no_room">Не вистачає місця. Спершу приберіть плитку.</string>

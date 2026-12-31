@@ -512,7 +512,7 @@ final class MenuWindow {
         panel.push(p);
     }
 
-    /** The item's row alone in the panel right of the card (a choice tile's held OK, the light level's panel). */
+    /** The item's own row in the panel right of the card (a choice tile's held OK, the light level's panel). */
     void openChooser(String id) {
         Page p = pages.quickPage(FeatureId.of(id));
         if (p == null || !showing()) return;

@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">تحت المربعات</string>
     <string name="lumen_qe_panel_note">المربع والمربع العريض يفتحان اللوحة بجانب القائمة.</string>
     <string name="lumen_qe_remove">إزالة من القائمة</string>
+    <string name="lumen_qe_this_tile">نقل المربع أو إزالته</string>
     <string name="lumen_qe_moving">نقل</string>
     <string name="lumen_qe_move_hint">المربعات تتحرك بين الصفوف. الصف العلوي لزر القلم وزر الإعدادات فقط.</string>
     <string name="lumen_qe_put">ضعه هنا</string>

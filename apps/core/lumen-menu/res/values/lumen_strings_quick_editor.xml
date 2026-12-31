@@ -36,6 +36,7 @@
     <string name="lumen_qe_panel_note">A tile and a wide tile open the panel beside the menu.</string>
     <string name="lumen_qe_move">@string/lumen_move</string>
     <string name="lumen_qe_remove">Remove from menu</string>
+    <string name="lumen_qe_this_tile">Move or remove tile</string>
     <string name="lumen_qe_moving">Moving</string>
     <string name="lumen_qe_move_hint">Tiles move between the rows. The top row is for the pencil and the settings button only.</string>
     <string name="lumen_qe_put">Put here</string>
@@ -44,7 +45,7 @@
     <string name="lumen_qe_replace_title">What to replace?</string>
     <string name="lumen_qe_replace_line" formatted="true">%1$s instead of %2$s</string>
     <string name="lumen_qe_replace_keys">Choose a tile</string>
-    <string name="lumen_qe_replace_note">The tile that goes stays in the list.</string>
+    <string name="lumen_qe_replace_note">The replaced tile stays in the list.</string>
     <string name="lumen_qe_no_room">Not enough room. Remove a tile first.</string>
     <string name="lumen_qe_list_full">That many items do not fit in a list. Remove a few first.</string>
     <string name="lumen_qe_pinned">This button always stays in the menu.</string>

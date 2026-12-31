@@ -33,13 +33,14 @@
     <string name="lumen_qe_footer_sub">Пад пліткамі</string>
     <string name="lumen_qe_panel_note">Плітка і шырокая плітка адкрываюць панэль побач з меню.</string>
     <string name="lumen_qe_remove">Прыбраць з меню</string>
+    <string name="lumen_qe_this_tile">Перамясціць або прыбраць плітку</string>
     <string name="lumen_qe_moving">Перамяшчэнне</string>
     <string name="lumen_qe_move_hint">Пліткі рухаюцца паміж радкамі. У верхнім радзе толькі аловак і кнопка налад.</string>
     <string name="lumen_qe_put">Паставіць сюды</string>
-    <string name="lumen_qe_full">Меню запоўнена. Выберыце плітку, якую замяніць.</string>
+    <string name="lumen_qe_full">Меню запоўнена. Выберыце, якую плітку замяніць.</string>
     <string name="lumen_qe_replace">Замяніць</string>
     <string name="lumen_qe_replace_title">Што замяніць?</string>
-    <string name="lumen_qe_replace_line" formatted="true">%1$s замест «%2$s»</string>
+    <string name="lumen_qe_replace_line" formatted="true">«%1$s» замест «%2$s»</string>
     <string name="lumen_qe_replace_keys">Выбраць плітку</string>
     <string name="lumen_qe_replace_note">Прыбраная плітка застанецца ў спісе.</string>
     <string name="lumen_qe_no_room">Не хапае месца. Спачатку прыбярыце плітку.</string>

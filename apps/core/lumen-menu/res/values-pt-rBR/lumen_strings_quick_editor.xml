@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Abaixo dos blocos</string>
     <string name="lumen_qe_panel_note">Um bloco e um bloco largo abrem o painel ao lado do menu.</string>
     <string name="lumen_qe_remove">Tirar do menu</string>
+    <string name="lumen_qe_this_tile">Mover ou tirar o bloco</string>
     <string name="lumen_qe_moving">Movendo</string>
     <string name="lumen_qe_move_hint">Os blocos se movem entre as linhas. A linha de cima é só para o lápis e o botão de configurações.</string>
     <string name="lumen_qe_put">Colocar aqui</string>

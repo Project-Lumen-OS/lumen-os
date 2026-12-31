@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Sob os mosaicos</string>
     <string name="lumen_qe_panel_note">Um mosaico e um mosaico largo abrem o painel ao lado do menu.</string>
     <string name="lumen_qe_remove">Tirar do menu</string>
+    <string name="lumen_qe_this_tile">Mover ou tirar o mosaico</string>
     <string name="lumen_qe_moving">A mover</string>
     <string name="lumen_qe_move_hint">Os mosaicos movem-se entre as linhas. A linha de cima é só para o lápis e o botão das definições.</string>
     <string name="lumen_qe_put">Colocar aqui</string>

@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">Unter den Kacheln</string>
     <string name="lumen_qe_panel_note">Kachel und breite Kachel öffnen den Bereich neben dem Menü.</string>
     <string name="lumen_qe_remove">Aus dem Menü entfernen</string>
+    <string name="lumen_qe_this_tile">Kachel verschieben oder entfernen</string>
     <string name="lumen_qe_moving">Verschieben</string>
     <string name="lumen_qe_move_hint">Kacheln bewegen sich zwischen den Zeilen. Die obere Reihe ist nur für den Stift und die Einstellungen.</string>
     <string name="lumen_qe_put">Hier ablegen</string>

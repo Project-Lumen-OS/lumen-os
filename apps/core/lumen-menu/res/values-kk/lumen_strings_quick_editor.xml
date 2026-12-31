@@ -33,13 +33,14 @@
     <string name="lumen_qe_footer_sub">Тақталардың астында</string>
     <string name="lumen_qe_panel_note">Тақта мен кең тақта мәзірдің жанындағы панельді ашады.</string>
     <string name="lumen_qe_remove">Мәзірден алып тастау</string>
+    <string name="lumen_qe_this_tile">Тақтаны жылжыту немесе алып тастау</string>
     <string name="lumen_qe_moving">Жылжыту</string>
     <string name="lumen_qe_move_hint">Тақталар жолдар арасында жылжиды. Жоғарғы қатар тек қарындаш пен баптаулар түймесіне арналған.</string>
     <string name="lumen_qe_put">Осында қою</string>
     <string name="lumen_qe_full">Мәзір толы. Ауыстырылатын тақтаны таңдаңыз.</string>
     <string name="lumen_qe_replace">Ауыстыру</string>
     <string name="lumen_qe_replace_title">Нені ауыстыру керек?</string>
-    <string name="lumen_qe_replace_line" formatted="true">%1$s, «%2$s» орнына</string>
+    <string name="lumen_qe_replace_line" formatted="true">«%1$s», «%2$s» орнына</string>
     <string name="lumen_qe_replace_keys">Тақтаны таңдау</string>
     <string name="lumen_qe_replace_note">Алынған тақта тізімде қалады.</string>
     <string name="lumen_qe_no_room">Орын жетпейді. Алдымен бір тақтаны алып тастаңыз.</string>

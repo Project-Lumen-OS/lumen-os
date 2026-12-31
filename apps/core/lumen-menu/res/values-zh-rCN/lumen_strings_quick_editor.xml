@@ -33,6 +33,7 @@
     <string name="lumen_qe_footer_sub">在磁贴下方</string>
     <string name="lumen_qe_panel_note">磁贴和宽磁贴会在菜单旁边打开面板。</string>
     <string name="lumen_qe_remove">从菜单移除</string>
+    <string name="lumen_qe_this_tile">移动或移除磁贴</string>
     <string name="lumen_qe_moving">正在移动</string>
     <string name="lumen_qe_move_hint">磁贴在各行之间移动。顶行只放铅笔和设置按钮。</string>
     <string name="lumen_qe_put">放在这里</string>
