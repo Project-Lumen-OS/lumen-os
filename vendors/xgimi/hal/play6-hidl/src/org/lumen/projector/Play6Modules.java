@@ -42,6 +42,8 @@ import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.GmpfHalt;
+import org.lumen.projector.power.GmpfHeat;
+import org.lumen.projector.power.HeatEnd;
 import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
@@ -112,6 +114,8 @@ public final class Play6Modules implements ProjectorModules {
     /** Posts only: no call to the vendor, no file, no wait. */
     @Override public void processStart(App app) {
         Hal.init(app);
+        // hooks into the connection, which begins behind the gate
+        ModuleStep.run("GmpfHeat", () -> GmpfHeat.install(app));
         CommonSteps.menuKeys(app).run();
         // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
         Hal.worker().post(() -> ModuleStep.run("provisioning", () -> FirstSetupRescue.withoutWizard(app)));
@@ -224,6 +228,7 @@ public final class Play6Modules implements ProjectorModules {
         s.add(ModuleStep.of("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app))));
         // the Setup's recorded launcher choice counts here when its set_launcher failed
         s.add(ModuleStep.of("AndroidBoot", () -> AndroidBoot.run(app, "start gate")));
+        s.add(ModuleStep.of("heat end", () -> HeatEnd.get(app).bootCompleted()));
         // the SetupBridge answers remote_state from RemotePairing only once it is installed here, in gate order
         s.add(ModuleStep.of("RemotePairing", () -> Ui.main().post(() -> {
             RemotePairing.install(app, new ProjectorRemoteHost());

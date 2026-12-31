@@ -6,16 +6,19 @@ import android.util.Log;
 
 import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.audio.Mt9681Peq;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.xgimi.audio.VendorAudioRelay;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The vendor's event callbacks of the MT9681 projectors, once per vendor binder, on "lumen-hal": GmTvManager 1
+ * The vendor's event callbacks of the MT9681 projectors, once per vendor binder, on "lumen-hal": TemperatureManager 1
+ * setTemperatureCallback (what the vendor's guard over the heat has found, to {@link HeatEvents}), GmTvManager 1
  * setGmTvCallback (the TV events, lumen-hdmi TvEvents) and GmAudioManager 1 setAudioCallback (the audio events to the audio
  * HAL, as stock XgimiServices registerAudioEvent). Each waits for its own service of the vendor, at the start and after every new
- * start of the vendor process: without them no picture mode, game, HDR or eARC event would come. The screen on asks once more.
+ * start of the vendor process: without them no picture mode, game, HDR or eARC event would come, and nobody would turn a projector off that
+ * is too hot. That one is looked for without an end, the others for two minutes. The screen on asks once more.
  */
 public final class VendorEvents {
     private static final String TAG = "LumenTvEvents";
@@ -54,6 +57,8 @@ public final class VendorEvents {
     }
 
     private static void start() {
+        HeatEvents.missing("waits for the vendor");
+        HalThread.until("heat events", Long.MAX_VALUE, VendorEvents::heat);
         HalThread.until("TV events", START_MAX_MS, g -> {
             if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;       // the screen on was first
             Log.i(TAG, "GmTvManager event callback registered");
@@ -64,12 +69,17 @@ public final class VendorEvents {
 
     /** SCREEN_ON: the callbacks if the vendor has not got them yet. */
     public static void onScreenOn() {
+        HalThread.post("heat events screen on", VendorEvents::heat);
         HalThread.post("audio events screen on", VendorEvents::audio);
         HalThread.post("TV events screen on", g -> {
             if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;
             Log.i(TAG, "GmTvManager event callback registered again (new vendor binder)");
             tell(false);
         });
+    }
+
+    private static void heat(Clients g) throws RemoteException {
+        if (g.events.temperatureCallbackSet(HeatEvents::heard)) HeatEvents.registered();
     }
 
     private static void onAudioEvent(int type, String msg) {

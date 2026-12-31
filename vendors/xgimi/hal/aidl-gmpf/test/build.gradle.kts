@@ -17,6 +17,7 @@
 //                    AidlPictureTraceTest (gmpf/test/robolectric PictureTrace): the resets and the styles of the game picture on every model
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
+//                    AidlHeatTest (gmpf/test/robolectric HeatSession, gmpf/test/vendor HeatQuestions): what the guard of the vendor over the heat says turns the projector off, and nothing else does
 //                    AidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    AidlEcoTest: power saving on the Z6X Pro Flagship
 //                    AidlSensorsTest: the sensors; AidlZoomTest, AidlRotationTest: the calls of the zoom and the rotation
@@ -41,5 +42,5 @@ val models = lumen.models()
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-aidl", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features")
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-aidl", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features", "vendors/xgimi/heat_events.tsv")
 }

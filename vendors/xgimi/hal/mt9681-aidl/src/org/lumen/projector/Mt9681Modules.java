@@ -70,6 +70,8 @@ import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.IrisLooks;
 import org.lumen.projector.picture.PictureHoldStore;
 import org.lumen.projector.picture.PictureHolds;
+import org.lumen.projector.power.HeatEnd;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.projector.power.Mt9681SleepPath;
 import org.lumen.projector.power.PowerActions;
@@ -122,6 +124,7 @@ public final class Mt9681Modules implements ProjectorModules {
     @Override public void processStart(App app) {
         Log.i(TAG, "permissions: BLUETOOTH_SCAN " + holds(app, Manifest.permission.BLUETOOTH_SCAN) + ", BLUETOOTH_CONNECT "
                 + holds(app, Manifest.permission.BLUETOOTH_CONNECT) + ", uid " + Process.myUid());
+        ModuleStep.run("HeatEvents", () -> HeatEvents.install(app));                // the vendor gets the callback with the others (VendorEvents)
     }
 
     private static boolean holds(Context app, String permission) { return app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED; }
@@ -231,6 +234,7 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));
         ModuleStep.run("eye switch", () -> EyeSwitch.follow(c, "boot completed"));
+        ModuleStep.run("heat end", () -> HeatEnd.get(c).bootCompleted());
     }
 
     @Override public void screenOff(Context c) {

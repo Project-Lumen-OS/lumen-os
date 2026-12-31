@@ -1,0 +1,16 @@
+# What the vendor's guard over the heat says before the projector has to turn off, and after how many seconds the stock turns it off then. One table for every projector with the
+# service of XGIMI. The guard itself (Msrv_Temperature_Control and Exception_Handle_Base of libxgimi.so, with the limits of xgimiconfig/<model>/tempCtrlCfg/tempctrl_pid.json) runs in the
+# vendor's service under Lumen as in the stock: it steps the fans and the light, and Lumen changes none of its limits. For the end it only sends an event,
+# ITemperatureCallback.temperatureEvent(type, text), and it was an app of the stock that counted down and turned the projector off.
+# Read by org.lumen.projector.power.HeatEvents. A new row needs its place in the stock: what stands here turns a projector off.
+#
+# type     the number of the event, - where the stock looks at the text alone
+# text     the whole text, letter by letter as the stock compares it (it writes Hight). Any other text turns nothing off
+# fault    HOT, UNREAD (no sensor can be believed) or FAN (one stands still): what the user reads
+# seconds  the countdown of the stock
+# source   WarnTipUIV2.onTemperatureEventCall and showFanError of SystemUI, read in G0147 v3.2.1, G0111 v1.2.54 (the same file), G0058 v1.1.10 and G0153 v6.9.26, and when the vendor sends it
+type	text	fault	seconds	source
+-	HightPowernDown	HOT	15	tempExceptionDialog. A light sensor, the DMD or the room at its shutdownTemp for 5 readings in a row, one each second. The same word comes when the room is colder than low_warningTemp (-7 to -14 degrees), and nothing in the event tells the two apart
+-	TempException	UNREAD	30	highTempExceptionDialog. Every light sensor, or that of the DMD beside a fan that does not turn, reads as torn (-15 degrees or less) or shorted (127 or more)
+-	fan_status_err	FAN	15	fanWarningWindowV2. SystemUI and XRMService know this word, and none of the four libraries that were read sends it
+0	1	FAN	15	showFanError. A fan gave no sign in 5 checks, nor in 5 more after a new start, and a sensor is at fan_fail_shut_down or cannot be read. An event of type 5 that names the fan follows

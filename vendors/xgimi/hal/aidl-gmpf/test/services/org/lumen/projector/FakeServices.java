@@ -30,6 +30,8 @@ public class FakeServices extends ShadowServiceManager {
     static volatile String hash = GmpfHash.HB;
     /** The callback that the app registered. */
     static volatile IBinder callback;
+    /** The one for the events of the guard over the heat. */
+    static volatile IBinder heat;
     /** This client writes and reads an array of bytes as the words that it is in the parcel, as the MT9681 one does. */
     static volatile boolean words;
 
@@ -52,9 +54,14 @@ public class FakeServices extends ShadowServiceManager {
     }
 
     /** The vendor reports a focus event. */
-    static void event(int type, String value) {
+    static void event(int type, String value) { event(callback, "xgimi.hardware.gmpf.IProjectorFocusCallback", type, value); }
+
+    /** Its guard over the heat says something. */
+    static void heatEvent(int type, String value) { event(heat, "xgimi.hardware.gmpf.ITemperatureCallback", type, value); }
+
+    private static void event(IBinder callback, String descriptor, int type, String value) {
         Parcel q = Parcel.obtain();
-        q.writeInterfaceToken("xgimi.hardware.gmpf.IProjectorFocusCallback");
+        q.writeInterfaceToken(descriptor);
         q.writeInt(type);
         q.writeString(value);
         try {
@@ -89,6 +96,9 @@ public class FakeServices extends ShadowServiceManager {
             String arguments;
             if (name.equals("ProjectorFocus") && code == 1) {
                 callback = data.readStrongBinder();
+                arguments = "callback";
+            } else if (name.equals("Temperature") && code == 1) {
+                heat = data.readStrongBinder();
                 arguments = "callback";
             } else if (words && code == 1 && (name.equals("GmTv") || name.equals("GmAudio"))) {     // those of the MT9681, whose events a test sends itself
                 arguments = "callback";

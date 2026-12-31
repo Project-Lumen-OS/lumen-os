@@ -21,6 +21,7 @@
 //                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start;
 //                    GameStylesTest: the picture settings under a style of the game menu; PictureResetsTest: what a reset leaves behind, in a game
 //                    and outside of one, on each family
+//                    HeatWordsTest: which events of a vendor turn a projector off, and that no other one does
 //                    EyeRequestTest: what covers the picture for the eyes of somebody near the lens, and when it goes
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
@@ -38,7 +39,8 @@
 //                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    MarksTest: the marks of what is owed on a disk that is full, late or loses its power
-//                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
+//                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays;
+//                    HeatEndTest: the end of a projector that is too hot, without a window, with an Android that refuses, over a new start of the app
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    home/FailedStartTest: apps that crash before their first window
 //                    cec/EarcLinkTest: the link of an eARC soundbar between its events and the reads
@@ -72,7 +74,8 @@ val ofModels = lumen.models()
 tasks.named<Test>("test") {
     lumen.readsTree(this,
         "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml", "apps/setup/AndroidManifest.xml",
-        "devices/g0058/apps/updater/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src")
+        "devices/g0058/apps/updater/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src",
+        "vendors/xgimi/heat_events.tsv")
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.manifests", manifests)
 }

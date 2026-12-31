@@ -19,6 +19,7 @@ import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
@@ -335,6 +336,6 @@ public final class AidlSessionTest extends GmpfSession {
         prop("ro.lumen.version", "1.0");
         prop("vendor.xgimi.ledOn", "true");
         assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\nHAL: connected (System, Power, Focus)\n"
-                + "Handshake: done\nsystemUIState / bootAnimState: 1 / 2\nFocus motor: idle\nRecent focus events: none");
+                + "Handshake: done\nsystemUIState / bootAnimState: 1 / 2\nHeat callback: " + HeatEvents.describe() + "\nFocus motor: idle\nRecent focus events: none");
     }
 }
