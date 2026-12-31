@@ -38,7 +38,7 @@ final class DynamicBlackRows extends Mt9681Rows {
                     picture.dynamicBlackLevelSet(HIGH.equals(word) ? PictureHal.DYNAMIC_BLACK_HIGH : PictureHal.DYNAMIC_BLACK_LOW);
                     return level();
                 })
-                .then(env::choseBlack);
+                .then(env::choseBlackLevel);
         action(FeatureId.PICTURE_DB_RESET, () -> PicturePageSequences.dynamicBlackOn(picture.dynamicBlack())
                 ? check(masks.subtitleMaskReset() == 0) : refused(R_DB_OFF));
     }

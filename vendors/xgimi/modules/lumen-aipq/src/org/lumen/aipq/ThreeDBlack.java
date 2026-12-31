@@ -222,11 +222,15 @@ public final class ThreeDBlack extends LentValue {
         });
     }
 
-    /** HAL thread: the user has set the level or the mode beside the switch: it is what comes back with it. */
+    /**
+     * HAL thread: the user has set the level or the mode beside the switch. It is what comes back with it, and outside 3D also the held one of Same
+     * contrast and DBLE everywhere, whose check follows the way back. The switch is not taken from the screen: an add-on may have it off.
+     */
     public synchronized void choseLevel(Setting d) {
         safely(() -> {
             int s = owedHere(d);
             if (s >= 0) keepLevels(d.field, s);
+            if (hold != null && !d.in3d.open()) hold.choseLevel(d.field);
             return PictureHold.SAME;
         });
     }

@@ -81,6 +81,9 @@ public final class RowsEnv {
         this.now = now;
     }
 
-    /** The user has set the dynamic black or its level ({@link PictureHoldTable#blackChosen}). */
+    /** The user has set the switch of the dynamic black ({@link PictureHoldTable#blackChosen}). */
     public void choseBlack() { PictureHoldTable.blackChosen(picture, threeD); }
+
+    /** The user has set its level, and the switch is as it was ({@link PictureHoldTable#blackLevelChosen}). */
+    public void choseBlackLevel() { PictureHoldTable.blackLevelChosen(picture, threeD); }
 }

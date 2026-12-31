@@ -156,9 +156,16 @@ public final class PictureHold {
         if (on()) capture(f);
     }
 
-    private void capture(Field f) throws Exception {
+    /** The user changed only the level or the mode beside the switch: with the option on it is the held one, and the switch stays as it is held. */
+    void choseLevel(Field f) throws Exception {
+        if (on()) capture(f, 1);
+    }
+
+    private void capture(Field f) throws Exception { capture(f, 0); }
+
+    private void capture(Field f, int from) throws Exception {
         if (!f.gate.open()) return;
-        for (int i = 0; i < f.parts.length; i++) {
+        for (int i = from; i < f.parts.length; i++) {
             int v = f.parts[i].read.get();
             put(held(f.name, i), f.parts[i].stock(v) ? v : NONE);
         }

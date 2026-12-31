@@ -145,14 +145,18 @@ public final class PictureHoldTable {
     }
 
     /**
-     * HAL thread: the user has set the dynamic black or its level. With Same contrast and DBLE everywhere on it is the one held from now on, also
-     * while an add-on would have it off; a level that he sets while the switch is lent is the one that comes back with it.
+     * HAL thread: the user has set the switch of the dynamic black, or the switch with its level. With Same contrast and DBLE everywhere on it is the
+     * one held from now on, also while an add-on would have it off.
      */
     public static void blackChosen(PictureHal p, StereoGmpf td) {
         ThreeDBlack.Setting d = lentDble(p, td);
-        if (d == null) return;
-        PictureHolds.threeD().choseLevel(d);
-        PictureHolds.chose(PictureHolds.threeD().chosen(d));
+        if (d != null) PictureHolds.chose(PictureHolds.threeD().chosen(d));
+    }
+
+    /** HAL thread: the user has set the level alone ({@link ThreeDBlack#choseLevel}). While the switch is lent it is the one that comes back with it. */
+    public static void blackLevelChosen(PictureHal p, StereoGmpf td) {
+        ThreeDBlack.Setting d = lentDble(p, td);
+        if (d != null) PictureHolds.threeD().choseLevel(d);
     }
 
     /**

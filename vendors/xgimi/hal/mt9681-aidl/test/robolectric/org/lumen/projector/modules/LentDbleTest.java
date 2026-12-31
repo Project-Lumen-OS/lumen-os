@@ -164,16 +164,25 @@ public final class LentDbleTest extends Mt9681Evening {
         });
     }
 
-    /** The level stands beside the switch in the menu, also while the switch is lent. */
+    /** The level stands beside the switch in the menu, also while the switch is lent. With Same contrast and DBLE everywhere it is the level of every picture from then on. */
     @Test public void aNewLevelComesBackWithTheSwitch() {
-        evening("h0063");
-        FakeVendor.answers("getDynamicBlackLevel", 3);
-        seconds(1, true);
-        goes(FeatureId.PICTURE_DB_LEVEL, "low");
-        lease.back(ADD_ON);
-        seconds(1, false);
-        assertThat(now()).isEqualTo(1);
-        assertThat(FakeVendor.answer("getDynamicBlackLevel")).isEqualTo(1);
+        for (boolean everywhere : new boolean[] {false, true}) {
+            evening("h0063");
+            FakeVendor.answers("getDynamicBlackLevel", 3);
+            if (everywhere) goes(FeatureId.PICTURE_KEEP_CONTRAST, "on");
+            seconds(1, true);
+            goes(FeatureId.PICTURE_DB_LEVEL, "low");
+            lease.back(ADD_ON);
+            seconds(1, false);
+            assertWithMessage("everywhere " + everywhere).that(now()).isEqualTo(1);
+            assertWithMessage("everywhere " + everywhere).that(FakeVendor.answer("getDynamicBlackLevel")).isEqualTo(1);
+            stored.put(HDMI_2 + "-" + SPORT + "-" + SDR, 0);
+            FakeVendor.answers("getDynamicBlackLevel", 3);
+            shows(HDMI_2, SPORT, SDR);
+            pass(2_000);
+            assertWithMessage("everywhere " + everywhere).that(now()).isEqualTo(everywhere ? 1 : 0);
+            assertWithMessage("everywhere " + everywhere).that(FakeVendor.answer("getDynamicBlackLevel")).isEqualTo(everywhere ? 1 : 3);
+        }
     }
 
     /** Same contrast and DBLE everywhere brings the value of the user into each new picture, and switched DBLE on against the add-on twice at each. */

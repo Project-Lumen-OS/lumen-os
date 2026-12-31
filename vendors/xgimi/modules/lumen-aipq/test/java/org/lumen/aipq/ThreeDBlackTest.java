@@ -488,6 +488,31 @@ final class ThreeDBlackTest {
         p.is(1, 3);
     }
 
+    /** The level is his value in every picture from then on. The switch that he sees beside it is the off of the add-on, or that of the vendor. */
+    @Test
+    void aLevelSetWhileTheSwitchIsLentIsHeldEverywhere() {
+        option.choseLevel(dble);
+        assertThat(kept.of("dble#1")).isNull();                                    // no value is held
+        hold.option(true, option.held(dble));
+        takes();
+        p.now()[1] = 1;
+        option.choseLevel(dble);
+        assertThat(kept.of("dble#1")).isEqualTo(1);
+        letsGo();
+        p.is(1, 1);
+        takes();
+        p.input = 1;
+        p.now()[0] = 0;
+        option.choseLevel(dble);
+        letsGo();
+        p.is(1, 3);
+        p.format3d = 2;
+        p.now()[1] = 1;
+        option.choseLevel(dble);                                                   // what he changes in 3D is for 3D
+        assertThat(kept.of("dble#1")).isEqualTo(3);
+        assertThat(kept.of("dble#0")).isEqualTo(1);
+    }
+
     @Test
     void theLastWordOfTheUserIsWhatHeHasAfterTheAddOn() {
         takes();
