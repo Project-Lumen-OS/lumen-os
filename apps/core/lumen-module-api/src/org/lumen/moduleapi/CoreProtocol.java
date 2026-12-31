@@ -39,8 +39,9 @@ public final class CoreProtocol {
      * {@link #ERR_NOT_READY}); OP_SET answers the value that is there after it ({@link #KEY_VALUE}).
      * Level 16: the four corners of the picture ({@link #CONTROL_CORNERS}, {@link #CONTROL_CORNER_STEP}).
      * Level 17: {@link #CAP_FAN} (the fans of the projector, as the menu of the stock has them).
-     * Level 18: no new word. The light of the MT9681 projectors can be dimmed in 2D and comes back at the user's level, and what the user has of
-     * the vendor's dynamic black outlives a hold in every picture. A module that dims asks for this level: a Core before it paused the light for good.
+     * Level 18: light.state says why the light is paused ({@link #LIGHT_IRIS} and the others). The light of the MT9681 projectors can be dimmed in 2D and comes back at
+     * the user's level, and what the user has of the vendor's dynamic black outlives a hold in every picture. A module that dims asks for this level: a Core before it
+     * paused the light for good.
      */
     public static final int API = 18;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
@@ -498,7 +499,7 @@ public final class CoreProtocol {
     // ---- keys
     public static final String KEY_OK = "ok";
     public static final String KEY_ERROR = "error";
-    /** REFUSED: why, as the menu names it. */
+    /** REFUSED: why, as the menu names it. light.state: why it is paused ({@link #KEY_PAUSED}). */
     public static final String KEY_REASON = "reason";
     public static final String KEY_ID = "id";
     public static final String KEY_VALUE = "value";
@@ -561,8 +562,15 @@ public final class CoreProtocol {
     public static final String KEY_LIMITED = "limited";
     /** light / dble: another holder has it (priority: off over dim). */
     public static final String KEY_BUSY = "busy";
-    /** light.state: the light must stay the user's now (HDR, 3D, game, the light off, the vendor's dynamic black). */
+    /** light.state: the light must stay as it is now. {@link #KEY_REASON} has the reason since level 18, one of the LIGHT_ words, and is not there without a pause. */
     public static final String KEY_PAUSED = "paused";
+    /**
+     * light.state (level 18): why it is paused. The light is off, the video is HDR, 3D is on, the game mode is on, the Boost is on, the iris is at a stop where the projector
+     * drives the light itself (Dynamic, F5, F5.5, F7), the user has turned the vendor's dynamic black on, the vendor does not answer. The first of them that holds, in this
+     * order. A word that a module does not know is a pause like the others.
+     */
+    public static final String LIGHT_OFF = "off", LIGHT_HDR = "hdr", LIGHT_3D = "3d", LIGHT_GAME = "game", LIGHT_BOOST = "boost", LIGHT_IRIS = "iris", LIGHT_DBLE = "dble",
+            LIGHT_UNREAD = "unread";
     /** light.state: this module holds the light (dimmed or off). */
     public static final String KEY_HELD = "held";
     /** light.state: the user's own Turn off screen holds the light off. */

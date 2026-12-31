@@ -17,6 +17,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
@@ -32,7 +33,7 @@ import org.lumen.projector.picture.PictureChecks;
  */
 public final class NarrowLightTest extends Mt9681Evening {
     private static final FeatureId OPTION = FeatureId.PICTURE_IRIS_LIGHT, IRIS = FeatureId.PICTURE_IRIS, LAMP = FeatureId.LAMP;
-    private static final String HELD = "the iris holds it";
+    private static final String HELD = CoreProtocol.LIGHT_IRIS;
     private static final int TOP_55 = 8, TOP_70 = 7, FORCED = 10, F4 = 40, PC = 6, OWN = 100, ISF_DAY = 38;
 
     @Rule public final TemporaryFolder disk = new TemporaryFolder();
@@ -287,7 +288,7 @@ public final class NarrowLightTest extends Mt9681Evening {
         goes(IRIS, "f4");
         assertThat(own()).isNull();
         FakeVendor.answers("getLensDispMode", 1);
-        assertThat(own()).isEqualTo("Boost is on");
+        assertThat(own()).isEqualTo(CoreProtocol.LIGHT_BOOST);
     }
 
     /** The light of some picture modes has no table on the unit: there nobody knows what a level would do. */

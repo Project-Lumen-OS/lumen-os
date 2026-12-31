@@ -10,7 +10,7 @@ import org.lumen.projector.hal.PictureGmpf;
  * only; RuntimeLight.Light), the user's own level (DM 7) as the ceiling, back with the same
  * call at a hundred for each step of that level. Off and on: picture mute DisplayManager 27 setScreenOnOff (Mt9681LampOff.blackFrameLight), never the
  * eye-protection blank, never while the user's own Turn off screen holds the light. Pause: HDR, 3D, game mode, the light
- * off, a light of the vendor's own (the Boost, a stop of the iris that holds the light), the vendor's own dynamic black on (RuntimeLight.Light.paused).
+ * off, a light of the vendor's own (the Boost, a stop of the iris that holds the light), the vendor's own dynamic black on (RuntimeLight.Light.pause).
  */
 public final class CoreLight implements LightGovernor.Hal {
     /** The light off and on of picture mute, and the user's own Turn off screen. */
@@ -84,5 +84,5 @@ public final class CoreLight implements LightGovernor.Hal {
 
     @Override public boolean userOff() { return off.userOff(); }
 
-    @Override public boolean paused() { return dim.paused(); }
+    @Override public String pause() { return dim.pause(); }
 }

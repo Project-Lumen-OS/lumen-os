@@ -20,7 +20,7 @@ public interface DimHal {
      */
     boolean userLight(int mode, int permille) throws Exception;
 
-    /** Why the lasers have a light of the vendor's own now and not the level of the user (PicturePageSequences.ownLight), null while they have his. */
+    /** Why the lasers have a light of the vendor's own now and not the level of the user (PicturePageSequences.ownLight, a word of light.state), null while they have his. */
     String ownLight() throws Exception;
 
     /** GmTvManager 78 getHdrType: the HDR type of the signal now (StereoGmpf.HDR_SDR, 0). */

@@ -27,7 +27,8 @@ public final class LightGovernorTest {
     static class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
-        boolean userOff, paused, failUser, failDim, failOff, failOn, failBack, away;
+        String pause;
+        boolean userOff, failUser, failDim, failOff, failOn, failBack, away;
 
         @Override public int user() throws Exception {
             if (failUser) throw new IllegalStateException("no answer");
@@ -57,7 +58,7 @@ public final class LightGovernorTest {
 
         @Override public boolean userOff() { return userOff; }
 
-        @Override public boolean paused() { calls.add("paused"); return paused; }
+        @Override public String pause() { calls.add("pause"); return pause; }
     }
 
     static final class Marks implements LightGovernor.Journal {
@@ -174,7 +175,7 @@ public final class LightGovernorTest {
 
             @Override public boolean userOff() { return hal.userOff(); }
 
-            @Override public boolean paused() { return hal.paused(); }
+            @Override public String pause() { return hal.pause(); }
         };
         g = new LightGovernor(slow, LIM, marks, () -> now[0], events);
         call(A, "dim", 700);
@@ -472,6 +473,9 @@ public final class LightGovernorTest {
         Map<String, Object> s = call(A, "state", null);
         assertThat(s.get(CoreProtocol.KEY_HELD)).isEqualTo(true);
         assertThat(s.get(CoreProtocol.KEY_PAUSED)).isEqualTo(false);
+        assertThat(s).doesNotContainKey(CoreProtocol.KEY_REASON);
+        hal.pause = CoreProtocol.LIGHT_IRIS;
+        assertThat(call(A, "state", null)).containsAtLeast(CoreProtocol.KEY_PAUSED, true, CoreProtocol.KEY_REASON, CoreProtocol.LIGHT_IRIS);
         assertThat(call(B, "state", null).get(CoreProtocol.KEY_HELD)).isEqualTo(false);
         Map<String, Object> i = call(A, "info", null);
         assertThat(i).containsEntry("floor", "0");

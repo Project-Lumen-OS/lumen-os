@@ -105,11 +105,11 @@ public final class Mt9681Core {
 
     /**
      * Why a screensaver leaves the light as it is, null when it may lower it: the vendor has a light of its own ({@link PicturePageSequences#ownLight},
-     * the rule of the add-ons too), or its dynamic black drives the lasers. That one is stored by the vendor, so nobody takes it off for this.
+     * the rule of the add-ons too, and the words are the same), or its dynamic black drives the lasers. That one is stored by the vendor, so nobody takes it off for this.
      */
     static String screensaverStays(PictureGmpf g) throws Exception {
-        if (!g.screenOn()) return "it is off";
-        if (StockLight.has(Unit.model(), FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return "the dynamic black is on";
+        if (!g.screenOn()) return CoreProtocol.LIGHT_OFF;
+        if (StockLight.has(Unit.model(), FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return CoreProtocol.LIGHT_DBLE;
         return g.ownLight();
     }
 

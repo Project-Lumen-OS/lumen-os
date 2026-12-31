@@ -3,6 +3,7 @@ package org.lumen.projector.modules;
 
 import org.lumen.aipq.DynamicLight;
 import org.lumen.aipq.ThreeDBlack;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.StereoGmpf;
 
@@ -120,26 +121,26 @@ final class RuntimeLight {
             dimmed = false;
         }
 
-        public boolean paused() {
-            String why = pause();
+        /** Why the light has to stay as it is now, one of the LIGHT_ words of {@link CoreProtocol}, null when a module may dim it. The log has the same word. */
+        public String pause() {
+            String why = why();
             log.is(why == null ? "the light is free for add-ons" : "add-ons may not dim the light: " + why);
-            return why != null;
+            return why;
         }
 
-        /** Why the light has to stay the user's now, null when a module may dim it. */
-        private String pause() {
+        private String why() {
             try {
-                if (blackFrameOff.getAsBoolean() || !h.screenOn()) return "it is off";      // Full frame to black has priority
-                if (h.hdrType() != StereoGmpf.HDR_SDR) return "HDR";
-                if (h.format3d() != StereoGmpf.FORMAT_OFF) return "3D";
-                if (GameState.running(h.gameProp())) return "game mode";
+                if (blackFrameOff.getAsBoolean() || !h.screenOn()) return CoreProtocol.LIGHT_OFF;      // Full frame to black has priority
+                if (h.hdrType() != StereoGmpf.HDR_SDR) return CoreProtocol.LIGHT_HDR;
+                if (h.format3d() != StereoGmpf.FORMAT_OFF) return CoreProtocol.LIGHT_3D;
+                if (GameState.running(h.gameProp())) return CoreProtocol.LIGHT_GAME;
                 String own = own(false);
                 if (own != null) return own;
                 DbleSwitch.Check d = DBLE.check();
                 if (d == DbleSwitch.Check.RESTORED) hal.execute(DBLE::retake);       // the vendor re-applied it: off again
-                return d == DbleSwitch.Check.PAUSE ? "the user has turned DBLE on" : null;
+                return d == DbleSwitch.Check.PAUSE ? CoreProtocol.LIGHT_DBLE : null;
             } catch (Exception e) {
-                return "the vendor does not answer";                                  // cannot tell: stock light
+                return CoreProtocol.LIGHT_UNREAD;                                     // cannot tell: stock light
             }
         }
     }

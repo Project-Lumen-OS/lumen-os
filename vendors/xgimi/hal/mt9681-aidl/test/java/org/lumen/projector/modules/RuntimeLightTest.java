@@ -25,7 +25,7 @@ import org.lumen.projector.picture.PictureHolds;
  */
 public final class RuntimeLightTest {
     private static final int MODE = 3, GAME_ON = 0, GAME_OFF = 1;
-    private static final String BOOST = "Boost is on", IRIS = "the iris holds it", LASER = "laser";
+    private static final String BOOST = CoreProtocol.LIGHT_BOOST, IRIS = CoreProtocol.LIGHT_IRIS, LASER = "laser";
 
     private final List<String> sent = new ArrayList<>();
     private int level = 7, hdr, threeD = StereoGmpf.FORMAT_OFF, black;
@@ -233,16 +233,16 @@ public final class RuntimeLightTest {
     /** An add-on asks ten times a second, and each question to the vendor holds its thread. */
     @Test
     void whoseLightItIsIsAskedAsOftenAsTheLevelOfTheUser() {
-        for (long end = time + CoreLight.LIMITS.userMs; time < end; time += 100) assertThat(light.paused()).isFalse();
+        for (long end = time + CoreLight.LIMITS.userMs; time < end; time += 100) assertThat(light.pause()).isNull();
         assertThat(ownAsked).isEqualTo(1);
-        assertThat(light.paused()).isFalse();
+        assertThat(light.pause()).isNull();
         assertThat(ownAsked).isEqualTo(2);
         ownMute = true;
         light.changed();
-        assertThat(light.paused()).isTrue();
-        assertThat(lines).contains("add-ons may not dim the light: the vendor does not answer");
+        assertThat(light.pause()).isNotNull();
+        assertThat(lines).contains("add-ons may not dim the light: unread");
         ownMute = false;
-        assertWithMessage("asked again at once").that(light.paused()).isFalse();
+        assertWithMessage("asked again at once").that(light.pause()).isNull();
     }
 
     /** The light must not stay low for a question that has no answer. */
@@ -270,16 +270,16 @@ public final class RuntimeLightTest {
 
     /** Each of these has a light of its own. What an ordinary film answers is in the fields above: for 2D the vendor says 1, and an add-on that took that for 3D never dimmed. */
     @Test
-    void theLightIsTheProjectorsInThese() {
-        assertThat(light.paused()).isFalse();
-        Runnable[] states = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB,
+    void theLightIsTheProjectorsInThese() throws Exception {
+        assertThat(light.pause()).isNull();
+        Runnable[] states = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> hdr = 6, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB,
                 () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> own = BOOST, () -> own = IRIS, () -> mute = true};
-        String[] why = {"it is off", "it is off", "HDR", "3D", "3D", "3D", "game mode", BOOST, IRIS, "the vendor does not answer"};
+        String[] why = {"off", "off", "hdr", "hdr", "3d", "3d", "3d", "game", "boost", "iris", "unread"};
         lines.clear();
         for (int i = 0; i < states.length; i++) {
             states[i].run();
             light.changed();
-            assertWithMessage("" + i).that(light.paused()).isTrue();
+            assertWithMessage("what the add-on hears").that(core.call("state", null, LASER)).containsAtLeast(CoreProtocol.KEY_PAUSED, true, CoreProtocol.KEY_REASON, why[i]);
             assertWithMessage("a problem report names it").that(lines).containsExactly("add-ons may not dim the light: " + why[i]);
             blackFrame = mute = false;
             on = true;
@@ -288,12 +288,12 @@ public final class RuntimeLightTest {
             game = new int[] {GAME_OFF, 0, 0};
             own = null;
             light.changed();
-            assertThat(light.paused()).isFalse();
+            assertThat(core.call("state", null, LASER)).doesNotContainKey(CoreProtocol.KEY_REASON);
             assertThat(lines).containsExactly("add-ons may not dim the light: " + why[i], "the light is free for add-ons").inOrder();
             lines.clear();
             time += StateLog.SPAN_MS;
         }
-        assertThat(light.paused()).isFalse();
+        assertThat(light.pause()).isNull();
         assertWithMessage("nothing has changed").that(lines).isEmpty();
     }
 
@@ -305,16 +305,16 @@ public final class RuntimeLightTest {
         DbleSwitch.SHARED.off();
         assertThat(black).isEqualTo(0);
         black = 1;
-        assertThat(light.paused()).isFalse();
+        assertThat(light.pause()).isNull();
         assertWithMessage("not on the thread of the module").that(black).isEqualTo(1);
         works();
         assertThat(black).isEqualTo(0);
-        assertThat(light.paused()).isFalse();
+        assertThat(light.pause()).isNull();
         assertThat(vendorThread).isEmpty();
         black = 1;
         DbleSwitch.SHARED.user(true);
-        assertWithMessage("the user wants it").that(light.paused()).isTrue();
-        assertThat(lines).contains("add-ons may not dim the light: the user has turned DBLE on");
+        assertWithMessage("the user wants it").that(light.pause()).isNotNull();
+        assertThat(lines).contains("add-ons may not dim the light: dble");
         DbleSwitch.SHARED.back();
         assertThat(black).isEqualTo(1);
         assertThat(DbleSwitch.SHARED.owed()).isFalse();

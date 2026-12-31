@@ -28,7 +28,7 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = no new word: the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -227,6 +227,22 @@ The family hands over the calls it already makes and its limits; Core enforces f
 - the app itself comes first: its screensaver lowers the light through the same governor (`lower`), a module that dims
   loses its hold with the event `light_back` and hears `busy` until the screensaver is over;
 - nothing is written while the light is the user's: an `on` or `back` of a module that holds nothing makes no HAL call.
+
+`light.state` answers `held` (this module holds the light), `user_off` (the user's own Turn off screen) and `paused` (the light has to stay as it is now). Since level 18 a pause has a
+`reason`, so that a module can tell the user what to change. It is the first of these that holds:
+
+| `reason` | why |
+|---|---|
+| `off` | the light is off |
+| `hdr` | the video is HDR |
+| `3d` | 3D is on |
+| `game` | the game mode is on |
+| `boost` | the Boost is on |
+| `iris` | the iris is at Dynamic, F5, F5.5 or F7, where the projector drives the light itself |
+| `dble` | the user has turned DBLE on while a module holds it off |
+| `unread` | the vendor does not answer |
+
+Without a pause there is no `reason`, and an older Core never has one. A word that a module does not know is a pause like the others. The log of Core says the same words.
 
 MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and
 before the first dim after a change of it by the user; dim = DisplayManager 116 with bSave 0, back = the same call at

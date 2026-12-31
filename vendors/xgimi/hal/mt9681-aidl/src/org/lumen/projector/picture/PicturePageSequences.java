@@ -4,6 +4,7 @@ package org.lumen.projector.picture;
 import org.lumen.aipq.DynamicBlack;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.IrisRule;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.modules.DbleSwitch;
@@ -136,16 +137,17 @@ public final class PicturePageSequences {
     /**
      * Why the lasers have a light of the vendor's own now, whatever level is stored, or null while they have the level of the user: the Boost, and a
      * stop of the iris where the stock forces its level 10 and closes the light row (IrisRule), unless the option for f/5.5 and f/7 holds a level
-     * of the user there. The one rule for whoever lowers the light beside that row, the add-ons and the screensaver: they leave such a light alone.
+     * of the user there. The words are those of {@code light.state} of Lumen Core.
+     * The one rule for whoever lowers the light beside that row, the add-ons and the screensaver: they leave such a light alone.
      * A stored level 10 is no exception. The light is the same then, but the levels under it can drive green and blue harder than the stock does at
      * a narrow stop (one X50 Ultra at f/7: level 9 has 14 % more green than level 10; IrisLight), and nobody has read the tables of the dynamic iris.
      */
     public static String ownLight(PictureHal h, StockLight light) throws Exception {
         if (light == null) return null;
-        if (light.boost && h.lensDispMode() == PictureHal.LENS_DISP_BOOST) return "Boost is on";
+        if (light.boost && h.lensDispMode() == PictureHal.LENS_DISP_BOOST) return CoreProtocol.LIGHT_BOOST;
         if (!light.has(FeatureId.PICTURE_IRIS)) return null;
         int stop = h.irisLevel();
-        return IrisRule.heldNote(MenuTokens.IRIS.word(stop)) == null || PictureChecks.narrowOwn(h, stop) ? null : "the iris holds it";
+        return IrisRule.heldNote(MenuTokens.IRIS.word(stop)) == null || PictureChecks.narrowOwn(h, stop) ? null : CoreProtocol.LIGHT_IRIS;
     }
 
     /** Stock jobDelay (BrightnessRepository C05252): the level is sent 200 ms after the last LEFT / RIGHT. */
