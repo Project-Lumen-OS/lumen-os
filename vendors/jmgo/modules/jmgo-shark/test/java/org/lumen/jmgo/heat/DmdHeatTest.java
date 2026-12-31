@@ -24,7 +24,11 @@ class DmdHeatTest {
         assertThat(DmdHeat.version("6.0.0\n")).isEqualTo(600);
         assertThat(DmdHeat.version("5.3.6")).isEqualTo(536);
         assertThat(DmdHeat.version("10.1")).isEqualTo(1010);
-        for (String none : new String[] {null, "", "6", "v6.0.0", "6.0.0.1"}) assertThat(DmdHeat.version(none)).isEqualTo(-1);
+        assertThat(DmdHeat.version("6.0.12")).isEqualTo(612);
+        assertThat(DmdHeat.version("5.12.3")).isEqualTo(623);
+        assertThat(DmdHeat.version("6")).isEqualTo(600);
+        assertThat(DmdHeat.version("6.0.0.beta")).isEqualTo(600);
+        for (String none : new String[] {null, "", "v6.0.0", "6.0.x", "6..1"}) assertThat(DmdHeat.version(none)).isEqualTo(-1);
     }
 
     /** Two bytes with a sign, the lower one first. */

@@ -7,8 +7,6 @@ import org.lumen.jmgo.shark.SharkException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The temperature of the DMD, the chip with the mirrors, and what is too much for it: by its thermistor, or as a newer light engine says it itself
@@ -19,7 +17,6 @@ public final class DmdHeat {
     static final String SENSOR = "dmd";
     /** BaseDisplayPolicy.getDmdTemperature: the number of this function of the light engine. */
     private static final int TEMPERATURE = 4;
-    private static final Pattern VERSION = Pattern.compile("(\\d{1,3})\\.(\\d)(?:\\.(\\d))?");
 
     private static final class Row {
         final boolean engine;
@@ -98,11 +95,16 @@ public final class DmdHeat {
         return fits;
     }
 
-    /** BaseDisplayPolicy.getVersionInt: 6.0.1 is 601; -1 for a text that is none. */
+    /** BaseDisplayPolicy.getVersionInt: 6.0.1 is 601, 6.0.12 is 612, and 6 alone is 600. -1 for a text that is none. */
     static int version(String text) {
-        Matcher m = VERSION.matcher(text == null ? "" : text.trim());
-        if (!m.matches()) return -1;
-        return Integer.parseInt(m.group(1)) * 100 + Integer.parseInt(m.group(2)) * 10 + (m.group(3) == null ? 0 : Integer.parseInt(m.group(3)));
+        String[] parts = (text == null ? "" : text.trim()).split("\\.");
+        int out = 0;
+        try {
+            for (int i = 0, weight = 100; i < Math.min(parts.length, 3); i++, weight /= 10) out += Integer.parseInt(parts[i]) * weight;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+        return out;
     }
 
     private Double engine() {
