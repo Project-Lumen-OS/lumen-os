@@ -42,8 +42,10 @@ public final class CoreProtocol {
      * Level 18: light.state says why the light is paused ({@link #LIGHT_IRIS} and the others). The light of the MT9681 projectors can be dimmed in 2D and comes back at
      * the user's level, and what the user has of the vendor's dynamic black outlives a hold in every picture. A module that dims asks for this level: a Core before it
      * paused the light for good.
+     * Level 19: signal.info answers a few things that the module names ({@link #KEY_WANT}), and says then whether HGiG is on ({@link #KEY_HGIG}), for a module with a
+     * tone curve of its own.
      */
-    public static final int API = 18;
+    public static final int API = 19;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -115,6 +117,8 @@ public final class CoreProtocol {
      * signal.info: the signal on screen now, what the signal panel shows: {@link #KEY_PORT} (0 = the projector's apps),
      * {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_RATE_CENTI} of the HDMI input (0 over the apps and without a
      * signal), {@link #KEY_HDR_TYPE} (of a film an app plays too), the rates of level 14 and the source's flags.
+     * Level 19: with {@link #KEY_WANT} only the items that it names are read, by their names in the limit "items" of this capability; for a module that has to
+     * know one thing for hours. An older Core does not look at it and answers everything.
      */
     public static final String CAP_SIGNAL = "signal";
     /** sensors.read: temperatures and fans the family reads. */
@@ -650,6 +654,11 @@ public final class CoreProtocol {
     public static final String KEY_VIDEO_MILLI = "video_milli";
     public static final String KEY_PANEL_HZ = "panel_hz";
     public static final String KEY_ANDROID_CENTI = "android_centi";
+    /**
+     * signal.info, level 19, for who names it in {@link #KEY_WANT}: HGiG is on in the game menu of the projector (Boolean), so the console maps the tones and the
+     * projector's own tone mapping is off. Absent where the model has no HGiG or did not say. The vendor drops it with the game mode and with every change of the input.
+     */
+    public static final String KEY_HGIG = "hgig";
     /** stereo.receiver: the signal is interlaced. */
     public static final String KEY_INTERLACED = "interlaced";
     /** stereo.receiver: the HDMI 3D_Structure the source announces (0 frame packing, 6 top and bottom, 8 side by side

@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 
 import org.lumen.core.CoreCalls;
 import org.lumen.core.SignalInfo;
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorPanel;
@@ -54,7 +55,8 @@ final class ReadingCaps {
         @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
             SignalState s = SignalState.running();
             if (!"info".equals(verb) || s == null) return null;
-            return SignalInfo.of(s, this, WAIT_MS);
+            String[] want = CorePort.texts(args, CoreProtocol.KEY_WANT);
+            return want.length == 0 ? SignalInfo.of(s, this, WAIT_MS) : SignalInfo.named(s, want, WAIT_MS);
         }
     }
 

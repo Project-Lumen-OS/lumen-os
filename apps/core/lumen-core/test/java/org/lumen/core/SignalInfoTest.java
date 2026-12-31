@@ -201,6 +201,38 @@ final class SignalInfoTest {
         assertThat(info(s)).containsAtLeast("interlaced", true, "dvi", false, "dv_mode", 1);
     }
 
+    private static Map<String, Object> named(Sim s, String... want) throws Exception { return SignalInfo.named(s.state, want, 1_500); }
+
+    /** Lumen HDR pauses for it: a yes, a no, and nothing where the vendor is silent or the model has no HGiG. */
+    @Test void hgigOfTheGameMenu() throws Exception {
+        for (Boolean says : new Boolean[] {true, false, null}) {
+            Sim s = model("x50", 2);
+            s.unit.hgig = says;
+            Map<String, Object> m = named(s, "hgig");
+            assertWithMessage("%s", says).that(m.get("hgig")).isEqualTo(says);
+            assertWithMessage("%s", says).that(m.containsKey("hgig")).isEqualTo(says != null);
+            assertThat(m).containsEntry("port", 1);
+        }
+        Sim play6 = model("play6", 0);
+        play6.unit.hgig = true;
+        assertThat(named(play6, "hgig", "nobody_knows")).doesNotContainKey("hgig");
+        assertThat(play6.calls).isEmpty();
+    }
+
+    /** Lumen HDR looks every few seconds as long as a film runs: one call of the vendor each time, nothing in between and no report of the receiver. */
+    @Test void whatIsNamedIsAllThatIsRead() throws Exception {
+        Sim s = model("x50", 2);
+        for (int look = 1; look <= 10; look++) {
+            s.unit.hgig = look % 2 == 0;
+            assertThat(named(s, "hgig")).containsEntry("hgig", look % 2 == 0);
+            s.run(4_000);
+            assertThat(s.calls.stream().map(c -> c.item)).containsExactlyElementsIn(java.util.Collections.nCopies(look, SignalItem.HGIG));
+        }
+        assertThat(s.asks).isEmpty();
+        info(s);
+        assertWithMessage("nor does it cost those who want the rest").that(s.calls.stream().skip(10).map(c -> c.item)).doesNotContain(SignalItem.HGIG);
+    }
+
     /** The receiver's report names what it does not know with 0, but 0 is a real transfer: SDR. */
     @Test void aReportWithoutItsNumbers() throws Exception {
         Sim s = model("z9x", 2);

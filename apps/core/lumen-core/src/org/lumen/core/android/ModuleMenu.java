@@ -35,6 +35,7 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
+import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
@@ -288,16 +289,19 @@ final class ModuleMenu {
         }
     }
 
+    /** The menu that shows the row takes the user back to it; without one (a favourite key) BACK leads to what was on the screen. */
     private static boolean open(Context app, String pkg, ModuleRows.Row r) {
         String activity = r.activity(pkg);
         if (activity == null) return false;
-        try {
-            app.startActivity(new Intent().setClassName(pkg, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return true;
-        } catch (RuntimeException e) {
-            Log.w(TAG, "open " + pkg + "/" + activity + ": " + e);
+        Intent screen = new Intent().setClassName(pkg, activity);
+        if (app.getPackageManager().resolveActivity(screen, 0) == null) {
+            Log.w(TAG, "open " + pkg + "/" + activity + ": not there");
             return false;
         }
+        MenuController menu = LumenCore.builtMenu();
+        if (menu == null) return ScreenReturnActivity.open(app, List.of(screen), null);
+        menu.openScreen(screen);
+        return true;
     }
 
     private static CharSequence text(Context app, String pkg, String name) {

@@ -67,6 +67,7 @@ The settings page shape of Lumen (as in the settings of Android TV): `TwoPane` i
 guide on the left (path, title, explanation, one fact, a privacy line) and the pane on the right with `PaneRow`s
 (icon, title, second line, a switch or a mark; focused = the palette's filled pill, 1.03, lifted), list pages
 (`section`, `item`), a `PaneProgress` (title, a gliding bar that keeps a slow pulse, step line) and a `code` box.
+What fits stands in the middle of the pane, more of it scrolls with the focus, so what a press has done belongs into the guide, which is always there.
 Sizes are design px in `PaneStyle`, colours only from `Palette`, the font from `Inter`.
 A theme change builds the page again in the new palette (ThemeFade). Users: lumen-report ReportActivity, the page of screen mirroring (apps/miracast SettingsActivity); a new page of this shape uses these classes, never a copy.
 

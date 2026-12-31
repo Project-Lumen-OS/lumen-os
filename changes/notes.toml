@@ -314,3 +314,21 @@ from = "store-dates-1231.md"
 en = "Lumen Store shows on every card and on the page of every add-on when it was last updated. For two weeks the card also says \"New version\", so you see at once what is new. Checked by tests, not on a projector yet."
 ru = "Lumen Store показывает на каждой карточке и на странице каждого дополнения, когда оно обновлялось. Две недели на карточке ещё написано «Новая версия», поэтому новое видно сразу. Проверено тестами, на проекторе ещё нет."
 short = ["Dates of updates in Lumen Store. Not tried yet.", "Даты обновлений в Lumen Store. Не проверено."]
+
+[[note]]
+id = "add-on-back"
+day = "2027-01-01"
+for = "all"
+from = "addon-screens-1231.md"
+en = "Back out of the screen of an add-on, such as Lumen HDR or ClipGuard, leads to the page and the row of the menu that you came from. Before, the whole menu was gone. This was checked by tests and not on a projector."
+ru = "«Назад» на экране модуля, например Lumen HDR или ClipGuard, возвращает на ту страницу и строку меню, откуда вы его открыли. Раньше меню закрывалось целиком. Это проверено тестами, но не на проекторе."
+short = ["Back from an add-on leads to the menu. Not tried yet.", "«Назад» из модуля ведёт в меню. Не проверено."]
+
+[[note]]
+id = "lumen-hdr-hgig"
+day = "2027-01-01"
+for = "x50 titan"
+from = "addon-screens-1231.md"
+en = "Lumen OS is ready for the next version of Lumen HDR, 1.4. That one will pause by itself while HGiG is on in the game menu, and come back after it. Game mode alone will not pause it. Lumen HDR 1.3 cannot do this. Version 1.4 comes through Lumen Store, and there is no date yet. This was checked by tests and not on a projector."
+ru = "Lumen OS готова к следующей версии Lumen HDR, 1.4. Она будет сама приостанавливаться, пока в игровом меню включён HGiG, и потом включаться снова. Один игровой режим её не приостановит. Lumen HDR 1.3 этого не умеет. Версия 1.4 появится в Lumen Store, даты пока нет. Это проверено тестами, но не на проекторе."
+short = ["Ready for Lumen HDR 1.4 with a pause for HGiG. Not tried yet.", "Готово к Lumen HDR 1.4 с паузой при HGiG. Не проверено."]

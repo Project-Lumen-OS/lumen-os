@@ -137,6 +137,9 @@ final class MenuPages {
     /** What the row {@code f} opens inside the menu: the profile's page or the family's; null: a screen, or nothing. */
     Page behind(FeatureId f) { return subPages.containsKey(f) ? subPages.get(f) : devicePage(f); }
 
+    /** {@code p} stands behind a row of another page (the profile's {@link FeatureKind#PAGE}). */
+    boolean behindRow(Page p) { return subPages.containsValue(p); }
+
     /** The row that opens the model's professional picture settings, null when it has none. */
     FeatureId proRow() {
         for (FeatureId f : FeatureId.with(Trait.PRO_PAGE)) if (rows.row(f) != null && home(f) != null) return f;

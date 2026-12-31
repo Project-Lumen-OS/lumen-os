@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.ui.Palette;
@@ -20,8 +21,9 @@ import org.lumen.ui.theme.Ui;
  * The two-pane settings page of Lumen (the shape of the Android TV settings):
  * the guide on the left says where the user is and what the page does (path, title, explanation, one fact such as the
  * last report, a privacy line at the bottom), the pane on the right holds the actions as {@link PaneRow}s or a page's
- * content (sections, list lines, a progress, a code). One look for every such page, colours from the palette given;
- * a theme change builds the page again in the new palette.
+ * content (sections, list lines, a progress, a code). What fits stands in the middle of the pane, more of it scrolls with
+ * the focus. One look for every such page, colours from the palette given; a theme change builds the page again in the new
+ * palette.
  */
 public final class TwoPane extends FrameLayout {
     private final Palette pal;
@@ -64,10 +66,9 @@ public final class TwoPane extends FrameLayout {
         pane = new LinearLayout(c);
         pane.setOrientation(LinearLayout.VERTICAL);
         pane.setGravity(Gravity.CENTER_VERTICAL);
-        pane.setBackgroundColor(p.bgLow);
         pane.setClipToPadding(false);   // a focused row grows past the padding (PaneStyle.ROW_FOCUS_SCALE)
-        split.addView(pane, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         setDense(false);
+        split.addView(new Scroll(c), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
         foot = new LinearLayout(c);
         foot.setOrientation(LinearLayout.HORIZONTAL);
@@ -86,6 +87,31 @@ public final class TwoPane extends FrameLayout {
         flp.bottomMargin = px(PaneStyle.FOOT_BOTTOM);
         addView(foot, flp);
         foot.setVisibility(GONE);
+    }
+
+    /** What the screen shows of the pane. */
+    private final class Scroll extends ScrollView {
+        Scroll(Context c) {
+            super(c);
+            setBackgroundColor(pal.bgLow);
+            setFillViewport(true);
+            setVerticalScrollBarEnabled(false);
+            setOverScrollMode(OVER_SCROLL_NEVER);
+            setDefaultFocusHighlightEnabled(false);
+            setVerticalFadingEdgeEnabled(true);      // there is more, and the row with the focus keeps away from the edge
+            setFadingEdgeLength(px(PaneStyle.EDGE));
+            addView(pane, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        }
+
+        /** Only a pane that is longer than the screen has room above its first row: one that fits stays where it is without it. */
+        @Override protected void onMeasure(int w, int h) {
+            super.onMeasure(w, h);
+            int lines = pane.getMeasuredHeight() - pane.getPaddingTop() * (dense ? 2 : 1);
+            int edge = lines > getMeasuredHeight() ? px(PaneStyle.EDGE) : 0;
+            if (edge == pane.getPaddingTop()) return;
+            pad(edge);
+            super.onMeasure(w, h);
+        }
     }
 
     private int px(float d) {
@@ -138,7 +164,12 @@ public final class TwoPane extends FrameLayout {
 
     private void setDense(boolean d) {
         dense = d;
-        pane.setPaddingRelative(px(PaneStyle.PANE_PAD_START), 0, px(PaneStyle.PANE_PAD_END), d ? 0 : px(PaneStyle.PAD_BOTTOM));
+        pad(0);
+    }
+
+    /** {@code edge}: the room over the first line, and under the last one of a list. */
+    private void pad(int edge) {
+        pane.setPaddingRelative(px(PaneStyle.PANE_PAD_START), edge, px(PaneStyle.PANE_PAD_END), dense ? edge : px(PaneStyle.PAD_BOTTOM));
     }
 
     private LinearLayout.LayoutParams next(float extra) {
