@@ -297,7 +297,7 @@ final class DynamicLightRunTest {
         assertThat(r.shows(NIGHT, 1)).isEqualTo(1000);
         r.hears("close", "back");
         r.asked.clear();
-        r.shows(NIGHT, 5);
+        assertThat(r.shows(NIGHT, 5)).isEqualTo(1000);
         r.hears();                                                                 // no frame is captured for a film in HDR
         assertThat(r.asked).hasSize(5);
         assertThat(r.owed).isFalse();

@@ -556,9 +556,8 @@ final class ThreeDBlackTest {
         p.is(1, 3);
     }
 
-    /** The menu, which knows the rows of the model, may come after the add-on. */
     @Test
-    void aHoldBeforeTheMenuIsThereIsAHold() {
+    void aProjectorWithoutItHasNothingToGiveBack() {
         assertThat(option.lend(null)).isEqualTo(SKIPPED);
         assertThat(option.lent()).isTrue();
         assertThat(option.giveBack(null)).isEqualTo(SKIPPED);

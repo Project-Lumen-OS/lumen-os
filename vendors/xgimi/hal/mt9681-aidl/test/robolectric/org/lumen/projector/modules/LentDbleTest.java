@@ -4,24 +4,31 @@ package org.lumen.projector.modules;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.content.Context;
 import android.os.SystemClock;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.After;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.App;
+import org.lumen.projector.Family;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.hal.StereoGmpf;
+import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.picture.AiScenes;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * An evening with an add-on that holds the vendor's dynamic black off. The vendor stores each off for the picture on screen, as if the user had chosen
@@ -139,6 +146,22 @@ public final class LentDbleTest extends Mt9681Evening {
         lease.back(ADD_ON);
         seconds(12, false);
         assertWithMessage("his own off").that(now()).isEqualTo(0);
+    }
+
+    /** Nobody has opened the menu since the start, and the menu is who knows the rows of the unit. */
+    @Test public void theRowsOfTheModelAreThereFromTheStart() {
+        App process = new App();
+        ReflectionHelpers.callInstanceMethod(process, "attachBaseContext", ClassParameter.from(Context.class, app));
+        everyModelWith(FeatureId.PICTURE_DYNAMIC_CONTRAST, m -> {
+            Set<FeatureId> unit = PictureHolds.rows();
+            assertWithMessage(m).that(unit).isNotEmpty();
+            PictureHolds.offer(Set.of());
+            for (ModuleStep s : Family.modules().steps(process)) if (s.name.equals("PictureHolds")) s.run();
+            for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL,
+                    FeatureId.PICTURE_3D}) {
+                assertWithMessage(m + " " + f).that(PictureHolds.rows().contains(f)).isEqualTo(unit.contains(f));
+            }
+        });
     }
 
     /** The level stands beside the switch in the menu, also while the switch is lent. */

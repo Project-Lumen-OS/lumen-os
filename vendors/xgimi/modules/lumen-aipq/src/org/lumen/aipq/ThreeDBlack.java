@@ -190,7 +190,7 @@ public final class ThreeDBlack extends LentValue {
     /**
      * HAL thread: an add-on wants the setting off, from now until {@link #giveBack}. Asked again it takes what the vendor has switched on
      * meanwhile, with another picture or by itself. WRITTEN: it was on; SAME: off already; FAILED: the vendor or the store did not take it.
-     * {@code d} null: this model has none, or its menu is not there yet.
+     * {@code d} null: this model has none.
      */
     public synchronized int lend(Setting d) {
         lent = true;

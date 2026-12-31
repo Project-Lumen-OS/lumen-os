@@ -243,6 +243,7 @@ public final class ModuleDbleTest {
         l.tick();
         assertThat(queue).isEmpty();
         assertThat(calls).containsExactly("off", "back", "back", "back", "back").inOrder();
+        assertWithMessage("a projector that cannot be looked at").that(lines).doesNotContain("DBLE off again: the vendor had switched it on");
     }
 
     /** An app that died in a hold leaves its debt on the disk: the lease of the next one brings DBLE back although nobody has ever held it there. */
