@@ -15,9 +15,12 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
 - `power/DlpPower`: the DLP light at Android sleep and wake, call for call as stock 1.1.52.6 (services.jar
   `JmgoPowerManager`, hippo `PowerPolicy` and `DlpDisplayPolicy`): before Android sleeps the kernel wake flag 0, the
   light off (205 = 0, checked by reading 205, at most three tries), the actuator off (208 = 0); after a real wake (flag
-  not 0) and 1000 ms the actuator on (208 = 1) and the light on (205 = 1, stock's reference count). Nothing at boot. And
-  the stock's "Turn off screen": light, then actuator, while Android goes on. A light that the vendor did not take is asked for again
-  every second (`power/DlpLight`), until the next word about it.
+  not 0) and 1000 ms the actuator on (208 = 1) and the light on (205 = 1). Nothing at boot. And
+  the stock's "Turn off screen": light, then actuator, while Android goes on. One call is ours: a 205 = 0 before the light of a wake, which starts the
+  light engine in the dark (why: `devices/kd21cn/README.md`, "The light and a sleep").
+- `power/DlpLight`: when each of them is sent. While the display is off it keeps the lasers off (215), which every resume of the kernel lights. At a
+  wake it waits until the light engine answers (204), and it reads light and lasers after each light: one that is not on is sent again every second, until
+  the next word about it. A wake that the kernel does not know goes back to sleep. An app that starts again beside an unfinished sleep or wake finishes it.
 - `light/DlpBrightness`: the light level over the table of the model (`LightTable`, `devices/<code>/hal/light.tsv`). It
   never goes above the light of the first look of the boot: the stock's guards against heat do not run under Lumen.
 - `heat/DlpHeat`: the temperatures of the lasers and of the lens over the table of the model (`HeatTable`, `hal/heat.tsv` of its line), read only: the

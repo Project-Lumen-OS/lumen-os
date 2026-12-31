@@ -60,6 +60,33 @@ Lumen OS Live 1.0.10-beta1 on stock 1.1.31.16, read over adb while it ran. It ca
 
 Not read there: the fans, the temperatures, the light, and a sleep. So nothing in the next list but the start itself, its picture and the remote is answered by it.
 
+## The light and a sleep
+
+Measured under Lumen OS Live 1.0.10-beta1 on the same unit on 31.12.2026, over adb with root, and read in the kernel of the stock: the driver `drivers/jmgo/projectorx` in the boot images of the KD21CN 1.1.31.18
+and of the KD11CN 1.1.31.25, which has the same code in both, and the device tree of both (entries 94 and 182 of their `dtbo`, `init_flags` 8). The boot image of 1.1.31.16, which the unit runs, cannot be read by its shell.
+
+| what happens | measured | in the driver |
+| --- | --- | --- |
+| The kernel goes to sleep | light and lasers off | `jmgo_projector_suspend` switches the lasers off and marks the light engine as not there |
+| **The kernel wakes, whoever woke it** | the lasers are on and there is no picture (`lsr_enable` 1, `enable` 0): a white wall. They were lit at the wake and once more 0.6 to 1 s later | `jmgo_projector_resume` switches the lasers on, and with `init_flags` 8 it starts nothing: it only notes that the light engine has to start. Where the second time comes from is not read |
+| The light engine starts | 205 = 1 came back after 2.6 and 2.7 s, both times one second behind a wake | inside the next write of `enable` (205), **whatever its value**. That write gives the lasers its value first, then it starts the light engine, then it gives the value to the chip |
+| Until then | `source`, `freeze` and `low_latency` cannot be read, and the log says "dlp is in initializing status, skip actuator enable setting" | the reads fail, which the vendor's service passes on as -1. The actuator (208), the brightness and the keystone tables are skipped, and who sends the actuator hears that it was taken |
+| 205 = 0 once more, when it reads 0 already | the lasers go off | see above |
+| `lsr_enable` (215) | not tried | the lasers alone, and nothing starts |
+| `power_wakeup_flag` | 1 after five sleeps, 0 after one that an alarm of the clock had ended after 4 s | the kernel writes 1 right before and right after it sleeps, and nothing else does. A sleep that is given up on its way leaves the 0 of the stock or of Lumen. While it is 0 the kernel drops every key |
+| Who wakes Android | after each of the six the vendor's driver sent a press of the power key, also after the one that the clock had ended | not read |
+
+So the stock's own wake (208 = 1, then 205 = 1, a second after it) lights a white wall for as long as the light engine starts, and its 208 is skipped. Lumen did the same until 1.0.10-beta1, and when something woke the kernel and not Android,
+nobody switched the lasers off: the wall stayed white. What Lumen does now (`DlpPower`, `DlpLight` of [jmgo-shark](../../vendors/jmgo/modules/jmgo-shark/README.md)):
+
+1. While the display is off it looks every 50 ms whether the kernel has stopped, switches the lasers off after each stop (215 = 0), and reads them for two seconds more. A sleeping kernel is not woken for it.
+2. A second after a wake, as the stock, it sends 205 = 0, which starts the light engine in the dark. When `freeze` can be read, after fifteen seconds at the latest, come 208 = 1 and 205 = 1. Then light and lasers are both read, and sent again if one of them is not on.
+3. A wake whose flag reads 0 goes back to sleep after 100 ms, as in the stock (`JmgoPowerManager`).
+4. A kernel that something keeps awake for ten seconds after a sleep takes its keys again. The stock has no such thing. On this unit Android's HDMI service kept the kernel awake for more than a minute, and with the flag at 0 no key could have woken the projector.
+
+**None of the four has run on a projector yet.** Open: whether the flag reads 0 or 1 when the clock ends a real sleep of the kernel. By the code it is 1, and then neither the stock nor Lumen can tell that wake from one by the remote, and the projector lights up. The one alarm that was tried
+had a 0, and `suspend_stats` counted five sleeps and one that was given up, so it may have been that one.
+
 ## What nobody knows yet
 
 By weight, the heaviest first:
@@ -68,7 +95,7 @@ By weight, the heaviest first:
    more than the stock gives them in its normal light modes ([where that was read](../kd11cn/README.md#features-of-stock-11526-and-the-jmgo-layer)). Nobody has seen it, nothing switches the light off when it gets hot all the same, and nobody knows
    whether the fans come back after a sleep.
 2. **No eye protection.** The lasers stay as bright as they are when somebody stands in front of the lens.
-3. **The light after a sleep.** Lumen switches it off and on with the calls of the stock. If the second one fails, the picture stays dark until a restart.
+3. **The light after a sleep.** Its faults are found and repaired ([above](#the-light-and-a-sleep)), and the repair waits for its first projector.
 4. **The remote.** It worked at the first start. Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
 5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model, and its first start had a picture.
 6. **The rows of the light and the picture.** Their calls are proven by reading, and nobody has reported yet what they do on this model.
@@ -86,7 +113,7 @@ Stop at the first answer that is not the expected one: restart the projector, an
 2. **The first start of Lumen**, somebody beside it, 5 minutes and no more. Wanted: a picture, and the fan turns (the tachometer, and the ear). Read the temperatures in Settings, Diagnostics each minute. A laser over 50 degrees, or a fan that stands still: pull the plug.
 3. **Back to the stock** by a restart. Its settings, its light and its picture are as before.
 4. **Twenty minutes with a picture**, the same reading as in step 1. Only if fan and temperatures are like those of the stock is there a step 5.
-5. **Sleep and wake** with the power key: the light goes off, and comes back a second after the wake. Both fans have to turn again: the tachometer as before the sleep. In standby an arrow key must not wake the projector.
+5. **Sleep and wake** with the power key: the light goes off, and comes back about four seconds after the wake. The wall is never white in between. Both fans have to turn again: the tachometer as before the sleep. In standby an arrow key must not wake the projector.
 6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone. Then a restart into the stock, use the remote there, and start Lumen once more. If it does not answer within a minute, hold Settings and Menu
    until the light of the remote blinks: "Remote connected" has to come within fifteen seconds. If not, `adb logcat -s LumenRemote` has the line `advert` that says what the remote sends.
 7. **The light level**, one step down and back. It never gets brighter than at the start.

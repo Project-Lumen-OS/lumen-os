@@ -75,7 +75,10 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   (`jmgo.option.dashboard`, `jmgo.option.projection`, `jmgo.option.projectionS`, `jmgo.range.keystone`,
   `vendor.jmgo.motor_ptz=1`, `vendor.jmgo.optical_zoom=true`).
 - Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 208 = 0) and comes back
-  1000 ms after the wake (208 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`). Until 1.0.10-beta5
+  1000 ms after the wake (208 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`). Lumen's wake has a 205 = 0 before
+  them, because the driver lights the lasers at every resume of the kernel and starts the light engine only inside the next write of 205:
+  [the light and a sleep](../kd21cn/README.md#the-light-and-a-sleep), measured on the sister. The driver of this model's stock 1.1.31.25 has the same code and its
+  board the same `init_flags`, and nobody has looked at a sleep on a unit of it. Until 1.0.10-beta5
   Lumen sent the actuator as 470, which is the number of an LCoS unit (`DisplayClient`, displayDevice 1; the log of the
   tester's unit says 0). No sleep of this stock becomes a power off: its `PowerManagerService` has neither the setup check
   nor the count of sleeps of XGIMI's, so Lumen's `SleepRule` counts nothing here.
@@ -128,7 +131,8 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   `apps/LumenProjector` with ten of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote, the voice and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
-  a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
+  a wake lock, the lasers kept off while the display is off, the light engine started 1000 ms after screen on and lit when it is there; a wake whose
+  kernel flag reads 0 goes back to sleep, as by the stock's `JmgoPowerManager`).
   The image carries it in `/system/priv-app/LumenProjector` (`apps` in `n5s.toml`).
 
 ## The menu
