@@ -486,7 +486,14 @@ final class FormatIrisTest {
             film(HDR10);
             assertThat(option.waits()).isFalse();
         }
+        screen = SDR;
+        time(SDR_STAYS_MS - 1);
+        film(HDR10);
         moved();
+        screen = SDR;
+        time(SDR_STAYS_MS);
+        film(HDR10);
+        assertWithMessage("another film").that(sent).containsExactly(F7, F7);
     }
 
     @Test

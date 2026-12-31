@@ -67,7 +67,7 @@ public final class FormatIris extends LentValue {
     private boolean due;
     /** The last picture in HDR was a short one. */
     private boolean previews;
-    /** The group whose stop was sent last, and how often without having been seen since. */
+    /** The group whose stop was sent last, and how often since the other one was there for longer than a pause. */
     private Group sentFor;
     private int sent;
 
@@ -85,7 +85,7 @@ public final class FormatIris extends LentValue {
         }
     }
 
-    /** The iris stands where it belongs. */
+    /** The iris stands where the user has just put it. */
     private void stands() {
         due = false;
         sent = 0;
@@ -142,23 +142,21 @@ public final class FormatIris extends LentValue {
         Group g = Group.of(iris.hdrType());
         if (g == null) throw new IllegalStateException("no format");
         if (g != here) {
-            if (here == Group.HDR) previews = now - since < PREVIEW_MS;
+            long stayed = now - since;
+            if (here == Group.HDR) previews = stayed < PREVIEW_MS;
+            if (here != sentFor && stayed >= SDR_STAYS_MS) sent = 0;            // no pause any more: the vendor may take it now
             here = g;
             since = now;
             due = true;
         }
         if (!due) return NEVER;
         int want = stop(g), tries = g == sentFor ? sent : 0;
-        if (iris.stop() == want) {
-            stands();
+        if (iris.stop() == want || tries == TRIES) {
+            due = false;
             return NEVER;
         }
         long left = since + (g == Group.SDR ? SDR_STAYS_MS : previews ? PREVIEW_MS : 0) - now;
         if (left > 0) return left;
-        if (tries == TRIES) {                               // it stays refused when this group comes back after a short pause
-            due = false;
-            return NEVER;
-        }
         if (iris.held(want) || g == Group.HDR && iris.closed()) return NEVER;
         sentFor = g;
         sent = tries + 1;                                   // also when the call gets lost: the next look sends once more
