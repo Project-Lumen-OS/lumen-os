@@ -323,7 +323,9 @@ public final class HeatEndTest extends Projector {
             end.bootCompleted();
             go(500);
             assertThat(onScreen()).containsAtLeast("heat_was_off", words[why.ordinal()]).inOrder();
-            OverlayHost.get(app).dismissAll(false);
+            button();
+            go(500);
+            assertThat(onScreen()).isEmpty();
             end = process("the boot after " + why);
             end.bootCompleted();
             go(500);
@@ -342,6 +344,53 @@ public final class HeatEndTest extends Projector {
         shut = false;
         go(5_000);
         assertThat(onScreen()).contains("heat_was_off_fan");
+    }
+
+    /** Another app comes in front, as the one of the input that the projector starts with. */
+    @Test public void aWordThatNobodyCouldReadComesAgain() {
+        end.now(HeatFault.HOT);
+        go(100);
+        end = process("boot 2");
+        end.bootCompleted();
+        go(1_000);
+        assertThat(onScreen()).contains("heat_was_off_text");
+        OverlayHost.get(app).dismissAll(false);
+        go(4_000);
+        assertThat(onScreen()).isEmpty();
+        end = process("boot 3");                                   // nor did he see it in that start
+        end.bootCompleted();
+        go(1_000);
+        OverlayHost.get(app).dismissAll(false);
+        go(5_100);
+        assertThat(onScreen()).contains("heat_was_off_text");
+        go(HeatWord.READ_MS + 500);
+        OverlayHost.get(app).dismissAll(false);
+        go(20_000);
+        assertWithMessage("it was there long enough").that(onScreen()).isEmpty();
+        end = process("boot 4");
+        end.bootCompleted();
+        go(20_000);
+        assertThat(onScreen()).isEmpty();
+    }
+
+    /** It closes nothing that he has opened, and waits for the picture. */
+    @Test public void theWordOfTheNextStartDisturbsNobody() {
+        end.now(HeatFault.HOT);
+        go(100);
+        end = process("boot 2");
+        DialogPanel his = new DialogPanel("his own", "text", "ok", null, null);
+        his.stays(org.lumen.projector.ui.Stay.OPEN);
+        OverlayHost.get(app).show(his);
+        end.bootCompleted();
+        go(10_000);
+        assertThat(onScreen()).contains("his own");
+        his.dismiss();
+        cover("SILHOUETTE");
+        go(10_000);
+        assertThat(onScreen()).doesNotContain("heat_was_off");
+        cover("NONE");
+        go(5_500);
+        assertThat(onScreen()).contains("heat_was_off_text");
     }
 
     /** The user pulled the plug or pressed the key during the warning: he knows. */

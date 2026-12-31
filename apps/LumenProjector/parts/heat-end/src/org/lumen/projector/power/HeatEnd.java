@@ -14,10 +14,8 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.Halt;
-import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.Stay;
 
 /**
  * The one end of a projector that is too hot, whose fan has stopped or whose temperature nobody knows, on every projector: the warning with its seconds, the power off, and
@@ -46,7 +44,7 @@ public final class HeatEnd {
     static final long AGAIN_MS = 10_000;
     private static final int LOGGED_TRIES = 6;
     private static final long TICK_MS = 1_000;
-    /** The card of the next start waits so long for a window, so often. */
+    /** The word of the next start comes again after this until the user has read it, so often. */
     private static final long CARD_AGAIN_MS = 5_000;
     private static final int CARD_TRIES = 24;
 
@@ -73,6 +71,10 @@ public final class HeatEnd {
     private long shownAt;
     private Runnable button;
     private HeatNotice notice;
+    /** Main thread: why the projector was off before this start, null once the user has read it, and how often he is still told. */
+    private HeatFault before;
+    private int tries;
+    private final Runnable card = this::card;
 
     /** The start of the process, before the guard: an end that was on its way when the last one died goes on. */
     public static synchronized HeatEnd get(Context c) {
@@ -192,19 +194,33 @@ public final class HeatEnd {
         Ui.main().post(() -> {
             HeatFault why = fault();
             if (boot.isEmpty() || why == null || ofThisBoot()) return;
-            if (prefs.getBoolean(ASKED, false)) card(why, CARD_TRIES);
-            else told();
+            if (!prefs.getBoolean(ASKED, false)) {
+                told();
+                return;
+            }
+            before = why;
+            tries = CARD_TRIES;
+            card();
         });
     }
 
-    private void card(HeatFault why, int tries) {
-        int text = why == HeatFault.HOT ? R.string.heat_was_off_text : why == HeatFault.FAN ? R.string.heat_was_off_fan : R.string.heat_was_off_unread;
+    /** It waits for a picture, and for whatever the user has open. What he has not read in this start is told in the next one. */
+    private void card() {
+        if (before == null || ofThisBoot()) return;
+        int text = before == HeatFault.HOT ? R.string.heat_was_off_text : before == HeatFault.FAN ? R.string.heat_was_off_fan : R.string.heat_was_off_unread;
         PanelHost windows = windows();
-        if (windows != null && windows.show(new DialogPanel(app.getString(R.string.heat_was_off), app.getString(text), app.getString(R.string.lumen_close), null, null).stays(Stay.OPEN))) told();
-        else if (tries > 0) Ui.main().postDelayed(() -> card(why, tries - 1), CARD_AGAIN_MS);
+        if (windows == null || windows.current() != null || !lit() || PowerActions.covered() || Family.eyeCovered(app)
+                || !windows.show(new HeatWord(app, app.getString(text), this::told, this::again))) again();
+    }
+
+    private void again() {
+        if (before == null || tries-- <= 0) return;
+        Ui.main().removeCallbacks(card);
+        Ui.main().postDelayed(card, CARD_AGAIN_MS);
     }
 
     private void told() {
+        before = null;
         if (!ofThisBoot()) Marks.paid(prefs, e -> e.remove(BOOT).remove(WHY).remove(AT).remove(ASKED));
     }
 
