@@ -8,15 +8,19 @@
 # KD11CN says "displayDevice = 0", so its actuator is 208. The nodes behind the ids are in /sys/class/jmgo_dlp
 # (libjmgohw_m_generic.so). The light currents are one text, R<red>G<green>B<blue>C<white> (BaseDisplayPolicy.toBrightnessValueStr).
 # IIO.getVoltages has the name of the converter as its key and the channel as its one number; the answer is one number, 0 to 1023 for 0 to 3.3 V.
+# What the driver behind /sys/class/jmgo_dlp does with 204, 205, 208 and 215 while the light engine starts: devices/kd21cn/README.md, "The light and a sleep".
 # A row is added only with the stock caller named in the code that uses it.
 # The stock 1.1.31.16 and 1.1.31.18 of the KD21CN have the same: devices/kd21cn/stock/v1.1.31.16.tsv.
 # client	method	id	wire
 Display	setEnable	205	putInt
 Display	isEnable	205	getInt
 Display	setActuatorEnable	208	putInt
+Display	setLsrEnable	215	putInt
+Display	getLsrEnable	215	getInt
 Display	setBrightness	201	putString
 Display	getBrightness	201	getString
 Display	setFreeze	204	putInt
+Display	isFreeze	204	getInt
 Display	setFlip	202	putInt
 Display	getFlip	202	getInt
 Amp	setChannelSwitch	261	putInt

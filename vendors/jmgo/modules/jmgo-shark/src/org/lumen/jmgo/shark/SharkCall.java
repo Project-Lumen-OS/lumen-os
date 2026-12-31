@@ -14,12 +14,18 @@ public enum SharkCall {
     DISPLAY_IS_ENABLE("Display", "isEnable", 205, SharkWire.GET_INT),
     /** DisplayClient.setActuatorEnable: the DLP actuator on (1) or off (0); stock PowerPolicy onSleep / onWakeUp */
     DISPLAY_SET_ACTUATOR_ENABLE("Display", "setActuatorEnable", 208, SharkWire.PUT_INT),
+    /** DisplayClient.setLsrEnable: the lasers alone, without the chip; stock DlpDisplayPolicy for "picture off" (its messages 110 and 111) */
+    DISPLAY_SET_LSR_ENABLE("Display", "setLsrEnable", 215, SharkWire.PUT_INT),
+    /** DisplayClient.getLsrEnable: 1 while the lasers are on; stock JmGODlpManagerService */
+    DISPLAY_GET_LSR_ENABLE("Display", "getLsrEnable", 215, SharkWire.GET_INT),
     /** DisplayClient.setBrightness: the currents of the lasers; stock BaseDisplayPolicy.setBrightnessWithHook */
     DISPLAY_SET_BRIGHTNESS("Display", "setBrightness", 201, SharkWire.PUT_STRING),
     /** DisplayClient.getBrightness: the currents now; stock DlpDisplayPolicy.getRealBrightnessValue */
     DISPLAY_GET_BRIGHTNESS("Display", "getBrightness", 201, SharkWire.GET_STRING),
     /** DisplayClient.setFreeze: the picture stands still (1) while it is turned; stock DlpDevicePolicy.setProjectionModelImpl */
     DISPLAY_SET_FREEZE("Display", "setFreeze", 204, SharkWire.PUT_INT),
+    /** DisplayClient.isFreeze: 0 or 1, and -1 while the chip starts; stock BaseDisplayPolicy.getFreeze */
+    DISPLAY_IS_FREEZE("Display", "isFreeze", 204, SharkWire.GET_INT),
     /** DisplayClient.setFlip: how the picture stands; stock DlpDisplayPolicy.setFlip */
     DISPLAY_SET_FLIP("Display", "setFlip", 202, SharkWire.PUT_INT),
     /** DisplayClient.getFlip */
