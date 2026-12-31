@@ -40,14 +40,6 @@ n5s-ultra = "kd21cn"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 
-[[note]]
-id = "network-corners"
-day = "2026-12-30"
-for = "all -jmgo -n5s-ultra"
-from = "network-corners-1229.md"
-en = "Prepared for the next version of the app Network control: it will read the four corners of the manual keystone and move each of them by single pixels, and on projectors with a lens shift also shift the lens in small steps. Nobody has tried it on a projector yet. Until you update the app in Lumen Store, nothing changes."
-ru = "Подготовлено для следующей версии приложения «Управление по сети»: оно сможет читать четыре угла ручной трапеции и двигать каждый по одному пикселю, а на проекторах со сдвигом объектива ещё и сдвигать объектив мелкими шагами. На проекторе это ещё никто не пробовал. Пока вы не обновите приложение в Lumen Store, ничего не изменится."
-
 # ---------------------------------------------------------------- since the betas of 19 December
 
 # ---------------------------------------------------------------- since the betas of 13 December: RS30 and Z9X HB
@@ -187,22 +179,6 @@ ru = "Пульт JMGO должен снова привязываться пос�
 short = ["To pair the JMGO remote again, hold Settings and Menu. Not tried yet.", "Чтобы снова привязать пульт JMGO, удерживайте «Настройки» и «Меню». Ещё не проверено."]
 
 [[note]]
-id = "z6x-keystone"
-day = "2026-12-30"
-for = "z6xpro"
-from = "keystone-interface-1230.md"
-en = "Auto keystone, the four corners, picture rotation and digital zoom should now move the menu too. Before, they moved only a video that you cast to the projector. Corners that were set earlier, also in the system of XGIMI, count from the first start on: if the picture is crooked, choose Restore screen to default. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
-
-[[note]]
-id = "zoom-row-name"
-day = "2026-12-30"
-for = "z9x rs20 t10"
-from = "zoom-names-1230.md"
-en = "The row \"Optical zoom\" is now called \"Optical zoom and shift\", because its screen moves the picture too."
-ru = "Пункт «Оптический зум» теперь называется «Оптический зум и сдвиг»: на его экране картинку можно и сдвигать."
-
-[[note]]
 id = "module-tiles"
 day = "2026-12-30"
 for = "all"
@@ -210,24 +186,6 @@ from = "module-tiles-1230.md"
 en = "Quick menu: a module from Lumen Store can have an icon of its own there, and a long name of a round button now runs under the clock instead of being cut off."
 ru = "Быстрое меню: у модуля из Lumen Store теперь может быть свой значок, а длинное название круглой кнопки прокручивается под часами и не обрезается."
 short = ["Quick menu: long names run, modules have icons.", "Быстрое меню: длинные названия прокручиваются, у модулей свои значки."]
-
-[[note]]
-id = "zoom-ok-page"
-day = "2026-12-30"
-for = "z9x rs20 t10 x50 titan rs30 dangbei"
-from = "lens-shift-1230.md"
-en = "Zoom: OK now switches between the size and the position of the picture, as in the system of {maker}. The test chart opens with a held OK there."
-ru = "Зум: OK теперь переключает размер и положение картинки, как в системе {maker}. Тестовая картинка открывается там удержанием OK."
-short = ["Zoom: OK switches size and position.", "Зум: OK переключает размер и положение."]
-
-[[note]]
-id = "hb-keystone-follows"
-day = "2026-12-30"
-for = "hb"
-from = "keystone-interface-1230.md"
-en = "While a keystone correction runs or the lens moves, the picture should now follow it, as in the system of XGIMI. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Пока идёт коррекция трапеции или движется объектив, изображение теперь должно следовать за ними, как в системе XGIMI. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
-short = ["The picture follows while a keystone correction runs. Not tried yet.", "Изображение следует за коррекцией трапеции. Ещё не проверено."]
 
 [[note]]
 id = "remote-old-bond"
@@ -245,15 +203,6 @@ for = "all"
 from = "files-player-1230.md"
 en = "The player in Files no longer freezes when the sound of the projector stops answering. It says that the player does not answer, Back works at once, and a restart of the projector brings the sound back."
 ru = "Плеер в «Файлах» больше не зависает, если звук проектора перестал отвечать. Он пишет, что плеер не отвечает, «Назад» срабатывает сразу, а звук вернётся после перезапуска проектора."
-
-[[note]]
-id = "hdmi-no-signal"
-day = "2026-12-30"
-for = "all -play6 -jmgo -n5s-ultra"
-from = "hdmi-no-signal-1230.md"
-en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after about ten seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
-ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, примерно через десять секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
-short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]
 
 [[note]]
 id = "jmgo-setup"
@@ -298,14 +247,6 @@ ru = "Кнопки громкости теперь должны менять г�
 short = ["The volume keys change the sound. Not tried yet.", "Кнопки громкости меняют звук. Не проверено."]
 
 [[note]]
-id = "z6x-hdmi-silent"
-day = "2026-12-30"
-for = "z6xpro"
-from = "hdmi-silent-source-1230.md"
-en = "HDMI on this projector can stay at \"No signal\" although the same device works in the system of XGIMI. The cause is not found yet, and this version does not repair it. Worth a try: connect the device and switch it on before Lumen OS starts, or set \"HDMI mode\" to Compatible and back. If it stays at \"No signal\", wait 20 seconds and send a report before you restart the projector. It now says what the HDMI input of the projector sees."
-ru = "HDMI на этом проекторе может оставаться без сигнала, хотя в системе XGIMI то же устройство работает. Причина пока не найдена, и эта версия её не устраняет. Попробуйте подключить и включить устройство до запуска Lumen OS или переключить «Режим HDMI» на «Совместимый» и обратно. Если надпись «Нет сигнала» осталась, подождите 20 секунд и отправьте отчёт до перезапуска проектора. Теперь в нём видно, что происходит на HDMI-входе проектора."
-
-[[note]]
 id = "input-early"
 day = "2026-12-31"
 for = "all"
@@ -322,44 +263,3 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
-[[note]]
-id = "screensaver-light"
-day = "2026-12-31"
-for = "x50 titan rs30 mira aura dangbei"
-from = "light-way-back-1231.md"
-en = "After the screensaver the picture could stay dark until you changed the brightness. Now your brightness should come back at once. Nobody has tried it on a projector yet, so please write how it went."
-ru = "После заставки картинка могла оставаться тёмной, пока вы не измените яркость. Теперь ваша яркость должна возвращаться сразу. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
-short = ["Your brightness after the screensaver. Not tried yet.", "Ваша яркость после заставки. Ещё не проверено."]
-
-[[note]]
-id = "dynamic-laser-dims"
-day = "2026-12-31"
-for = "x50 titan rs30 mira aura dangbei"
-from = "light-way-back-1231.md"
-en = "Dynamic laser from Lumen Store never dimmed the light on this projector. That was our fault: Lumen OS took an ordinary picture for 3D and paused the add-on. If you have it installed, it should start to dim dark scenes with this version. If you do not want that, set its row to Off or remove it. The next version of the add-on holds the dim better. It works in SDR only, and it stays paused in HDR, in 3D, in game mode, with Boost, and with the iris at Dynamic, F5, F5.5 or F7. Nobody has tried it on a projector yet."
-ru = "Dynamic laser из Lumen Store на этом проекторе ни разу не менял яркость. Это была наша ошибка: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. Если он у вас установлен, с этой версией он должен начать приглушать тёмные сцены. Если вам это не нужно, выключите его строку в меню или удалите модуль. Следующая версия модуля будет держать приглушённый свет надёжнее. Работает он только в SDR, а в HDR, 3D, игровом режиме, с Boost и при диафрагме Dynamic, F5, F5.5 или F7 остаётся на паузе. На проекторе это ещё никто не пробовал."
-
-[[note]]
-id = "dble-after-add-on"
-day = "2026-12-31"
-for = "x50 titan rs30 mira aura dangbei"
-from = "light-way-back-1231.md"
-en = "Dynamic laser and ClipGuard turn DBLE off for a while, and after that it could stay off in some picture modes and inputs. Now your own setting should come back in each of them, also after a restart. If DBLE is off somewhere since an earlier version, turn it on there once. Nobody has tried it on a projector yet."
-ru = "Dynamic laser и ClipGuard на время выключают DBLE, и потом он мог остаться выключенным в некоторых режимах изображения и на некоторых входах. Теперь в каждом из них должна возвращаться ваша настройка, в том числе после перезагрузки. Если DBLE где-то остался выключен после прежней версии, включите его там один раз. На проекторе это ещё никто не пробовал."
-
-[[note]]
-id = "keystone-squeezed"
-day = "2026-12-31"
-for = "play6"
-from = "keystone-squeezed-1231.md"
-en = "With a strong keystone correction, thin lines and small letters should no longer go in steps: where the picture is squeezed a lot, each pixel is now made of two points and not of one. A weak correction is drawn as before. It has run on a Play 6, and the menu stayed as fast. Nobody has compared a strong correction by eye yet, so please write how it looks."
-ru = "При сильной коррекции трапеции тонкие линии и мелкие буквы больше не должны идти лесенкой: там, где картинка сильно сжата, каждый пиксель теперь складывается из двух точек, а не из одной. При слабой коррекции всё рисуется как раньше. На Play 6 это уже запускали, меню не стало медленнее. Сильную коррекцию на глаз ещё никто не сравнивал, поэтому напишите, как теперь выглядит."
-short = ["Smoother lines with a strong keystone.", "Глаже линии при сильной трапеции."]
-
-[[note]]
-id = "storage-care"
-day = "2026-12-31"
-for = "play6"
-from = "storage-care-1231.md"
-en = "While the projector checks a slow USB stick, the rest of the system should no longer stand still for seconds. The cause was found in a report of another model. Nobody has tried the repair on a projector yet."
-ru = "Пока проектор проверяет медленную флешку, остальная система больше не должна замирать на несколько секунд. Причина найдена по отчёту с другой модели. Само исправление на проекторе ещё никто не проверял."

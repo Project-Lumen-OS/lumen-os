@@ -1,2 +1,0 @@
-- Every projector whose zoom screen moves the picture too: its row is called "Optical zoom and shift" (Оптический зум и сдвиг), as in the stock settings. On the Z9X HB, whose lens only zooms, it stays "Optical zoom".
-- X50, TITAN, RS 30 and Dangbei S9 Ultra Max: the row "Screen shift" (Сдвиг изображения) is called "Digital shift" (Цифровой сдвиг). It moves a corrected picture inside the panel, and nothing in the lens. A tester of the Dangbei looked for the lens shift there.
