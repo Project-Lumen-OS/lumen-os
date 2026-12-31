@@ -555,7 +555,7 @@ draws it.
   death or removal. A module that runs gives them with `ModuleService.hud(...)` in its `begin` (lumen-module-api
   `HudFields`: looked at twice a second only while the HUD is on, put again when changed and within the TTL). In place:
   Turn off light on black frames `fftb` (`FFTB IDLE` | `FFTB ARM` | `FFTB DARK`), Dynamic laser `dl` (`DL 420/1000` |
-  `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): the module runs no service and its live gain is a
+  `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): its live gain is a
   value of its kernel module, so it needs a read through Core's `kmod` first.
 - A module computes its fields only while the HUD is on: `on` of `hud.info`, and the event `hud` = `on` | `off` with every
   change (events.poll).
@@ -726,6 +726,7 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
 | `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
+| `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info `hgig` every two seconds while HDR10 plays, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
 
