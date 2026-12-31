@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.FormatIris;
 import org.lumen.aipq.GameOriginalFrame;
 import org.lumen.aipq.PictureHold;
 import org.lumen.aipq.ThreeDBlack;
@@ -43,6 +44,7 @@ public final class PictureHolds {
     private static volatile ThreeDBlack sRbe3d = ThreeDBlack.antiRbe(null);
     private static volatile ThreeDOriginalFrame sFrame = new ThreeDOriginalFrame(null);
     private static volatile GameOriginalFrame sGame = new GameOriginalFrame(null);
+    private static volatile FormatIris sIris = new FormatIris(null);
     private static volatile Set<FeatureId> sRows = Collections.emptySet();
     private static volatile boolean sBlackInEveryFormat;
 
@@ -51,7 +53,8 @@ public final class PictureHolds {
      * in 3D (org.lumen.aipq.ThreeDBlack, the same triggers and store; PictureHoldTable.look), Turn off rainbow reduction
      * in 3D (the same engine, its own keys; PictureHoldTable.lookRbe) and Turn off Original frame rate in 3D
      * (org.lumen.aipq.ThreeDOriginalFrame; PictureHoldTable.lookFrame) and Allow original frame rate in game mode
-     * (org.lumen.aipq.GameOriginalFrame; GameFrameRate).
+     * (org.lumen.aipq.GameOriginalFrame; GameFrameRate) and Separate iris for SDR and HDR (org.lumen.aipq.FormatIris;
+     * IrisLooks).
      */
     public static void use(PictureHold.Store s) {
         PictureHold h = new PictureHold(s);
@@ -59,6 +62,7 @@ public final class PictureHolds {
         sRbe3d = ThreeDBlack.antiRbe(s);
         sFrame = new ThreeDOriginalFrame(s);
         sGame = new GameOriginalFrame(s);
+        sIris = new FormatIris(s);
         sHold = h;
     }
 
@@ -76,6 +80,9 @@ public final class PictureHolds {
     /** The option Allow original frame rate in game mode over the same store. */
     public static GameOriginalFrame frameGame() { return sGame; }
 
+    /** The option Separate iris for SDR and HDR over the same store. */
+    public static FormatIris iris() { return sIris; }
+
     public static boolean on() { return sHold.on(); }
 
     /**
@@ -90,7 +97,8 @@ public final class PictureHolds {
     /**
      * {@code rows} with the option rows: Same contrast and DBLE everywhere where one held setting's row is among them,
      * Turn off DBLE in 3D where the 3D row and a dynamic black switch are, Turn off rainbow reduction in 3D where the 3D
-     * row and the rainbow reduction row are (vendors/xgimi/stock-settings/anti_rbe.tsv).
+     * row and the rainbow reduction row are (vendors/xgimi/stock-settings/anti_rbe.tsv), Separate iris for SDR and HDR
+     * where the iris row is.
      */
     public static Set<FeatureId> withOption(Set<FeatureId> rows) {
         Set<FeatureId> s = new java.util.LinkedHashSet<>(rows);
@@ -107,6 +115,7 @@ public final class PictureHolds {
         if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {
             s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);
         }
+        if (rows.contains(FeatureId.PICTURE_IRIS)) s.add(FeatureId.PICTURE_IRIS_FORMAT);
         return s;
     }
 

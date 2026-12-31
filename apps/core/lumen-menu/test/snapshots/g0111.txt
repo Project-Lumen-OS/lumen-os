@@ -44,6 +44,7 @@ section picture  (stock order: settings_tree_product_dianapro image (G0111 V1.2.
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [dynamic, f2, f3, f4, f5_5, f7] ordered
+  toggle picture.iris_format
   toggle picture.iris_light
   -- image
   choice picture.mode [ai, sport, soft, imax, filmmaker, isf_day, isf_night, color_accuracy, office, dv_bright, dv_dark]  support imax for imax hdr10, filmmaker for sdr hdr hdr10 filmmaker, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
@@ -269,6 +270,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_format
   picture.iris_light
   -- image
   picture.mode

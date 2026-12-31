@@ -38,6 +38,9 @@ public final class AfTipsOverlay {
 
     private AfTipsOverlay() {}
 
+    /** An autofocus of the projector runs, or its tips are still there: they go by themselves. Main thread. */
+    public static boolean isShown() { return shown != null; }
+
     /** A vendor focus event on the main thread: true when it was the tips' (336), handled here. */
     public static boolean onFocusEvent(Context c, int type, String value) {
         if (type != AfTips.EVENT) return false;

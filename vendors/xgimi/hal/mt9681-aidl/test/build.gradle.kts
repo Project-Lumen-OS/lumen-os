@@ -22,7 +22,7 @@
 //   robolectricTest  Mt9681Evening: the real menu of a model over a vendor that the test plays (hal/FakeVendor), down to the words of each call. On it,
 //                    what the vendor gets for each row and in which order:
 //                    picture          LightRowsTest (light level, Boost, iris, black), PictureModeTest, PictureSettingsTest, ColorPagesTest, DolbyAndImaxTest,
-//                                     HeldPictureTest (what Lumen holds against the vendor's resets)
+//                                     HeldPictureTest (what Lumen holds against the vendor's resets), IrisFormatTest (one iris for SDR and one for HDR)
 //                    display          Mt9681StereoTest, OptionsIn3dTest: 3D, and the options that hold only there
 //                    source, cec      Mt9681HdmiRowsTest, Mt9681InputTest (the input on screen), Mt9681RelinkTest (lumen-hdmi/test/relink: every HDMI input
 //                                     keeps the HDMI mode of its user), Mt9681CecTest

@@ -10,6 +10,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.Mt9681Stereo;
 import org.lumen.projector.display.StereoRun;
+import org.lumen.projector.picture.IrisLooks;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.picture.PictureSequences;
@@ -71,11 +72,15 @@ final class Mt9681StereoRows extends Mt9681Rows implements Mt9681Stereo.Rows {
 
     @Override public void back() { if (frameOff()) look(Mt9681Stereo.read(env.threeD)); }
 
-    /** What the options do about the 3D that was read now: DBLE first, then the rainbow reduction, then the original frame. An open menu reads again after a write. */
+    /**
+     * What the options do about the 3D that was read now: DBLE first, then the rainbow reduction, then the original frame. An open menu reads again after a write. An iris that
+     * waited for the end of 3D moves.
+     */
     @Override public void look(ThreeDMode now) {
         int black = PictureHoldTable.look(now, picture, env.threeD);
         int rainbow = PictureHoldTable.lookRbe(now, picture, env.threeD);
         int frame = PictureHoldTable.lookFrame(now, picture);
         if (black == PictureHold.WRITTEN || rainbow == PictureHold.WRITTEN || frame == PictureHold.WRITTEN) host.menuChanged();
+        if (now == ThreeDMode.OFF) IrisLooks.free();
     }
 }

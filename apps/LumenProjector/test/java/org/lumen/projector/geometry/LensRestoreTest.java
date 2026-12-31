@@ -118,6 +118,32 @@ public final class LensRestoreTest {
         }
     }
 
+    /** The keystone is no longer in the mode of the four corners: the zoom, the shift, the iris and the light have come all the same. */
+    @Test
+    void whoAsksForItHearsOfAPositionThatCameWithoutItsCorners() throws Exception {
+        List<Integer> irises = new ArrayList<>();
+        memory.arrives(irises::add);
+        saved(6, 1, -300, 1200);
+        vendor.stands(2, 0, 900, -40);
+        vendor.iris = 20;
+        vendor.refused.add(CORNERS);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertThat(vendor.iris).isEqualTo(IRIS);
+        assertThat(irises).containsExactly(IRIS);
+        vendor.refused.clear();
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(irises).containsExactly(IRIS, IRIS);
+        vendor.stands(2, 0, 900, -40);
+        vendor.zoomStands = true;
+        vendor.refused.add(VENDORS);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertWithMessage("the lens is not there").that(irises).hasSize(2);
+        vendor.refused.clear();
+        vendor.stands(2, 0, 900, -40);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+        assertWithMessage("the vendor brought it, once").that(irises).containsExactly(IRIS, IRIS, IRIS);
+    }
+
     // ------------------------------------------------------------------ the dial
     private LensSnapshot.Outcome to(int optical, int digital, int limit) throws Exception {
         sent.clear();

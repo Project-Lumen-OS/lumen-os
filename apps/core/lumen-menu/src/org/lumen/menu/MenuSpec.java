@@ -161,7 +161,7 @@ public final class MenuSpec {
                             FeatureId.FOCUS_ON_MOVE, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE)),
             section(LAMP, group(null, FeatureId.LAMP, FeatureId.BOOST)),
             section(PICTURE,                    // stock image page: the iris under the light level, then the mode
-                    group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
+                    group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_FORMAT, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
                             FeatureId.PICTURE_CUSTOM_NEW,
                             FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP,
                             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_WB, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,

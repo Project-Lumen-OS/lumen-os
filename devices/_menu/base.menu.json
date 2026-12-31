@@ -177,7 +177,7 @@
     "picture.3d picture.dble_off_3d": "no 3D in the stock settings (image_3d_info_state)",
     "picture.anti_rbe_off_3d": "a Lumen option for a model with 3D and the rainbow reduction, and the stock does not have both",
     "picture.anti_rbe_mode": "no choice between a standard and an enhanced rainbow reduction in the stock settings (picture_anti_rbe_entrance): the TITAN line has it",
-    "picture.iris picture.iris_light": "no iris in the stock settings (picture_iris_ring_adjustment)",
+    "picture.iris picture.iris_format picture.iris_light": "no iris in the stock settings (picture_iris_ring_adjustment)",
     "picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset": "no page for the dynamic black in the stock settings (dynamic_black_setting): the X50 and TITAN lines have it from v1.3.38 on",
     "picture.dynamic_black_level": "no steps of the dynamic black in the stock settings (image_mode_set_dynamic_state): a switch, or a page with a level",
     "picture.black_tuning": "no level tuning of the dynamic black in the stock settings (image_mode_vibrant_correct)",

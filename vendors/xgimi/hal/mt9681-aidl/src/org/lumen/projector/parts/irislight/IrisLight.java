@@ -211,14 +211,17 @@ public final class IrisLight {
         if (narrow(level) && !narrow(before)) keepOpen(h, open(before));   // still the user's open level
         if (open(level)) dimBeforeOpening(h, before, boost);
         int back = PicturePageSequences.irisSend(h, level);
-        if (narrow(back)) {
-            int n = narrowLevel(back);
-            if (n > 0 && tabled(h)) PicturePageSequences.lightSend(h, n, boost);   // after the vendor's forced 10, read back
-        } else if (open(back)) {
-            if (open(before)) put(OPEN, 0);                             // the stored level is the user's open one
-            else putOpenBack(h, boost);
+        try {
+            if (narrow(back)) {
+                int n = narrowLevel(back);
+                if (n > 0 && tabled(h)) PicturePageSequences.lightSend(h, n, boost);   // after the vendor's forced 10, read back
+            } else if (open(back)) {
+                if (open(before)) put(OPEN, 0);                         // the stored level is the user's open one
+                else putOpenBack(h, boost);
+            }
+        } finally {
+            PictureChecks.irisSet(back);                                 // the checks after the vendor's late setters, or after a level that got lost
         }
-        PictureChecks.irisSet(back);                                     // the checks after the vendor's late setters
         return back;
     }
 

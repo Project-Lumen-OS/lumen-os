@@ -40,6 +40,7 @@ section picture  (stock order: settings_tree_product_athena3promax image (G0124 
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [f2, f3_5, f5, dynamic] ordered
+  toggle picture.iris_format
   -- image
   choice picture.mode [ai, sport, imax, movie, color_accuracy, office, performance, dv_bright, dv_dark]  support imax for imax hdr10, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
@@ -240,6 +241,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_format
   -- image
   picture.mode
   picture.dv_screen

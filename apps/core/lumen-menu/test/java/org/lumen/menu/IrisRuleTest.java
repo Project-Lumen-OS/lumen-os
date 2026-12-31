@@ -172,9 +172,8 @@ final class IrisRuleTest {
                 .that(u.options(FeatureId.PICTURE_IRIS)).isEqualTo(Arrays.asList("dynamic", "f2", "f3", "f4", "f5_5", "f7"));
         // its stock image page (sections.picture): the light level, the iris right under it, then the mode
         List<FeatureId> ur = MenuSpec.of(u).rowsOf(MenuSpec.PICTURE);
-        assertWithMessage("g0111: the light level, then the iris, the option under it, then the mode " + ur)
-                .that(ur.size() > 3 && ur.get(0) == FeatureId.LAMP && ur.get(1) == FeatureId.PICTURE_IRIS && ur.get(2) == FeatureId.PICTURE_IRIS_LIGHT
-                        && ur.get(3) == FeatureId.PICTURE_MODE).isTrue();
+        assertWithMessage("g0111: the light level, then the iris, its two options under it, then the mode").that(ur.subList(0, 5))
+                .containsExactly(FeatureId.LAMP, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_FORMAT, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE).inOrder();
         MenuProfile pico = Model.made(TEN + ", " + MODE + ", " + SIX + ", \"picture.iris_light\": {}");
         List<FeatureId> ro = MenuSpec.of(pico).rowsOf(MenuSpec.PICTURE);
         assertWithMessage("the option sits right under the iris " + ro)

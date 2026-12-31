@@ -28,5 +28,7 @@ public enum Trait implements Fact {
     /** choosing the value that is set already does nothing */
     SKIP_SAME,
     /** a choice shown as radio rows on its page, not as a stepping row */
-    INLINE_RADIO
+    INLINE_RADIO,
+    /** a switch under which the device can say something ({@link MenuState#note}), as under every choice */
+    NOTED
 }

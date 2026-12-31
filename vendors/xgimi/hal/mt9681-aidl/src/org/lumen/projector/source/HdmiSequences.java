@@ -29,7 +29,7 @@ public final class HdmiSequences {
     }
 
     /** The picture mode id stock checkImageRatioMutex refuses the aspect ratio in (GmTvManager 34 reads 4). */
-    static final int GAME_PICTURE_MODE = 4;
+    public static final int GAME_PICTURE_MODE = 4;
 
     /**
      * Stock SettingMutexManager.checkImageRatioMutex, first rule: no aspect ratio in the game picture mode (34 reads 4)

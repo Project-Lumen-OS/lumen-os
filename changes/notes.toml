@@ -376,3 +376,12 @@ for = "z6xpro"
 from = "z6xpro-no-jack-0101.md"
 en = "Sound output no longer offers headphones: this projector has no 3.5 mm jack. If you had chosen them there, the sound goes by Auto now."
 ru = "В выборе выхода звука больше нет наушников: у этого проектора нет гнезда 3,5 мм. Если они были выбраны, звук теперь идёт по правилу «Авто»."
+
+[[note]]
+id = "iris-format"
+day = "2027-01-01"
+for = "x50 titan rs30 aura dangbei"
+from = "iris-format-0101.md"
+en = "New under the iris: \"Separate iris for SDR and HDR\". It is off until you turn it on. Then the iris you pick belongs to SDR or to HDR, whichever is on screen, and comes back by itself when the format changes. HDR means HDR10, HDR10+, HLG and Dolby Vision; the home screen and the menus count as SDR. After a film in HDR the iris waits 15 seconds, so a short pause between two films does not move it. After a short preview in HDR the next HDR picture has to stay for 30 seconds before the iris moves. In game mode and in 3D it stays where it is. This was checked by tests and not on a projector."
+ru = "Под диафрагмой появилась настройка «Отдельная диафрагма для SDR и HDR». Она выключена, пока вы её не включите. С ней выбранная диафрагма относится к SDR или к HDR, смотря что сейчас на экране, и сама возвращается при смене формата. HDR здесь означает HDR10, HDR10+, HLG и Dolby Vision, а главный экран и меню считаются SDR. После фильма в HDR диафрагма ждёт 15 секунд, поэтому короткая пауза между фильмами её не двигает. После короткого ролика в HDR следующая картинка в HDR должна продержаться 30 секунд, и только тогда диафрагма сдвинется. В игровом режиме и в 3D она остаётся на месте. Это проверено тестами, но не на проекторе."
+short = ["A separate iris for SDR and HDR. Not tried yet.", "Отдельная диафрагма для SDR и HDR. Не проверено."]

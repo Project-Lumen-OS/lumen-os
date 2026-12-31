@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * The list of the stored lens positions as the stock's settings keep it (DataRepository, DataViewModel), plain Java over {@link LensMemoryHal}
@@ -67,11 +68,21 @@ public final class LensMemory {
     private final LensSnapshot.Lens lens;
     private final Store store;
     private LensSnapshot.Clock clock = LensSnapshot.REAL;
+    private Consumer<Integer> arrived = iris -> { };
 
     public LensMemory(LensMemoryHal h, LensSnapshot.Lens lens, Store store) {
         this.h = h;
         this.lens = lens;
         this.store = store;
+    }
+
+    /**
+     * {@code then} runs after every move that brought the lens to its position, on the thread of the move, also when the vendor did not take all of the rest: the
+     * light level, the iris and the corners are other ones now. It hears the iris of Lumen's copy of the position, null when that does not name one.
+     */
+    public LensMemory arrives(Consumer<Integer> then) {
+        arrived = then;
+        return this;
     }
 
     /** The tests' clock of the waits for the motors. */
@@ -204,23 +215,32 @@ public final class LensMemory {
         Object move = new Object();
         if (!GeometryOwner.take(GeometryOwner.Tool.MEMORY, move)) return Recall.BUSY;
         try {
-            boolean own = noAutofocus(id);
-            LensSnapshot copy = own ? copy(id) : null;
-            if (copy != null) {
-                LensSnapshot.Outcome o = copy.restore(lens, clock, may);
-                if (copy.learned() != null) store.put(SNAP + id, copy.learned().encode());
-                if (o == LensSnapshot.Outcome.DONE) return Recall.DONE;
-                if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;
-            }
-            h.stopOurs();
-            if (!may.getAsBoolean() || !h.lensApply(id)) return Recall.REFUSED;
-            if (!own) return Recall.DONE;
-            learn(id);
-            return Recall.WITH_AUTOFOCUS;
+            return move(id, may);
         } finally {
             GeometryOwner.closed(move);
         }
     }
+
+    private Recall move(int id, BooleanSupplier may) throws Exception {
+        boolean own = noAutofocus(id);
+        LensSnapshot copy = own ? copy(id) : null;
+        if (copy != null) {
+            LensSnapshot.Outcome o = copy.restore(lens, clock, may);
+            if (copy.learned() != null) store.put(SNAP + id, copy.learned().encode());
+            if (o != LensSnapshot.Outcome.LENS_AWAY) {
+                arrivedAt(copy);
+                return o == LensSnapshot.Outcome.DONE ? Recall.DONE : Recall.REFUSED;
+            }
+        }
+        h.stopOurs();
+        if (!may.getAsBoolean() || !h.lensApply(id)) return Recall.REFUSED;
+        arrivedAt(copy(id));
+        if (!own) return Recall.DONE;
+        learn(id);
+        return Recall.WITH_AUTOFOCUS;
+    }
+
+    private void arrivedAt(LensSnapshot copy) { arrived.accept(copy == null || copy.iris == LensSnapshot.NONE ? null : copy.iris); }
 
     // ------------------------------------------------------------------ the wire texts
 
