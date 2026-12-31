@@ -627,7 +627,7 @@ final class MenuView extends Panel {
     /** This window holds the card (the quick menu's tiles are pressed in it). */
     boolean holdsCard() { return root != null && card.getParent() == root; }
 
-    /** This window's theme follower (null before the window exists): the theme button switches through it. */
+    /** This window's theme follower (null before the window exists): a theme that the user chooses here comes through it. */
     ThemeFade fade() { return fade; }
 
     /** The theme changed while the panel shows: the card, the popup and their rows redraw in the new colours. */

@@ -36,8 +36,6 @@ final class ThemeTest {
         check(ThemeMode.parse(null) == ThemeMode.LIGHT, "missing choice is light");
         check(ThemeMode.parse("junk") == ThemeMode.LIGHT, "unknown choice is light");
         check(ThemeMode.parse("dark") == ThemeMode.DARK && ThemeMode.parse(" auto ") == ThemeMode.AUTO, "parse");
-        check(ThemeMode.LIGHT.next() == ThemeMode.DARK && ThemeMode.DARK.next() == ThemeMode.AUTO
-                && ThemeMode.AUTO.next() == ThemeMode.LIGHT, "gear menu theme button cycles light, dark, auto");
         for (ThemeMode m : ThemeMode.values()) check(ThemeMode.parse(m.id) == m, "round trip " + m);
         long noon = msk(2026, 11, 18, 12, 0), night = msk(2026, 11, 18, 23, 0);
         check(!ThemeRule.dark(ThemeMode.LIGHT, night, MSK, null), "light stays light at night");

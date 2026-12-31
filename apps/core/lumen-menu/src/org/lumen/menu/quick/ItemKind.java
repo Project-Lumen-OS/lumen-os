@@ -13,8 +13,6 @@ public enum ItemKind {
     TOGGLE,
     /** something that runs or opens at once (auto keystone, input, Bluetooth, network, mirroring, autofocus) */
     ACTION,
-    /** the theme button (light, dark, auto) */
-    THEME,
-    /** All settings and the pencil: always in the menu, never removed (else the user locks himself out) */
+    /** All settings and the pencil: always in the menu, never removed (else the user locks himself out), and the only circles */
     PINNED
 }

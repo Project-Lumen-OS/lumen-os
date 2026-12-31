@@ -9,7 +9,7 @@ public enum Presentation {
     WIDE("wide"),
     /** a square tile, the icon only (the name on focus) */
     SMALL("small"),
-    /** a circle of the top row */
+    /** a circle of the top row (All settings and the pencil only) */
     ROUND("round"),
     /** a button under the tiles (All settings and the pencil only) */
     FOOTER("footer");

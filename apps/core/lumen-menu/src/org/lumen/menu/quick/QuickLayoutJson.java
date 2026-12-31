@@ -79,18 +79,21 @@ public final class QuickLayoutJson {
      * The menu to show for {@code stored} on this projector now (null: the default). Ids this catalogue lacks are left
      * out (the stored value keeps them, the feature may come back), duplicates after the first go, a look the item
      * does not have becomes its preferred one, All settings and the pencil come back where they are missing, and a
-     * menu too tall for the screen loses items from its end until it fits (the card never scrolls).
+     * menu too tall for the screen loses items from its end until it fits (the card never scrolls). Any item could be a
+     * circle once: such a one becomes a small tile where the others leave it room ({@link #placed}).
      */
     public static QuickLayout reconcile(QuickLayout stored, QuickCatalog cat, QuickLayout defaults) {
         if (stored == null) return defaults;
         List<Placement> out = new ArrayList<>();
+        List<String> circles = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (Placement p : stored.items) {
             QuickItem it = cat.get(p.id);
             if (it == null || !ids.add(p.id)) continue;
-            out.add(new Placement(p.id, it.allows(p.as) ? p.as : it.preferred()));
+            if (p.as == Presentation.ROUND && !it.allows(p.as)) circles.add(p.id);
+            else out.add(new Placement(p.id, it.allows(p.as) ? p.as : it.preferred()));
         }
-        for (String pin : new String[]{QuickCatalog.EDIT, org.lumen.menu.MenuSpec.GENERAL}) {
+        for (String pin : QuickCatalog.PINS) {
             QuickItem it = cat.get(pin);
             if (it == null || ids.contains(pin)) continue;
             Placement d = defaults.get(pin);
@@ -108,6 +111,21 @@ public final class QuickLayoutJson {
             List<Placement> fewer = new ArrayList<>(l.items);
             fewer.remove(drop);
             l = l.with(fewer);
+        }
+        for (String circle : circles) l = placed(l, circle);
+        return l;
+    }
+
+    /**
+     * {@code l} with the item {@code id} as a small tile: in the first gap of a tile line, from the top, else in a new line behind the last
+     * tile. No other item changes its place in the order or its line. Without room it stays out, and the catalogue has it.
+     */
+    private static QuickLayout placed(QuickLayout l, String id) {
+        List<Integer> places = QuickPlaces.gaps(l, Presentation.SMALL);
+        places.add(QuickPlaces.end(l, Presentation.SMALL));
+        for (int at : places) {
+            QuickLayout next = QuickPlaces.with(l, at, new Placement(id, Presentation.SMALL));
+            if (QuickPacker.pack(next).fits()) return next;
         }
         return l;
     }

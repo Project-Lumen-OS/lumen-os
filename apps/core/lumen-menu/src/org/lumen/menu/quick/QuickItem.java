@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
-import org.lumen.menu.MenuSpec;
-
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,14 +38,8 @@ public final class QuickItem {
         return new QuickItem(key, kind, section, section, beside);
     }
 
-    /** The looks of its kind; a developer tool never a circle of the open top row. */
-    public List<Presentation> allowed() {
-        List<Presentation> all = Presentations.of(kind);
-        if (!MenuSpec.DEVELOPER.equals(section) || !all.contains(Presentation.ROUND)) return all;
-        List<Presentation> out = new ArrayList<>(all);
-        out.remove(Presentation.ROUND);
-        return Collections.unmodifiableList(out);
-    }
+    /** The looks of its kind. */
+    public List<Presentation> allowed() { return Presentations.of(kind); }
 
     public Presentation preferred() { return allowed().get(0); }
 

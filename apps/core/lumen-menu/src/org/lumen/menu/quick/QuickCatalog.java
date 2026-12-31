@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * What the pencil editor offers on this projector, from one place (every setting of the model's full
- * menu can be put into the quick menu): the card MenuSpec draws (its circles with the pencil, its tiles, its
+ * menu can be put into the quick menu): the two pinned buttons, the card MenuSpec draws (its tiles, its
  * sliders) with the whole Picture page beside the Picture tile, the volume every model has, then every row of the
  * model's full menu that has a quick look ({@link #fullMenu}). No list per model and no second list of tiles: a model differs only by its profile and by the
  * runtime checks {@code usable} (the mirroring receiver installed, a feature usable now) and {@code rowUsable} (the
@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
 public final class QuickCatalog {
     /** The pencil: opens the editor, pinned like All settings. */
     public static final String EDIT = "edit";
+    /** What is always in the menu, in the order of the top row. */
+    public static final List<String> PINS = List.of(EDIT, MenuSpec.GENERAL);
     /**
      * The whole Picture page as a tile of its own: "Picture settings", the last row of the list of picture modes that the
      * Picture tile opens. The address of that page (MenuRequest.PAGE), no row of the full menu.
@@ -90,13 +92,13 @@ public final class QuickCatalog {
     }
 
     /**
-     * What stands on the card MenuSpec draws and can show now: its circles and then the pencil, its tiles (with a tile's stand-in), its
+     * What stands on the card MenuSpec draws and can show now: All settings and the pencil, its tiles (with a tile's stand-in), its
      * sliders. The Picture tile opens the list of picture modes, so the whole page is an item beside it; without a picture mode the tile
      * opens that page itself.
      */
     private static List<String> cardIds(MenuSpec spec, Predicate<String> usable) {
         List<String> all = new ArrayList<>();
-        for (MenuSpec.Tile t : spec.round) all.add(t.id);
+        all.add(MenuSpec.GENERAL);
         all.add(EDIT);
         for (List<MenuSpec.Tile> row : spec.rows) {
             for (MenuSpec.Tile t : row) {
@@ -108,7 +110,7 @@ public final class QuickCatalog {
         List<String> out = new ArrayList<>();
         for (String id : all) {
             ItemKind kind = kindOf(spec, id);
-            if (kind != ItemKind.PINNED && kind != ItemKind.THEME && !usable.test(id)) continue;
+            if (kind != ItemKind.PINNED && !usable.test(id)) continue;
             out.add(id);
             if (MenuSpec.PICTURE.equals(id) && spec.profile.has(FeatureId.PICTURE_MODE) && usable.test(FeatureId.PICTURE_MODE.id)) out.add(PICTURE_PAGE);
         }
@@ -145,7 +147,6 @@ public final class QuickCatalog {
     /** The kind of an id of this menu (the key of the presentation table). */
     static ItemKind kindOf(MenuSpec spec, String id) {
         if (EDIT.equals(id) || MenuSpec.GENERAL.equals(id)) return ItemKind.PINNED;
-        if (MenuSpec.THEME.equals(id)) return ItemKind.THEME;
         FeatureId f = FeatureId.of(id);
         if (f == null) return ItemKind.SECTION;
         FeatureKind kind = spec.profile.kind(f);

@@ -31,7 +31,7 @@ final class MenuStyle {
     static final int KNOB_SHADOW = Color.BLACK_SHADOW_QPD;
     static final int ROW_TRACK_FOCUSED = Color.WHITE_TRACK, RAIL_CIRCLE_FOCUSED = Color.WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED;
     /**
-     * The menu's colours now (the menu follows the theme button, the shared lumen-ui theme): the
+     * The menu's colours now (the menu follows the shared lumen-ui theme): the
      * quick menu colours of {@link Palette} (menu*: the light one is made
      * from the Sand palette), for the card, the rows of popups and lists, and the rail of All settings.
      * ACCENT is the filled focus under white text (Palette.focusFill: #3B78E7 dark, #2F62D0 light).

@@ -478,7 +478,6 @@ final class MenuWindow {
         if (!runs(id)) return;
         quick.card.remember(id);
         if (MenuSpec.GENERAL.equals(id)) openAll(null, null);
-        else if (MenuSpec.THEME.equals(id)) quick.nextTheme();
         else if (QuickCatalog.EDIT.equals(id)) openEditor();
         else if (!quick.press(id) && opensPopup(id)) openPopup(id);
     }
@@ -712,7 +711,7 @@ final class MenuWindow {
     private final MenuView.Host qpdHost = new MenuView.Host() {
         @Override public boolean onKey(KeyEvent ev) { return MenuWindow.this.onKey(ev); }
         @Override public void onClosed(MenuView p) { closed(p); }
-        @Override public void onTheme(Palette p) { MenuController.safe("theme", () -> { restyle(p); quick.showTheme(); }); }
+        @Override public void onTheme(Palette p) { MenuController.safe("theme", () -> restyle(p)); }
         @Override public View tipFor(Page p) { return pages.tip(p); }
         @Override public View tipForRow(View row) { return pages.tip(row); }
         @Override public String anchorFor(Page sectionPage) {

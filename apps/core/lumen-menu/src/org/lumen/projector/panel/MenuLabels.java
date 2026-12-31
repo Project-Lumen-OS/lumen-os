@@ -6,7 +6,7 @@ import org.lumen.projector.R;
 import org.lumen.ui.ThemeMode;
 
 /**
- * The words of the menu that belong to no single setting: the titles of the groups, the theme button, Boost, the projection picture. A
+ * The words of the menu that belong to no single setting: the titles of the groups, the icons of the theme, Boost, the projection picture. A
  * setting has its own in {@link FeatureId}, its options in {@link org.lumen.menu.Choices}, a page in {@link org.lumen.menu.Section}. The texts are
  * in lumen_strings_*.xml, in every language; a device never brings menu texts of its own.
  */
@@ -44,21 +44,12 @@ final class MenuLabels {
         }
     }
 
-    /** The theme button's icon for a mode: sun, moon, half disc. */
+    /** The icon of the theme's tile for a mode: sun, moon, half disc. */
     static int themeIcon(ThemeMode m) {
         switch (m) {
             case DARK: return R.drawable.lumen_qpd_ic_theme_dark;
             case AUTO: return R.drawable.lumen_qpd_ic_theme_auto;
             default: return R.drawable.lumen_qpd_ic_theme_light;
-        }
-    }
-
-    /** The name of a theme mode: Светлая, Тёмная, Авто. */
-    static int themeLabel(ThemeMode m) {
-        switch (m) {
-            case DARK: return R.string.lumen_qpd_theme_dark;
-            case AUTO: return R.string.lumen_qpd_theme_auto;
-            default: return R.string.lumen_qpd_theme_light;
         }
     }
 

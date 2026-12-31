@@ -34,7 +34,6 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
-import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeMode;
 
@@ -65,10 +64,9 @@ final class QuickCard {
     private final Map<String, CardTile> tileViews = new HashMap<>();
     private CardSliderRow lamp;
     private Boolean lastBoost;
-    /** The eye tile and the state its icon shows; the theme and the 3D mode shown (their motion plays when they change). */
-    private CardTile eyeTile, themeTile;
+    /** The eye tile and the state its icon shows; the 3D mode shown (its motion plays when it changes). */
+    private CardTile eyeTile;
     private boolean eyeOffShown;
-    private ThemeMode shownTheme;
     private ThreeDMode shown3d;
 
     QuickCard(MenuController menu) {
@@ -121,10 +119,10 @@ final class QuickCard {
 
     /**
      * A feature tile exists when the feature is usable, screen mirroring only with its receiver installed, a section
-     * tile when its section has rows; the theme button and the gear always.
+     * tile when its section has rows; the gear and the pencil always.
      */
     private boolean present(String id) {
-        if (MenuSpec.GENERAL.equals(id) || MenuSpec.THEME.equals(id) || QuickCatalog.EDIT.equals(id)) return true;
+        if (MenuSpec.GENERAL.equals(id) || QuickCatalog.EDIT.equals(id)) return true;
         if (FeatureId.MIRRORING.id.equals(id)) return menu.own.mirroring() != null;
         FeatureId f = FeatureId.of(id);
         return f != null ? menu.has(f.row()) : spec.hasSection(id);          // a picture slider: the picture.pq row
@@ -211,7 +209,6 @@ final class QuickCard {
     CharSequence title(String id) {
         if (QuickCatalog.EDIT.equals(id)) return menu.s(R.string.lumen_qe_edit);
         if (QuickCatalog.PICTURE_PAGE.equals(id)) return menu.s(R.string.lumen_qpd_picture_more);
-        if (MenuSpec.THEME.equals(id)) return menu.s(R.string.lumen_qpd_theme);
         if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
         if (f != null) return menu.s(f.tile);
@@ -223,7 +220,6 @@ final class QuickCard {
     int icon(String id) {
         if (QuickCatalog.EDIT.equals(id)) return R.drawable.lumen_ic_edit;
         if (QuickCatalog.PICTURE_PAGE.equals(id)) return Section.PICTURE.icon;
-        if (MenuSpec.THEME.equals(id)) return MenuLabels.themeIcon(ThemeMode.LIGHT);
         for (String of = id; ; of = of.substring(0, of.lastIndexOf('.'))) {
             int own = ownIcon(of);
             if (own != 0) return own;
@@ -298,7 +294,6 @@ final class QuickCard {
     void show(MenuState st) {
         tiles(st);
         items(st);
-        showTheme();
         Boolean boost = st == null || lamp == null || !menu.has(FeatureId.BOOST) ? null : st.on(FeatureId.BOOST);
         if (MenuLayout.boostNoticeDue(lastBoost, boost)) menu.host.note(menu.s(R.string.lumen_m_panel_boost), menu.s(R.string.lumen_qpd_boost_note));
         if (boost != null) lastBoost = boost;
@@ -357,6 +352,7 @@ final class QuickCard {
                 t.setUsable(l.shown && l.open);
                 t.setActive(Boolean.TRUE.equals(l.on));
                 t.setValue(rows.words(f, st));
+                if (f == FeatureId.THEME) t.setIcon(MenuLabels.themeIcon(ThemeMode.parse(l.value)));
             }
         }
     }
@@ -367,34 +363,6 @@ final class QuickCard {
         t.setUsable(v != null);
         t.setActive(v != null && Boolean.TRUE.equals(v.on));
         t.setValue(v == null ? null : v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off));
-    }
-
-    // ================================================================== the theme button
-
-    /** The icon of the mode in force (sun, moon, half disc) and its name for the screen reader. */
-    void showTheme() {
-        CardTile t = card.tile(MenuSpec.THEME);
-        if (t == null) return;
-        ThemeMode m = LumenTheme.mode(app);
-        if (m != shownTheme || t != themeTile) {
-            shownTheme = m;
-            themeTile = t;
-            t.setIcon(MenuLabels.themeIcon(m));
-        }
-        t.setTitle(menu.s(R.string.lumen_qpd_theme) + ". " + menu.s(MenuLabels.themeLabel(m)));
-    }
-
-    /** One press: light, dark, automatic, light through the shared switch; Home and Setup follow at once. */
-    void nextTheme() {
-        ThemeMode next = LumenTheme.mode(app).next();
-        if (!LumenTheme.setMode(app, next)) {
-            menu.host.toast(R.string.lumen_m_toast_failed);
-            return;
-        }
-        menu.window.theme();
-        showTheme();
-        CardTile t = card.tile(MenuSpec.THEME);
-        if (t != null) t.playIcon();
     }
 
     /** The colours of {@code p} on the card; false when they are there already. */
