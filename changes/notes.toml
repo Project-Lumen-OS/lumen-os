@@ -35,6 +35,8 @@ jmgo = "kd11cn"
 n5s-ultra = "kd21cn"
 
 [left_out]
+"reports-1231.md" = "the automatic problem reports, which nobody sees on the projector"
+"storage-care-1231.md" = "in no image before the next Android base"
 
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 
@@ -321,3 +323,20 @@ for = "z6xpro"
 from = "hdmi-silent-source-1230.md"
 en = "HDMI on this projector can stay at \"No signal\" although the same device works in the system of XGIMI. The cause is not found yet, and this version does not repair it. Worth a try: connect the device and switch it on before Lumen OS starts, or set \"HDMI mode\" to Compatible and back. If it stays at \"No signal\", wait 20 seconds and send a report before you restart the projector. It now says what the HDMI input of the projector sees."
 ru = "HDMI на этом проекторе может оставаться без сигнала, хотя в системе XGIMI то же устройство работает. Причина пока не найдена, и эта версия её не устраняет. Попробуйте подключить и включить устройство до запуска Lumen OS или переключить «Режим HDMI» на «Совместимый» и обратно. Если надпись «Нет сигнала» осталась, подождите 20 секунд и отправьте отчёт до перезапуска проектора. Теперь в нём видно, что происходит на HDMI-входе проектора."
+
+[[note]]
+id = "input-early"
+day = "2026-12-31"
+for = "all"
+from = "input-early-1231.md"
+en = "Lumen Home no longer freezes when you open an HDMI input in the first minute after the start. Checked by tests, not on a projector yet."
+ru = "Lumen Home больше не зависает, если открыть вход HDMI в первую минуту после включения. Проверено тестами, на проекторе ещё нет."
+short = ["HDMI right after the start. Not tried yet.", "HDMI сразу после включения. Не проверено."]
+
+[[note]]
+id = "bluetooth-files"
+day = "2026-12-31"
+for = "all"
+from = "bluetooth-files-1231.md"
+en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
+ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."

@@ -28,13 +28,6 @@ final class AliveFile {
         }
     }
 
-    /** Reads and removes the file: what it held is handled once. */
-    static String take(File f) {
-        String s = read(f);
-        if (f.exists() && !f.delete()) return null;          // never hand out what would come back next time
-        return s;
-    }
-
     static boolean write(File f, String text) {
         File tmp = new File(f.getPath() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {

@@ -197,22 +197,29 @@ class KeptLogTest {
         assertThat(text("log", "b000005")).contains("start 5")
     }
 
+    // ---- how a start ended
+
+    /** One start: what it finds of the kernel log in [memory], what its own kernel [says], and for how many seconds Android was [silent] before the end. */
+    private fun start(number: Int, memory: ByteArray? = null, says: String = "[    9.000000] usb 1-1: new device\n", silent: Int = 0) {
+        val console = "/sys/fs/pstore/console-ramoops-0"
+        if (memory != null) unit.write(console, memory)
+        kernel = says
+        starts("boot-$number", "11-28 11:00:00.000  1000  600  600 I SomeTag: start $number")
+        unit.until("the kernel is kept") { text("kernel", folders.last()).endsWith(says) }
+        unit.pass(2.0)
+        ends()
+        unit.file(console).toFile().delete()
+        open("log")!!.toFile().let { it.setLastModified(it.lastModified() - silent * 1000L) }
+    }
+
+    /** What the next start wrote down about start [number]. */
+    private fun ended(number: Int) = unit.lines("$KEPT/ends.txt").single { it.startsWith("boot-$number ") }.substringAfter(' ')
+
+    private val whole = "[    0.000000] clk: we have : PM\n".repeat(300)
+
     /** One start after the other, and what the next one says about the end of each. A log of the kernel in memory outlives every warm start, and nothing outlives the plug. */
     @Test fun eachStartIsKnownToHaveLostItsPowerOrNot() {
-        val console = "/sys/fs/pstore/console-ramoops-0"
-        val whole = "[    0.000000] clk: we have : PM\n".repeat(300)
         val broken = Random(7).nextBytes(3000) + whole.toByteArray()
-        fun start(number: Int, memory: ByteArray? = null, says: String = "[    9.000000] usb 1-1: new device\n") {
-            if (memory != null) unit.write(console, memory)
-            kernel = says
-            starts("boot-$number", "11-28 11:00:00.000  1000  600  600 I SomeTag: start $number")
-            unit.until("the kernel is kept") { text("kernel", folders.last()).endsWith(says) }
-            unit.pass(2.0)
-            ends()
-            unit.file(console).toFile().delete()
-        }
-        fun ended(number: Int) = unit.lines("$KEPT/ends.txt").single { it.startsWith("boot-$number ") }.substringAfter(' ')
-
         start(1)
         start(2)
         assertThat(ended(1)).isEqualTo("unknown")                       // this projector has not shown yet that it can
@@ -222,15 +229,52 @@ class KeptLogTest {
         assertThat(ended(3)).isEqualTo("power")
         start(5, broken, says = "[    9.000000] PM: suspend exit\n[   12.000000] PM: suspend entry (deep)\n[   12.010000] Filesystems sync: 0.003 seconds\n")
         assertThat(ended(4)).isEqualTo("power")                         // it woke up, and memory without power for a moment is broken
-        start(6)
+        start(6, silent = 90)
         assertThat(ended(5)).isEqualTo("asleep")
-        unit.file("$KEPT/b000006").toFile().listFiles()!!.single { it.name.startsWith("log.") }.let { it.setLastModified(it.lastModified() - 90_000) }
         start(7)
         assertThat(ended(6)).isEqualTo("silent")                        // Android froze, and the plug came later
         assertThat(ended(3)).isEqualTo("power")                         // the older ones are still known
         assertThat(mode("$KEPT/ends.txt")).isEqualTo("rw-r-----")
         assertThat(unit.calls("chown")).contains("0:10070 ${unit.root}$KEPT/ends.txt.new")
         assertThat(unit.lines("$KEPT/b000006/info.txt")).contains("end=silent")
+    }
+
+    /** A new installation has seen no log in memory yet. Its first pulled plug was reported as a fault, because nobody asked the kernel whether it keeps one. */
+    @Test fun theFirstPlugOfANewInstallationIsKnownToo() {
+        unit.write("/proc/consoles", "ramoops-1            -W- (E  p a)\nttyS0                -W- (EC p a)    4:64\n")
+        start(1)
+        start(2, silent = 90)
+        assertThat(ended(1)).isEqualTo("power")
+        start(3)
+        assertThat(ended(2)).isEqualTo("silent")            // it froze, and then somebody pulled the plug
+        start(4, whole.toByteArray())
+        assertThat(ended(3)).isEqualTo("kept")              // a freeze or a panic that restarted it by itself
+    }
+
+    /** The projector says that its memory keeps the log, and a restart from the menu shows that it does not. Then a missing log is no plug, and a freeze stays a freeze. */
+    @Test fun aKernelThatDoesNotKeepItsWordIsNotBelieved() {
+        unit.write("/proc/consoles", "pstore-1             -W- (E  p  )\n")
+        start(1)
+        unit.properties["sys.boot.reason.last"] = "reboot,userrequested"
+        start(2)
+        unit.properties["sys.boot.reason.last"] = "reboot"
+        start(3)
+        assertThat(ended(2)).isEqualTo("unknown")
+        start(4, whole.toByteArray())
+        start(5)
+        assertThat(ended(4)).isEqualTo("power")             // it was only that one restart: here is such a log
+    }
+
+    /** Without any log in memory, as on the Play 6: what Android and the kernel wrote themselves still tells a sleep and a freeze. */
+    @Test fun aSleepAndAFreezeAreSeenWithoutALogInMemory() {
+        unit.write("/proc/consoles", "ttyS0                -W- (EC p a)    4:64\n")
+        start(1, says = "[   12.000000] PM: suspend entry (deep)\n")
+        start(2, silent = 90)
+        assertThat(ended(1)).isEqualTo("asleep")
+        start(3)
+        assertThat(ended(2)).isEqualTo("silent")
+        start(4)
+        assertThat(ended(3)).isEqualTo("unknown")
     }
 
     @Test fun aPanicBelongsToOneStart() {

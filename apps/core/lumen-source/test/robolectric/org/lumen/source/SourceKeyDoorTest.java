@@ -22,6 +22,7 @@ import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeLock;
 import org.lumen.testkit.FakeLock.Says;
 import org.lumen.testkit.FakePorts;
+import org.lumen.testkit.LateTvProvider;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -108,6 +109,19 @@ public final class SourceKeyDoorTest {
         assertThat(opened()).isEqualTo(FakePorts.id(2));
         SourceKey.openPort(app, 3, "test", told::add);
         assertWithMessage("no such port").that(told.take()).isEqualTo(Opened.FAILED);
+    }
+
+    /** Android asks for the type of a link also when the viewer is named, and the lock gives the same intent to Home. */
+    @Test public void rightAfterTheStartNobodyWaitsForTheTvProvider() throws Exception {
+        LateTvProvider.install();
+        FakeLock.install(app, FakeLock.OFF, Says.NOTHING);
+        SourceKey.openPort(app, 2, "test", told::add);
+        assertThat(told.take()).isEqualTo(Opened.DONE);
+        assertThat(LateTvProvider.typeOf(app, shadowOf(app).getNextStartedActivity())).isEqualTo("vnd.android.cursor.item/channel");
+        FakeLock.install(app, FakeLock.HDMI1_PICKED, Says.ASKED);
+        SourceKey.openPort(app, 2, "test", told::add);
+        assertThat(told.take()).isEqualTo(Opened.ASKED);
+        assertThat(LateTvProvider.typeOf(app, FakeLock.then)).isEqualTo("vnd.android.cursor.item/channel");
     }
 
     /** Lumen Core comes through the Store to an image whose Home has no door yet: the inputs open as before unless the lock acts. */

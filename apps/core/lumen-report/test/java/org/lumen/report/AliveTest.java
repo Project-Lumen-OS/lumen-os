@@ -25,6 +25,9 @@ final class AliveTest {
 
     private static final String[] CUT = {"reboot", "reboot", "reboot", ""};
 
+    /** When the image was made: 2025-10-05 06:00:00 UTC, some weeks before anything here happens. */
+    private static final long IMAGE = 1_759_644_000_000L;
+
     /** One projector over several starts: the files of AliveWatch and the state of its process, as AliveWatch runs them. */
     private static final class Unit {
         final File marker, pending;
@@ -51,7 +54,7 @@ final class AliveTest {
         /** The app process starts (AliveWatch.check, then START). */
         boolean process(String... reasons) {
             Alive prev = Alive.parse(AliveFile.read(marker));
-            boolean stop = Alive.bootCheck(marker, pending, boot, up, clock, reasons);
+            boolean stop = Alive.bootCheck(marker, pending, boot, up, clock, IMAGE, reasons);
             st = new AliveState(prev, boot, up);
             ev(AliveState.START);
             return stop;
@@ -75,7 +78,9 @@ final class AliveTest {
         }
 
         Incident take() {
-            return Alive.incident(AliveFile.take(pending), StartEnd.UNKNOWN, MSK);
+            String stop = AliveFile.read(pending);
+            pending.delete();
+            return Alive.incident(stop, StartEnd.UNKNOWN, MSK);
         }
     }
 
@@ -167,10 +172,9 @@ final class AliveTest {
         File dir = Files.createTempDirectory("alive").toFile();
         try {
             File f = new File(dir, "x");
-            check(AliveFile.read(f) == null && AliveFile.take(f) == null, "missing file");
+            check(AliveFile.read(f) == null, "missing file");
             check(AliveFile.write(f, "one") && AliveFile.write(f, "two") && "two".equals(AliveFile.read(f))
                     && !new File(dir, "x.tmp").exists(), "write replaces, no temp file left");
-            check("two".equals(AliveFile.take(f)) && !f.exists() && AliveFile.take(f) == null, "take reads once");
             Files.write(f.toPath(), new byte[70 * 1024]);
             check(AliveFile.read(f) == null, "an oversized file is not read");
         } finally {
@@ -204,13 +208,13 @@ final class AliveTest {
             k.beats(1);
             k.boot = "boot-x";
             k.up = 20_000;
-            check(Alive.bootCheck(k.marker, k.pending, k.boot, k.up, k.clock, CUT), "check of a new start");
-            check(!Alive.bootCheck(k.marker, k.pending, k.boot, k.up, k.clock, CUT), "a second look in that start (process died before START)");
+            check(Alive.bootCheck(k.marker, k.pending, k.boot, k.up, k.clock, IMAGE, CUT), "check of a new start");
+            check(!Alive.bootCheck(k.marker, k.pending, k.boot, k.up, k.clock, IMAGE, CUT), "a second look in that start (process died before START)");
             Unit same = unit(dir, "same");
             same.start(CUT);
             same.beats(1);
             Alive before = same.mark();
-            check(!Alive.bootCheck(same.marker, same.pending, same.boot, same.up, same.clock, CUT) && same.mark() != null
+            check(!Alive.bootCheck(same.marker, same.pending, same.boot, same.up, same.clock, IMAGE, CUT) && same.mark() != null
                     && same.mark().line().equals(before.line()), "a look in the same start leaves the record alone");
             // standby by screen off (sleep, STR): CLEAN, a power pull in standby is no stop
             Unit s = unit(dir, "standby");
@@ -340,6 +344,79 @@ final class AliveTest {
             check(i != null && "boot-1".equals(i.boot) && i.ofAnEarlierStart() && i.detail.contains("the power was never gone"), "the report knows the start and that it had power");
             Incident silent = Alive.incident(pending, StartEnd.SILENT, MSK);
             check(silent != null && silent.detail.contains("Android stopped writing its log"), "a freeze, and then the plug");
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    /** A start can end before anybody has looked, or while the report about the one before is made. */
+    @Test void aStopWaitsBehindThoseThatNobodyHasReported() throws Exception {
+        File dir = Files.createTempDirectory("stops").toFile();
+        try {
+            Unit u = new Unit(dir);
+            u.start(CUT);
+            u.beats(1);
+            u.start(CUT);
+            String first = AliveFile.read(u.pending);
+            u.ev(AliveState.SHUTDOWN);
+            u.start("shutdown,userrequested", "", "", "");
+            check(first.equals(AliveFile.read(u.pending)), "a start that ended in order leaves it alone");
+            u.start("kernel_panic", "kernel_panic", "", "");
+            List<String> all = Alive.stops(AliveFile.read(u.pending));
+            check(all.size() == 2 && all.get(0).equals(first) && "boot-3".equals(Alive.parse(all.get(1)).boot), "each with what belongs to it, oldest first\n" + all);
+            check(Alive.incident(all.get(0), StartEnd.KEPT, MSK).detail.contains("sys.boot.reason.last=reboot ")
+                    && Alive.incident(all.get(1), StartEnd.KEPT, MSK).detail.contains("sys.boot.reason.last=kernel_panic "), "the reasons of its own");
+            for (int k = 0; k < 9; k++) u.start(CUT);
+            all = Alive.stops(AliveFile.read(u.pending));
+            check(all.size() == Alive.MAX_STOPS && "boot-12".equals(Alive.parse(all.get(all.size() - 1)).boot), "the newest of a projector that never gets so far");
+            check(Alive.stops(null).isEmpty() && Alive.stops("").isEmpty() && Alive.stops("garbage\nfound=1\n").isEmpty(), "nothing there");
+            check(Alive.stops("v=1 state=up why=beat time=x\nfound=1\n" + first).equals(List.of(first)), "a damaged one takes no other with it");
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    /** Without power the clock falls back to the time of the image. That tells a plug from a freeze where the image itself does not know. */
+    @Test void theClockOfTheImageIsASecondWitness() throws Exception {
+        check(Alive.clockOfImage(IMAGE, 1, IMAGE) && Alive.clockOfImage(IMAGE + 20_000, 25_000, IMAGE), "the clock has gone on since that start alone");
+        check(!Alive.clockOfImage(IMAGE - 1, 25_000, IMAGE) && !Alive.clockOfImage(IMAGE + 25_001, 25_000, IMAGE), "a clock that somebody has set");
+        check(!Alive.clockOfImage(IMAGE, 25_000, 0), "the time of the image is not known");
+
+        File dir = Files.createTempDirectory("clock").toFile();
+        try {
+            // the first plug of a new installation, after an evening with the right time
+            Unit u = unit(dir, "evening");
+            u.start(CUT);
+            u.beats(6);
+            u.clock = IMAGE - 60_000 + 9_000;                               // start() lets a minute go by
+            check(u.start(CUT), "the record says UP");
+            String pending = AliveFile.read(u.pending);
+            check(!Alive.fault(pending, StartEnd.UNKNOWN) && !Alive.fault(pending, StartEnd.POWER), "the power was gone");
+            check(Alive.fault(pending, StartEnd.SILENT) && Alive.fault(pending, StartEnd.KEPT), "a freeze that somebody ended with the plug, and one that was seen");
+            for (String panic : new String[] {"kernel_panic", "watchdog"})
+                for (StartEnd end : StartEnd.values())
+                    check(Alive.fault(pending.replace("sys.boot.reason=reboot", "sys.boot.reason=" + panic), end), panic + " and " + end);
+            String txt = Alive.incident(pending, StartEnd.SILENT, MSK).detail;
+            check(txt.contains("Last sign of life: 2025-11-14 07:01:00 UTC (10:01:00 local time, UTC+03:00), 1 h 0 min after that start"), "that day is known\n" + txt);
+            check(txt.contains("Noticed at the next start: date not known\n") && txt.contains("its image was made, 2025-10-05 06:00:00 UTC"), "this one is not\n" + txt);
+
+            // a socket that is switched off after use: both starts begin with the clock of the image
+            Unit s = unit(dir, "socket");
+            s.clock = IMAGE - 60_000 + 9_000;
+            s.start(CUT);
+            s.clock = IMAGE - 60_000 + 8_000;
+            check(s.start(CUT), "the clock is even a second behind that of the start before");
+            pending = AliveFile.read(s.pending);
+            check(!Alive.fault(pending, StartEnd.UNKNOWN), "the power was gone");
+            txt = Alive.incident(pending, StartEnd.KEPT, MSK).detail;
+            check(txt.contains("Last sign of life: date not known, 0 h 0 min after that start\n") && !txt.contains("2025-10-05 06:00:09"), "no date that is none\n" + txt);
+
+            // a freeze that restarted by itself keeps the clock, and nobody can tell where nothing else is known
+            Unit f = unit(dir, "freeze");
+            f.start(CUT);
+            f.beats(1);
+            check(f.start(CUT) && Alive.fault(AliveFile.read(f.pending), StartEnd.UNKNOWN), "the clock is right: a report, as before");
+            check(!Alive.incident(AliveFile.read(f.pending), StartEnd.UNKNOWN, MSK).detail.contains("not known"), "and it has its date");
         } finally {
             deleteTree(dir);
         }

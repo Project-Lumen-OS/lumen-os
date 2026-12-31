@@ -3,7 +3,7 @@
 //   ./gradlew :home:check     test: the rules in plain Java (rows, focus, layouts, the hero, what to watch, the weather, the
 //                                  sky, the photo screensavers, the requests under "No contact with Lumen servers");
 //                                  robolectricTest: what needs Android (the input chips, also over the HDMI app that the menu asks, the pictures of a program, the labels
-//                                  in every language, Google Play without an account, the keys while Lumen OS is installed);
+//                                  in every language, Google Play without an account, the keys while Lumen OS is installed, an input right after the start);
 //                                  ChildLockTest: the child lock and every way to an app or an input;
 //                                  HomeWalkTest: walks with the remote through every page, recorded/ has what each key does
 //   ./gradlew :home:pitest    the mutation score of org.lumen.home.photos

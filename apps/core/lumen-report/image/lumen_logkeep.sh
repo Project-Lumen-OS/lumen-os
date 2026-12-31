@@ -326,18 +326,17 @@ lk_start() {
 #   power    it is gone, or broken as memory is after a moment without power: somebody pulled the plug
 #   asleep   the same, and the last thing the kernel said was that it goes to sleep
 #   silent   the same, but Android wrote nothing any more while the kernel went on (SILENT_S): it froze before the plug
-#   unknown  this projector has never shown such a log (LK/.ram), so a missing one says nothing
+#   unknown  this projector keeps no such log (lk_keeps), so a missing one says nothing, and neither of the two before fits
 lk_end() {
-  c=
+  c= gone=power
   for f in "$R"/sys/fs/pstore/console-ramoops* "$R/proc/last_kmsg"; do [ -f "$f" ] && [ -s "$f" ] && c=$f; done
   if [ -n "$c" ]; then
     : > "$LK/.ram"
     all=$(wc -c < "$c") odd=$(tr -d ' -~\n\r\t' < "$c" | wc -c)
     # nearly everything odd is a tr that cannot do this, not a broken log
     if [ $((odd * 100)) -le $((all * ODD_PCT)) ] || [ $((odd * 100)) -ge $((all * 90)) ]; then echo kept; return; fi
-  elif [ ! -f "$LK/.ram" ]; then
-    echo unknown
-    return
+  elif ! lk_keeps; then
+    gone=unknown
   fi
   l=$(lk_last "$1" log) k=$(lk_last "$1" kernel)
   if [ -n "$k" ]; then
@@ -345,7 +344,15 @@ lk_end() {
       | awk 'index($0, "PM: suspend entry") { s = 1 } index($0, "PM: suspend exit") { s = 0 } END { exit !s }' && { echo asleep; return; }
     if [ -n "$l" ] && [ $(($(stat -c %Y "$k") - $(stat -c %Y "$l"))) -ge "$SILENT_S" ]; then echo silent; return; fi
   fi
-  echo power
+  echo "$gone"
+}
+
+# Whether the kernel keeps its log in memory over a warm start. One look at such a log is the proof (LK/.ram). A new installation has not had one:
+# there the kernel says itself where its log goes, and ramoops is that memory (pstore on older kernels). It is not believed any more once a restart
+# that somebody asked for has left no log (LK/.noram, lk_completed)
+lk_keeps() {
+  [ -f "$LK/.ram" ] && return 0
+  [ ! -f "$LK/.noram" ] && grep -q -e '^ramoops' -e '^pstore' "$R/proc/consoles" 2> /dev/null
 }
 
 # ends.txt, readable for the report app alone
@@ -492,7 +499,9 @@ lk_completed() {
   p=$(lk_starts | awk -v d="$D" '$0 == d { print prev; exit } { prev = $0 }')
   [ -n "$p" ] || return 0
   echo "next_boot_reason=$(getprop sys.boot.reason)" >> "$p/info.txt"
-  echo "next_boot_reason_last=$(getprop sys.boot.reason.last)" >> "$p/info.txt"
+  last=$(getprop sys.boot.reason.last)
+  echo "next_boot_reason_last=$last" >> "$p/info.txt"
+  case "$last" in reboot,*) [ -f "$LK/.ram" ] || : > "$LK/.noram" ;; esac
 }
 
 # the log writer and the kernel writer of this start: logcat / dmesg -w into a relay (RELAY_AWK) that feeds the
