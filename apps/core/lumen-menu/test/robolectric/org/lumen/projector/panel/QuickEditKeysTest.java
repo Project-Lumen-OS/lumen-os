@@ -13,12 +13,15 @@ import static org.lumen.projector.panel.MenuOnScreen.UP;
 import android.app.Application;
 import android.content.Context;
 import android.provider.Settings;
+import android.view.View;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -29,12 +32,16 @@ import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
+import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.ItemKind;
+import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.Presentation;
+import org.lumen.menu.quick.QuickDefaults;
 import org.lumen.menu.quick.QuickLayout;
 import org.lumen.menu.quick.QuickLayoutJson;
 import org.lumen.menu.quick.QuickPacker;
 import org.lumen.projector.R;
+import org.lumen.projector.ui.Row;
 import org.lumen.testkit.FakePorts;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -63,8 +70,7 @@ public final class QuickEditKeysTest {
         app = RuntimeEnvironment.getApplication();
         MenuOnScreen.install(app, x50.json);
         FakePorts.install(app);
-        ReflectionHelpers.setStaticField(InputTiles.class, "known", List.of());
-        ReflectionHelpers.setStaticField(AppTiles.class, "known", Map.of());
+        nothingKnown();
         device.implemented.addAll(EnumSet.allOf(FeatureId.class));
         for (FeatureId f : x50.menu.features()) {
             List<String> options = x50.menu.options(f);
@@ -82,9 +88,17 @@ public final class QuickEditKeysTest {
         screen.close();
     }
 
+    /** A new process: neither the inputs nor the apps were ever read. */
+    private static void nothingKnown() {
+        ReflectionHelpers.setStaticField(InputTiles.class, "known", new InputPorts.Now(List.of(), null));
+        ReflectionHelpers.setStaticField(AppTiles.class, "known", Map.of());
+    }
+
+    private static ExecutorService ports() { return ReflectionHelpers.getStaticField(InputPorts.class, "BG"); }
+
     /** What was read elsewhere has arrived. */
     private static void read() throws Exception {
-        ReflectionHelpers.<ExecutorService>getStaticField(InputTiles.class, "BG").submit(() -> { }).get();
+        ports().submit(() -> { }).get();
         ReflectionHelpers.<ExecutorService>getStaticField(AppTiles.class, "BG").submit(() -> { }).get();
         MenuOnScreen.idle(500);
     }
@@ -233,6 +247,7 @@ public final class QuickEditKeysTest {
         assertThat(editing()).isFalse();
         assertThat(screen.panel().depth()).isEqualTo(2);
         assertThat(screen.lines()).isNotEmpty();
+        onlyTheLastLineLeadsToTheEditor("eye");
         press(BACK, UP, UP, UP, UP);
         assertThat(tile()).isEqualTo("general");
         hold();
@@ -244,7 +259,22 @@ public final class QuickEditKeysTest {
         assertThat(screen.tile("picture.memc").requestFocus()).isTrue();
         hold(1);
         assertThat(editing()).isFalse();
-        assertThat(screen.rows()).containsExactly("picture.memc");
+        assertThat(screen.rows().get(0)).isEqualTo("picture.memc");
+        onlyTheLastLineLeadsToTheEditor("picture.memc");
+    }
+
+    /** From the list that a held OK opens beside {@code tile}, which is on the card again then. */
+    private void onlyTheLastLineLeadsToTheEditor(String tile) {
+        List<View> rows = screen.panel().currentPage().rows();
+        Row last = (Row) rows.get(rows.size() - 1);
+        assertThat(last.getTitle().toString()).isEqualTo(app.getString(R.string.lumen_qe_this_tile));
+        assertThat(last.requestFocus()).isTrue();
+        press(OK);
+        assertThat(line()).isEqualTo("move");
+        press(BACK);
+        assertThat(editing()).isFalse();
+        assertThat(tile()).isEqualTo(tile);
+        hold(1);
     }
 
     // ------------------------------------------------------------------ the way through the list
@@ -274,6 +304,33 @@ public final class QuickEditKeysTest {
             assertWithMessage(side + ": back on the same line").that(line()).isEqualTo(lines.get(1));
             press(BACK);
         }
+    }
+
+    /** A key that is held rests at the end of the list, only a new press goes round. */
+    @Test
+    public void aHeldKeyStopsAtTheEnds() {
+        press(UP, OK);
+        screen.hold(DOWN, 300);
+        assertThat(line()).isEqualTo("reset");
+        screen.hold(UP, 300);
+        assertThat(line()).startsWith("density.");
+        screen.hold(RIGHT, 40);
+        assertThat(line()).isEqualTo("reset");
+        press(DOWN);
+        assertThat(line()).startsWith("density.");
+    }
+
+    @Test
+    public void aLookAtTheCardKeepsTheWayBackFromATile() {
+        press(UP, OK, LEFT, DOWN);
+        String on = tile();
+        press(OK);
+        assertThat(line()).isEqualTo("move");
+        press(DOWN, LEFT);
+        assertThat(tile()).isEqualTo(on);
+        press(BACK);
+        assertThat(editing()).isTrue();
+        assertThat(tile()).isEqualTo(on);
     }
 
     /** Reset was behind the whole list. */
@@ -306,15 +363,63 @@ public final class QuickEditKeysTest {
         assertThat(raw()).isEqualTo(old);
     }
 
-    /** "To the quick menu" of the Lumen Store. */
-    @Test
-    public void aRowOfTheStoreAsksWhichTileItReplaces() {
+    private static void aModuleIsThere() {
         AddOnRows.install(new AddOnRows.Source() {
             @Override public List<AddOnRows.Item> items() { return List.of(new AddOnRows.Item(MODULE, ItemKind.TOGGLE, MenuSpec.PICTURE, true, false)); }
             @Override public CharSequence title(String key) { return "Speed"; }
             @Override public AddOnRows.Value value(Context c, String key) { return new AddOnRows.Value(true, null); }
             @Override public boolean press(Context c, String key) { return true; }
         });
+    }
+
+    /** A new process with two inputs on a full card. The HDMI app names them once {@code answer} lets it. */
+    private void twoInputs(CountDownLatch answer) {
+        screen.close();
+        nothingKnown();
+        List<Placement> items = new ArrayList<>(QuickDefaults.of(x50.spec, id -> !FeatureId.MIRRORING.id.equals(id)).items);
+        items.replaceAll(p -> p.id.equals("bluetooth") ? new Placement("input:2", p.as) : p.id.equals("picture.3d") ? new Placement("input:3", p.as) : p);
+        Settings.Secure.putString(app.getContentResolver(), STORED, QuickLayoutJson.write(new QuickLayout(QuickLayout.VERSION, Density.TILES, items, List.of())));
+        ports().submit(() -> answer.await(1, TimeUnit.MINUTES));
+        start();
+    }
+
+    /** The places of tiles that are not read yet look free, and the row of the Store would take one. */
+    @Test
+    public void aRowOfTheStoreWaitsForTheTilesOfTheUser() throws Exception {
+        aModuleIsThere();
+        CountDownLatch answer = new CountDownLatch(1);
+        twoInputs(answer);
+        String before = raw();
+        screen.menu.show(MenuRequest.PIN_QUICK + MODULE);
+        MenuOnScreen.idle(300);
+        assertThat(card()).containsNoneOf("input:2", "input:3", MODULE);
+        assertThat(editing()).isFalse();
+        answer.countDown();
+        read();
+        assertThat(card()).containsAtLeast("input:2", "input:3").inOrder();
+        assertWithMessage("the card is full, so he is asked").that(editing()).isTrue();
+        assertThat(raw()).isEqualTo(before);
+    }
+
+    /** The light level has the screen for itself: a tile that is read meanwhile waits for the card. */
+    @Test
+    public void aTileThatComesWhileTheBarShowsIsNotOnIt() throws Exception {
+        CountDownLatch answer = new CountDownLatch(1);
+        twoInputs(answer);
+        screen.menu.show(MenuSpec.LAMP);
+        MenuOnScreen.idle(300);
+        assertThat(screen.panel().isBar()).isTrue();
+        assertThat(screen.tile("input:2")).isNull();
+        answer.countDown();
+        read();
+        assertThat(card()).contains("input:2");
+        for (CardTile t : MenuOnScreen.all(screen.root(), CardTile.class)) assertWithMessage(t.key).that(t.getVisibility()).isEqualTo(View.GONE);
+    }
+
+    /** "To the quick menu" of the Lumen Store. */
+    @Test
+    public void aRowOfTheStoreAsksWhichTileItReplaces() {
+        aModuleIsThere();
         for (int answer : new int[] {BACK, OK}) {
             screen.close();
             start().show(MenuRequest.PIN_QUICK + MODULE);

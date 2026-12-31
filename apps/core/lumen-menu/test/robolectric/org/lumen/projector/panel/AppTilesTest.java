@@ -15,12 +15,15 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.graphics.drawable.ColorDrawable;
 import android.provider.Settings;
+import android.view.View;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -68,7 +71,8 @@ public final class AppTilesTest {
         a.exported = true;
         a.applicationInfo = new ApplicationInfo();
         a.applicationInfo.packageName = pkg;
-        a.applicationInfo.nonLocalizedLabel = name;
+        a.nonLocalizedLabel = name;                            // Lumen Home shows this one
+        a.applicationInfo.nonLocalizedLabel = name + " for Android";
         a.applicationInfo.flags = ApplicationInfo.FLAG_INSTALLED;
         PackageInfo p = new PackageInfo();
         p.packageName = pkg;
@@ -143,9 +147,16 @@ public final class AppTilesTest {
         start(STORED.replace("app:a.film", "sound"));
         assertThat(ReflectionHelpers.<Map<?, ?>>getStaticField(AppTiles.class, "known")).isEmpty();
         assertThat(screen.tile("edit").requestFocus()).isTrue();
+        CountDownLatch answer = new CountDownLatch(1);
+        ReflectionHelpers.<ExecutorService>getStaticField(AppTiles.class, "BG").submit(() -> answer.await(1, TimeUnit.MINUTES));
         screen.press(OK);
-        read();
         QuickEditSheet sheet = MenuOnScreen.all(screen.root(), QuickEditSheet.class).get(0);
+        assertThat(sheet.pick("app:a.film")).isNull();
+        View mode = sheet.pick("picture.mode");
+        assertThat(mode).isNotNull();
+        answer.countDown();
+        read();
+        assertWithMessage("the apps have come, and no other line was made again for them").that(sheet.pick("picture.mode")).isSameInstanceAs(mode);
         assertThat(sheet.pick("app:a.film")).isNotNull();
         assertThat(sheet.pick("app:b.music")).isNotNull();
         assertThat(sheet.pick("app:org.lumen.setup")).isNull();
