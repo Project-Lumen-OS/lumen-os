@@ -30,6 +30,7 @@ import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 
 /** The HDMI ports in the menu: the input picker, the page HDMI and the tile, over the one HDMI app that Lumen Home asks too. */
@@ -67,7 +68,7 @@ public final class SourcePageTest {
 
     private void reload() throws Exception {
         picker.reload();
-        read(SourcePage.class);
+        read(InputPorts.class);
     }
 
     private PortRow row(int i) { return (PortRow) picker.page.rows().get(i); }
@@ -101,7 +102,7 @@ public final class SourcePageTest {
     @Test public void anAnswerAfterTheEndCountsForNothing() throws Exception {
         picker.reload();
         picker.page.hidden();
-        read(SourcePage.class);
+        read(InputPorts.class);
         assertThat(painted).isEmpty();
         reload();
         assertThat(painted).containsExactly(1);
@@ -125,7 +126,8 @@ public final class SourcePageTest {
         long now = SystemClock.uptimeMillis();
         for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) row(1).dispatchKeyEvent(new KeyEvent(now, now, action, KeyEvent.KEYCODE_DPAD_CENTER, 0));
         assertThat(closed).isEqualTo(1);
-        assertThat(shadowOf(app).getNextStartedActivity()).isNull();
+        read(InputPorts.class);
+        assertThat(ShadowLog.getLogsForTag("LumenSource")).isEmpty();
     }
 
     @Test public void thePageHdmiSaysTheSame() throws Exception {

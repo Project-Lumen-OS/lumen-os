@@ -45,6 +45,9 @@ interface QuickSource {
      */
     default void look(Set<String> ids, boolean every) { }
 
+    /** Runs {@code then} once what {@link #look} asked for has been answered: now, when nothing is on its way. */
+    default void settled(Runnable then) { then.run(); }
+
     /** The card came on screen, or went: what is seen there follows by itself in between. */
     default void watch(boolean on) { }
 
@@ -69,6 +72,8 @@ interface QuickSource {
      */
     record Face(CharSequence value, CharSequence state, boolean active, boolean usable, TileIcon icon, String turn) {
         static final Face PLAIN = says(null);
+        /** Nobody can say anything about the tile now, and OK does nothing. */
+        static final Face UNKNOWN = new Face(null, null, false, false, null, null);
 
         static Face says(CharSequence value) { return new Face(value, null, false, true, null, null); }
     }

@@ -7,8 +7,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.os.Handler;
-import android.os.Looper;
 
 import org.lumen.menu.MenuState;
 import org.lumen.menu.quick.ItemKind;
@@ -18,7 +16,6 @@ import org.lumen.projector.R;
 import org.lumen.remote.keys.KeyApp;
 import org.lumen.remote.keys.KeyApps;
 import org.lumen.system.HelperApps;
-import org.lumen.ui.Newest;
 import org.lumen.ui.theme.Ui;
 
 import java.util.LinkedHashMap;
@@ -27,7 +24,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 /**
  * Each installed app that can be opened, with its own name and icon: OK opens it as a key of the remote does ({@link KeyApps}, the child lock is
@@ -38,7 +34,6 @@ final class AppTiles implements QuickSource {
     /** The side of the picture that is kept of an icon, design px: the largest one drawn is a little smaller. */
     private static final int PICTURE = 56;
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-app-tiles"));
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** By the id of the tile what was read last, for the next menu: its first picture has the tiles then. */
     private static Map<String, App> known = Map.of();
 
@@ -47,7 +42,7 @@ final class AppTiles implements QuickSource {
 
     private final MenuController menu;
     private final Card card;
-    private final Newest reads = new Newest();
+    private final Question<Map<String, App>> reads = new Question<>(BG, this::heard);
     /** What the tiles of this menu are made of. Another menu may have read since. */
     private Map<String, App> apps = known;
 
@@ -86,14 +81,15 @@ final class AppTiles implements QuickSource {
             }
         }
         Map<String, App> before = apps;
-        Consumer<Map<String, App>> answer = reads.only(this::heard);
-        BG.execute(() -> {
+        reads.ask(() -> {
             Map<String, App> now = new LinkedHashMap<>();
             if (every) for (KeyApp a : KeyApps.launchable(menu.app)) { if (!HelperApps.PACKAGES.contains(a.pkg)) read(menu.app, a.pkg, a.label, before, now); }
             else for (String pkg : pkgs) if (KeyApps.installed(menu.app, pkg)) read(menu.app, pkg, KeyApps.label(menu.app, pkg), before, now);
-            MAIN.post(() -> answer.accept(now));
+            return now;
         });
     }
+
+    @Override public void settled(Runnable then) { reads.settled(then); }
 
     private void heard(Map<String, App> now) {
         boolean others = !now.equals(apps);
@@ -114,12 +110,15 @@ final class AppTiles implements QuickSource {
 
     /** Drawn once here: an icon of several layers with its mask is too much for every frame. */
     private static TileIcon icon(Context c, String pkg) {
-        Drawable d = KeyApps.icon(c, pkg);
-        if (d == null) return TileIcon.of(R.drawable.lumen_ic_tiles);
-        int side = Ui.px(c, PICTURE);
-        Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-        d.setBounds(0, 0, side, side);
-        d.draw(new Canvas(b));
-        return TileIcon.coloured(() -> new BitmapDrawable(c.getResources(), b));
+        try {
+            Drawable d = KeyApps.icon(c, pkg);
+            int side = Ui.px(c, PICTURE);
+            Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, side, side);
+            d.draw(new Canvas(b));
+            return TileIcon.coloured(() -> new BitmapDrawable(c.getResources(), b));
+        } catch (RuntimeException e) {                         // the app has none, or one that cannot be drawn
+            return TileIcon.of(R.drawable.lumen_ic_tiles);
+        }
     }
 }

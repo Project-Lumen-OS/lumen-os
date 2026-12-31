@@ -32,7 +32,7 @@ final class AddOnTiles implements QuickSource {
 
     @Override public Face now(String id, MenuState st) {
         AddOnRows.Value v = AddOnRows.value(menu.app, id);
-        if (v == null) return new Face(null, null, false, false, null, null);
+        if (v == null) return Face.UNKNOWN;
         return new Face(v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off), null, Boolean.TRUE.equals(v.on), true, null, null);
     }
 

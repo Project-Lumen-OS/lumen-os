@@ -6,6 +6,7 @@ import static org.lumen.projector.panel.MenuOnScreen.OK;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.graphics.drawable.Drawable;
 import android.provider.Settings;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public final class InputTilesTest {
         app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"input\": {}");
         FakePorts.install(app);
-        ReflectionHelpers.setStaticField(InputTiles.class, "known", List.of());
+        nothingKnown();
         device.extra = b -> b.put(FeatureId.INPUT, "hdmi2").label(FeatureId.INPUT, "hdmi2", "PlayStation 5");
     }
 
@@ -55,22 +56,25 @@ public final class InputTilesTest {
         read();
     }
 
+    private static void nothingKnown() { ReflectionHelpers.setStaticField(InputTiles.class, "known", new InputPorts.Now(List.of(), null)); }
+
     private static void read() throws Exception {
-        ReflectionHelpers.<ExecutorService>getStaticField(InputTiles.class, "BG").submit(() -> { }).get();
+        ReflectionHelpers.<ExecutorService>getStaticField(InputPorts.class, "BG").submit(() -> { }).get();
         MenuOnScreen.idle(500);
     }
 
     @After
-    public void close() { screen.close(); }
+    public void close() { if (screen != null) screen.close(); }
 
     private int followers() { return shadowOf(app.getContentResolver()).getContentObservers(HdmiPorts.PORTS_URI).size(); }
 
     private boolean asked(String input) { return ShadowLog.getLogsForTag("LumenSource").stream().anyMatch(l -> l.msg.contains(input)); }
 
-    private void press(String tile) {
+    private void press(String tile) throws Exception {
         assertThat(screen.tile(tile).requestFocus()).isTrue();
         screen.press(OK);
         MenuOnScreen.idle(2_000);
+        read();
     }
 
     @Test
@@ -94,6 +98,31 @@ public final class InputTilesTest {
         press("input:3");
         assertThat(screen.menu.isShowing()).isFalse();
         assertThat(asked("HDMI 3")).isTrue();
+    }
+
+    /** The input has gone from the screen since the ports were read, and OK comes before they are read again. */
+    @Test
+    public void okGoesByWhatIsOnScreenNow() throws Exception {
+        start("input:2");
+        assertThat(screen.tile("input:2").active()).isTrue();
+        FakePorts.shown = new int[0];
+        press("input:2");
+        assertThat(asked("HDMI 2")).isTrue();
+    }
+
+    /** A tile gives its icon the colour before each frame: an answer with another frame would draw the menu for ever. */
+    @Test
+    public void theIconAsksForAFrameOnlyWithAnotherColour() {
+        int[] frames = new int[1];
+        Drawable.Callback tile = new Drawable.Callback() {
+            @Override public void invalidateDrawable(Drawable d) { frames[0]++; }
+            @Override public void scheduleDrawable(Drawable d, Runnable r, long when) { }
+            @Override public void unscheduleDrawable(Drawable d, Runnable r) { }
+        };
+        PortIcon icon = new PortIcon(app, 1);
+        icon.setCallback(tile);
+        for (int colour : new int[] {0xFF102030, 0xFF102030, 0xFF102030, 0xFFFFFFFF, 0xFFFFFFFF}) icon.setTint(colour);
+        assertThat(frames[0]).isEqualTo(2);
     }
 
     @Test
@@ -133,9 +162,9 @@ public final class InputTilesTest {
     public void anAnswerToTheMenuOfBeforeIsNoneToThisOne() throws Exception {
         start("input:1");
         screen.close();
-        ReflectionHelpers.setStaticField(InputTiles.class, "known", List.of());
+        nothingKnown();
         CountDownLatch bothAsked = new CountDownLatch(1);
-        ReflectionHelpers.<ExecutorService>getStaticField(InputTiles.class, "BG").submit(() -> bothAsked.await(1, TimeUnit.MINUTES));
+        ReflectionHelpers.<ExecutorService>getStaticField(InputPorts.class, "BG").submit(() -> bothAsked.await(1, TimeUnit.MINUTES));
         MenuOnScreen before = new MenuOnScreen(app, AppStore.of(app, device, new OneThread()));
         screen = new MenuOnScreen(app, AppStore.of(app, device, new OneThread()));
         bothAsked.countDown();
