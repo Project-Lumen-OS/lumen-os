@@ -2,8 +2,10 @@
 package org.lumen.remote.keys;
 
 import android.app.DreamManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -23,15 +25,15 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-/** The apps a key can open: what is installed and launchable, its name and icon, and the launch itself. */
-final class KeyApps {
+/** The apps that a key and a tile of the quick menu can open: what is installed and launchable, its name and icon, and the launch itself. */
+public final class KeyApps {
     /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
     static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-keys"));
 
     private KeyApps() {}
 
     /** Installed apps with a TV (Leanback) or normal launcher entry, by name in the current language; this app left out. */
-    static List<KeyApp> launchable(Context c) {
+    public static List<KeyApp> launchable(Context c) {
         PackageManager pm = c.getPackageManager();
         Map<String, String> byPkg = new LinkedHashMap<>();
         for (String cat : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
@@ -40,7 +42,7 @@ final class KeyApps {
                 for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
                     String p = ri.activityInfo.packageName;
                     if (p.equals(c.getPackageName()) || byPkg.containsKey(p)) continue;
-                    byPkg.put(p, label(c, p));
+                    byPkg.put(p, label(pm, ri.activityInfo));  // the one that launchIntent gives
                 }
             } catch (Throwable t) {
                 Log.w(KeyBinds.TAG, "apps " + cat + ": " + t);
@@ -64,20 +66,29 @@ final class KeyApps {
         }
     }
 
-    static boolean installed(Context c, String pkg) {
+    public static boolean installed(Context c, String pkg) {
         return pkg != null && launchIntent(c, pkg) != null;
     }
 
-    static String label(Context c, String pkg) {
+    /** The name that Lumen Home shows: that of the screen which the launch opens. An app without one has its own. */
+    public static String label(Context c, String pkg) {
         try {
             PackageManager pm = c.getPackageManager();
+            Intent i = launchIntent(c, pkg);
+            ComponentName opens = i == null ? null : i.getComponent();
+            if (opens != null) return label(pm, pm.getActivityInfo(opens, 0));
             return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
         } catch (Throwable t) {
             return pkg;
         }
     }
 
-    static Drawable icon(Context c, String pkg) {
+    private static String label(PackageManager pm, ActivityInfo a) {
+        CharSequence l = a.loadLabel(pm);
+        return l == null ? a.packageName : l.toString().trim();
+    }
+
+    public static Drawable icon(Context c, String pkg) {
         try {
             return c.getPackageManager().getApplicationIcon(pkg);
         } catch (Throwable t) {
@@ -86,7 +97,7 @@ final class KeyApps {
     }
 
     /** Starts the app over whatever is in front (a running screen saver ends first), once the child lock lets it; false when there is none to start. */
-    static boolean launch(Context c, String pkg) {
+    public static boolean launch(Context c, String pkg) {
         Intent i = launchIntent(c, pkg);
         if (i == null) return false;
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);

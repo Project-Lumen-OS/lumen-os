@@ -21,8 +21,8 @@ public final class QuickPacker {
      *  second wide tile (half the line each). */
     public static final int INNER = UNITS * TILE4 + (UNITS - 1) * GAP, WIDE = INNER - 2 * (TILE + GAP),
             WIDE_PAIR = (INNER - GAP) / 2;
-    /** Circles beside the clock at most (the clock and the date need the rest of the top row). */
-    public static final int MAX_ROUND = 5;
+    /** Circles beside the clock at most: the pencil and All settings. More of them crowded the clock and the date. */
+    public static final int MAX_ROUND = 2;
 
     private QuickPacker() {}
 

@@ -26,11 +26,12 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The marks of a film on the gmpf projectors, from the vendor's TV event to the window: HDR10+ and the sound of Dolby. Their stock has no tip. */
+/** The marks of a film on the gmpf projectors, from the vendor's TV event to the window: HDR10+ and the sound of Dolby. Their stock has no tip. HDR10 and HLG, which the vendor is asked for: LiveMenus. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class FormatMarkTest {
-    private static final String MARKS = "LumenVideoLogo", HDR10_PLUS = "lumen_m_fmt_hdr10_plus", DOLBY_AUDIO = "video_badge_dolby_audio";
+    static final String MARKS = "LumenVideoLogo";
+    private static final String HDR10_PLUS = "lumen_m_fmt_hdr10_plus", DOLBY_AUDIO = "video_badge_dolby_audio";
     private static final int SOUND = 3;
 
     @Before public void aProjectorThatStarts() {
@@ -49,6 +50,11 @@ public final class FormatMarkTest {
     /** The vendor tells it, and the thread of the marks has heard of it. */
     private static void event(int type, String message) throws InterruptedException {
         TvEvents.dispatch(type, message);
+        heard();
+    }
+
+    /** That thread has done what it was given, and what it wanted to show is there. */
+    static void heard() throws InterruptedException {
         CountDownLatch heard = new CountDownLatch(1);
         Executor lane = ReflectionHelpers.getField(ReflectionHelpers.getStaticField(VideoFormat.class, "sOn"), "lane");
         lane.execute(heard::countDown);

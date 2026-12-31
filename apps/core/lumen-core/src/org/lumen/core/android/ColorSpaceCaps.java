@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core.android;
 
+import android.content.Context;
 import android.os.SystemClock;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import org.lumen.core.ColorSpaceCap;
 import org.lumen.core.ColorSpaceFacts;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.control.Projector;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalState;
 
@@ -38,8 +40,8 @@ final class ColorSpaceCaps {
     }
 
     /** LumenCore.start: the capability, and the vendor's signal events as EV_SIGNAL for modules. */
-    static void install() {
-        ColorSpaceCap cap = new ColorSpaceCap(new MenuUnit(sFamily), SystemClock::uptimeMillis);
+    static void install(Context app) {
+        ColorSpaceCap cap = new ColorSpaceCap(new MenuUnit(app, sFamily), SystemClock::uptimeMillis);
         LumenCore.capability(CoreProtocol.CAP_COLOR_SPACE, cap);
         SignalPanel.addEventListener((type, msg) -> LumenCore.event(CoreProtocol.EV_SIGNAL, type + ":" + msg));
         SignalPanel.setAutoSpace(cap::autoToken);           // the panel's "BT.2020 (Auto)"
@@ -47,10 +49,14 @@ final class ColorSpaceCaps {
 
     /** The menu's colour space row, or the family's own control, beside what the source sends. */
     static final class MenuUnit implements ColorSpaceCap.Unit {
+        private final Context app;
         private final ColorSpaceCap.Path family;
         private final MenuRow row = new MenuRow(TAG, FEATURE);
+        /** Out of the menu profile of the model at the first question, which is not at the start of the app. */
+        private Boolean inGame;
 
-        MenuUnit(ColorSpaceCap.Path family) {
+        MenuUnit(Context app, ColorSpaceCap.Path family) {
+            this.app = app;
             this.family = family;
         }
 
@@ -91,5 +97,14 @@ final class ColorSpaceCaps {
         }
 
         @Override public long minMs() { return MIN_MS; }
+
+        @Override public boolean inGame() {
+            if (inGame == null) inGame = MenuController.profile(app).game().colourSpace();
+            return inGame;
+        }
+
+        @Override public boolean labels() { return ColorSpaceFacts.labels(SignalState.running()); }
+
+        @Override public ColorSpaceCap.Facts label() throws Exception { return ColorSpaceFacts.label(SignalState.running()); }
     }
 }

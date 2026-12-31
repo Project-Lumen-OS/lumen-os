@@ -2,6 +2,7 @@
 package org.lumen.core;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,7 +25,7 @@ final class ColorSpaceCapTest {
         final List<String> calls = new ArrayList<>();
         final ColorSpaceCap.Facts facts = new ColorSpaceCap.Facts();
         String refusal, kept = "auto";
-        boolean dead;
+        boolean dead, inGame, labels = true;
 
         @Override public List<String> options() { return options; }
 
@@ -43,6 +44,15 @@ final class ColorSpaceCapTest {
         }
 
         @Override public long minMs() { return 400; }
+
+        @Override public boolean inGame() { return inGame; }
+
+        @Override public boolean labels() { return labels; }
+
+        @Override public ColorSpaceCap.Facts label() {
+            calls.add("label");
+            return facts;
+        }
     }
 
     static final CoreCalls.Caller A = new CoreCalls.Caller(true, false, "a", 10001, "org.lumen.module.a"),
@@ -81,6 +91,51 @@ final class ColorSpaceCapTest {
         assertThat(r).containsAtLeast(CoreProtocol.KEY_PORT, 2, CoreProtocol.KEY_PRESENT, true, CoreProtocol.KEY_GAME, true, CoreProtocol.KEY_HDR_TYPE, 1,
                 CoreProtocol.KEY_LABEL, 3, CoreProtocol.KEY_SWITCHABLE, false, CoreProtocol.KEY_VALUE, "auto", CoreProtocol.KEY_MODE, "cinema");
         assertThat(row.calls).containsExactly("read", "read all").inOrder();
+    }
+
+    /** A Z9X keeps the colour space out of a game, and a Core of before says nothing: for a module both have to look the same. */
+    @Test void onlyAStockWithTheItemInItsGameMenuSaysSo() {
+        row.facts.game = true;
+        assertThat(info(true)).doesNotContainKey(CoreProtocol.KEY_IN_GAME);
+        row.inGame = true;
+        now += 400;
+        assertThat(info(true)).containsAtLeast(CoreProtocol.KEY_IN_GAME, true, CoreProtocol.KEY_GAME, true);
+        assertThat(set("bt2020")).containsEntry(CoreProtocol.KEY_IN_GAME, true);
+    }
+
+    /** A family that says nothing of the two has neither. */
+    @Test void aFamilyThatSaysNothingOfThem() throws Exception {
+        ColorSpaceCap.Unit plain = new ColorSpaceCap.Unit() {
+            @Override public List<String> options() { return row.options; }
+
+            @Override public ColorSpaceCap.Facts read(boolean withValue) { return row.facts; }
+
+            @Override public String write(String token) { return null; }
+
+            @Override public long minMs() { return 400; }
+        };
+        ColorSpaceCap of = new ColorSpaceCap(plain, () -> now);
+        assertThat(of.verbs()).asList().containsExactly("info", "set", "auto").inOrder();
+        assertThat(of.call("info", new HashMap<>(), A)).doesNotContainKey(CoreProtocol.KEY_IN_GAME);
+        assertThat(plain.label().port).isEqualTo(0);
+    }
+
+    /** The look every few seconds costs its own call and nothing else, and it is no answer to the question for the facts. */
+    @Test void theLabelAlone() {
+        now = 5_000;
+        row.facts.port = 2;
+        row.facts.label = 3;
+        assertThat(call("label", null, null)).containsExactly(CoreProtocol.KEY_OK, true, CoreProtocol.KEY_PORT, 2, CoreProtocol.KEY_LABEL, 3);
+        row.facts.label = null;
+        now += 399;
+        assertWithMessage("a module that asks too fast").that(call("label", null, null)).containsAtLeast(CoreProtocol.KEY_LABEL, 3, CoreProtocol.KEY_LIMITED, true);
+        now++;
+        assertThat(call("label", null, null)).containsExactly(CoreProtocol.KEY_OK, true, CoreProtocol.KEY_PORT, 2);
+        assertThat(info(false)).doesNotContainKey(CoreProtocol.KEY_LIMITED);
+        assertThat(row.calls).containsExactly("label", "label", "read").inOrder();
+        row.labels = false;
+        assertThat(cap.verbs()).asList().containsExactly("info", "set", "auto").inOrder();
+        assertThat(call("label", null, null)).containsEntry(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_UNKNOWN_OP);
     }
 
     /** A module that asks too fast gets the last answer and is told so; the costly value is read when that one lacks it. */
@@ -152,7 +207,7 @@ final class ColorSpaceCapTest {
     }
 
     @Test void aUnitWithoutTheRowHasNoSuchCapability() {
-        assertThat(cap.verbs()).asList().containsExactly("info", "set", "auto").inOrder();
+        assertThat(cap.verbs()).asList().containsExactly("info", "set", "auto", "label").inOrder();
         assertThat(cap.limits()).containsExactly("options", "auto,bt709,bt2020", "min_ms", "400");
         assertThat(call("nope", null, null)).containsEntry(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_UNKNOWN_OP);
         row.options = Collections.emptyList();

@@ -27,6 +27,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Lumen Core's overlay windows over the picture (Core API level 9): the
@@ -156,7 +157,7 @@ final class CoreOverlay {
             String place = at instanceof String ? (String) at : CoreProtocol.PLACE_TR;
             int m = PanelTheme.px(app, PanelTheme.NOTIFY_MARGIN);
             int strip = CoreProtocol.PLACE_BOTTOM.equals(place) ? app.getResources().getDisplayMetrics().widthPixels - 2 * m : 0;
-            cardView.set(spec, strip);
+            cardView.set(spec, strip, cardAdded);
             int g = gravity(place);
             boolean resized = cardLp.width != cardView.w || cardLp.height != cardView.h || cardLp.gravity != g;
             cardLp.gravity = g;
@@ -253,19 +254,22 @@ final class CoreOverlay {
             title = PanelTheme.text(c, PanelTheme.NOTIFY_TITLE_TEXT, PanelTheme.TEXT);
             body = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT_DIM);
             mark = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT);
+            for (TextPaint p : new TextPaint[] {title, body, mark}) p.setFontFeatureSettings("tnum");     // a 1 as wide as a 4: the line stays where it is when its number changes
             padH = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_H);
             padV = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_V);
             gap = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_TEXT_GAP);
             radius = PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS);
-            maxW = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_W_DP);
-            maxH = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_H_DP);
+            maxW = Ui.boxDp(c, CoreProtocol.CARD_MAX_W_DP);          // dp of the 960 x 540 box, or six lines of 48 characters would be cut
+            maxH = Ui.boxDp(c, CoreProtocol.CARD_MAX_H_DP);
         }
 
         /**
          * Takes a card and sizes it: the chart scaled down to fit (never up), the card within its limit, or exactly
-         * {@code strip} px wide (the bottom strip; 0: a corner card).
+         * {@code strip} px wide (the bottom strip; 0: a corner card). A card that is on the screen already ({@code stays}) gets
+         * wider at once, but narrower only by more than its side margin: a number with one digit less, now and then, would move all of
+         * its text to the side, and have the window laid out anew each time.
          */
-        void set(Map<String, Object> s, int strip) {
+        void set(Map<String, Object> s, int strip, boolean stays) {
             spec = s;
             int iw = num(CoreProtocol.KEY_IMG_W), ih = num(CoreProtocol.KEY_IMG_H);
             byte[] px = s.get(CoreProtocol.KEY_IMG) instanceof byte[] ? (byte[]) s.get(CoreProtocol.KEY_IMG) : null;
@@ -290,7 +294,8 @@ final class CoreOverlay {
                 cw *= k;
                 ch *= k;
             }
-            w = strip > 0 ? strip : (int) Math.ceil(Math.min(maxW, Math.max(cw, textW) + 2 * padH));
+            int fits = strip > 0 ? strip : (int) Math.ceil(Math.min(maxW, Math.max(cw, textW) + 2 * padH));
+            if (!stays || strip > 0 || fits > w || w - fits > padH) w = fits;
             h = (int) Math.ceil(Math.min(maxH, 2 * padV + textH + (charted ? gap + ch : 0)));
             chart.set(padH, h - padV - ch, padH + cw, h - padV);
             int ink = ink(s.get(CoreProtocol.KEY_IMG_INK));

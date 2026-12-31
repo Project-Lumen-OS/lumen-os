@@ -65,7 +65,7 @@ final class LightKeys {
      * A light slider is pressed past its end. LEFT at the lowest level asks like Boost, then goes the way of the "Turn off
      * screen" row (the menu closes first). RIGHT at the top is the step to Boost, only where this projector reads it: never a
      * dead step, never past a device top below the profile's (f/5.5 and f/7 under Allow lowering brightness: the end there is
-     * the stock light).
+     * the stock light). Where the device says why the light ends there (the note of its row), RIGHT shows that.
      */
     void edge(SliderRow row, int dir) {
         switch (sliderOff.edge(menu.has(FeatureId.LAMP_OFF), row.isKnown() ? row.getValue() : null, row.getMin(), dir, 0,
@@ -74,7 +74,9 @@ final class LightKeys {
             case OFF: MenuController.safe("lamp off", () -> menu.changes.action(FeatureId.LAMP_OFF)); return;
             default: break;
         }
-        if (dir > 0 && menu.spec.boostLevel() > 0 && menu.has(FeatureId.BOOST) && "off".equals(menu.value(FeatureId.BOOST))
+        String why = dir > 0 && menu.now() != null ? menu.now().note(FeatureId.LAMP) : null;
+        if (why != null) menu.host.note(why);
+        else if (dir > 0 && menu.spec.boostLevel() > 0 && menu.has(FeatureId.BOOST) && "off".equals(menu.value(FeatureId.BOOST))
                 && IrisRule.boostPastEnd(menu.now(), menu.rows.lampMin(), menu.rows.lampMax())) {
             MenuController.safe("boost", () -> boostPress(1));
         }

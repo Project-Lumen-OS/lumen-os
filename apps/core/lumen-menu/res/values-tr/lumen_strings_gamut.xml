@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Gökkuşağı azaltma</string>
     <string name="lumen_m_keep_contrast">Her yerde aynı kontrast ve DBLE</string>
-    <string name="lumen_m_keep_contrast_note">AI kontrast, dinamik siyah, yerel ve dinamik kontrast her yerde aynı kalır: SDR ve HDR, her görüntü modu ve her giriş.</string>
+    <string name="lumen_m_keep_contrast_note">Kontrast ve DBLE, bu projektörde varsa, SDR ve HDR10\'da her görüntü modunda ve her girişte aynı kalır. Diğer HDR biçimlerinde projektör kendi değerlerini kullanır.</string>
+    <string name="lumen_m_keep_contrast_note_dble">AI, yerel ve dinamik kontrast SDR ve HDR10\'da aynı kalır, DBLE ise HDR10+, HLG ve Dolby Vision\'da da aynı kalır. Bu, her görüntü modu ve her giriş için geçerlidir.</string>
     <string name="lumen_m_anti_rbe_mode">Gökkuşağı azaltma modu</string>
     <string name="lumen_m_anti_rbe_enhanced">Gelişmiş</string>
     <string name="lumen_m_optical_zoom_and_shift">Optik zoom ve kaydırma</string>

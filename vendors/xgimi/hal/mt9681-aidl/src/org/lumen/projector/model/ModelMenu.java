@@ -36,8 +36,9 @@ import java.util.Set;
  * <li>traits: dolby_modes, the picture mode list has Dolby Vision Bright and Dark while Dolby Vision plays; original_frame, the motion
  *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
  *     pan_tilt, the projector stands on a head with motors; af_tips, the projector draws its own autofocus tips (focus event 336);
- *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
- *     parts before a power off and a restart, which somebody has read in the services.jar of this model
+ *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; dble_every_format, its vendor takes the dynamic
+ *     black in Dolby Vision, HDR10+ and HLG too, which somebody has measured or read in its libxgimi; halt_stop, its stock tells the
+ *     vendor to stop its parts before a power off and a restart, which somebody has read in the services.jar of this model
  * <li>fan_steps: the XGIMI firmwares of this model whose settings app has Auto and ten fixed steps for the fans, and whose vendor goes back to Auto by itself when a sensor gets too warm.
  *     Somebody has read both in the files of that very firmware: a step is safe only because of the second. On any other firmware no call of the fans goes out
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
@@ -69,7 +70,8 @@ public final class ModelMenu {
             FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
 
-    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop");
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "dble_every_format",
+            "halt_stop");
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -313,6 +315,18 @@ public final class ModelMenu {
     public boolean afTips() { return traits.contains("af_tips"); }
 
     public boolean aiContrastInHdr() { return traits.contains("ai_contrast_in_hdr"); }
+
+    /**
+     * The vendor takes the dynamic black in Dolby Vision, HDR10+ and HLG as in SDR and HDR10. Another one switches it off there by itself, and a value that is held
+     * against it would be written at every film.
+     */
+    public boolean dbleInEveryFormat() { return traits.contains("dble_every_format"); }
+
+    /** The same of {@code bootModel}, false also for a model that the tables do not name. */
+    public static boolean dbleInEveryFormat(String bootModel) {
+        ModelMenu m = known(bootModel);
+        return m != null && m.dbleInEveryFormat();
+    }
 
     /** Does the stock of {@code bootModel} stop the vendor's parts before a power off and a restart (power.VendorHalt)? False also for a model that the tables do not name. */
     public static boolean haltStop(String bootModel) {

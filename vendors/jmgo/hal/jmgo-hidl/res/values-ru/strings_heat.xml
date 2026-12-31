@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Яркость снижена</string>
+    <string name="heat_lowered_hot">Проектор перегревается. Проверьте, не закрыты ли вентиляционные отверстия.</string>
+    <string name="heat_lowered_unread">Не удаётся узнать температуру проектора. Яркость снова такая, как при запуске.</string>
+    <string name="heat_lowered_fans">Неисправность вентиляторов. Яркость снова такая, как при запуске.</string>
+    <string name="heat_limit_hot">Пока проектор горячий, не больше %1$d. Остальные уровни вернутся, когда он остынет.</string>
+    <string name="heat_limit_unread">Не больше %1$d: не удаётся узнать температуру проектора.</string>
+    <string name="heat_limit_fans">Не больше %1$d: неисправность вентиляторов.</string>
+    <string name="heat_limit_iris">Не больше %1$d: диафрагма открыта не полностью. Открыть её можно в настройках JMGO.</string>
+</resources>

@@ -26,6 +26,7 @@ final class PopupParts {
     static final class Header extends View {
         private final TextPaint title, value, crumb;
         private final Paint circle = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private TileIcon picture;
         private Drawable icon;
         private CharSequence t = "", v, back;
 
@@ -37,16 +38,9 @@ final class PopupParts {
             setFocusable(false);
         }
 
-        /** An icon that is no resource of this app, in place of that of {@link #set}; null changes nothing. */
-        void own(Drawable d) {
-            if (d == null) return;
-            icon = d;
-            invalidate();
-        }
-
-        void set(int iconRes, CharSequence titleText, CharSequence valueText, CharSequence crumbText) {
-            icon = iconRes == 0 ? null : getContext().getDrawable(iconRes);
-            if (icon != null) icon = icon.mutate();
+        void set(TileIcon of, CharSequence titleText, CharSequence valueText, CharSequence crumbText) {
+            picture = of;
+            icon = of.load(getContext());
             t = titleText == null ? "" : titleText;
             v = valueText == null || valueText.length() == 0 ? null : valueText;
             back = crumbText;
@@ -82,8 +76,8 @@ final class PopupParts {
                 float d = px(ctx, 64), dl = MenuLayout.atStart(rtl, w, 0, d);
                 circle.setColor(MenuStyle.TILE);
                 c.drawCircle(dl + d / 2f, y0 + d / 2f, d / 2f, circle);
-                int s = Math.round(px(ctx, 30));
-                icon.setTint(MenuStyle.ICON);
+                int s = Math.round(picture.size(px(ctx, 30)));
+                picture.tint(icon, MenuStyle.ICON);
                 icon.setBounds(0, 0, s, s);
                 int save = c.save();
                 c.translate(dl + (d - s) / 2f, y0 + (d - s) / 2f);

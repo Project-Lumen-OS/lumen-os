@@ -141,6 +141,7 @@ ISF Day
 ISF Night
 ISO
 Ivi
+JMGO
 JSON
 K
 Kardon

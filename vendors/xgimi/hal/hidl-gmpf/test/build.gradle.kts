@@ -15,7 +15,7 @@
 //                    DreamDefaultsOnceTest (gmpf/test/robolectric): the time until the screensaver, and the choice of the user
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    HidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of every model of the family over the vendor: no row and no
-//                    option is dead, and the picture mode has one name on the card, in its list and on its page
+//                    option is dead, and the picture mode has one name on the card, in its list and on its page. The marks of HDR10 and HLG too
 //                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    HidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
 //                    HidlPictureTraceTest (gmpf/test/robolectric PictureTrace): the resets and the styles of the game picture on every model
@@ -26,6 +26,7 @@
 //                    HidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
 //                    GmpfFeatureListTest (gmpf/test/robolectric): whether the light of a model has a step for the Boost, and whether its stock asks before the ceiling
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
+//                    HidlHeatTest (gmpf/test/robolectric HeatSession, gmpf/test/vendor HeatQuestions): what the guard of the vendor over the heat says turns the projector off, and nothing else does, over the start of the app as the family has it
 //                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    HidlAnglesTest: the level angles and the keystone that waits for them, the fans for thin air
 //                    HidlLensMemoryTest: the stored positions of the lens of the T10, and what waits while it goes to one
@@ -57,5 +58,5 @@ val models = lumen.models()
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt")
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/heat_events.tsv")
 }

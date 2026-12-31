@@ -1,6 +1,5 @@
 device g0115 model G0115
 card
-  top: round network | round theme | round general
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
@@ -41,6 +40,7 @@ section picture  (stock order: settings_tree_product_athena3ultramax image (G011
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [f2, f3, f4, f5_5, f7, dynamic] ordered
+  toggle picture.iris_format
   -- image
   choice picture.mode [ai, sport, imax, movie, color_accuracy, office, performance, dv_bright, dv_dark]  support imax for imax hdr10, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
@@ -102,6 +102,7 @@ section general
   choice eye [off, on] ordered
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice theme [light, dark, auto]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.menu_arrows [at_once, after_ok]
@@ -240,6 +241,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_format
   -- image
   picture.mode
   picture.dv_screen

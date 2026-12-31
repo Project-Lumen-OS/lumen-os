@@ -106,6 +106,7 @@ final class QuickCardView extends ViewGroup {
             if (!r.isEmpty() || rows.isEmpty()) rows.add(r);       // row 0 = the circles, even when there are none
         }
         if (marked != null && cell(marked) == null) marked = null;
+        if (bar) setBar(true);                                 // a tile that came while only the light level shows
         requestLayout();
         invalidate();
     }
@@ -227,14 +228,6 @@ final class QuickCardView extends ViewGroup {
     }
 
     void tick() { clock.invalidate(); }
-
-    /**
-     * A tile's name changed (the theme button after a press): the line under the clock shows the focused round
-     * button's name, so it changes with it.
-     */
-    void titleChanged(CardTile t) {
-        if (t.kind == CardTile.Kind.ROUND && t.hasFocus()) clock.setLine(t.title());
-    }
 
     /** The theme changed: every part redraws in the new colours. */
     void retheme() {

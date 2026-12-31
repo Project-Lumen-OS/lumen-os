@@ -65,6 +65,9 @@ public final class JmgoSensorsTest {
         assertThat(got).hasSize(1);
         work();
         assertThat(got.get(1)).contains("201 currents of the lasers: R1023G950B920C0");
+        assertThat(got.get(1)).contains("212 light engine: 3.0.4");
+        assertThat(got.get(1)).contains("233 fans: [1443, 1467]");
+        assertThat(got.get(1)).contains("1023 iris open: 1");
         assertThat(got.get(1)).contains("530 temperatures: lens 25.0");
         for (String call : hal.calls) assertThat(call).doesNotContain("put");
         hal.dead = true;

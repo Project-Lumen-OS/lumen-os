@@ -39,6 +39,7 @@ import java.util.Set;
  *   power.txt            dumpsys power without the wake lock and uid lists (PowerDump)
  *   settings.txt         the settings rows about HDMI, CEC, ARC, eARC and sound, the framework's HDMI-CEC settings and
  *                        the app's own CEC / sound switches (SettingsDump)
+ * Every report has what a part of the app says by itself (ReportTexts): heat.txt, what the guard over the heat has found and whether the projector turned itself off for it.
  * A log helper that answers while the app read its own log still gives its files (RootLogs.late).
  * An automatic report (ReportKind CRASH / ANR / BOOT) is smaller: summary.txt with the incidents, props.txt,
  * logcat.txt and logcat_crash.txt (the newest lines that fit its zip) and dropbox/ of the last day, all of them
@@ -101,6 +102,7 @@ final class ReportCollector {
         PowerManager power = c.getSystemService(PowerManager.class);
         boolean root = logs.ofThisStart(since, () -> again || power != null && !power.isInteractive());
         helperLogs(logs, new File("/"));
+        ReportTexts.into(r);
 
         if (r.manual) {
             r.step(ReportView.STEP_KERNEL);

@@ -80,8 +80,8 @@ final class MenuView extends Panel {
         String anchorFor(Page sectionPage);
         boolean hasPopup(String key);
         void openPopup(String key);
-        /** The icon of a page's panel header (its tile's icon), 0 for none. */
-        int iconFor(Page p);
+        /** The icon of a page's panel header (its tile's icon). */
+        TileIcon iconFor(Page p);
         /** The value line under a page's panel title (its tile's value), or null. */
         CharSequence valueFor(Page p);
         /** BACK while the pencil editor shows: its own step back (true), false when it is not shown. */
@@ -236,6 +236,14 @@ final class MenuView extends Panel {
 
     int depth() { return stack.size(); }
 
+    /** The pages above the card, the lowest first. In All settings the first of them is the category. */
+    List<Page> pages() {
+        List<Page> out = new ArrayList<>();
+        stack.descendingIterator().forEachRemaining(out::add);
+        out.remove(0);
+        return out;
+    }
+
     void push(Page p) {
         Page cur = stack.peek();
         if (cur != null && cur != p) {
@@ -244,7 +252,16 @@ final class MenuView extends Panel {
         }
         stack.push(p);
         if (isAllMode()) allFocusList = true;
+        allFocusRow = null;                                      // a row of the page that is under this one now
         if (root != null) render(1);
+    }
+
+    /** Pushes {@code p}, and the page under it keeps its row for BACK: {@link #push} stores the focus that the window shows, and there is none before that page was ever shown. */
+    void pushOver(Page p) {
+        Page under = stack.peek();
+        int row = under.getInitialFocus();
+        push(p);
+        under.setInitialFocus(row);
     }
 
     /** The page now on top is the one a remote key opened: BACK on it closes the window (KeyEntry). */
@@ -627,7 +644,7 @@ final class MenuView extends Panel {
     /** This window holds the card (the quick menu's tiles are pressed in it). */
     boolean holdsCard() { return root != null && card.getParent() == root; }
 
-    /** This window's theme follower (null before the window exists): the theme button switches through it. */
+    /** This window's theme follower (null before the window exists): a theme that the user chooses here comes through it. */
     ThemeFade fade() { return fade; }
 
     /** The theme changed while the panel shows: the card, the popup and their rows redraw in the new colours. */

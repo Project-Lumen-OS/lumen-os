@@ -140,6 +140,6 @@ file = "apps/airplay/src/org/lumen/airplay/Prefs.java"
 word = "z9x"
 why = "part of the identity that paired phones know since the first images"
 [[text]]
-file = "apps/home/src/org/lumen/home/model/AppOrder.java"
+file = "apps/core/lumen-system/src/org/lumen/system/HelperApps.java"
 word = "x50"
 why = "the package of the projector app of some models"

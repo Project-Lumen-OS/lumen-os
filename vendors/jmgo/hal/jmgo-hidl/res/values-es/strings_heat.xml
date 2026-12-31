@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Brillo reducido</string>
+    <string name="heat_lowered_hot">El proyector se está calentando demasiado. Compruebe que las rejillas de ventilación no estén tapadas.</string>
+    <string name="heat_lowered_unread">No se puede leer la temperatura. El brillo vuelve a ser el del inicio.</string>
+    <string name="heat_lowered_fans">Hay un problema con los ventiladores. El brillo vuelve a ser el del inicio.</string>
+    <string name="heat_limit_hot">Solo hasta %1$d mientras el proyector esté caliente. Los niveles superiores vuelven cuando se enfríe.</string>
+    <string name="heat_limit_unread">Solo hasta %1$d, porque no se puede leer la temperatura.</string>
+    <string name="heat_limit_fans">Solo hasta %1$d, porque hay un problema con los ventiladores.</string>
+    <string name="heat_limit_iris">Solo hasta %1$d, porque la apertura no está al máximo. Puede abrirla en los ajustes de JMGO.</string>
+</resources>

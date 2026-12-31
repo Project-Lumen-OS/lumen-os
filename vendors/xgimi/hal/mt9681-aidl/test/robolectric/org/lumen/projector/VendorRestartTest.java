@@ -5,22 +5,17 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
-import android.content.Context;
 import android.content.Intent;
-import android.media.AudioDeviceInfo;
-import android.provider.Settings;
 
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.hdmi.HdmiApp;
-import org.lumen.menu.Model;
 import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.hal.FakeVendor.Stock;
 import org.lumen.projector.panel.FocusCard;
-import org.lumen.projector.panel.MenuOnScreen;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeAudio;
 import org.lumen.testkit.NamedResources;
@@ -30,9 +25,6 @@ import org.lumen.xgimi.audio.MediaPath;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowSystemProperties;
-import org.robolectric.util.ReflectionHelpers;
-import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,11 +43,7 @@ public final class VendorRestartTest {
 
     private final Application system = RuntimeEnvironment.getApplication();
 
-    @After public void nothingLeft() {
-        HdmiApp.forget();
-        FakeVendor.gone();
-        Mt9681Unit.stop();
-    }
+    @After public void nothingLeft() { WholeApp.ends(); }
 
     /** What a vendor process begins with. */
     private static void fresh() {
@@ -66,28 +54,14 @@ public final class VendorRestartTest {
     }
 
     private void appStarts() throws Exception {
-        NamedResources.use(R.class);
-        for (String p : new String[] {"sys.boot_completed", "vender.xgimi.audio.ready"}) ShadowSystemProperties.override(p, "1");
-        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(system.getContentResolver(), flag, 1);
-        FakeAudio.of(system).connect(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "", "speaker");
         system.createDeviceProtectedStorageContext().getSharedPreferences("lumen_eq", 0).edit().putInt("preset_" + STANDARD, PeqProfile.BASS).commit();
-        HdmiApp.install(system);
-        FakeVendor.start(FIRMWARE);
-        FakeVendor.isWilling();
-        fresh();
-        Mt9681Unit.start(system, Model.of(MODEL), FIRMWARE.version);
-        MenuOnScreen.install(system, Model.of(MODEL).json);
-        Screen.show(system, Screen.HOME);
-        App app = new App();
-        ReflectionHelpers.callInstanceMethod(app, "attachBaseContext", ClassParameter.from(Context.class, system));
-        app.onCreate();
-        new BootReceiver().onReceive(app, new Intent(Intent.ACTION_BOOT_COMPLETED));
+        WholeApp.start(system, MODEL, FIRMWARE, VendorRestartTest::fresh);
     }
 
     /** The calls that say to the vendor who listens, which input and which path are used, and the curve. */
     private static List<String> told() {
         List<String> out = new ArrayList<>(FakeVendor.asked());
-        out.removeIf(c -> !c.matches("(setFocusCallback|setGmTvCallback|setAudioCallback|switchInputSource|setAudioOutput|SetPEQEnable)\\b.*"));
+        out.removeIf(c -> !c.matches("(setFocusCallback|setGmTvCallback|setAudioCallback|setTemperatureCallback|switchInputSource|setAudioOutput|SetPEQEnable)\\b.*"));
         out.replaceAll(c -> c.contains("Callback") ? c.split(" ")[0] : c);
         return out;
     }
@@ -130,6 +104,7 @@ public final class VendorRestartTest {
         AppProcess.run(20_000, 100);
         List<String> again = told();
         assertThat(again).containsAtLeast("setFocusCallback", "setGmTvCallback", "setAudioCallback", "switchInputSource 2", "setAudioOutput 0", "SetPEQEnable 1").inOrder();
+        assertWithMessage("its guard over the heat").that(again).contains("setTemperatureCallback");
         assertWithMessage("" + again).that(again).containsNoDuplicates();
     }
 }

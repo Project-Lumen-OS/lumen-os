@@ -33,8 +33,8 @@ public final class MenuSpec {
             GAME = "game", PROJECTION = "projection", EYE = "eye", GENERAL = "general", LAMP = "lamp",
             DEVELOPER = "developer";
     /**
-     * The Network tile's popup: a section with the tile's own id, so the tile and its
-     * round button open it like any popup. No section tile, no All settings category.
+     * The Network tile's popup and its All settings page: a section with the tile's own id, so the tile opens it like any popup.
+     * Without a hotspot it is the page alone.
      */
     public static final String NETWORK = "network";
     /**
@@ -47,11 +47,9 @@ public final class MenuSpec {
      * tile's own id as Network: Add more devices, then the paired devices (BtPage).
      */
     public static final String BLUETOOTH = "bluetooth";
-    /** The theme button of the top row: light, dark, auto. */
-    public static final String THEME = "theme";
 
     /** Tile sizes of the card; a slider tile spans the card under the tile rows. */
-    public static final String ROUND = "round", WIDE = "wide", SMALL = "small", SLIDER = "slider";
+    public static final String WIDE = "wide", SMALL = "small", SLIDER = "slider";
     /** The group header that is a thin line, no text (stock setting_common_line between two groups). */
     public static final String LINE = "line";
     /**
@@ -122,18 +120,12 @@ public final class MenuSpec {
         return Collections.unmodifiableMap(out);
     }
 
-    /**
-     * The round buttons of the top row, left to right: network, the theme button (light, dark, auto), the gear (All settings). Network is
-     * one only on a model whose 3D tile took its place on the card ({@link #onTop}). The signal panel is a
-     * developer feature: no round button, one row of the For developers page of All settings.
-     */
-    private static final List<Tile> ROUND_TILES = List.of(tile(ROUND, FeatureId.NETWORK), tile(ROUND, THEME), tile(ROUND, GENERAL));
     /** Places of one card row: one wide tile and two small ones (stock structure). */
     public static final int ROW_PLACES = 3;
     /**
      * Rows of the card. Row 4: projection gives its place to screen
-     * mirroring where both are there, so the row stays one wide and two small tiles. USB files
-     * have no tile: they are in the Input popup and in Lumen Home.
+     * mirroring where both are there, so the row stays one wide and two small tiles. A model with 3D has its tile in the place of
+     * network. USB files have no tile: they are in the Input popup and in Lumen Home.
      */
     private static final List<List<Tile>> TILE_ROWS = List.of(
             List.of(tile(WIDE, FeatureId.KEYSTONE_AK_NOW), tile(SMALL, KEYSTONE), tile(SMALL, FeatureId.ZOOM, FeatureId.ZOOM_DIGITAL)),
@@ -169,7 +161,7 @@ public final class MenuSpec {
                             FeatureId.FOCUS_ON_MOVE, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE)),
             section(LAMP, group(null, FeatureId.LAMP, FeatureId.BOOST)),
             section(PICTURE,                    // stock image page: the iris under the light level, then the mode
-                    group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
+                    group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_FORMAT, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
                             FeatureId.PICTURE_CUSTOM_NEW,
                             FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP,
                             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_WB, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
@@ -214,7 +206,7 @@ public final class MenuSpec {
                     group("power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO),
                     group(DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
-                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_MENU_ARROWS, FeatureId.SETTINGS_ANIM_SPEED),
+                            FeatureId.THEME, FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_MENU_ARROWS, FeatureId.SETTINGS_ANIM_SPEED),
                     group(SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_LIGHT, FeatureId.SETTINGS_SCREENSAVER_STANDBY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SETTINGS_SCREENSAVER_PHOTOS,
@@ -230,7 +222,7 @@ public final class MenuSpec {
                     group(HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
                             FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM)),
             // the developer tools are one page of their own, the last of All settings (as on Android),
-            // never rows of General, a section tile or a round button; the Android developer
+            // never rows of General or a section tile; the Android developer
             // screens are its System group
             // the temperature is a readout (the Sensors card shows the same value)
             section(DEVELOPER, group(null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
@@ -258,8 +250,8 @@ public final class MenuSpec {
     /** True when a profile's stock order of {@code section} may also show {@code f}, a row of another section. */
     public static boolean alsoIn(String section, FeatureId f) { return ALSO_IN.getOrDefault(section, Set.of()).contains(f); }
 
-    /** The Network popup's rows: a profile names all of them or none (MenuProfile), with the Network tile. */
-    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.copyOf(flat(SECTIONS.get(NETWORK))));
+    /** The hotspot's rows: a profile names all of them or none (MenuProfile), with the connection above them. */
+    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.copyOf(SECTIONS.get(NETWORK).get(1).rows));
 
     /**
      * All settings, the category rail in this order: General first, then the stock 1.3.38
@@ -336,7 +328,6 @@ public final class MenuSpec {
     // ------------------------------------------------------------------ result for one profile
 
     public final MenuProfile profile;
-    public final List<Tile> round;
     public final List<List<Tile>> rows;
     /** The slider tiles of the card, top to bottom ({@link #SLIDER_TILES} the profile has). */
     public final List<Tile> sliders;
@@ -362,7 +353,6 @@ public final class MenuSpec {
         sections = sections(p, section -> Set.of(), pages);
         moved = Collections.unmodifiableMap(moved(p));
         popups = sections(p, this::notInPopup, pages);
-        round = ROUND_TILES.stream().filter(t -> t.feature == null || onTop(t, id -> p.has(FeatureId.of(id)))).toList();
         rows = TILE_ROWS.stream().map(row -> row.stream().map(this::ofModel).filter(Objects::nonNull).toList()).filter(row -> !row.isEmpty()).toList();
         sliders = SLIDER_TILES.stream().filter(f -> p.has(f) && sliderRange(f) != null).map(f -> tile(SLIDER, f)).toList();
         allSettings = ALL_SETTINGS.stream().filter(s -> (sections.containsKey(s) || GENERAL.equals(s)) && !allMoved(s, sections, pages)).toList();
@@ -386,11 +376,6 @@ public final class MenuSpec {
         boolean first = t.feature != null ? profile.has(t.feature) : popups.containsKey(t.id), second = t.orElse != null && profile.has(t.orElse);
         if (first) return t.orElse == null || second ? t : tile(t.size, t.feature);
         return second ? tile(t.size, t.orElse) : null;
-    }
-
-    /** A round button is there; network only while the 3D tile has its place on the card (3D for every film without the settings). */
-    private static boolean onTop(Tile t, Predicate<String> there) {
-        return there.test(t.id) && (t.feature != FeatureId.NETWORK || there.test(FeatureId.PICTURE_3D.id));
     }
 
     /** The groups of a section: in the profile's stock order, else the shared table's. */
@@ -498,9 +483,6 @@ public final class MenuSpec {
     /** The menu of a profile; an invalid profile gives an empty menu (only the gear, nothing to set). */
     public static MenuSpec of(MenuProfile p) { return new MenuSpec(p); }
 
-    /** The round buttons shown now, those of {@link #round} that {@code usable} accepts. */
-    public List<Tile> roundRow(Predicate<String> usable) { return round.stream().filter(t -> onTop(t, usable)).toList(); }
-
     /**
      * The card rows shown now: of each slot the first candidate {@code usable} accepts (the runtime part: the
      * receiver app, a usable feature), a row with more tiles than {@link #ROW_PLACES} drops its yielding tile,
@@ -561,13 +543,17 @@ public final class MenuSpec {
     /** The Boost step of the light slider, or -1 when the model has no Boost. */
     public int boostLevel() { return profile.has(FeatureId.BOOST) ? profile.number(FeatureId.BOOST, "level", -1) : -1; }
 
-    /** True when the tile with this id (feature or section) is on the card. */
-    public boolean hasTile(String id) {
-        for (Tile t : round) if (t.id.equals(id)) return true;
+    /** The card of the model has this feature or section, as a tile or as a slider. */
+    public boolean hasTile(String id) { return ownTile(id) || ownSlider(id); }
+
+    /** It has a place in the tile rows of the card, also one that another tile has now. */
+    public boolean ownTile(String id) {
         for (List<Tile> r : rows) for (Tile t : r) if (t.id.equals(id) || t.orElse != null && t.orElse.id.equals(id)) return true;
-        for (Tile t : sliders) if (t.id.equals(id)) return true;
         return false;
     }
+
+    /** It is a slider under the tile rows. */
+    public boolean ownSlider(String id) { return sliders.stream().anyMatch(t -> t.id.equals(id)); }
 
     /**
      * The steps of a slider tile: a number slider's profile range {min, max}, a choice slider's option indexes

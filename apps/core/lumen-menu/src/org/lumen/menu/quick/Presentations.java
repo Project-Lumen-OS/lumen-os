@@ -15,12 +15,12 @@ public final class Presentations {
     private static final Map<ItemKind, List<Presentation>> TABLE = new EnumMap<>(ItemKind.class);
 
     static {
-        put(ItemKind.SLIDER, Presentation.SLIDER, Presentation.WIDE, Presentation.SMALL, Presentation.ROUND);
-        put(ItemKind.SECTION, Presentation.WIDE, Presentation.SMALL, Presentation.ROUND);
-        put(ItemKind.CHOICE, Presentation.WIDE, Presentation.SMALL, Presentation.ROUND);
-        put(ItemKind.TOGGLE, Presentation.SMALL, Presentation.WIDE, Presentation.ROUND);   // a switch is a tile
-        put(ItemKind.ACTION, Presentation.WIDE, Presentation.SMALL, Presentation.ROUND);
-        put(ItemKind.THEME, Presentation.ROUND, Presentation.SMALL, Presentation.WIDE);
+        put(ItemKind.SLIDER, Presentation.SLIDER, Presentation.WIDE, Presentation.SMALL);
+        put(ItemKind.SECTION, Presentation.WIDE, Presentation.SMALL);
+        put(ItemKind.CHOICE, Presentation.WIDE, Presentation.SMALL);
+        put(ItemKind.TOGGLE, Presentation.SMALL, Presentation.WIDE);   // a switch is a tile
+        put(ItemKind.ACTION, Presentation.WIDE, Presentation.SMALL);
+        put(ItemKind.SHORTCUT, Presentation.WIDE, Presentation.SMALL);
         put(ItemKind.PINNED, Presentation.ROUND, Presentation.FOOTER);
     }
 

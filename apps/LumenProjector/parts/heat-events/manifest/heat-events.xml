@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Plays an event of the vendor's guard over the heat, by adb alone (power/HeatTestReceiver) -->
+        <receiver
+            android:name="org.lumen.projector.power.HeatTestReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.TEST_HEAT_EVENT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

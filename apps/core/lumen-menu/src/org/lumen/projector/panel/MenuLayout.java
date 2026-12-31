@@ -13,7 +13,7 @@ import java.util.function.Predicate;
  * Where everything of the menu stands and which way its focus goes, without Android. Sizes are design px of a 1920 x 1080 screen
  * (PanelTheme.px scales them).
  *
- * Grid: row 0 = the round buttons (the theme button, all settings), rows 1..n = the tile lines QuickPacker packed (a
+ * Grid: row 0 = the round buttons (the pencil, all settings), rows 1..n = the tile lines QuickPacker packed (a
  * wide tile and two small ones in today's card), last rows = the sliders. Rows are built from the tiles this projector
  * really has, so a missing tile leaves no hole and no placeholder.
  */
@@ -179,7 +179,7 @@ final class MenuLayout {
     }
 
     /**
-     * The clock's size factor: a time wider than its box (a 12 hour "10:59 AM" next to four round buttons) shrinks
+     * The clock's size factor: a time wider than its box (a 12 hour "10:59 AM") shrinks
      * until it fits, so it never runs under the buttons; a time that fits keeps the design size.
      */
     static float clockFit(float textW, float boxW) {

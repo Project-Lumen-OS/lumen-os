@@ -30,6 +30,7 @@ import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -47,7 +48,7 @@ import org.lumen.system.WholeFile;
 /**
  * Lumen Store's work: the unit's facts from Lumen Core, the catalog ({@link SignedCatalog}), the offers (Access.decide over what is
  * installed), downloads checked against their row (Access.check) and the PackageInstaller sessions. The state that the screens show is
- * here. One worker thread; listeners on the main thread. Requests go out through {@link StoreNet}, pictures are {@link StoreArt}'s.
+ * here. One worker thread; listeners on the main thread. Requests go out through {@link StoreNet}, pictures are {@link StoreArt}'s, the days of the versions {@link StoreDates}'.
  */
 final class Engine implements PassportView.Extras {
     static final String TAG = Installer.TAG;
@@ -87,6 +88,7 @@ final class Engine implements PassportView.Extras {
     static final String CORE_UNIT = "unit";
     private volatile boolean coreRows;
     private final StoreArt art;
+    private final StoreDates dates;
     private final SignedCatalog signed;
 
     private Engine(Context app) {
@@ -94,6 +96,7 @@ final class Engine implements PassportView.Extras {
         StoreNet.init(app);
         this.prefs = app.getSharedPreferences("store", Context.MODE_PRIVATE);
         this.art = new StoreArt(app, this::changed);
+        this.dates = new StoreDates(app, this::changed);
         this.signed = new SignedCatalog(app, prefs);
     }
 
@@ -119,6 +122,12 @@ final class Engine implements PassportView.Extras {
 
     @Override
     public Bitmap art(Catalog.Art a) { return art.get(a); }
+
+    @Override
+    public Released released(Access.Offer o) {
+        Catalog.Build b = Access.newest(o, unit);
+        return b == null ? null : dates.of(b.url);
+    }
 
     void refresh() { work.execute(this::load); }
 
@@ -295,6 +304,12 @@ final class Engine implements PassportView.Extras {
         }
         phase = fresh != null ? Phase.READY : bad ? Phase.BAD : Phase.OFFLINE;
         changed();
+        if (server) dates.read(fresh, newest());                    // behind the list, which waits for none of it
+    }
+
+    /** The addresses of the newest packages, but for those that the server gives only to the holder of an entitlement. */
+    private List<String> newest() {
+        return offers.stream().filter(o -> o.module.access == Catalog.Terms.FREE).map(o -> Access.newest(o, unit)).filter(Objects::nonNull).map(b -> b.url).toList();
     }
 
     /**

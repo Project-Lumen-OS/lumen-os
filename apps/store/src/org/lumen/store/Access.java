@@ -136,6 +136,11 @@ public final class Access {
         return best;
     }
 
+    /** The newest build that is for this unit of an entry that is shown, also when the unit has it already; null when there is none. */
+    static Catalog.Build newest(Offer o, Unit u) {
+        return o.state == State.HIDDEN ? null : o.build != null ? o.build : pick(o.module, u);
+    }
+
     /** Where the build's best ABI stands in the unit's list (0 = its first); a build without ABIs ranks last. */
     static int abiRank(Catalog.Build b, Unit u) {
         for (int i = 0; i < u.abis.size(); i++) if (b.abis.contains(u.abis.get(i))) return i;

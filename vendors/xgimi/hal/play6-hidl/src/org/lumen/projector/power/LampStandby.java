@@ -40,7 +40,8 @@ import org.lumen.projector.ui.Stay;
  * {@value #BATTERY_MAX_MIN} min on battery (or the adapter value when that is smaller), measured from
  * enter and re-armed when the battery state changes, the projector really powers off through the power
  * menu's own Power off (PowerActions.powerOff). The lamp is not relit.
- * A SCREEN_OFF or ACTION_SHUTDOWN while active ends the state without touching the lamp.
+ * A SCREEN_OFF or ACTION_SHUTDOWN while active ends the state without touching the lamp, and once a power off or a restart is
+ * on its way no key lights it any more.
  *
  * The HDMI source is never switched by the standby: the TIF session stays while Android is awake, and
  * lumen-hdmi InputWindow holds a switch to HDMI that comes during the standby until {@link #exit}.
@@ -135,6 +136,10 @@ public final class LampStandby {
     /** The user is back (a key, HOME, another window): lamp on, picture, sound. Main thread. */
     static void exit(Context ctx, String why) {
         if (!StandbyState.isActive()) return;
+        if (StandbyState.shutdownInFlight()) {
+            Log.i(TAG, "exit (" + why + ") ignored: a power off is on its way, and the lamp would come on for it");
+            return;
+        }
         final Context app = ctx.getApplicationContext();
         Log.i(TAG, "exit (" + why + ") after " + (SystemClock.elapsedRealtime() - sEnteredAt) / 1000 + " s");
         StandbyState.woken();

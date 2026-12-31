@@ -67,8 +67,11 @@ import org.lumen.projector.panel.WallColorEntry;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.AiScenes;
 import org.lumen.projector.picture.ColorSequences;
+import org.lumen.projector.picture.IrisLooks;
 import org.lumen.projector.picture.PictureHoldStore;
 import org.lumen.projector.picture.PictureHolds;
+import org.lumen.projector.power.HeatEnd;
+import org.lumen.projector.power.HeatEvents;
 import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.projector.power.Mt9681SleepPath;
 import org.lumen.projector.power.PowerActions;
@@ -121,6 +124,7 @@ public final class Mt9681Modules implements ProjectorModules {
     @Override public void processStart(App app) {
         Log.i(TAG, "permissions: BLUETOOTH_SCAN " + holds(app, Manifest.permission.BLUETOOTH_SCAN) + ", BLUETOOTH_CONNECT "
                 + holds(app, Manifest.permission.BLUETOOTH_CONNECT) + ", uid " + Process.myUid());
+        ModuleStep.run("HeatEvents", () -> HeatEvents.install(app));                // the vendor gets the callback with the others (VendorEvents)
     }
 
     private static boolean holds(Context app, String permission) { return app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED; }
@@ -133,7 +137,7 @@ public final class Mt9681Modules implements ProjectorModules {
         // rows of the unit later
         s.add(ModuleStep.of("PictureHolds", () -> {
             PictureHolds.use(new PictureHoldStore(app));
-            PictureHolds.offer(ModelRows.of(Unit.model(), SystemProperties.get(HashRule.FIRMWARE_PROP, "")));
+            PictureHolds.offer(ModelRows.of(Unit.model(), SystemProperties.get(HashRule.FIRMWARE_PROP, "")), ModelMenu.dbleInEveryFormat(Unit.model()));
         }));
         // the light under Lumen Core, and the screensaver that lowers it
         s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));
@@ -198,6 +202,7 @@ public final class Mt9681Modules implements ProjectorModules {
         // such restarts fell in xhci_mtk_shutdown_tv, and the boot loader keeps the projector off after a kernel panic. None of eight had before the stop was there
         s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt, false); }));
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
+        s.add(ModuleStep.of("IrisLooks", () -> IrisLooks.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));
         s.add(ModuleStep.of("menu values", () -> VendorEvents.whenConnected(loaded -> ProjectorMenu.moved())));     // an open page has those of the vendor before
@@ -229,6 +234,7 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));
         ModuleStep.run("eye switch", () -> EyeSwitch.follow(c, "boot completed"));
+        ModuleStep.run("heat end", () -> HeatEnd.get(c).bootCompleted());
     }
 
     @Override public void screenOff(Context c) {
@@ -248,6 +254,7 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("Mt9681LampOff on", () -> Mt9681LampOff.onScreenOn(c));
         ModuleStep.run("VendorEvents on", VendorEvents::onScreenOn);
         ModuleStep.run("AiScenes on", AiScenes::onScreenOn);
+        ModuleStep.run("IrisLooks on", IrisLooks::soon);
         ModuleStep.run("FocusEvents on", FocusEvents::onScreenOn);
         ModuleStep.run("Mt9681Parts on", Mt9681Parts::screenOn);
         ModuleStep.run("VendorSleep on", () -> VendorSleep.onScreenOn(c));
@@ -277,7 +284,7 @@ public final class Mt9681Modules implements ProjectorModules {
     /**
      * Who hears the vendor's TV events, in this order: the AI picture quality, the signal panel (a stable new signal may show its
      * card), the relink, the stock HDMI audio keys, the eARC link, the stock player's screen blank around a source switch, the
-     * picture values of every input, the held picture values, the game mode, the stock video format cards and the stock answer to an
+     * picture values of every input, the held picture values, the iris of SDR and of HDR, the game mode, the stock video format cards and the stock answer to an
      * IMAX picture.
      */
     private static void tvEvents() {
@@ -289,10 +296,12 @@ public final class Mt9681Modules implements ProjectorModules {
         TvEvents.add(Mt9681SwitchBlank::onTvEvent);
         TvEvents.add(ProjectorMenu::onTvEvent);
         TvEvents.add(AiScenes::checkHolds);
+        TvEvents.add(IrisLooks::onTvEvent);
         TvEvents.add(Mt9681Game::onTvEvent);
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
         VendorEvents.whenConnected(AiScenes::connected);
+        VendorEvents.whenConnected(loaded -> IrisLooks.soon());
         VendorEvents.install();
     }
 

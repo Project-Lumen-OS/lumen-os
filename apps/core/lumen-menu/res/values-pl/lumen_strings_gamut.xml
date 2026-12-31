@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Redukcja efektu tęczy</string>
     <string name="lumen_m_keep_contrast">Ten sam kontrast i DBLE wszędzie</string>
-    <string name="lumen_m_keep_contrast_note">Kontrast AI, dynamiczna czerń oraz kontrast lokalny i dynamiczny są wszędzie takie same: w SDR i HDR, w każdym trybie obrazu i na każdym wejściu.</string>
+    <string name="lumen_m_keep_contrast_note">Kontrast i DBLE, jeśli ten projektor je ma, są takie same w SDR i HDR10, w każdym trybie obrazu i na każdym wejściu. W innych formatach HDR projektor używa własnych wartości.</string>
+    <string name="lumen_m_keep_contrast_note_dble">Kontrast AI, lokalny i dynamiczny są takie same w SDR i HDR10, a DBLE także w HDR10+, HLG i Dolby Vision. Dotyczy to każdego trybu obrazu i każdego wejścia.</string>
     <string name="lumen_m_anti_rbe_mode">Tryb redukcji efektu tęczy</string>
     <string name="lumen_m_anti_rbe_enhanced">Ulepszony</string>
     <string name="lumen_m_optical_zoom_and_shift">Zoom optyczny i przesunięcie</string>

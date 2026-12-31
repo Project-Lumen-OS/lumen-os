@@ -38,16 +38,19 @@ public final class Signal {
     public final int screenWidth, screenHeight;
     /** Android's display mode, never the content's rate */
     public final Rate screenRate;
-    /** over the apps: the film's frame rate, only while it is proven (LocalVideo), and the panel's own timing */
-    public final Rate videoRate, panelRate;
+    /** over the apps: the film's size (null = not known) and frame rate, each only while it is proven (LocalVideo) */
+    public final FilmSize videoSize;
+    public final Rate videoRate;
+    /** over the apps: the panel's own timing */
+    public final Rate panelRate;
     public final String audioOut, soundFormat;
     /** the HDMI receiver's own report of this very signal, null = none (ReceiverReport) */
     public final HdmiRxInfo receiver;
     private final Set<SignalItem> answered;
 
-    /** What {@code v} tells, with the rates that may be shown in place of the raw ones. */
-    Signal(long generation, SignalValues v, Rate rate, boolean vrrMoving, Rate videoRate, Rate panelRate, HdmiRxInfo receiver,
-            Set<SignalItem> answered) {
+    /** What {@code v} tells, with the rates and the film's size that may be shown in place of the raw ones. */
+    Signal(long generation, SignalValues v, Rate rate, boolean vrrMoving, FilmSize videoSize, Rate videoRate, Rate panelRate,
+            HdmiRxInfo receiver, Set<SignalItem> answered) {
         this.generation = generation;
         this.port = v.port;
         this.width = v.width;
@@ -85,6 +88,7 @@ public final class Signal {
         this.screenWidth = v.screenWidth;
         this.screenHeight = v.screenHeight;
         this.screenRate = v.screenRate;
+        this.videoSize = videoSize;
         this.videoRate = videoRate;
         this.panelRate = panelRate;
         this.audioOut = v.audioOut;

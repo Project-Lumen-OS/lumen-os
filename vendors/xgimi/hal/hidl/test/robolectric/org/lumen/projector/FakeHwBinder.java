@@ -17,7 +17,7 @@ import org.robolectric.shadow.api.Shadow;
 @Implements(value = HwBinder.class, isInAndroidSdk = false)
 public class FakeHwBinder {
     private static final int GET_SYSTEM_UI_STATE = 390, SET_SYSTEM_UI_STATE = 391, GET_BOOT_ANIM_STATE = 394, SET_BOOT_ANIM_STATE = 395;
-    private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298, SET_SYSTEM_LISTENER = 428;
+    private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298, SET_SYSTEM_LISTENER = 428, SET_TEMPERATURE_LISTENER = 440;
     /** getHdmiInfo, the corners, the light of each colour and the hashes of an interface answer their struct alone, the others a yes before it. */
     private static final String GET_HDMI_INFO = "662", GET_CORNERS = "186", GET_COLORS = "179";
     static final String GET_HASH_CHAIN = "g2 " + 0x0f485348;
@@ -28,6 +28,8 @@ public class FakeHwBinder {
     static volatile HwBinder callback;
     /** The other one, for the events of the system: null until the app wants them. */
     static volatile HwBinder system;
+    /** The one for the events of the guard over the heat. */
+    static volatile HwBinder heat;
 
     @Implementation protected static void __staticInitializer__() {}
 
@@ -56,6 +58,9 @@ public class FakeHwBinder {
     /** The vendor hands a command of the serial port on. */
     static void systemEvent(int type, String value) { event(system, type, value); }
 
+    /** Its guard over the heat says something. */
+    static void heatEvent(int type, String value) { event(heat, type, value); }
+
     private static final class Service implements IHwBinder {
         private final String prefix;
 
@@ -80,6 +85,7 @@ public class FakeHwBinder {
                 case GO_TO_BOOT_COMPLETED: r.writeInt32(1); break;
                 case CONNECT_FOCUS_MANAGER: q.readInt32(); callback = (HwBinder) q.readStrongBinder(); break;
                 case SET_SYSTEM_LISTENER: q.readInt32(); system = (HwBinder) q.readStrongBinder(); break;
+                case SET_TEMPERATURE_LISTENER: q.readInt32(); heat = (HwBinder) q.readStrongBinder(); break;
                 default: answer(String.valueOf(code), r);
             }
         }

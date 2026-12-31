@@ -50,6 +50,9 @@
     <string name="lumen_m_iris_dynamic">Dinamik</string>
     <string name="lumen_m_iris_lamp_dynamic">IRIS dinamikken parlaklık değiştirilemez.</string>
     <string name="lumen_m_iris_lamp_held">Bu IRIS ayarında parlaklık değiştirilemez.</string>
+    <string name="lumen_m_iris_format">SDR ve HDR için ayrı IRIS</string>
+    <string name="lumen_m_iris_format_sdr">SDR\'de IRIS: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">HDR\'de IRIS: %1$s</string>
     <string name="lumen_m_iris_light">F5.5 ve F7\'de parlaklığı düşürmeye izin ver</string>
     <string name="lumen_m_elder_mode_lock">Bu görüntü modunda kullanılamaz</string>
 </resources>

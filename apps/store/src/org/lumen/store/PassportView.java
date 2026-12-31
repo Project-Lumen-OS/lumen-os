@@ -33,13 +33,16 @@ final class PassportView extends LinearLayout {
         setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
     }
 
-    /** What the Store has of a module besides the catalog: its art's picture once fetched, whether Core pins module rows. */
+    /** What the Store has of a module besides the catalog: its art's picture and the day of its newest version once fetched, whether Core pins module rows. */
     interface Extras {
         /** The checked picture of {@code a}, or null (none named, not fetched yet, refused). */
         Bitmap art(Catalog.Art a);
 
         /** True when the unit's Lumen Core serves module rows (its OP_INFO lists the rows capability). */
         boolean coreRows();
+
+        /** When the newest version of {@code o} for this unit came out, or null (the server has not said it). */
+        Released released(Access.Offer o);
     }
 
     void show(Card card, ModulePackage mp, Extras x) {

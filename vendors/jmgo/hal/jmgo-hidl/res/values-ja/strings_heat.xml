@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">明るさを下げました</string>
+    <string name="heat_lowered_hot">プロジェクターが熱くなりすぎています。通気口がふさがれていないか確認してください。</string>
+    <string name="heat_lowered_unread">温度を読み取れません。明るさを起動時の値に戻しました。</string>
+    <string name="heat_lowered_fans">ファンに問題があります。明るさを起動時の値に戻しました。</string>
+    <string name="heat_limit_hot">プロジェクターが熱い間は%1$dまでです。冷えると、それより上のレベルも選べます。</string>
+    <string name="heat_limit_unread">温度を読み取れないため、%1$dまでです。</string>
+    <string name="heat_limit_fans">ファンに問題があるため、%1$dまでです。</string>
+    <string name="heat_limit_iris">絞りが全開ではないため、%1$dまでです。JMGOの設定で開くことができます。</string>
+</resources>

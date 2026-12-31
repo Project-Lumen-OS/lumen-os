@@ -44,7 +44,7 @@ public final class Mt9681GameStepsTest {
     };
 
     private void toneMappingOn(boolean option, FeatureId... rows) {
-        PictureHolds.offer(rows.length == 0 ? Collections.emptySet() : EnumSet.copyOf(List.of(rows)));
+        PictureHolds.offer(rows.length == 0 ? Collections.emptySet() : EnumSet.copyOf(List.of(rows)), false);
         if (option) kept.putAll(Map.of("keep_contrast", 1, "ai_contrast#0", 0));        // the user's AI contrast is off
         PictureHolds.use(new PictureHold.Store() {
             @Override public int get(String key, int none) { return kept.getOrDefault(key, none); }
@@ -68,7 +68,7 @@ public final class Mt9681GameStepsTest {
 
     @AfterEach
     void nothingHeld() {
-        PictureHolds.offer(Collections.emptySet());
+        PictureHolds.offer(Collections.emptySet(), false);
         PictureHolds.use(null);
     }
 

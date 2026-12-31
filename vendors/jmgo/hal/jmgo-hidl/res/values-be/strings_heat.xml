@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Яркасць зніжана</string>
+    <string name="heat_lowered_hot">Праектар перагрываецца. Праверце, ці не закрыты вентыляцыйныя адтуліны.</string>
+    <string name="heat_lowered_unread">Не ўдаецца даведацца тэмпературу праектара. Яркасць зноў такая, як пры запуску.</string>
+    <string name="heat_lowered_fans">Няспраўнасць вентылятараў. Яркасць зноў такая, як пры запуску.</string>
+    <string name="heat_limit_hot">Пакуль праектар гарачы, не больш за %1$d. Астатнія ўзроўні вернуцца, калі ён астыне.</string>
+    <string name="heat_limit_unread">Не больш за %1$d: не ўдаецца даведацца тэмпературу праектара.</string>
+    <string name="heat_limit_fans">Не больш за %1$d: няспраўнасць вентылятараў.</string>
+    <string name="heat_limit_iris">Не больш за %1$d: дыяфрагма адкрыта не цалкам. Адкрыць яе можна ў наладах JMGO.</string>
+</resources>

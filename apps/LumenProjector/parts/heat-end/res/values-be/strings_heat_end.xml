@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Праектар перагрэўся</string>
+    <string name="heat_off_text">Выключэнне праз %1$d с. Праверце, ці не закрыты вентыляцыйныя адтуліны.</string>
+    <string name="heat_fan">Няспраўнасць вентылятара</string>
+    <string name="heat_unread">Не ўдаецца даведацца тэмпературу праектара</string>
+    <string name="heat_fan_text">Праектар выключыцца праз %1$d с, каб не перагрэцца.</string>
+    <string name="heat_was_off">Праектар выключыўся сам</string>
+    <string name="heat_was_off_text">Ён перагрэўся, або ў памяшканні быў моцны мароз. Не карыстайцеся ім у гарачым месцы і на марозе і праверце, ці не закрыты вентыляцыйныя адтуліны.</string>
+    <string name="heat_was_off_unread">Не ўдалося даведацца яго тэмпературу.</string>
+    <string name="heat_was_off_fan">Была няспраўнасць вентылятара. Калі гэта паўторыцца, аддайце праектар у рамонт.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian translation of res/values/strings_heat_end.xml. -->
+<resources>
+    <string name="heat_off">Проектор перегрелся</string>
+    <string name="heat_off_text">Выключение через %1$d с. Проверьте, не закрыты ли вентиляционные отверстия.</string>
+    <string name="heat_fan">Неисправность вентилятора</string>
+    <string name="heat_unread">Не удаётся узнать температуру проектора</string>
+    <string name="heat_fan_text">Проектор выключится через %1$d с, чтобы не перегреться.</string>
+    <string name="heat_was_off">Проектор выключился сам</string>
+    <string name="heat_was_off_text">Он перегрелся, или в помещении был сильный мороз. Не пользуйтесь им в жарком месте и на морозе и проверьте, не закрыты ли вентиляционные отверстия.</string>
+    <string name="heat_was_off_unread">Не удалось узнать его температуру.</string>
+    <string name="heat_was_off_fan">Была неисправность вентилятора. Если это повторится, отдайте проектор в ремонт.</string>
+</resources>

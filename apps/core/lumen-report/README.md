@@ -156,6 +156,9 @@ at most): `helpers/lumen_edid.txt` = `/dev/lumen_edid/log.txt`, the EDID bridge 
 failure with its reason); `helpers/lumen_hdmirx.txt` = `/dev/lumen_hdmirx/ports.txt`, what each port of the HDMI receiver saw each time that a source
 sent nothing in this start, the last 20 (`apps/core/lumen-signal/image/lumen_hdmirx.sh`). Images without the bridge have no such file and the report no such entry.
 
+A part of the app that has something to say in every report writes it itself (`ReportTexts`): `heat.txt`, what the guard over the heat of the projector has said, whether the
+app hears it, and the last times that the projector turned itself off for it. The logs of Android are often gone by then.
+
 settings.txt of a manual report (`SettingsDump`): the rows of Settings.Global, Secure and System whose key names HDMI,
 CEC, ARC, eARC, sound or volume, the "CEC settings:" block of the helper's dumpsys hdmi_control (every HdmiCecConfig
 value with its default) and the report app's own shared preferences files about CEC, sound, HDMI and power (night

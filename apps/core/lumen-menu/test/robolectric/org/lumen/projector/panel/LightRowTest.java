@@ -8,6 +8,7 @@ import static org.lumen.projector.panel.MenuOnScreen.RIGHT;
 import static org.lumen.projector.panel.MenuOnScreen.UP;
 
 import android.app.Application;
+import android.view.View;
 
 import org.junit.After;
 import org.junit.Before;
@@ -18,7 +19,9 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -31,7 +34,8 @@ import org.robolectric.annotation.Config;
 public final class LightRowTest {
     private static final long HINT_IS_GONE = 20_000;
 
-    private final TestProjector device = new TestProjector(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.BOOST, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_MODE, FeatureId.PICTURE_MEMC);
+    private final TestProjector device = new TestProjector(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.BOOST, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_FORMAT,
+            FeatureId.PICTURE_MODE, FeatureId.PICTURE_MEMC);
     private MenuOnScreen screen;
 
     @Before
@@ -39,11 +43,12 @@ public final class LightRowTest {
         NamedResources.use(R.class);
         Application app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"lamp\": {\"min\": 1, \"max\": 10}, \"boost\": {\"level\": 11}, \"lamp.off\": {},"
-                + " \"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f7\"], \"ordered\": true}, \"picture.mode\": {\"options\": [\"standard\", \"movie\"]},"
+                + " \"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f7\"], \"ordered\": true}, \"picture.iris_format\": {}, \"picture.mode\": {\"options\": [\"standard\", \"movie\"]},"
                 + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}");
         device.holds.put(FeatureId.LAMP, "1");
         device.holds.put(FeatureId.BOOST, "off");
         device.holds.put(FeatureId.PICTURE_IRIS, "f2");
+        device.holds.put(FeatureId.PICTURE_IRIS_FORMAT, "on");
         device.holds.put(FeatureId.PICTURE_MODE, "movie");
         device.holds.put(FeatureId.PICTURE_MEMC, "low");
         screen = new MenuOnScreen(app, AppStore.of(app, device, new OneThread())).show(null);
@@ -129,6 +134,26 @@ public final class LightRowTest {
         assertThat(device.sent).containsExactly("boost=on", "boost=off").inOrder();
     }
 
+    /** The device lets the light go no further than to 7 now: a press past that says why, and is no step to Boost. */
+    @Test
+    public void aPressPastALowerEndSaysTheReason() {
+        level(7);
+        device.extra = b -> b.top(FeatureId.LAMP, 7);
+        screen.refresh();
+        light();
+        screen.press(RIGHT, RIGHT);
+        MenuOnScreen.idle(300);
+        assertThat(Notify.onScreen()).isFalse();
+        device.extra = b -> b.top(FeatureId.LAMP, 7).note(FeatureId.LAMP, "too hot");
+        screen.refresh();
+        light();
+        screen.press(RIGHT, RIGHT);
+        MenuOnScreen.idle(300);
+        assertThat(Notify.onScreen()).isTrue();
+        MenuOnScreen.idle(1_000);
+        assertThat(device.sent).isEmpty();
+    }
+
     /** The dynamic iris and the narrow stops hold the light: every light row is empty and closed, and open again with the iris. */
     @Test
     public void theIrisThatHoldsTheLightClosesEveryLightRow() {
@@ -150,6 +175,22 @@ public final class LightRowTest {
         screen.press(RIGHT);
         MenuOnScreen.idle(1_000);
         assertThat(device.sent).containsExactly("lamp=8");
+    }
+
+    /** As under every choice: here the device names the iris that the other format has. */
+    @Test
+    public void theDeviceHasALineUnderTheSwitchOfTheIris() {
+        screen.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        var rows = ((MenuView) screen.menu.host().current()).currentPage().rows();
+        TextRow line = (TextRow) rows.get(rows.indexOf(screen.row("picture.iris_format")) + 1);
+        assertThat(line.getVisibility()).isEqualTo(View.GONE);
+        device.extra = b -> b.note(FeatureId.PICTURE_IRIS_FORMAT, "Iris in HDR: f/7.0");
+        screen.refresh();
+        assertThat(line.getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(line.getText().toString()).isEqualTo("Iris in HDR: f/7.0");
+        device.extra = b -> { };
+        screen.refresh();
+        assertThat(line.getVisibility()).isEqualTo(View.GONE);
     }
 
     /** The stock dims such a row and lets the focus on it. A key only says why. */

@@ -25,9 +25,6 @@ public final class MenuSnapshot {
         }
         MenuSpec m = MenuSpec.of(p);
         b.append("card\n");
-        StringBuilder r0 = new StringBuilder();
-        for (MenuSpec.Tile t : m.round) r0.append(r0.length() == 0 ? "" : " | ").append(t);
-        b.append("  top: ").append(r0).append('\n');
         int n = 1;
         for (List<MenuSpec.Tile> row : m.rows) {
             StringBuilder r = new StringBuilder();
@@ -107,6 +104,7 @@ public final class MenuSnapshot {
                 if (f.kind == FeatureKind.SLIDER) {
                     b.append(" ").append(p.number(f, "min", 0)).append("..").append(p.number(f, "max", 0));
                 }
+                if (FeatureId.PICTURE_KEEP_CONTRAST == f && p.dbleInEveryFormat()) b.append("  DBLE in every format");
                 String h = p.hint(f);
                 if (h != null) b.append("  hint picture ").append(h);
                 b.append('\n');

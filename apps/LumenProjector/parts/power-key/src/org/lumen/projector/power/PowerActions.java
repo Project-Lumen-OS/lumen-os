@@ -70,9 +70,17 @@ public final class PowerActions {
         if (!SleepTimer.isEnding()) sPath.lighten();
     }
 
+    /** A projector that is about to turn itself off sleeps no more ({@link SleepRule#noMoreSleep}): the sleep is the power off, at once. */
+    private static boolean endsInstead(String why) {
+        String end = SleepRule.noMoreSleep();
+        if (end == null) return false;
+        powerOff(why + ", " + end);
+        return true;
+    }
+
     /** The sleep of the power key: the picture to black, then the family's sleep. */
     public static void sleep(String why) {
-        if (sBusy) return;
+        if (sBusy || endsInstead(why)) return;
         begin(SLEEP_BUSY_MS);
         Log.i(TAG, "sleep (" + why + ")");
         if (!sPath.darken(sApp, false, () -> sPath.sleep(sApp, why))) sPath.sleep(sApp, why);
@@ -80,7 +88,7 @@ public final class PowerActions {
 
     /** The picture is black already (the end of the sleep timer's fade), or a screensaver's: the family's sleep at once. */
     public static void sleepNow(String why) {
-        if (sBusy) return;
+        if (sBusy || endsInstead(why)) return;
         begin(SLEEP_BUSY_MS);
         Log.i(TAG, "sleep (" + why + ")");
         sPath.sleep(sApp, why);

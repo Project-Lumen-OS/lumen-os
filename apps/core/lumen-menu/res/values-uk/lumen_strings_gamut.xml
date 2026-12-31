@@ -9,7 +9,8 @@
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Придушення веселки</string>
     <string name="lumen_m_keep_contrast">Однаковий контраст і DBLE всюди</string>
-    <string name="lumen_m_keep_contrast_note">AI-контраст, динамічний чорний, локальний і динамічний контраст будуть однаковими всюди: у SDR і HDR, у всіх режимах і на всіх входах.</string>
+    <string name="lumen_m_keep_contrast_note">Контраст і DBLE, якщо вони є в цьому проєкторі, залишаються однаковими в SDR і HDR10, у всіх режимах і на всіх входах. В інших форматах HDR проєктор використовує власні значення.</string>
+    <string name="lumen_m_keep_contrast_note_dble">AI-контраст, локальний і динамічний контраст залишаються однаковими в SDR і HDR10, а DBLE ще й у HDR10+, HLG і Dolby Vision. Це діє в усіх режимах і на всіх входах.</string>
     <string name="lumen_m_anti_rbe_mode">Режим придушення веселки</string>
     <string name="lumen_m_anti_rbe_enhanced">Покращений</string>
     <string name="lumen_m_optical_zoom_and_shift">Оптичний зум і зсув</string>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traditional Chinese translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">亮度已降低</string>
+    <string name="heat_lowered_hot">投影機溫度過高。請檢查通風口是否被擋住。</string>
+    <string name="heat_lowered_unread">無法讀取溫度。亮度已恢復為啟動時的值。</string>
+    <string name="heat_lowered_fans">風扇發生故障。亮度已恢復為啟動時的值。</string>
+    <string name="heat_limit_hot">投影機發熱時最高只能調到 %1$d。冷卻後可以再選更高的等級。</string>
+    <string name="heat_limit_unread">無法讀取溫度，最高只能調到 %1$d。</string>
+    <string name="heat_limit_fans">風扇發生故障，最高只能調到 %1$d。</string>
+    <string name="heat_limit_iris">光圈沒有完全打開，最高只能調到 %1$d。可以在 JMGO 的設定中打開光圈。</string>
+</resources>

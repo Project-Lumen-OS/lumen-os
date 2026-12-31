@@ -50,6 +50,12 @@ public interface SleepPath {
     /** A press of the power key while a curtain is still up after a wake: it is lifted, and the press does no more. The reason, null without one. */
     default String uncover() { return null; }
 
+    /**
+     * Lumen has the light off while Android is awake: the standby, "Turn off screen", a page that needs none. Nobody reads a window then, and one that opens or closes there may
+     * light the lamp.
+     */
+    default boolean dark(Context app) { return StandbyState.isActive() || lampOff(app).isOff(); }
+
     /** A curtain is over the picture now. */
     default boolean covered() { return false; }
 

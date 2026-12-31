@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Jasność zmniejszona</string>
+    <string name="heat_lowered_hot">Projektor zbyt mocno się nagrzewa. Sprawdź, czy otwory wentylacyjne nie są zasłonięte.</string>
+    <string name="heat_lowered_unread">Nie można odczytać temperatury. Jasność jest znów taka jak przy uruchomieniu.</string>
+    <string name="heat_lowered_fans">Problem z wentylatorami. Jasność jest znów taka jak przy uruchomieniu.</string>
+    <string name="heat_limit_hot">Tylko do %1$d, dopóki projektor jest gorący. Wyższe poziomy wrócą, gdy ostygnie.</string>
+    <string name="heat_limit_unread">Tylko do %1$d, bo nie można odczytać temperatury.</string>
+    <string name="heat_limit_fans">Tylko do %1$d, bo jest problem z wentylatorami.</string>
+    <string name="heat_limit_iris">Tylko do %1$d, bo przysłona nie jest w pełni otwarta. Możesz ją otworzyć w ustawieniach JMGO.</string>
+</resources>

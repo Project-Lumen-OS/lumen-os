@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Luminosità ridotta</string>
+    <string name="heat_lowered_hot">Il proiettore si sta scaldando troppo. Controlla che le prese d\'aria non siano ostruite.</string>
+    <string name="heat_lowered_unread">Impossibile leggere la temperatura. La luminosità è tornata quella dell\'avvio.</string>
+    <string name="heat_lowered_fans">C\'è un problema con le ventole. La luminosità è tornata quella dell\'avvio.</string>
+    <string name="heat_limit_hot">Solo fino a %1$d finché il proiettore è caldo. I livelli più alti tornano quando si è raffreddato.</string>
+    <string name="heat_limit_unread">Solo fino a %1$d, perché non è possibile leggere la temperatura.</string>
+    <string name="heat_limit_fans">Solo fino a %1$d, perché c\'è un problema con le ventole.</string>
+    <string name="heat_limit_iris">Solo fino a %1$d, perché l\'apertura non è al massimo. Puoi aprirla nelle impostazioni di JMGO.</string>
+</resources>

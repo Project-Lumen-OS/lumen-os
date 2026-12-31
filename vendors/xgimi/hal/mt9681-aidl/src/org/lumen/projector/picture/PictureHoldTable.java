@@ -36,9 +36,14 @@ public final class PictureHoldTable {
         return PictureHal.DYNAMIC_BLACK_LOW;
     }
 
+    /** The vendor of this model takes the dynamic black in the picture on screen: its format and its mode. */
+    private static boolean blackTaken(PictureHal p) throws Exception {
+        return PictureHolds.blackVideo(p.hdrType()) && PicturePageSequences.dynamicBlackAllowed(p.pictureMode());
+    }
+
     /** {@code levels}: those of the row, null without one. */
     static PictureHold.Field dble(PictureHal p, int[] levels) {
-        PictureHold.Gate gate = () -> PictureHolds.video(p.hdrType()) && PicturePageSequences.dynamicBlackAllowed(p.pictureMode());
+        PictureHold.Gate gate = () -> blackTaken(p);
         PictureHold.Part sw = new PictureHold.Part(p::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(p, v == 1), 0, 1);
         if (levels == null) return new PictureHold.Field(PictureHolds.BLACK, gate, sw);
         return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(p.dynamicBlackLevel(), levels),
@@ -62,7 +67,7 @@ public final class PictureHoldTable {
         return dble(p, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
     }
 
-    private static boolean has3d() { return PictureHolds.rows().contains(FeatureId.PICTURE_3D); }
+    static boolean has3d() { return PictureHolds.rows().contains(FeatureId.PICTURE_3D); }
 
     /**
      * The dynamic black that Turn off DBLE in 3D and the add-ons borrow: the row's field, the 3D read (DisplayManager 24 not 1: any 3D, never on a
@@ -100,7 +105,7 @@ public final class PictureHoldTable {
      */
     private static void antiRbeBorrow(PictureHal p, boolean on) throws Exception {
         VendorSideEffects.Action rbe = () -> antiRbeWrite(p, on);
-        if (dble(p) == null || !PictureHolds.video(p.hdrType()) || !PicturePageSequences.dynamicBlackAllowed(p.pictureMode())) {
+        if (dble(p) == null || !blackTaken(p)) {
             rbe.run();
             return;
         }

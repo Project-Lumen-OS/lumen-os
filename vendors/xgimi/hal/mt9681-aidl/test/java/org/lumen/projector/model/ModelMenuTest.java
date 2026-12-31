@@ -122,6 +122,14 @@ public final class ModelMenuTest {
         for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.fanSteps(other, "v1.3.38")).isFalse();
     }
 
+    /** Held against a vendor that switches DBLE off in Dolby Vision, it would be written at every film. */
+    @Test
+    void dbleIsHeldInEveryFormatOnlyWhereSomebodyHasReadTheVendor() throws IOException {
+        load(ROWS.replace("G0001 G0002\ttraits\tdolby_modes original_frame", "G0001\ttraits\tdble_every_format\nG0002\ttraits\tdolby_modes"));
+        assertThat(ModelMenu.dbleInEveryFormat("G0001")).isTrue();
+        for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.dbleInEveryFormat(other)).isFalse();
+    }
+
     @Test
     void anUnknownModelReadsAsTheFirstOfTheImage() throws IOException {
         load(ROWS);

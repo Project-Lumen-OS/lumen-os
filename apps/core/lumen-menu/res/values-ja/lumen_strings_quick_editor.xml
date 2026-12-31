@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">あなたのメニュー</string>
     <string name="lumen_qe_hint_select">OK: タイルを設定</string>
     <string name="lumen_qe_preview">プレビュー</string>
-    <string name="lumen_qe_subtitle">このプロジェクターでできることだけです。</string>
+    <string name="lumen_qe_subtitle">早い方法: メニューのタイルでOKを長押しします。</string>
     <string name="lumen_qe_density">メニューの表示</string>
     <string name="lumen_qe_tiles">タイル</string>
     <string name="lumen_qe_tiles_sub">1行に複数</string>
     <string name="lumen_qe_list">リスト</string>
     <string name="lumen_qe_list_sub">1行に1つ</string>
-    <string name="lumen_qe_show">表示するもの</string>
+    <string name="lumen_qe_often">よく追加される項目</string>
+    <string name="lumen_qe_next">次のセクション</string>
     <string name="lumen_qe_in_menu">メニューにあり</string>
     <string name="lumen_qe_add">追加</string>
     <string name="lumen_qe_new">新着</string>
@@ -30,13 +31,19 @@
     <string name="lumen_qe_round_sub">上の列</string>
     <string name="lumen_qe_footer">下のボタン</string>
     <string name="lumen_qe_footer_sub">タイルの下</string>
-    <string name="lumen_qe_panel_note">タイル、ワイドタイル、円はメニューの右にパネルを開きます。</string>
-    <string name="lumen_qe_place">場所</string>
+    <string name="lumen_qe_panel_note">タイルとワイドタイルはメニューの横にパネルを開きます。</string>
     <string name="lumen_qe_remove">メニューから外す</string>
+    <string name="lumen_qe_this_tile">タイルを移動または外す</string>
     <string name="lumen_qe_moving">移動中</string>
-    <string name="lumen_qe_move_hint">円は上の列の中だけ、タイルは行の間だけ動きます。タイルを円にするには表示を変えてください。</string>
+    <string name="lumen_qe_move_hint">タイルは行の間を動きます。上の列は鉛筆と設定ボタン専用です。</string>
     <string name="lumen_qe_put">ここに置く</string>
-    <string name="lumen_qe_full">メニューがいっぱいです。小さい表示かリスト表示を選んでください。</string>
+    <string name="lumen_qe_full">メニューがいっぱいです。置き換えるタイルを選んでください。</string>
+    <string name="lumen_qe_replace">置き換え</string>
+    <string name="lumen_qe_replace_title">何を置き換えますか？</string>
+    <string name="lumen_qe_replace_line" formatted="true">%2$sの代わりに%1$s</string>
+    <string name="lumen_qe_replace_keys">タイルを選ぶ</string>
+    <string name="lumen_qe_replace_note">外れたタイルはリストに残ります。</string>
+    <string name="lumen_qe_no_room">場所が足りません。先にタイルを外してください。</string>
     <string name="lumen_qe_list_full">この数の項目はリストに収まりません。先にいくつか外してください。</string>
     <string name="lumen_qe_pinned">このボタンは常にメニューに残ります。</string>
     <string name="lumen_m_volume">音量</string>
@@ -46,7 +53,7 @@
     <string name="lumen_qe_move_keys">動かす</string>
     <string name="lumen_qe_move_cancel">キャンセルして元に戻す</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">設定を探す</string>
+    <string name="lumen_qe_search_title">検索</string>
     <string name="lumen_qe_search_hint">例: MEMC</string>
     <string name="lumen_qe_nothing">見つかりませんでした</string>
     <string name="lumen_qe_unavailable">現在は使用できません</string>

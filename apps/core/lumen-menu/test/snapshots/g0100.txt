@@ -1,6 +1,5 @@
 device g0100 model G0100
 card
-  top: round network | round theme | round general
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
@@ -45,6 +44,7 @@ section picture  (stock order: settings_tree_product_dianamax image (the G0111 V
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [dynamic, f2, f3, f4, f5_5, f7] ordered
+  toggle picture.iris_format
   toggle picture.iris_light
   -- image
   choice picture.mode [ai, sport, soft, imax, filmmaker, isf_day, isf_night, color_accuracy, office, dv_bright, dv_dark]  support imax for imax hdr10, filmmaker for sdr hdr hdr10 filmmaker, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
@@ -111,6 +111,7 @@ section general
   choice eye [off, follow, rest] ordered  hint picture eye_follow
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice theme [light, dark, auto]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.menu_arrows [at_once, after_ok]
@@ -235,7 +236,7 @@ page picture.settings
   page picture.db_page
   toggle picture.dynamic_black  hint picture dynamic_black
   slider picture.black_tuning -40..40
-  toggle picture.keep_contrast
+  toggle picture.keep_contrast  DBLE in every format
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res
@@ -269,6 +270,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_format
   picture.iris_light
   -- image
   picture.mode

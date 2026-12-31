@@ -169,26 +169,30 @@ public final class PlaybackEvidenceTest {
         startedPlayers(AudioAttributes.CONTENT_TYPE_MUSIC);
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
         LocalVideo v = new LocalVideo();
+        FilmSize uhd = new FilmSize(3840, 2160);
         long t = 1000;
         v.playback(PlaybackEvidence.current(app), t);
-        v.read(24000, t, t + 10);
+        v.read(24000, uhd, t, t + 10);
         t = 3000;
         v.playback(PlaybackEvidence.current(app), t);
-        v.read(24000, t, t + 10);
-        assertThat(v.value(t + 100)).isEqualTo(24000);
+        v.read(24000, uhd, t, t + 10);
+        assertThat(v.rate(t + 100)).isEqualTo(24000);
+        assertThat(v.size(t + 100)).isEqualTo(uhd);
         // paused, the music goes on, the vendor still says 24000
         shadowOf(app.getSystemService(android.media.session.MediaSessionManager.class)).clearControllers();
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         session(PLAY, PlaybackState.STATE_PAUSED, FILM_ACTIONS);
         t = 3500;
         v.playback(PlaybackEvidence.current(app), t);
-        assertWithMessage("paused: the old rate is gone at the very next tick").that(v.value(t)).isEqualTo(0);
+        assertWithMessage("paused: the old rate is gone at the very next tick").that(v.rate(t)).isEqualTo(0);
+        assertWithMessage("and the size with it").that(v.size(t)).isNull();
         t = 5000;
         v.playback(PlaybackEvidence.current(app), t);
-        v.read(24000, t, t + 10);
-        v.read(24000, t + 2000, t + 2010);
+        v.read(24000, uhd, t, t + 10);
+        v.read(24000, uhd, t + 2000, t + 2010);
         assertWithMessage("the stale valid answers of the paused film count for nothing")
-                .that(v.value(t + 2100)).isEqualTo(0);
+                .that(v.rate(t + 2100)).isEqualTo(0);
+        assertThat(v.size(t + 2100)).isNull();
     }
 
     private boolean playing() { return PlaybackEvidence.current(app) != null; }

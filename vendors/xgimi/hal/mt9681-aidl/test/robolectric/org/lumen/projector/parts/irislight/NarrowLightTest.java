@@ -13,6 +13,7 @@ import org.junit.After;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -21,10 +22,14 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.picture.AiScenes;
+import org.lumen.projector.picture.IrisLooks;
 import org.lumen.projector.picture.PictureChecks;
+import org.lumen.projector.picture.PictureHolds;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The option Allow lowering brightness at F5.5 and F7. The vendor forces its full light at these stops of the iris and at the dynamic one, and
@@ -46,6 +51,7 @@ public final class NarrowLightTest extends Mt9681Evening {
         IrisLight.unitDir(new File(UnitLaserTables.DIR));
         PictureChecks.checks(null);
         PictureChecks.use(null);
+        ReflectionHelpers.setStaticField(IrisLooks.class, "sApp", null);
     }
 
     private static int iris() { return FakeVendor.answer("GetIrisLevel"); }
@@ -309,6 +315,39 @@ public final class NarrowLightTest extends Mt9681Evening {
         told(5, "picturemode:38");
         assertThat(runs).isEqualTo(5);
         assertThat(read().top(LAMP)).isEqualTo(TOP_70);
+    }
+
+    // ------------------------------------------------------------------ the iris that comes with the format
+    /** The iris also moves without its row, when a film in HDR has a stop of its own. Each stop has its level then too, without a flash. */
+    @Test public void theIrisOfAnotherFormatBringsItsLevel() throws IOException {
+        unit("g0111");
+        IrisLooks.install(app);
+        goes(OPTION, "on");
+        goes(FeatureId.PICTURE_IRIS_FORMAT, "on");
+        format(HDR10);
+        goes(IRIS, "f7");
+        goes(LAMP, "5");
+        format(SDR);
+        assertThat(iris()).isEqualTo(F4);
+        assertThat(runs).isEqualTo(4);
+        trace.clear();
+        format(HDR10);
+        assertThat(iris()).isEqualTo(IrisLight.F7);
+        assertThat(runs).isEqualTo(5);
+        format(SDR);
+        assertThat(runs).isEqualTo(4);
+        for (int[] t : trace) if (t[0] == F4) assertThat(t[1]).isAtMost(4);
+        IrisLight.offer(null);                                                      // the app has started again, and nobody has opened the menu yet
+        PictureHolds.offer(ModelRows.of(code("g0111")), true);
+        format(HDR10);
+        assertThat(iris()).isEqualTo(IrisLight.F7);
+        assertThat(runs).isEqualTo(5);
+    }
+
+    private static void format(int type) {
+        content(type);
+        IrisLooks.onTvEvent(TvEvents.HDR, "Hdrtype:" + type);
+        pass(35_000);                                                               // no preview
     }
 
     // ------------------------------------------------------------------ off again

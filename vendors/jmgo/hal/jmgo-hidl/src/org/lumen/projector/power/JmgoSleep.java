@@ -15,14 +15,19 @@ import java.util.function.Consumer;
 
 /**
  * How a JMGO projector sleeps: Android's own sleep, as after a press of the system's power key. The light follows the display (DlpLight), so
- * nothing goes to the vendor from here, and there is no curtain: a wake is over when the light reads on.
+ * nothing goes to the vendor from here, and there is no curtain: a wake is over when light and lasers read on.
  */
 public final class JmgoSleep implements SleepPath {
     private static final TimerStyle TIMER = new TimerStyle(0, null, TimerStyle.Notice.ONE_MINUTE);
 
     @Override public void sleep(Context app, String why) {
-        app.getSystemService(PowerManager.class).goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
+        goToSleep(app);
         PowerActions.sleepSent(this::lighten);
+    }
+
+    /** Any thread. The reason is the one with which the stock sleeps (JmgoPowerManager, 4). */
+    public static void goToSleep(Context c) {
+        c.getSystemService(PowerManager.class).goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
     }
 
     @Override public LampOff lampOff(Context app) { return JmgoLampOff.get(app); }

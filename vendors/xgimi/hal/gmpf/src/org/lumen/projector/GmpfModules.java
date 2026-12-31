@@ -50,6 +50,8 @@ import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.XgimiSystemPage;
+import org.lumen.projector.power.GmpfHeat;
+import org.lumen.projector.power.HeatEnd;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.StandbyController;
 import org.lumen.projector.remote.ProjectorRemoteHost;
@@ -94,6 +96,7 @@ final class GmpfModules implements ProjectorModules {
     /** The session with the vendor begins, also before the unlock: it waits for the end of the boot and for the light by itself. */
     @Override public void processStart(App app) {
         ModuleStep.run("family tables", () -> Family.init(app, UnitModel.code()));
+        ModuleStep.run("GmpfHeat", () -> GmpfHeat.install(app));
         HalController.get(app).start();
     }
 
@@ -215,6 +218,7 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("AI sound", () -> AiSoundEngine.onBootCompleted(c));           // after the vendor restored its own
         ModuleStep.run("SystemFixes", () -> SystemFixes.onBoot(c.getApplicationContext()));
+        ModuleStep.run("heat end", () -> HeatEnd.get(c).bootCompleted());
     }
 
     /** A focus move stops, usually too late: the vendor ignores it once the display is off, and its own limits remain. */

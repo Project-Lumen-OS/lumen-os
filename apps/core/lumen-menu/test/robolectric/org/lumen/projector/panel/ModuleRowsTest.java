@@ -78,6 +78,14 @@ public final class ModuleRowsTest {
         assertThat(asked).isAtLeast(12);
     }
 
+    /** A projector without a hotspot has the network page too, and it says which network that is, or that there is none. */
+    @Test
+    public void theConnectionIsReadWithoutAHotspot() {
+        assertThat(rows.available(FeatureId.NETWORK_WIFI)).isTrue();
+        assertThat(rows.available(FeatureId.NETWORK_HOTSPOT)).isFalse();
+        assertThat(read().get(FeatureId.NETWORK_WIFI)).isNotEmpty();
+    }
+
     /** The switch of the screensaver is a module's; without it, or with it on, the shared rows are open. */
     @Test
     public void aScreensaverThatIsOffCannotBeShownOrStarted() {
@@ -140,7 +148,7 @@ public final class ModuleRowsTest {
 
     @Test
     public void aSettingIsReadBackAfterTheWrite() {
-        String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.menu_arrows", "after_ok"}, {"settings.power_key", "sleep"},
+        String[][] all = {{"theme", "dark"}, {"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.menu_arrows", "after_ok"}, {"settings.power_key", "sleep"},
                 {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_reminder", "on"}, {"settings.no_contact", "on"},
                 {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}, {"settings.colour_vision", "red_green"}, {"settings.stats", "on"},
                 {"power.on_music", "off"}, {"sound.volume", "3"}};
@@ -154,6 +162,7 @@ public final class ModuleRowsTest {
         }
         assertThat(set(FeatureId.SETTINGS_REMOTE_REMINDER, "perhaps")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.SETTINGS_MENU_SIDE, "above")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.THEME, "pink")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.SETTINGS_COLOUR_VISION, "sepia")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.PICTURE_MODE, "standard")).isEqualTo(ResultKind.FAILED);      // not one of its rows
         MenuState now = read();                                                                // and each still shows what holds

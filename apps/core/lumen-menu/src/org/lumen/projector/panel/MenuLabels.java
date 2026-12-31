@@ -2,11 +2,14 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuProfile;
+import org.lumen.menu.MenuRequest;
+import org.lumen.menu.Section;
 import org.lumen.projector.R;
 import org.lumen.ui.ThemeMode;
 
 /**
- * The words of the menu that belong to no single setting: the titles of the groups, the theme button, Boost, the projection picture. A
+ * The words of the menu that belong to no single setting: the titles of the groups, the icons of the theme, Boost, the projection picture. A
  * setting has its own in {@link FeatureId}, its options in {@link org.lumen.menu.Choices}, a page in {@link org.lumen.menu.Section}. The texts are
  * in lumen_strings_*.xml, in every language; a device never brings menu texts of its own.
  */
@@ -44,7 +47,25 @@ final class MenuLabels {
         }
     }
 
-    /** The theme button's icon for a mode: sun, moon, half disc. */
+    /** The name of a group in the list of the quick menu's editor. */
+    static int group(String id) {
+        Section s = Section.of(id);
+        return s == null ? R.string.lumen_apps : s.category();
+    }
+
+    /** The icon of a setting or a section: its own, else that of the page it is a row of by its id; 0: none. */
+    static int icon(String id) {
+        String page = MenuRequest.after(id, MenuRequest.PAGE);
+        for (String of = page == null ? id : page; ; of = of.substring(0, of.lastIndexOf('.'))) {
+            FeatureId f = FeatureId.of(of);
+            Section s = Section.of(of);
+            if (f != null && f.icon != 0) return f.icon;
+            if (s != null) return s.icon;
+            if (of.lastIndexOf('.') <= 0) return 0;
+        }
+    }
+
+    /** The icon of the theme's tile for a mode: sun, moon, half disc. */
     static int themeIcon(ThemeMode m) {
         switch (m) {
             case DARK: return R.drawable.lumen_qpd_ic_theme_dark;
@@ -53,18 +74,14 @@ final class MenuLabels {
         }
     }
 
-    /** The name of a theme mode: Светлая, Тёмная, Авто. */
-    static int themeLabel(ThemeMode m) {
-        switch (m) {
-            case DARK: return R.string.lumen_qpd_theme_dark;
-            case AUTO: return R.string.lumen_qpd_theme_auto;
-            default: return R.string.lumen_qpd_theme_light;
-        }
-    }
-
     /** The Boost hint of the profile's boost.summary token (what Boost means on that model's stock). */
     static int boostSummary(String token) {
         return "brighter".equals(token) ? R.string.lumen_m_boost_effect_brighter : R.string.lumen_m_boost_effect;
+    }
+
+    /** The line under the row of {@code f}, 0 for none: that of the row, unless the profile says something else of this model. */
+    static int line(FeatureId f, MenuProfile profile) {
+        return f == FeatureId.PICTURE_KEEP_CONTRAST && profile.dbleInEveryFormat() ? R.string.lumen_m_keep_contrast_note_dble : f.line;
     }
 
     /** The first sentence under the projection picture: how the projector is placed (projection.mode token). */

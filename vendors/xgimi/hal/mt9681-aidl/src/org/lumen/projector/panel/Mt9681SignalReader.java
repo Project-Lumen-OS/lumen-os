@@ -158,13 +158,16 @@ public final class Mt9681SignalReader implements SignalReader {
     private static boolean answered(int[] videoInfo) { return videoInfo != null && videoInfo.length >= FIELDS && videoInfo[OK] == 1; }
 
     /**
-     * Over the apps the frame rate field of 122 holds mHz (24000, 23976), over HDMI 1/100 Hz ({@link #timing}): never read as mHz with an input on screen. Whether it is
-     * a film's rate at all is LocalVideo's decision (playback evidence, verified rates); a failed read stays 0.
+     * Over the apps the frame rate field of 122 holds mHz (24000, 23976), over HDMI 1/100 Hz ({@link #timing}): never read as mHz with an input on screen. The size is that
+     * of the decoder's buffer. Whether they are a film's at all is LocalVideo's decision (playback evidence, verified rates); a failed read stays 0.
      */
     private static void video(SignalValues v, Clients g, int port) throws Exception {
         if (port >= 1) return;
         int[] s = g.hdmi.videoInfo();
-        if (answered(s) && s[RATE] > 0) v.videoRate = Rate.milli(s[RATE]);
+        if (!answered(s)) return;
+        v.videoWidth = s[WIDTH];
+        v.videoHeight = s[HEIGHT];
+        v.videoRate = Rate.milli(s[RATE]);
     }
 
     private static void panel(SignalValues v, Clients g, int port) throws Exception {

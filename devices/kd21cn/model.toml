@@ -15,8 +15,8 @@ vendor_firmware = '1.1.31.16 1.1.31.18'
 
 [catalog]
 # shown with the model on the main screen of the app
-'note.en' = 'Lumen OS Live only, and started on one projector of this model so far. It runs from the projector memory and never replaces the JMGO system. Not working: focus, keystone, eye protection, HDMI input, the focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. Turn on network debugging (ADB) there too. Restart the projector to go back to JMGO.'
-'note.ru' = 'Только Lumen OS Live, и пока она запускалась на одном проекторе этой модели. Система работает из памяти проектора и никогда не заменяет систему JMGO. Не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Там же включите отладку по сети (ADB). Чтобы вернуться в JMGO, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only, and started on one projector of this model so far. It runs from the projector memory and never replaces the JMGO system. Not working: focus, keystone, eye protection, HDMI input, the focus keys of the remote. Lumen lowers the light when the lasers get hot. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live, и пока она запускалась на одном проекторе этой модели. Система работает из памяти проектора и никогда не заменяет систему JMGO. Не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Lumen снижает яркость, если лазеры перегреваются. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
 
 [release]
 decision = 'LIVE_ONLY'

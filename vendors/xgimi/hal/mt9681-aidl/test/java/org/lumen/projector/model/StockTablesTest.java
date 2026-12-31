@@ -76,8 +76,15 @@ public final class StockTablesTest {
         everyModel((model, menu, table, modes) -> {
             for (FeatureId row : LIGHT) assertWithMessage("%s: the menu has %s, and so has the row light of its stock_rows.tsv", model, row).that(menu.has(row)).isEqualTo(table.light != null && table.light.has(row));
             assertWithMessage(model + " iris").that(options(menu, FeatureId.PICTURE_IRIS)).containsExactlyElementsIn(table.light == null ? List.of() : table.light.irisTokens()).inOrder();
+            assertWithMessage(model + " one iris for SDR and one for HDR").that(menu.has(FeatureId.PICTURE_IRIS_FORMAT)).isEqualTo(menu.has(FeatureId.PICTURE_IRIS));
             assertWithMessage(model + " light at f/5.5 and f/7").that(menu.has(FeatureId.PICTURE_IRIS_LIGHT)).isEqualTo(table.light != null && table.light.narrowLight());
         });
+    }
+
+    /** The line under the option says in which formats it holds DBLE. */
+    @Test
+    void theMenuSaysWhereDbleIsHeld() {
+        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(menu.dbleInEveryFormat()).isEqualTo(table.dbleInEveryFormat()));
     }
 
     @Test

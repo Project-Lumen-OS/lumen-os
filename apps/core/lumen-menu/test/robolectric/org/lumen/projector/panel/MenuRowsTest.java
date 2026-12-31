@@ -42,6 +42,8 @@ import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.ThemeMode;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -74,7 +76,7 @@ public final class MenuRowsTest {
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100},"
                 + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.dynamic_contrast\": {}, \"picture.pro\": {}, \"picture.hdr_auto\": {},"
                 + " \"picture.gamma\": {\"options\": [\"bt1886\", \"manual\"]}, \"picture.wb\": {}, \"picture.wb2\": {},"
-                + " \"settings.menu_arrows\": {\"options\": [\"at_once\", \"after_ok\"]}, \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100},"
+                + " \"theme\": {\"options\": [\"light\", \"dark\", \"auto\"]}, \"settings.menu_arrows\": {\"options\": [\"at_once\", \"after_ok\"]}, \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100},"
                 + " \"projection.rear\": {}, \"game.mode\": {\"options\": [\"off\", \"on\", \"auto\"]}, \"input\": {}",
                 "\"picture\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"picture.mode\", \"picture.pq\", \"picture.memc\", \"picture.dynamic_contrast\","
                 + " {\"page\": \"picture.pro\", \"groups\": [{\"rows\": [\"picture.wb\", \"picture.gamma\", \"picture.hdr_auto\"]}]}]}]}");
@@ -253,6 +255,25 @@ public final class MenuRowsTest {
         idle(1_000);
         assertThat(device.sent).containsExactly("picture.memc=off");
         assertThat(says("picture.memc")).isEqualTo(word(R.string.lumen_m_panel_off));
+    }
+
+    /** The colours are the answer to the press, so it does not wait for a second one. The row in All settings is the same setting. */
+    @Test
+    public void theTileOfTheThemeChangesItAtOnce() {
+        menu("theme");
+        assertThat(says("theme")).isEqualTo(word(R.string.lumen_qpd_theme_light));
+        ThemeMode[] round = {ThemeMode.DARK, ThemeMode.AUTO, ThemeMode.LIGHT};
+        int[] names = {R.string.lumen_qpd_theme_dark, R.string.lumen_qpd_theme_auto, R.string.lumen_qpd_theme_light};
+        for (int i = 0; i < round.length; i++) {
+            press(tile("theme"));
+            assertThat(LumenTheme.mode(app)).isEqualTo(round[i]);
+            assertThat(says("theme")).isEqualTo(word(names[i]));
+        }
+        menu.window.openAll(MenuSpec.GENERAL, menu.rows.row(FeatureId.THEME));
+        idle(1_000);
+        assertThat(row("theme").isFocused()).isTrue();
+        press(RIGHT);
+        assertThat(LumenTheme.mode(app)).isEqualTo(ThemeMode.DARK);
     }
 
     /** The input by the name the user knows and the format; the game mode, or that it needs an HDMI input. On every model. */

@@ -63,6 +63,7 @@ public final class LumenCore {
             hudHandover(sApp);                                   // the menu's old Picture HUD row, once
             OlderUpdater.start(sApp);                            // an image from before the common statistics choice
             ReadingCaps.install();                               // signal and sensors: what the two panels show
+            SystemCaps.install(sApp);                            // how busy the projector is and who takes the most
             OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
@@ -74,7 +75,7 @@ public final class LumenCore {
             CoreHolder.ROWS.onModuleWrite(ModuleMenu::changed);  // rows.set (level 6): the menu and the runs follow
             ModuleMenu.start(sApp, CoreHolder.ROWS, runs());   // the rows Store modules declare, their runs
             StereoCaps.install();                                // 3D: the family's own path, else the menu's 3D row
-            ColorSpaceCaps.install();                            // Auto colour space: the signal's label and the colour space row
+            ColorSpaceCaps.install(sApp);                        // Auto colour space: the signal's label and the colour space row
             KernelModulesCaps.install(sApp);                     // Store modules' kernel modules (the image's loader)
             CecCaps.install(sApp);                               // the HDMI-CEC bus, where the framework runs a CEC TV
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);

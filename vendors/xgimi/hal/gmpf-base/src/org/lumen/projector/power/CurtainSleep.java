@@ -44,7 +44,9 @@ public abstract class CurtainSleep implements SleepPath {
 
     @Override public final boolean curtain() { return true; }
 
+    /** A light that is off stays off until the power goes: the window of a standby or of a page would light it as it closes. */
     @Override public final boolean darken(Context app, boolean halt, Runnable then) {
+        if (halt && dark(app)) return false;
         OverlayHost.get(app).dismissAll(false);
         return WakeCurtain.fadeToBlack(app, halt ? FADE_HALT_MS : FADE_SLEEP_MS, halt, false, then);
     }

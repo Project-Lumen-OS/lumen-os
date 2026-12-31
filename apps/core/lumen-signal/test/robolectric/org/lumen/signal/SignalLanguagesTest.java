@@ -112,7 +112,7 @@ public final class SignalLanguagesTest {
         rx.link = HdmiRxInfo.LINK_FRL;
         rx.frlGbps = 8;
         rx.frlLanes = 4;
-        return signal(v, Rate.NONE, Rate.NONE, rx);
+        return signal(v, null, Rate.NONE, Rate.NONE, rx);
     }
 
     /** A film of an app of the projector. */
@@ -124,11 +124,11 @@ public final class SignalLanguagesTest {
         v.pictureMode = "lumen_standard";
         v.audioOut = SignalFormat.OUT_SPEAKER;
         v.soundFormat = SignalFormat.FMT_MANUAL;
-        return signal(v, Rate.milli(23976), Rate.NONE, null);
+        return signal(v, FilmSize.of(3840, 2176), Rate.milli(23976), Rate.NONE, null);
     }
 
-    private static Signal signal(SignalValues v, Rate video, Rate panel, HdmiRxInfo rx) {
-        return new Signal(1, v, v.rate, false, video, panel, rx, EnumSet.allOf(SignalItem.class));
+    private static Signal signal(SignalValues v, FilmSize film, Rate video, Rate panel, HdmiRxInfo rx) {
+        return new Signal(1, v, v.rate, false, film, video, panel, rx, EnumSet.allOf(SignalItem.class));
     }
 
     /** {@code s} on screen in the look of {@code mode}, looked at by {@code see}. */

@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">您的選單</string>
     <string name="lumen_qe_hint_select">OK：設定圖塊</string>
     <string name="lumen_qe_preview">預覽</string>
-    <string name="lumen_qe_subtitle">這裡只有這台投影機能做的。</string>
+    <string name="lumen_qe_subtitle">更快的方法：在選單的圖塊上長按 OK。</string>
     <string name="lumen_qe_density">選單樣式</string>
     <string name="lumen_qe_tiles">圖塊</string>
     <string name="lumen_qe_tiles_sub">每列多個</string>
     <string name="lumen_qe_list">清單</string>
     <string name="lumen_qe_list_sub">每列一個</string>
-    <string name="lumen_qe_show">顯示內容</string>
+    <string name="lumen_qe_often">經常新增</string>
+    <string name="lumen_qe_next">下一部分</string>
     <string name="lumen_qe_in_menu">已在選單中</string>
     <string name="lumen_qe_add">新增</string>
     <string name="lumen_qe_new">新</string>
@@ -30,13 +31,19 @@
     <string name="lumen_qe_round_sub">在最上列</string>
     <string name="lumen_qe_footer">底部按鈕</string>
     <string name="lumen_qe_footer_sub">在圖塊下方</string>
-    <string name="lumen_qe_panel_note">圖塊、寬圖塊和圓形會在選單右側開啟面板。</string>
-    <string name="lumen_qe_place">位置</string>
+    <string name="lumen_qe_panel_note">圖塊和寬圖塊會在選單旁邊開啟面板。</string>
     <string name="lumen_qe_remove">從選單移除</string>
+    <string name="lumen_qe_this_tile">移動或移除圖塊</string>
     <string name="lumen_qe_moving">正在移動</string>
-    <string name="lumen_qe_move_hint">圓形只能在最上列移動，圖塊只能在各列之間移動。要把圖塊變成圓形，請變更樣式。</string>
+    <string name="lumen_qe_move_hint">圖塊在各列之間移動。最上列只放鉛筆和設定按鈕。</string>
     <string name="lumen_qe_put">放在這裡</string>
-    <string name="lumen_qe_full">選單已滿。請選擇較小的樣式或清單樣式。</string>
+    <string name="lumen_qe_full">選單已滿。請選擇要取代的圖塊。</string>
+    <string name="lumen_qe_replace">取代</string>
+    <string name="lumen_qe_replace_title">要取代什麼？</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s 取代 %2$s</string>
+    <string name="lumen_qe_replace_keys">選擇圖塊</string>
+    <string name="lumen_qe_replace_note">被取代的圖塊仍在清單中。</string>
+    <string name="lumen_qe_no_room">空間不足。請先移除一個圖塊。</string>
     <string name="lumen_qe_list_full">這麼多項目放不進清單。請先移除幾個。</string>
     <string name="lumen_qe_pinned">此按鈕一律保留在選單中。</string>
     <string name="lumen_m_volume">音量</string>
@@ -46,7 +53,7 @@
     <string name="lumen_qe_move_keys">移動</string>
     <string name="lumen_qe_move_cancel">取消，恢復原狀</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">尋找設定</string>
+    <string name="lumen_qe_search_title">搜尋</string>
     <string name="lumen_qe_search_hint">例如 MEMC</string>
     <string name="lumen_qe_nothing">找不到</string>
     <string name="lumen_qe_unavailable">目前無法使用</string>

@@ -26,8 +26,8 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The pencil editor's sheet in the side panel's place: a header, then the catalogue
- * (the menu look Плитки / Список, every item grouped by section with В меню / Добавить and the Новое mark, Вернуть как
- * было) or the inspector of one item (its looks with a preview, Переместить, Убрать из меню) or the move hint, and the
+ * (the menu look Плитки / Список, every item grouped by section with В меню / Добавить / Заменить and the Новое mark, Вернуть как
+ * было) or the inspector of one item (Переместить, Убрать из меню, its looks with a preview) or the keys of a move and of a choice on the card, and the
  * key hints at the bottom. Only views; QuickEditMode decides what it shows and what a press does.
  */
 final class QuickEditSheet extends FrameLayout {
@@ -96,7 +96,7 @@ final class QuickEditSheet extends FrameLayout {
 
     private int px(float d) { return Ui.px(getContext(), d); }
 
-    /** A section label ("Вид меню", "Что показывать", "Место") or a group label of the catalogue (small). */
+    /** A section label ("Вид меню", "Как показывать") or a group label of the catalogue (small). */
     View label(LinearLayout into, CharSequence t, boolean small) {
         Label l = new Label(getContext(), t, small, false);
         into.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -107,6 +107,15 @@ final class QuickEditSheet extends FrameLayout {
     void note(LinearLayout into, CharSequence t) {
         Label l = new Label(getContext(), t, true, true);
         into.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    /** A part of the list with a heading of its own, which can be filled anew while the others stay. */
+    LinearLayout section() {
+        LinearLayout part = new LinearLayout(getContext());
+        part.setOrientation(LinearLayout.VERTICAL);
+        part.setClipChildren(false);
+        list.addView(part, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return part;
     }
 
     /** Two cards side by side (the menu look, two looks of an item). */
@@ -163,6 +172,23 @@ final class QuickEditSheet extends FrameLayout {
         }
         return null;
     }
+
+    /** The first line of the {@link #section} behind the one that {@code from} stands in; from outside of them, or null, that of the first one. Null behind the last one. */
+    Pick nextGroup(View from) {
+        for (int i = from == null ? 0 : list.indexOfChild((View) from.getParent()) + 1; i < list.getChildCount(); i++) {
+            if (list.getChildAt(i) instanceof LinearLayout part && firstIn(part) instanceof Pick p) return p;
+        }
+        return null;
+    }
+
+    /** What stands above the line with the focus may have grown or gone: it is on screen again. */
+    void keepInSight() {
+        View f = findFocus();
+        if (f != null) f.getParent().requestChildFocus(f, f);
+    }
+
+    /** The key of the pick with the focus, null: none has it. */
+    String focused() { return findFocus() instanceof Pick p ? p.key : null; }
 
     /** The pick showing {@code key}, or null. */
     Pick pick(String key) { return find(this, key); }
@@ -307,7 +333,9 @@ final class QuickEditSheet extends FrameLayout {
         }
 
         enum Badge {
-            IN_MENU(R.string.lumen_qe_in_menu), ADD(R.string.lumen_qe_add);
+            IN_MENU(R.string.lumen_qe_in_menu), ADD(R.string.lumen_qe_add),
+            /** the card is full: it comes in the place of another one */
+            REPLACE(R.string.lumen_qe_replace);
 
             final int text;
 
@@ -316,10 +344,12 @@ final class QuickEditSheet extends FrameLayout {
 
         final Style style;
         final String key;
-        private final int icon;
-        /** In place of {@link #icon}, null = that one. */
-        Drawable own;
-        private final CharSequence title, sub;
+        final TileIcon picture;
+        final CharSequence title;
+        /** Loaded when it is drawn first: most lines of the list are never seen. */
+        private Drawable icon;
+        private boolean loaded;
+        private final CharSequence sub;
         CharSequence newText;
         /** Null: none. */
         Badge badge;
@@ -333,11 +363,11 @@ final class QuickEditSheet extends FrameLayout {
         private final TextPaint tp, sp, bp, np;
         private final RectF r = new RectF();
 
-        Pick(Context c, Style style, String key, int icon, CharSequence title, CharSequence sub) {
+        Pick(Context c, Style style, String key, TileIcon picture, CharSequence title, CharSequence sub) {
             super(c);
             this.style = style;
             this.key = key;
-            this.icon = icon;
+            this.picture = picture;
             this.title = title == null ? "" : title;
             this.sub = sub;
             setFocusable(true);
@@ -478,6 +508,13 @@ final class QuickEditSheet extends FrameLayout {
 
         private void drawIcon(Canvas c, int res, float cx, float cy, float size, int tint) { MenuStyle.icon(c, getContext(), res, cx, cy, size, tint); }
 
+        /** The picture of the pick itself. */
+        private void drawIcon(Canvas c, float cx, float cy, float size, int tint) {
+            if (!loaded) icon = picture.load(getContext());
+            loaded = true;
+            if (icon != null) MenuStyle.icon(c, icon, cx, cy, picture.size(size), picture.coloured() ? 0 : tint);
+        }
+
         /** The text baseline of a line in the middle of the view. */
         private float middle(TextPaint p) { return getHeight() / 2f - (p.descent() + p.ascent()) / 2f; }
 
@@ -513,7 +550,7 @@ final class QuickEditSheet extends FrameLayout {
 
         private void drawPill(Canvas c, int w, int h, boolean rtl) {
             drawBlueFace(c, w, h, h / 2f, MenuStyle.TILE);
-            drawIcon(c, icon, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), tp.getColor());
+            drawIcon(c, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), tp.getColor());
             float tw = tp.measureText(title, 0, title.length());
             c.drawText(title, 0, title.length(), MenuLayout.atStart(rtl, w, px(22 + 24 + 10), tw), middle(tp), tp);
         }
@@ -524,15 +561,14 @@ final class QuickEditSheet extends FrameLayout {
             float d = px(44), cx = MenuLayout.atStart(rtl, w, px(16), d) + d / 2f;
             dot.setColor(lit ? Theme.Color.WHITE_ART : MenuStyle.lerp(MenuStyle.TILE, Theme.Color.WHITE_ART, focus));
             c.drawCircle(cx, h / 2f, d / 2f, dot);
-            if (own != null) MenuStyle.icon(c, own, cx, h / 2f, px(24), tp.getColor());
-            else drawIcon(c, icon, cx, h / 2f, px(24), tp.getColor());
+            drawIcon(c, cx, h / 2f, px(24), tp.getColor());
             float start = px(16) + d + px(18), end = w - px(18);
             if (badge != null) end -= drawBadge(c, w, h, rtl, end, lit) + px(12);
             if (newText != null) end -= drawNew(c, w, h, rtl, end) + px(10);
             line(c, title, tp, start, Math.max(1f, end - start), middle(tp));
         }
 
-        /** "In the menu" always says so, "Add" only on the row with the focus. Returns the width it took before {@code end}. */
+        /** "In the menu" always says so, the others only on the row with the focus. Returns the width it took before {@code end}. */
         private float drawBadge(Canvas c, int w, int h, boolean rtl, float end, boolean lit) {
             boolean in = badge == Badge.IN_MENU;
             int ink = tp.getColor(), color = in ? MenuStyle.lerp(MenuStyle.SELECTED, Theme.Color.WHITE, focus) : ink;
@@ -581,7 +617,7 @@ final class QuickEditSheet extends FrameLayout {
             dot.setColor(Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE));
             r.set(left, (h - ph) / 2f, left + pw, (h + ph) / 2f);
             c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_A), px(Theme.Radius.ART_EDIT_PREVIEW_A), dot);
-            drawIcon(c, icon, left + pw / 2f, h / 2f, px(30), MenuStyle.INK);
+            drawIcon(c, left + pw / 2f, h / 2f, px(30), MenuStyle.INK);
             float start = pad + pw + px(14), box = Math.max(1f, w - start - pad);
             android.text.StaticLayout two = subLines(w);      // a line one line cannot hold: two, the name above them
             float base = two == null ? h / 2f - px(4) : (h - (tp.descent() - tp.ascent()) - px(4) - two.getHeight()) / 2f - tp.ascent();

@@ -100,6 +100,14 @@ public final class AccessTest {
         Access.Offer gone = Access.decide(m, Z9X, new Access.Installed(true, 1, set(KEY), false), KEY);
         assertThat(gone.state).isEqualTo(Access.State.INSTALLED);                 // no build for it now: kept, removable
         assertThat(gone.removable).isTrue();
+        // the version whose day is shown: the newest one for this unit, also when it is there already
+        for (Access.Offer o : Arrays.asList(install, update, same, newer, foreign)) assertThat(Access.newest(o, X50).versionCode).isEqualTo(4);
+        assertThat(Access.newest(none, Z9X)).isNull();
+        assertThat(Access.newest(gone, Z9X)).isNull();
+        Access.Offer absent = Access.decide(Catalog.parse(CatalogTest.catalog(CARRIED.replace("[]", "[" + b(4, "").replace(KEY, OTHER) + "]")), KEY).modules.get(0), X50,
+                Access.ABSENT, KEY);
+        assertThat(absent.state).isEqualTo(Access.State.HIDDEN);
+        assertThat(Access.newest(absent, X50)).isNull();
     }
 
     /** Nothing installs without the user; the daily job only counts what waits for a confirmation. */

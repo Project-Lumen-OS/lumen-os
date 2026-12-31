@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Luminosité réduite</string>
+    <string name="heat_lowered_hot">Le projecteur devient trop chaud. Vérifiez que ses aérations ne sont pas obstruées.</string>
+    <string name="heat_lowered_unread">La température est illisible. La luminosité est revenue à celle du démarrage.</string>
+    <string name="heat_lowered_fans">Les ventilateurs ont un problème. La luminosité est revenue à celle du démarrage.</string>
+    <string name="heat_limit_hot">Jusqu\'à %1$d seulement tant que le projecteur est chaud. Les niveaux supérieurs reviennent quand il a refroidi.</string>
+    <string name="heat_limit_unread">Jusqu\'à %1$d seulement, car la température est illisible.</string>
+    <string name="heat_limit_fans">Jusqu\'à %1$d seulement, car les ventilateurs ont un problème.</string>
+    <string name="heat_limit_iris">Jusqu\'à %1$d seulement, car l\'ouverture n\'est pas au maximum. Vous pouvez la régler dans les paramètres de JMGO.</string>
+</resources>

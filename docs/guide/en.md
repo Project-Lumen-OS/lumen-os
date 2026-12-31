@@ -54,8 +54,24 @@ comes with the Google add-on or with an app of yours; without it the button open
 
 ## Quick menu
 
-The gear opens a card with tiles. Each tile opens its page, Back returns to the tiles. The pencil on the card lets you
-choose and move the tiles.
+The gear opens a card with tiles. Each tile opens its page, Back returns to the tiles. The two round buttons at the top are
+the pencil and All settings. Everything else on the card is yours to choose.
+
+- **A tile that is there already**: hold OK on it, then move it, remove it or give it another look. On eye protection and on
+  settings with several options, such as the theme, a held OK opens their list as before, and "Move or remove tile" is its last
+  line. For a slider such as brightness press the pencil, go to it on the card and press OK.
+- **A new tile**: the pencil opens the list of everything that can be a tile: network, theme, each HDMI input, each installed
+  app, every setting and the rows of Lumen Store add-ons. It begins with what people add most. Right goes to the next
+  section, Search finds a tile by its name.
+- **The card is full**: choose the tile that the new one replaces. Back leaves everything as it was, and the tile that went is
+  the first in the list.
+- **All as it was**: "Reset to default" at the bottom of the list. The short way is over the top: press Up three times.
+
+An app that you remove takes its tile with it. If you install it again, the tile is back in its place, unless you have
+filled the card in the meantime: then it is in the list. Theme and network are in
+All settings as well, under General and Network.
+
+What the tiles open:
 
 - **Focus**: autofocus now, manual focus, smart autofocus.
 - **Keystone**: auto keystone now, "Fit to screen now", manual keystone by corners, optical zoom,

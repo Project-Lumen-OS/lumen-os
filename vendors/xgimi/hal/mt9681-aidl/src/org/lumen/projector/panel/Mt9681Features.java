@@ -169,7 +169,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         this.host = host;
         Set<FeatureId> rows = ModelRows.of(bootModel, firmware);
         this.features = ModelRows.ofUnit(host == null ? rows : ModelRows.withScreens(rows, host.screens()), bootModel, host == null ? null : host.narrowLight());
-        PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
+        PictureHolds.offer(this.features, ModelMenu.dbleInEveryFormat(bootModel));     // the settings Same contrast and DBLE everywhere holds
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(MenuTokens.PM_IMAX);
         RowsEnv env = new RowsEnv(vendor, props, bootModel, firmware, halThread, main, host, features, this::readNow, eyeOptions);
         this.eye = new Mt9681EyeRows(env);

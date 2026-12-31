@@ -101,6 +101,40 @@ public final class JmgoDreamLightTest {
         assertThat(hal.currents).isEqualTo(HIGH);
     }
 
+    /** The app died during a screensaver, over a light that was brighter than at the start: all of it comes back when the guard has looked. */
+    @Test public void aLevelAboveTheStartWaitsForTheGuard() {
+        hal.currents = MIDDLE;
+        level.room(3, 3);
+        assertThat(level.set(3)).isTrue();
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(1, done::incrementAndGet);
+        level.room(DlpBrightness.START, 3);
+        light = start("boot 1");
+        assertThat(hal.currents).isEqualTo(MIDDLE);
+        level.room(3, 3);
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(HIGH);
+        hal.calls.clear();
+        light.giveBack();
+        assertThat(hal.calls).isEmpty();
+    }
+
+    /** It was too hot meanwhile: he gets what there may be, and it is not asked for again. */
+    @Test public void aHeldLightIsAllThatComesBack() {
+        hal.currents = HIGH;
+        level.room(3, 3);
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(1, done::incrementAndGet);
+        level.room(3, 2);
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(MIDDLE);
+        level.room(3, 3);
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(MIDDLE);
+    }
+
     @Test public void aLightThatDidNotComeBackIsOwedStill() {
         hal.currents = HIGH;
         JmgoDreamLight light = start("boot 1");

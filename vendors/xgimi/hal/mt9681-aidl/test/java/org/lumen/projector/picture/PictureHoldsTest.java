@@ -13,6 +13,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.FormatIris;
 import org.lumen.aipq.GameOriginalFrame;
 import org.lumen.aipq.PictureHold;
 import org.lumen.aipq.ThreeDBlack;
@@ -21,7 +22,7 @@ import org.lumen.menu.FeatureId;
 
 /** Which options a model of the MT9681 family gets, in which picture they hold, and that the value of the user is the one that is held. */
 public final class PictureHoldsTest {
-    private static final int DOLBY = 2, HLG = 4;
+    private static final int DOLBY = 2, HLG = 4, HDR10_PLUS = 5, VIVID = 6;
 
     private final Map<String, Integer> kept = new HashMap<>();
     private final PictureHold.Store store = new PictureHold.Store() {
@@ -41,7 +42,7 @@ public final class PictureHoldsTest {
 
     @AfterEach
     void nothingHeld() {
-        PictureHolds.offer(Set.of());
+        PictureHolds.offer(Set.of(), false);
         PictureHolds.use(null);
     }
 
@@ -65,6 +66,7 @@ public final class PictureHoldsTest {
         assertThat(added()).isEmpty();
         assertThat(added(FeatureId.PICTURE_3D)).isEmpty();
         assertThat(added(FeatureId.PICTURE_ANTI_RBE)).isEmpty();
+        assertThat(added(FeatureId.PICTURE_IRIS)).containsExactly(FeatureId.PICTURE_IRIS_FORMAT);
         assertThat(added(FeatureId.PICTURE_3D, FeatureId.PICTURE_ANTI_RBE)).containsExactly(FeatureId.PICTURE_ANTI_RBE_OFF_3D);
         for (FeatureId black : new FeatureId[] {FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_DB_SWITCH}) {
             assertWithMessage("%s", black).that(added(FeatureId.PICTURE_3D, black)).containsExactly(FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_DBLE_OFF_3D);
@@ -73,10 +75,10 @@ public final class PictureHoldsTest {
 
     @Test
     void theRowsAreThoseOfTheModel() {
-        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_3D, FeatureId.PICTURE_AI_CONTRAST));
+        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_3D, FeatureId.PICTURE_AI_CONTRAST), false);
         assertThat(PictureHolds.rows()).containsExactly(FeatureId.PICTURE_3D, FeatureId.PICTURE_AI_CONTRAST);
         assertThat(PictureHolds.aiIfOffered(() -> hdr, () -> contrast, v -> { })).isNotNull();
-        PictureHolds.offer(Set.of());
+        PictureHolds.offer(Set.of(), false);
         assertThat(PictureHolds.rows()).isEmpty();
         assertThat(PictureHolds.aiIfOffered(() -> hdr, () -> contrast, v -> { })).isNull();
     }
@@ -84,7 +86,8 @@ public final class PictureHoldsTest {
     /** Each option of the user is read from its own key, after a start of the app too. */
     @Test
     void everyOptionIsItsOwn() {
-        for (String on : new String[] {PictureHold.OPTION, ThreeDBlack.OPTION, ThreeDBlack.RBE_OPTION, ThreeDOriginalFrame.OPTION, GameOriginalFrame.OPTION}) {
+        for (String on : new String[] {PictureHold.OPTION, ThreeDBlack.OPTION, ThreeDBlack.RBE_OPTION, ThreeDOriginalFrame.OPTION, GameOriginalFrame.OPTION,
+                FormatIris.OPTION}) {
             kept.clear();
             kept.put(on, 1);
             PictureHolds.use(store);
@@ -94,14 +97,16 @@ public final class PictureHoldsTest {
             assertWithMessage(on).that(PictureHolds.rbe3d().on()).isEqualTo(on.equals(ThreeDBlack.RBE_OPTION));
             assertWithMessage(on).that(PictureHolds.frame3d().on()).isEqualTo(on.equals(ThreeDOriginalFrame.OPTION));
             assertWithMessage(on).that(PictureHolds.frameGame().on()).isEqualTo(on.equals(GameOriginalFrame.OPTION));
+            assertWithMessage(on).that(PictureHolds.iris().on()).isEqualTo(on.equals(FormatIris.OPTION));
         }
     }
 
-    /** Dolby Vision and HLG stay as the stock has them. */
+    /** Dolby Vision, HDR10+ and HLG have the contrast of the stock, also where DBLE is held in them. */
     @Test
-    void aValueIsHeldInSdrAndHdr10Only() {
+    void theContrastIsHeldInSdrAndHdr10Only() {
+        PictureHolds.offer(Set.of(), true);
         holds(1);
-        for (int type : new int[] {PictureHolds.SDR, PictureHolds.HDR10, DOLBY, HLG}) {
+        for (int type : new int[] {PictureHolds.SDR, PictureHolds.HDR10, DOLBY, HLG, HDR10_PLUS, VIVID}) {
             boolean held = type == PictureHolds.SDR || type == PictureHolds.HDR10;
             hdr = type;
             contrast = 0;                                              // the vendor loaded another one
@@ -112,14 +117,24 @@ public final class PictureHoldsTest {
     }
 
     @Test
+    void dbleIsHeldWhereTheVendorTakesIt() {
+        for (boolean every : new boolean[] {false, true}) {
+            PictureHolds.offer(Set.of(), every);
+            for (int type : new int[] {PictureHolds.SDR, PictureHolds.HDR10}) assertWithMessage("type %s", type).that(PictureHolds.blackVideo(type)).isTrue();
+            for (int type : new int[] {DOLBY, HLG, HDR10_PLUS}) assertWithMessage("type %s", type).that(PictureHolds.blackVideo(type)).isEqualTo(every);
+            for (int type : new int[] {-1, 3, VIVID}) assertWithMessage("type %s", type).that(PictureHolds.blackVideo(type)).isFalse();
+        }
+    }
+
+    @Test
     void theRowsStayInHdr10OnlyWithTheOption() {
-        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_KEEP_CONTRAST));
+        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_KEEP_CONTRAST), true);
         assertThat(PictureHolds.hdr10Shown(PictureHolds.HDR10)).isFalse();
         kept.put(PictureHold.OPTION, 1);
         assertThat(PictureHolds.hdr10Shown(PictureHolds.HDR10)).isTrue();
         assertThat(PictureHolds.hdr10Shown(PictureHolds.SDR)).isFalse();
         assertThat(PictureHolds.hdr10Shown(DOLBY)).isFalse();
-        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_AI_CONTRAST));
+        PictureHolds.offer(EnumSet.of(FeatureId.PICTURE_AI_CONTRAST), false);
         assertWithMessage("a model without the option").that(PictureHolds.hdr10Shown(PictureHolds.HDR10)).isFalse();
     }
 

@@ -107,7 +107,7 @@ public enum FeatureId {
     PICTURE_CUSTOM_DELETE("picture.custom_delete", FeatureKind.ACTION, R.string.lumen_m_custom_delete),
     /**
      * 3D: the stock 3D modes of the model ({@link ThreeDMode} tokens, in its stock order); the small 3D tile in the
-     * network slot of the card (network becomes a round button on top), its popup and the last Picture row
+     * network slot of the card (network is in the catalogue of the pencil then), its popup and the last Picture row
      */
     PICTURE_3D("picture.3d", FeatureKind.CHOICE, R.string.lumen_m_3d_title, Trait.SKIP_SAME, Choices.STEREO, tile(R.string.lumen_m_3d), icon(R.drawable.lumen_qpd_ic_3d)),
     /**
@@ -170,7 +170,7 @@ public enum FeatureId {
      * The Network tile's popup, stock Settings > Network order: the Connection row (the
      * network the projector is on, Ethernet first, then Wi-Fi; opens Android's network page), a line, the stock Wireless
      * Hotspot rows. Module rows
-     * (lumen-system Hotspot), every model whose stock tree has the hotspot names all five.
+     * (lumen-system Hotspot): every model has the connection, and one whose stock tree has the hotspot names its four rows too.
      */
     NETWORK_WIFI("network.wifi", FeatureKind.SCREEN, R.string.lumen_m_net_connection, Trait.OWN_SCREEN),
     /** the stock hotspot switch (network_ap): start or stop Android's hotspot */
@@ -241,6 +241,11 @@ public enum FeatureId {
      * f5_5, f7 in the stock order of the model. Dynamic, f5.5 and f7 hold the light level ({@link IrisRule})
      */
     PICTURE_IRIS("picture.iris", FeatureKind.CHOICE, R.string.lumen_m_iris, Choices.IRIS, icon(R.drawable.lumen_qpd_ic_iris)),
+    /**
+     * the user's option "Separate iris for SDR and HDR" (every model with an iris, off = stock): the stop that the user picks belongs to SDR or to HDR,
+     * whichever is on screen, and the adapter brings the other one with a picture of the other group; the line under it names that one
+     */
+    PICTURE_IRIS_FORMAT("picture.iris_format", FeatureKind.TOGGLE, R.string.lumen_m_iris_format, icon(R.drawable.lumen_qpd_ic_iris), Trait.NOTED),
     /**
      * the user's option "Allow lowering brightness at F5.5 and F7" (models whose stock iris has f5.5 and f7,
      * whose picture database forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
@@ -548,6 +553,8 @@ public enum FeatureId {
      * while it is on): a two-way slider, min and max in the profile (stock -40..40, 0 in the middle)
      */
     PICTURE_BLACK_TUNING("picture.black_tuning", FeatureKind.SLIDER, R.string.lumen_m_black_tuning, icon(R.drawable.lumen_qpd_ic_black)),
+    /** light, dark or by the time of day, the same for Lumen Home, Setup and the menus (lumen-ui LumenTheme); a module setting of every model */
+    THEME("theme", FeatureKind.CHOICE, R.string.lumen_qpd_theme, Trait.OWN, Choices.THEMES, icon(R.drawable.lumen_qpd_ic_theme_light)),
     /** which side of the screen the menu sits on (General, MenuLook: left / right), a module setting of every model */
     SETTINGS_MENU_SIDE("settings.menu_side", FeatureKind.CHOICE, R.string.lumen_m_menu_side, Trait.OWN, Choices.SIDES),
     /** the menu's size (General, MenuLook: normal / compact, more rows on a page), a module setting of every model */

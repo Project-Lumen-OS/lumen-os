@@ -5,13 +5,14 @@
     <string name="lumen_qe_your_menu">قائمتك</string>
     <string name="lumen_qe_hint_select">OK: إعداد مربع</string>
     <string name="lumen_qe_preview">معاينة</string>
-    <string name="lumen_qe_subtitle">فقط ما يستطيعه هذا الجهاز.</string>
+    <string name="lumen_qe_subtitle">أسرع: اضغط مطولا على OK فوق مربع في القائمة.</string>
     <string name="lumen_qe_density">شكل القائمة</string>
     <string name="lumen_qe_tiles">مربعات</string>
     <string name="lumen_qe_tiles_sub">عدة في الصف</string>
     <string name="lumen_qe_list">قائمة</string>
     <string name="lumen_qe_list_sub">واحد في كل صف</string>
-    <string name="lumen_qe_show">ما الذي يظهر</string>
+    <string name="lumen_qe_often">تضاف كثيرا</string>
+    <string name="lumen_qe_next">القسم التالي</string>
     <string name="lumen_qe_in_menu">في القائمة</string>
     <string name="lumen_qe_add">إضافة</string>
     <string name="lumen_qe_new">جديد</string>
@@ -30,13 +31,19 @@
     <string name="lumen_qe_round_sub">في الصف العلوي</string>
     <string name="lumen_qe_footer">زر في الأسفل</string>
     <string name="lumen_qe_footer_sub">تحت المربعات</string>
-    <string name="lumen_qe_panel_note">المربع والمربع العريض والدائرة تفتح اللوحة على يمين القائمة.</string>
-    <string name="lumen_qe_place">المكان</string>
+    <string name="lumen_qe_panel_note">المربع والمربع العريض يفتحان اللوحة بجانب القائمة.</string>
     <string name="lumen_qe_remove">إزالة من القائمة</string>
+    <string name="lumen_qe_this_tile">نقل المربع أو إزالته</string>
     <string name="lumen_qe_moving">نقل</string>
-    <string name="lumen_qe_move_hint">الدوائر تتحرك في الصف العلوي فقط، والمربعات بين الصفوف فقط. لتصبح المربع دائرة غير شكله.</string>
+    <string name="lumen_qe_move_hint">المربعات تتحرك بين الصفوف. الصف العلوي لزر القلم وزر الإعدادات فقط.</string>
     <string name="lumen_qe_put">ضعه هنا</string>
-    <string name="lumen_qe_full">القائمة ممتلئة. اختر شكلا أصغر أو شكل القائمة.</string>
+    <string name="lumen_qe_full">القائمة ممتلئة. اختر المربع الذي تريد استبداله.</string>
+    <string name="lumen_qe_replace">استبدال</string>
+    <string name="lumen_qe_replace_title">ماذا تستبدل؟</string>
+    <string name="lumen_qe_replace_line" formatted="true">%1$s بدلا من %2$s</string>
+    <string name="lumen_qe_replace_keys">اختيار مربع</string>
+    <string name="lumen_qe_replace_note">المربع الذي يخرج يبقى في القائمة الكاملة.</string>
+    <string name="lumen_qe_no_room">لا توجد مساحة كافية. أزل مربعا أولا.</string>
     <string name="lumen_qe_list_full">هذا العدد من العناصر لا يتسع في قائمة. أزل بعضها أولا.</string>
     <string name="lumen_qe_pinned">هذا الزر يبقى دائما في القائمة.</string>
     <string name="lumen_m_volume">مستوى الصوت</string>
@@ -46,7 +53,7 @@
     <string name="lumen_qe_move_keys">تحريك</string>
     <string name="lumen_qe_move_cancel">إلغاء وإعادته كما كان</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_title">ابحث عن إعداد</string>
+    <string name="lumen_qe_search_title">بحث</string>
     <string name="lumen_qe_search_hint">مثلا MEMC</string>
     <string name="lumen_qe_nothing">لم يتم العثور على شيء</string>
     <string name="lumen_qe_unavailable">غير متاح الآن</string>

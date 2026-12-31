@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.video;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public final class VideoFormatRulesTest {
         @Override public int soundProcessType() { log.add("soundProcess"); return soundProcess; }
         @Override public void showBadge(Badge b) { log.add("badge " + b); }
         @Override public void hideBadge() { log.add("badge off"); }
+        @Override public void lookLater() { log.add("look later"); }
     }
 
     private static final Model X50 = Model.parse(
@@ -80,13 +82,13 @@ public final class VideoFormatRulesTest {
         FakeIo io = new FakeIo();
         VideoFormatRules r = new VideoFormatRules();
         assertWithMessage("HLG start: tip").that(run(X50, io, r, 13, "Hdrtype:4")).containsExactly("mark HLG", "tip HLG").inOrder();
-        assertWithMessage("HLG again: no tip, nothing else either (no Dolby Vision)").that(run(X50, io, r, 13, "Hdrtype:4")).containsExactly("dolbyMode").inOrder();
+        assertWithMessage("HLG again: no tip, only its mark").that(run(X50, io, r, 13, "Hdrtype:4")).containsExactly("dolbyMode", "look later").inOrder();
         assertWithMessage("HDR10+ start: tip").that(run(X50, io, r, 13, "Hdrtype:5")).containsExactly("mark HDR10_PLUS", "tip HDR10_PLUS").inOrder();
         assertWithMessage("HDR Vivid start: tip").that(run(X50, io, r, 13, "Hdrtype:6")).containsExactly("mark HDR_VIVID", "tip HDR_VIVID").inOrder();
         assertWithMessage("IMAX picture mode: tip")
                 .that(run(X50, io, r, 5, "picturemode:2")).containsExactly("mark IMAX_ENHANCED", "tip IMAX_ENHANCED").inOrder();
         assertWithMessage("IMAX again: nothing").that(run(X50, io, r, 5, "picturemode:2")).isEmpty();
-        assertWithMessage("Hdrtype:1 is no tip (stock: HDR10 comes from a picture mode event)").that(run(X50, io, r, 13, "Hdrtype:1")).containsExactly("dolbyMode").inOrder();
+        assertWithMessage("Hdrtype:1 is no tip (stock: HDR10 comes from a picture mode event)").that(run(X50, io, r, 13, "Hdrtype:1")).containsExactly("dolbyMode", "look later").inOrder();
         io.hdrType = 0;
         assertWithMessage("picture mode with SDR: one read, no tip").that(run(X50, io, r, 5, "picturemode:1")).containsExactly("hdrType").inOrder();
         io.hdrType = 2;
@@ -114,11 +116,26 @@ public final class VideoFormatRulesTest {
         Model ofTheGmpfFamilies = Model.parse(null);
         for (Model m : new Model[] {HB, ofTheGmpfFamilies}) {
             assertWithMessage("no tip: the mark at once").that(run(m, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:5")).containsExactly("badge HDR10_PLUS");
-            for (int other : new int[] {0, 1, 2, 3, 4, 6}) {
+            for (int other : new int[] {0, 1, 3, 4}) {
+                assertWithMessage("not by the word of the event: " + other).that(run(m, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:" + other)).containsExactly("look later");
+            }
+            for (int other : new int[] {2, 6}) {
                 assertWithMessage("no mark for " + other).that(run(m, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:" + other)).isEmpty();
             }
             assertWithMessage("another event").that(run(m, new FakeIo(), new VideoFormatRules(), 5, "Hdrtype:5")).isEmpty();
         }
+    }
+
+    /** The event can come before HDR10+ or Dolby Vision is recognised, and its number can be wrong. */
+    @Test void hdr10AndHlgHaveTheMarkOfWhatIsThereInTheEnd() throws Exception {
+        List<String> marks = new ArrayList<>();
+        for (int type = -1; type < 8; type++) {
+            FakeIo io = new FakeIo();
+            io.hdrType = type;
+            new VideoFormatRules().settled(io);
+            marks.add(type + String.join("", io.log).replace("hdrType", " "));
+        }
+        assertThat(marks).containsExactly("-1 ", "0 ", "1 badge HDR10", "2 ", "3 ", "4 badge HLG", "5 ", "6 ", "7 ").inOrder();
     }
 
     /** The tip comes first, the mode with the next start. */
@@ -127,20 +144,20 @@ public final class VideoFormatRulesTest {
         VideoFormatRules r = new VideoFormatRules();
         assertWithMessage("first Dolby Vision start: the tip only").that(run(X50, io, r, 13, "Hdrtype:2")).containsExactly("mark DOLBY_VISION", "tip DOLBY_VISION").inOrder();
         assertWithMessage("next start: Dolby mode 1 and the logo").that(run(X50, io, r, 13, "Hdrtype:2")).containsExactly("setDolbyMode 1", "badge DOLBY_VISION").inOrder();
-        assertWithMessage("HDR10 after Dolby Vision: mode 0, logo off").that(run(X50, io, r, 13, "Hdrtype:1")).containsExactly("dolbyMode", "setDolbyMode 0", "badge off").inOrder();
-        assertWithMessage("SDR with mode 0: one read only").that(run(X50, io, r, 13, "Hdrtype:0")).containsExactly("dolbyMode").inOrder();
+        assertWithMessage("HDR10 after Dolby Vision: mode 0, logo off").that(run(X50, io, r, 13, "Hdrtype:1")).containsExactly("dolbyMode", "setDolbyMode 0", "badge off", "look later").inOrder();
+        assertWithMessage("SDR with mode 0: one read only").that(run(X50, io, r, 13, "Hdrtype:0")).containsExactly("dolbyMode", "look later").inOrder();
         assertWithMessage("not an Hdrtype text: nothing").that(run(X50, io, r, 13, "other")).isEmpty();
         FakeIo rs = new FakeIo();
         VideoFormatRules rr = new VideoFormatRules();
         assertWithMessage("RS 20 Dolby Vision: no tip, mode 1 and logo at once")
                 .that(run(RS20, rs, rr, 13, "Hdrtype:2")).containsExactly("setDolbyMode 1", "badge DOLBY_VISION").inOrder();
         assertWithMessage("RS 20 HLG: no tip")
-                .that(run(RS20, rs, rr, 13, "Hdrtype:4")).containsExactly("dolbyMode", "setDolbyMode 0", "badge off").inOrder();
+                .that(run(RS20, rs, rr, 13, "Hdrtype:4")).containsExactly("dolbyMode", "setDolbyMode 0", "badge off", "look later").inOrder();
         assertWithMessage("RS 20 picture mode event: no HDR read (no tip bits)").that(run(RS20, rs, rr, 5, "picturemode:1")).isEmpty();
         FakeIo hb = new FakeIo();
         VideoFormatRules hr = new VideoFormatRules();
         assertWithMessage("HB Dolby Vision: nothing (no support_dolby_vision)").that(run(HB, hb, hr, 13, "Hdrtype:2").isEmpty() && hb.dolbyMode == 0).isTrue();
-        assertWithMessage("HB other HDR type: nothing").that(run(HB, hb, hr, 13, "Hdrtype:1")).isEmpty();
+        assertWithMessage("HB other HDR type: no Dolby mode").that(run(HB, hb, hr, 13, "Hdrtype:1")).containsExactly("look later");
         Model v0 = Model.parse("<feature key=\"support_dolby_vision\" value=\"true\"/>");
         assertWithMessage("picture mode version 0 (no current model): no automatic Dolby mode")
                 .that(run(v0, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:2")).isEmpty();

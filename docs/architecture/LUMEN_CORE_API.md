@@ -23,19 +23,20 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   (`apps/core/lumen-core/manifest/lumen-core.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 18, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 19, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without, and `system`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
   `min_core`; an older Core never sees a module that needs more.
 - `min_core` is never typed. `apps/core/lumen-module-api/levels.tsv` has the level of every operation, and the build of
   lumen-modules looks up what the finished classes of a module ask for. A repair of Core that a module cannot do without
-  gets a level too, and the module says so in its `store/entry.json` with the reason.
+  gets a level too, and the module says so in its `store/entry.json` with the reason. There it also names an operation that
+  it gets along without on an older Core (`without`), and that one asks for no level.
 - Core itself updates through the Store: a new level reaches a
   unit as a Core update, not an image. A module whose `min_core` the unit's Core lacks is shown with "Needs a newer
   Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
@@ -113,6 +114,7 @@ of this model has).
 | `dble` | family | off, back | vendor dynamic black off, held per module, busy while an owner holds it. The vendor stores that off as a choice of the user, so Core owes him his own in every picture (below) |
 | `signal` | every model with a signal panel | info | what the signal panel shows, from the projector's one signal state (section "The signal" below): port, size, rates, HDR type, VRR/ALLM/game, range, DV mode, chip timing, the receiver's report; ask once a second at most |
 | `sensors` | every model with a sensor card | read | the family's SensorReader, asked for what the model's sensors.tsv lists: temperatures (system, light, DMD, SoC), ToF; at most one read a second |
+| `system` | Core, every model | load, apps | level 19: how busy the projector is, and who takes the most of its processor and memory (section "How busy the projector is"). It only reads, and never asks the vendor; limits `min_ms`, `apps_ms` |
 | `hdmi_audio` | families whose image ships the EDID bridge (MT9681 today) | info, pcm, back | the HDMI inputs' EDID offers LPCM 5.1 / 7.1 while the sound goes to an eARC receiver (level 3, below) |
 | `kmod` | Core, every model; loads only where the image's kprofiles.tsv has a row for the running kernel | info, load, unload, param | level 7: the calling module's own kernel modules into the running stock kernel through the image's root loader `lumen_kmod` (below); limits `profile` (empty: this kernel loads nothing), `hub_api` |
 | `cec` | every family whose framework runs a CEC TV (`HdmiControlManager.getTvClient()`; installed at start, absent elsewhere) | info, devices, history, send | level 8: the HDMI-CEC bus through Android's HdmiControlService (section below); limits `history_ms`, `send_ms`, `sends` |
@@ -121,7 +123,7 @@ of this model has).
 | `hud` | Core, every model | info, put, line | the line at the top of the picture. Level 9: `put`, the calling module's fields on it, kept 2 s after its last put. Level 13: `line`, the module Picture HUD gives the line itself (section "Level 9") |
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
-| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto, label | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms`. Level 19: `label`, the label alone, where the vendor has a call for it |
 | `fan` | X50 Ultra and Ultra Max on v1.2.54, v1.2.64 and v1.3.38, the TITANs on v1.3.38 (`fan_steps` in `hal/stock_rows.tsv`: where somebody has read both the menu of the stock and the vendor's way back to Auto) | info, set | level 17: the fans as the hidden page of the stock has them, `auto` or a fixed step `1` to `10`. `info`: what the vendor has now (`value`, absent while it has the fans for itself, as behind a dark screen). `set VALUE`: `refused` with `performance` (the stock closes its page in that picture mode), `changed` (below), `not_now`, `vendor`, `busy` or `value`, and in `value` what the fans have all the same. `set auto` over a step that no module has set changes nothing and answers with that step. A step is a fixed speed and not a floor: a low one can cool less than Auto. The heat protection of the vendor stays in charge: at the warning temperature it goes back to Auto for good, and Core never sends the step again (section "The fans"); limits `options` |
 
 ## When two modules want the same
@@ -139,7 +141,7 @@ asks for a row here when a capability is new.
 | `hud.line` | the first one | refused `replaced` |
 | `overlay` | the newest card of a module whose row is on | refused `replaced`, until the panel is free |
 | `stereo` | the last one to set a mode, so the row of the user goes before Auto 3D | `busy` in `stereo.info`, and the event `stereo` |
-| `frames`, `signal`, `sensors`, `cec`, `edid`, `events` | everybody, from one capture and one read of the vendor | |
+| `frames`, `signal`, `sensors`, `system`, `cec`, `edid`, `events` | everybody, from one capture and one read of the vendor or of the kernel | |
 | `session`, `settings`, `rows`, `kmod` | each its own | |
 | a row of the menu (`set`) | the last writer, as if the user had written it. A module writes only what the user has asked of it | the event `feature` |
 
@@ -189,6 +191,14 @@ for all of them (at most two calls a second together, [README](../../apps/core/l
 
 - `port`: the HDMI input on screen, 0 = the projector's apps. `width`, `height`, `interlaced`, `dvi`, `vrr`, `allm`, `range`,
   `dv_mode`: the HDMI input's. Over the apps the sizes are 0 and the others are absent.
+- `game`: the game mode runs.
+- `want` (String[], level 19): only the items that it names are read for this answer, by their names in the limit `items` of `signal`, each at most a second old. It
+  is for a module that has to know one thing for hours. A question without it keeps the whole state fresh for 5 s, so who asks again and again costs
+  up to two calls of the vendor a second. One with it costs the calls of its items and nothing after them. What others keep fresh comes along. An older
+  Core does not know the word and answers everything, so no module has to wait for a newer one because of it (`levels.tsv`).
+- `hgig` (level 19), only for who names it in `want`: HGiG is on in the game menu, so the console maps the tones and the projector does not. A
+  module with a tone curve of its own steps aside then. It is absent where the model has no HGiG or the vendor does not answer, and on an older
+  Core; a module must not take that for a no that was said. The vendor drops HGiG with the game mode and with every change of the input.
 - Every answer is about the signal on screen now. A new input, a new format (the vendor's event) or another size drops what
   the old one told, and a value that nobody has read for the new one yet, or that the vendor does not answer, is absent.
   An answer waits for the first reads of a signal, 1.5 s at the most.
@@ -502,10 +512,13 @@ draws it.
   trusted overlay where the app holds INTERNAL_SYSTEM_WINDOW (`lumen-ui Overlays.passive`), translucent, on the UI
   plane only (video keeps its plane, `./gradlew :kt:guardVideoPlane`).
 - Slots: `line` = the HUD line at the top edge (the module Picture HUD's, with fields of the others: section 3);
-  `panel` = ONE module card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
+  `panel` = ONE module card, top right by default, as large as its text and its chart are (max 480 x 270 dp of a screen of 960 x 540 dp; Core scales a larger image down, never up).
+  A Core below level 19 gives it half of that each way: there a line is cut after about 30 characters, and a title with six lines does not fit.
 - One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held
   it gets `refused` `replaced` on every show until the panel is free again (the new holder hides, dies or is turned
   off) or it calls `overlay.hide` itself; then its next show takes the panel. The HUD line and one card may show together.
+  A sleep ends all modules, and after it they start in any order: the one that was pushed out before it does not push the other one out.
+- A card on the screen gets wider at once, but narrower only by more than its side margin (48 px), and all digits are of one width: so its text does not jump with its numbers.
 - Hidden, never queued, while any Lumen panel, the quick menu, All settings, a tool screen (focus, keystone, zoom), a
   notice card, the power menu, the screensaver or screen off is up (`OverlayHost.covered()`, `Notify`, the screen and
   dream broadcasts: `CoreOverlay`), and back by itself when they go. So no menu screenshot or menu test render ever
@@ -552,7 +565,7 @@ draws it.
   death or removal. A module that runs gives them with `ModuleService.hud(...)` in its `begin` (lumen-module-api
   `HudFields`: looked at twice a second only while the HUD is on, put again when changed and within the TTL). In place:
   Turn off light on black frames `fftb` (`FFTB IDLE` | `FFTB ARM` | `FFTB DARK`), Dynamic laser `dl` (`DL 420/1000` |
-  `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): the module runs no service and its live gain is a
+  `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): its live gain is a
   value of its kernel module, so it needs a read through Core's `kmod` first.
 - A module computes its fields only while the HUD is on: `on` of `hud.info`, and the event `hud` = `on` | `off` with every
   change (events.poll).
@@ -662,7 +675,7 @@ parser clamps ranges (Tmin 0.00001..2, default 0.005).
   screen size call) where the menu has the DV screen page and the bridge answers
   `dvstate`; no capability elsewhere. The row is in `dv-input` (beta, Stock by default).
 
-## Colour space of the HDMI input (colorspace, level 12)
+## Colour space of the HDMI input (colorspace, level 12 and 19)
 
 For the Auto colour space module (`auto-colorspace`, its README.md). Core owns the
 vendor path, the module only decides. No new vendor call: the reads are the signal state's
@@ -680,9 +693,15 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   0 = the internal player or the home screen, never read), `present`, `hdr_type`, `label` (1 BT.2020, 2 DCI-P3, 3
   BT.709, -1 none or not mapped), `game`, `options` (the row's stock tokens), `value`, `mode`, and with the value
   `switchable` (false while the vendor does not switch the colour space in the lens mode on, the 5-segment Boost mode,
-  dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). One fresh read at most
+  dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). Since level 19 also `in_game`: true where the
+  game menu of the stock has the colour space (`game_menu.items` of the model's menu profile has `cs`: the MT9681 models), so a write
+  has its place in a game too. It is never false: a module writes in a game only where it hears the word. One fresh read at most
   every `min_ms` (400); a faster ask gets the last read with `limited`; a read with the value is never answered with
   one without it; a write makes the last read stale.
+- `colorspace.label` (level 19): `port` and `label` alone. The vendor sends no event when an SDR source changes only its colour
+  space, so a module that follows the label has to look now and then, and `info` is six calls of the vendor. This is one, none while the
+  signal state keeps the label fresh for an open signal panel or another module, and none over the apps. `min_ms` holds for it too. Only where the firmware has the label
+  call: a report of the receiver (Z9X, Z9X HB) takes 0.3 to 1.7 s, so there `caps` does not list it.
 - `colorspace.set value=<token>`: only a token of `options`, answered with the read-back; refused `value` (not a token),
   `busy` (another module steers, see `colorspace.auto`) or the menu's / the family's own reason (`rules_not_boost`, `rules_ai_mode`, `rules_office`, ...), `vendor`. Nothing
   is held: the vendor stores a colour space per input, picture mode and HDR type, a write is the user's own kind of
@@ -694,6 +713,38 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
 - Event `signal` (`EV_SIGNAL`): the vendor's `GmTvManager` events 0 (signal) and 13 (HDR type) as `TYPE:TEXT`,
   through `SignalPanel.addEventListener` (the callback the app already holds). Event 13 is a trigger only: its
   `Hdrtype` number can be wrong (0 during low latency Dolby Vision).
+
+## How busy the projector is (system, SystemCap, level 19)
+
+`system.load` has the processor (`cpu`, and its busiest `core`), its temperature (`temp_soc`), the memory and the swap in MB, what stood still for want of memory
+(`mem_wait`) or for the storage (`disk_wait`), whether the memory is short (`mem_low`), and the network (`net_down`, `net_up`). `system.apps` has who takes the most of
+the processor and of the memory, three of each, by the name that Lumen Home shows. `""` in the list of the processor is Android and the vendor together. The list of the memory has only
+apps: Android lists what it has started itself, and not the services that run beside it, so a number for the system would be far too small. A number that this projector does not tell is not in the
+answer. A share is one of the time since the look before, so the first look after a pause of 15 s has none.
+
+`mem_low` is true when Android itself says so, or when something waits for memory as long as lmkd lets it before it begins to close apps. That limit is the one of the projector:
+`ro.lmk.psi_partial_stall_ms`, or without it the default of lmkd, 70 ms of a second and 200 ms on a projector with `ro.config.low_ram`.
+
+There is one look for all who ask, the sensor card too (`SystemLoad` of lumen-sensors), at most one a second, and none while nobody asks. It costs six short files of the kernel and
+one question to Android. `system.apps` takes one more file at most every 5 s, for which the kernel adds up the time of all threads, and every 30 s the list of processes,
+earlier when a page of a browser has started: only that list knows whose page it is. When Android does not answer in time, the sizes of the last list stay.
+
+| what | where | needs |
+|---|---|---|
+| processor | `/proc/stat` | readable for everybody. The policy of Android 14 gives `proc_stat` to no app |
+| memory, swap | `/proc/meminfo` | the policy gives `proc_meminfo` to every app |
+| waiting for memory and storage | `/proc/pressure/memory`, `/proc/pressure/io` | a kernel with `CONFIG_PSI`: those of the Z9X, the Z9X HB, the Play 6 and the MT9681 models have it. Readable for everybody. The policy gives them to no app |
+| temperature | `/sys/class/thermal/thermal_zone0/temp` | readable for everybody. The policy gives `sysfs_thermal` to no app |
+| network | `/proc/net/dev` | readable for everybody. The policy gives it to `platform_app`, the domain of most projector apps, and not to `system_app`, that of the MT9681 models |
+| memory is short | `ActivityManager.getMemoryInfo`, `ro.lmk.psi_partial_stall_ms`, `isLowRamDevice` | nothing. The policy lets every domain of Android's own apps read the property |
+| processor of each app | `/proc/uid_cputime/show_uid_stat` | a kernel with `CONFIG_UID_SYS_STATS`: the same ones have it. Readable for everybody. The policy gives it to no app |
+| memory of each app | `dumpsys activity oom` (`ServiceDump` of lumen-system) | `DUMP` and `PACKAGE_USAGE_STATS`, which the projector app of every family has |
+
+Where the policy gives a file to no app, Core reads it only because every projector boots permissive (`androidboot.selinux=permissive` of its boot loader), as the sensor card does. On
+an enforcing boot the memory and the memory of the apps stay, and the network outside of the MT9681 models. The rest is absent.
+
+Two things are left out on purpose. The processes of other apps in `/proc` are hidden from every app (`hidepid`), also on a permissive boot. And `getProcessMemoryInfo` would measure an app anew, which goes through all of its memory and holds it up meanwhile, and that app can be the
+player: `mem_sizes` are the sizes that Android has measured for itself, of the app in front about once a minute, of the others every ten to twenty minutes.
 
 ## Modules that run (ModuleRuns, ModuleService)
 
@@ -722,9 +773,11 @@ Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain
 | `modes3d` (3D, a projector whose stock menu hides 3D) | Modes3d + Lumen3dService | rows.value/set, stereo.info/set/back, events feature/stereo |
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
-| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
+| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto/label, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
+| `lumen-hdr` (Lumen HDR) | KmodLoader (the curve is a kernel module) + HgigPause (it stands aside for HGiG) | kmod.info/load/param/unload, signal.info want=`hgig` every four seconds while HDR10 plays or the pause lasts, rows.value, settings.put/remove (the line under its row) |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
+| `system-monitor` (System monitor, every model) | Monitor (the pace, and nothing while nobody sees the card) + Shortage (what is short) + Past (the last five minutes) + MonitorCard | system.load at the pace of its row, system.apps every five seconds for the full look, overlay.show, rows.value, events feature |
 
 Parity: the tests of `black-frame` and `dynamic-light` drive the rule on one scripted scene twice (the projector
 app's old wiring and the module on Core) and require equal family light calls after every step (golden traces).

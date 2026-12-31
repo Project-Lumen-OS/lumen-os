@@ -50,6 +50,9 @@
     <string name="lumen_m_iris_dynamic">ダイナミック</string>
     <string name="lumen_m_iris_lamp_dynamic">絞りがダイナミックのときは明るさを変更できません。</string>
     <string name="lumen_m_iris_lamp_held">この絞りの設定では明るさを変更できません。</string>
+    <string name="lumen_m_iris_format">SDR と HDR で絞りを別々に設定</string>
+    <string name="lumen_m_iris_format_sdr">SDR の絞り: %1$s</string>
+    <string name="lumen_m_iris_format_hdr">HDR の絞り: %1$s</string>
     <string name="lumen_m_iris_light">F5.5 と F7 で明るさを下げることを許可</string>
     <string name="lumen_m_elder_mode_lock">この画像モードでは使用できません</string>
 </resources>

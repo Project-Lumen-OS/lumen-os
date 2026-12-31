@@ -82,4 +82,6 @@
     <string name="store_why_remove">Android가 삭제하지 않았습니다.</string>
     <string name="store_card_needs_core">Core 업데이트 필요</string>
     <string name="store_card_restart">다시 시작하면 적용</string>
+    <string name="store_updated">%1$s 업데이트됨</string>
+    <string name="store_card_new">새 버전 · %1$s</string>
 </resources>

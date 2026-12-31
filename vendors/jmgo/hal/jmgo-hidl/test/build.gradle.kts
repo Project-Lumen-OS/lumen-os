@@ -4,7 +4,8 @@
 //                    JmgoFeaturesTest: each row of the light engine over a vendor that keeps what it is sent; JmgoPictureTest: the picture rows
 //                    over the TV service of the chip; JmgoLiveMenuTest: the finished menu over both, no row and no option is dead, and nothing is
 //                    said to be done that is not; FirstLightTest: the limit of the
-//                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoSensorsTest: the sensor card and the diagnostics;
+//                    light over a restart of the app; LightWishTest: the level of the user over a restart of the projector; JmgoGuardTest: the guard over
+//                    the heat in the app, with the tables of the finished app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoSensorsTest: the sensor card and the diagnostics;
 //                    JmgoStartTest: the parts of the app, the display that goes off and on, the power key; JmgoPeqTest: the equalizer over Android's effect;
 //                    JmgoVolumeTest: the levels that the chip gets, as the policy manager of the stock sends them;
 //                    JmgoSetupBridgeTest: what the first setup hears and what it may not move; AppSlotsTest: the app keys of the remote at the child lock

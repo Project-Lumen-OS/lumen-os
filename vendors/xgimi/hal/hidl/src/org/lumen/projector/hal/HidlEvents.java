@@ -5,7 +5,7 @@ import android.os.HwParcel;
 import android.util.Log;
 
 /**
- * The four callback objects that the HIDL projectors register for the events of the vendor, one of each for the whole process: the vendor keeps only a
+ * The five callback objects that the HIDL projectors register for the events of the vendor, one of each for the whole process: the vendor keeps only a
  * reference to it. An event is transaction 1 of each interface: token, i32 type, hidl_string text, and a bool back (BnHw...Callback of
  * xgimi.hardware.gmpf@1.0.so). The answer goes out at once, also after a parse error, because the vendor holds the list of its listeners until it has it. Then the event
  * goes to the sink, which must only post it. Nothing here calls the vendor or waits.
@@ -13,10 +13,11 @@ import android.util.Log;
 final class HidlEvents extends HidlCallback {
     interface Sink { void onEvent(int type, String text); }
 
-    /** For setProjectorFocusListener, setGmTvListener and setAudioListener. The hashes are those that getHashChain of the same library gives. */
+    /** For setProjectorFocusListener, setGmTvListener, setAudioListener and setTemperatureListener. The hashes are those that getHashChain of the same library gives. */
     static final HidlEvents FOCUS = new HidlEvents("LumenGmpf", "IProjectorFocusCallback", 1, "657623bcdeadd6be8c60deb99c61eecef80732eebedd3dad9ae54949dbd2611e"),
             TV = new HidlEvents("LumenGmTv", "IGmTvCallback", 1, "e0e732ce0a370d085e5fa65314da361e3e090f528884aa1e631ed8f045556c44"),
-            AUDIO = new HidlEvents("LumenGmAudio", "IAudioCallback", 1, "4506973a2c3e3232cfdf9f398a16a5f1dae3fdbb94706f2f7e33a33c1f95a448");
+            AUDIO = new HidlEvents("LumenGmAudio", "IAudioCallback", 1, "4506973a2c3e3232cfdf9f398a16a5f1dae3fdbb94706f2f7e33a33c1f95a448"),
+            TEMPERATURE = new HidlEvents("LumenHeat", "ITemperatureCallback", 1, "4f981da213ac45795009a3be484d5659fa8266205ac08520635662a8b5cc9182");
     /**
      * For setSystemListener of the T10. Its two other methods, nuiEvent and onGmpfCalled, get their bool as well: no, nothing was done here. The vendor asks
      * the screen for its eye protection by its pipe, never by nuiEvent.

@@ -23,6 +23,7 @@ import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.picture.AiScenes;
 import org.lumen.projector.picture.PictureHoldTable;
@@ -155,12 +156,19 @@ public final class LentDbleTest extends Mt9681Evening {
         everyModelWith(FeatureId.PICTURE_DYNAMIC_CONTRAST, m -> {
             Set<FeatureId> unit = PictureHolds.rows();
             assertWithMessage(m).that(unit).isNotEmpty();
-            PictureHolds.offer(Set.of());
+            PictureHolds.offer(Set.of(), false);
             for (ModuleStep s : Family.modules().steps(process)) if (s.name.equals("PictureHolds")) s.run();
             for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL,
                     FeatureId.PICTURE_3D}) {
                 assertWithMessage(m + " " + f).that(PictureHolds.rows().contains(f)).isEqualTo(unit.contains(f));
             }
+            goes(FeatureId.PICTURE_KEEP_CONTRAST, "on");
+            sent();
+            content(DOLBY);
+            FakeVendor.answers("getDynamicBlackType", 1 - now());
+            AiScenes.checkHolds(5, "picturemode:" + SPORT);
+            pass(2_000);
+            assertWithMessage(m + ", DBLE is held in Dolby Vision").that(!sentOf("setDynamicBlackType").isEmpty()).isEqualTo(ModelMenu.dbleInEveryFormat(code(m)));
         });
     }
 
@@ -210,23 +218,25 @@ public final class LentDbleTest extends Mt9681Evening {
 
     /** Same contrast and DBLE everywhere brings the value of the user into each new picture, and switched DBLE on against the add-on twice at each. */
     @Test public void theSameValueEverywhereDoesNotFightTheAddOn() {
-        evening("h0063");
-        goes(FeatureId.PICTURE_KEEP_CONTRAST, "on");
-        seconds(1, true);
-        sent();
-        stored.put(HDMI_2 + "-" + SPORT + "-" + SDR, 0);
-        shows(HDMI_2, SPORT, SDR);
-        seconds(4, true);
-        assertThat(sentOf("setDynamicBlackType")).isEmpty();
-        lease.back(ADD_ON);
-        seconds(1, false);
-        assertWithMessage("now it is the same everywhere").that(sentOf("setDynamicBlackType")).containsExactly(BACK);
-        seconds(1, true);
-        goes(row(), "off");
-        lease.back(ADD_ON);
-        shows(APPS, SPORT, SDR);
-        seconds(3, false);
-        assertWithMessage("what he chose while the add-on held it").that(now()).isEqualTo(0);
+        for (int film : new int[] {SDR, DOLBY, HLG}) {
+            evening("h0063");
+            goes(FeatureId.PICTURE_KEEP_CONTRAST, "on");
+            seconds(1, true);
+            sent();
+            stored.put(HDMI_2 + "-" + SPORT + "-" + film, 0);
+            shows(HDMI_2, SPORT, film);
+            seconds(4, true);
+            assertWithMessage("type " + film).that(sentOf("setDynamicBlackType")).isEmpty();
+            lease.back(ADD_ON);
+            seconds(1, false);
+            assertWithMessage("type " + film + ", now it is the same everywhere").that(sentOf("setDynamicBlackType")).containsExactly(BACK);
+            seconds(1, true);
+            goes(row(), "off");
+            lease.back(ADD_ON);
+            shows(APPS, SPORT, SDR);
+            seconds(3, false);
+            assertWithMessage("type " + film + ", what he chose while the add-on held it").that(now()).isEqualTo(0);
+        }
     }
 
     /** No add-on has anything to do with it, and the lease that looks for what is owed gives nothing back in the middle of the film. */

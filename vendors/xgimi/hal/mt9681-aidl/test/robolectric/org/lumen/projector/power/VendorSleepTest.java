@@ -44,7 +44,7 @@ import org.robolectric.util.ReflectionHelpers;
 @RunWith(RobolectricTestRunner.class)
 @Config(shadows = {FakeVendor.class, WordParcel.class, AndroidCalls.Power.class})
 public final class VendorSleepTest {
-    private static final String LIMIT = "persist.xgimi.max_str_cnt", LIVE = "ro.gsid.image_running", HOT = "sys.xgimi.xrm.temperature_err", OTA = "xgimi.ota.update.onboot";
+    private static final String LIMIT = "persist.xgimi.max_str_cnt", LIVE = "ro.gsid.image_running", OTA = "xgimi.ota.update.onboot";
     /** The stock asks first whether something must stay reachable. */
     private static final List<String> READS = List.of("getPJlinkEnable", "getConsoleEnable", "getBootMode", "getConsoleType");
     private static final List<String> STR = List.of("goToSleep 0,0", "getScreenOnOff", "setScreenOnOff 0");
@@ -53,7 +53,7 @@ public final class VendorSleepTest {
     private FakeCec cec;
 
     @Before public void anX50() {
-        for (String[] p : new String[][] {{LIMIT, "15"}, {LIVE, "0"}, {HOT, "false"}, {OTA, "0"}}) ShadowSystemProperties.override(p[0], p[1]);
+        for (String[] p : new String[][] {{LIMIT, "15"}, {LIVE, "0"}, {OTA, "0"}}) ShadowSystemProperties.override(p[0], p[1]);
         ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
         for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         FakeVendor.start(Stock.X50_V1338);
@@ -78,6 +78,7 @@ public final class VendorSleepTest {
         Object boot = ReflectionHelpers.getStaticField(SleepRule.class, "BOOT");
         ReflectionHelpers.setField(boot, "mStrCount", 1);
         ReflectionHelpers.setField(boot, "mMax", null);
+        ReflectionHelpers.setStaticField(SleepRule.class, "sEnd", null);
         SleepRule.woke();
         ReflectionHelpers.setStaticField(VendorSleep.class, "sPrepared", false);
         ReflectionHelpers.setStaticField(VendorSleep.class, "sPoweringOff", false);
@@ -89,8 +90,10 @@ public final class VendorSleepTest {
     /** What came to the vendor, once every thread has done its work. */
     private static List<String> asked() throws InterruptedException {
         AppProcess.settle();
-        // the worker of the power actions has the same name, and never ends
-        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-halt".equals(t.getName()) && !(t instanceof HandlerThread)) t.join(60_000);
+        // the worker of the power actions has the same name, and never ends; that of a test with other shadows is a HandlerThread of another class loader
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            if ("lumen-halt".equals(t.getName()) && !HandlerThread.class.getName().equals(t.getClass().getName())) t.join(60_000);
+        }
         return FakeVendor.asked();
     }
 
@@ -224,15 +227,24 @@ public final class VendorSleepTest {
         }
     }
 
-    @Test public void aHotProjectorAndOneWithAnUpdateSleepForReal() throws Exception {
-        for (String[] p : new String[][] {{HOT, "true", "false"}, {OTA, "2", "0"}}) {
-            boot();
-            FakeVendor.answers("getPJlinkEnable", 1);
-            ShadowSystemProperties.override(p[0], p[1]);
-            lumenSleeps();
-            assertWithMessage(p[0]).that(asked()).containsExactlyElementsIn(and(READS, STR)).inOrder();
-            ShadowSystemProperties.override(p[0], p[2]);
-        }
+    @Test public void aProjectorWithAnUpdateSleepsForReal() throws Exception {
+        FakeVendor.answers("getPJlinkEnable", 1);
+        ShadowSystemProperties.override(OTA, "2");
+        lumenSleeps();
+        assertThat(asked()).containsExactlyElementsIn(and(READS, STR)).inOrder();
+    }
+
+    /** Its end is on the way: neither a deep sleep nor one with the light alone may take its place, on both ways and in Lumen OS Live too. */
+    @Test public void aHotProjectorTurnsOffInsteadOfItsSleep() throws Exception {
+        ShadowSystemProperties.override(LIVE, "1");
+        FakeVendor.answers("getPJlinkEnable", 1);
+        SleepRule.noMoreSleep("too hot");
+        SleepSource.beforeSleep(app);
+        isAPowerOff();
+        boot();
+        SleepRule.noMoreSleep("too hot");
+        VendorSleep.onScreenOff(app);
+        isAPowerOff();
     }
 
     /** Woken within the seconds before the suspend: nothing has started the vendor again, so its light is given back. */

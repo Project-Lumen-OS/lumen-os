@@ -159,6 +159,9 @@ public final class Play6Sleep extends CurtainSleep {
 
     @Override public LampOff lampOff(Context app) { return LampOffHal.get(app); }
 
+    /** The ambient light without a colour and the speaker mode put the lamp out too. */
+    @Override public boolean dark(Context app) { return super.dark(app) || LampLoan.anyOut(); }
+
     @Override public void beforeHalt(boolean reboot, String why) { StandbyState.shutdownAsked(HALT_STUCK_MS); }
 
     @Override public void haltFailed() { StandbyState.shutdownFailed(); }

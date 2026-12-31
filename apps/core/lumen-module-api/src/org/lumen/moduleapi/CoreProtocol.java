@@ -42,8 +42,13 @@ public final class CoreProtocol {
      * Level 18: light.state says why the light is paused ({@link #LIGHT_IRIS} and the others). The light of the MT9681 projectors can be dimmed in 2D and comes back at
      * the user's level, and what the user has of the vendor's dynamic black outlives a hold in every picture. A module that dims asks for this level: a Core before it
      * paused the light for good.
+     * Level 19: signal.info answers a few things that the module names ({@link #KEY_WANT}), and says then whether HGiG is on ({@link #KEY_HGIG}), for a module with a
+     * tone curve of its own.
+     * And {@link #COLORSPACE_LABEL} (the label of the input alone, for one call of the vendor) and {@link #KEY_IN_GAME} in colorspace.info. A module that asks for
+     * them gets along without: a Core before it does not know the operation, and its answer does not have the key.
+     * And {@link #CAP_SYSTEM} (how busy the projector is, and which apps take the most).
      */
-    public static final int API = 18;
+    public static final int API = 19;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -115,10 +120,34 @@ public final class CoreProtocol {
      * signal.info: the signal on screen now, what the signal panel shows: {@link #KEY_PORT} (0 = the projector's apps),
      * {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_RATE_CENTI} of the HDMI input (0 over the apps and without a
      * signal), {@link #KEY_HDR_TYPE} (of a film an app plays too), the rates of level 14 and the source's flags.
+     * Level 19: with {@link #KEY_WANT} only the items that it names are read, by their names in the limit "items" of this capability; for a module that has to
+     * know one thing for hours. An older Core does not look at it and answers everything.
      */
     public static final String CAP_SIGNAL = "signal";
     /** sensors.read: temperatures and fans the family reads. */
     public static final String CAP_SENSORS = "sensors";
+    /**
+     * system.VERB (level 19): how busy the projector is, read only, from the files of the kernel and from Android, never from the vendor. Every model. All who ask share one
+     * look, and nothing is looked at while nobody asks. What this projector does not tell is not in the answer.
+     */
+    public static final String CAP_SYSTEM = "system";
+    /**
+     * system.load, a new look at most once per the limit min_ms: {@link #KEY_CPU} and {@link #KEY_CORE} (percent: the whole processor, its busiest core),
+     * {@link #KEY_TEMP_SOC} (degrees C), {@link #KEY_MEM_TOTAL}, {@link #KEY_MEM_FREE}, {@link #KEY_SWAP_TOTAL}, {@link #KEY_SWAP_FREE} (MB), {@link #KEY_MEM_LOW} (the
+     * memory is short: Android says so, or something waits for it so long that Android begins to close apps on this projector), {@link #KEY_MEM_WAIT} and
+     * {@link #KEY_DISK_WAIT} (percent of the time in which something stood still for want of memory, or for the storage), {@link #KEY_NET_DOWN} and {@link #KEY_NET_UP} (kbit/s). A share is one of the time since the last look, so the first one after a pause has none.
+     */
+    public static final String SYSTEM_LOAD = "load";
+    /**
+     * system.apps, a new look at most once per the limit apps_ms: who takes the most, the first few. {@link #KEY_CPU_APPS} with {@link #KEY_CPU_SHARES} (percent of the
+     * whole processor), {@link #KEY_MEM_APPS} with {@link #KEY_MEM_SIZES} (MB, as Android last measured them), parallel arrays. A name is that of Lumen Home in the
+     * language of the projector, "" is the system itself. Only the first list has it, for Android does not say what all of its services and those of the vendor have of the memory.
+     */
+    public static final String SYSTEM_APPS = "apps";
+    public static final String KEY_CPU = "cpu", KEY_CORE = "core", KEY_TEMP_SOC = "temp_soc", KEY_MEM_TOTAL = "mem_total", KEY_MEM_FREE = "mem_free",
+            KEY_MEM_LOW = "mem_low", KEY_MEM_WAIT = "mem_wait", KEY_SWAP_TOTAL = "swap_total", KEY_SWAP_FREE = "swap_free", KEY_DISK_WAIT = "disk_wait",
+            KEY_NET_DOWN = "net_down", KEY_NET_UP = "net_up", KEY_CPU_APPS = "cpu_apps", KEY_CPU_SHARES = "cpu_shares", KEY_MEM_APPS = "mem_apps",
+            KEY_MEM_SIZES = "mem_sizes";
     /**
      * hdmi_audio.info / pcm / back (level 3): the HDMI inputs' EDID says LPCM 5.1 or 7.1 ({@link #KEY_CHANNELS} 6 or 8)
      * while the sound output is HDMI eARC with the link up; Core refuses it without eARC, takes it back when eARC
@@ -428,7 +457,7 @@ public final class CoreProtocol {
      * type, the colour space the source labels in its AVI InfoFrame as the vendor reads it), the write is the menu's
      * colour space row with every stock refusal and its read-back (office mode, Boost, game locks). No call of
      * its own; present only where the unit has both halves on its stock (the row, and the label read on this
-     * firmware). Verbs {@link #COLORSPACE_INFO} and {@link #COLORSPACE_SET}.
+     * firmware). Verbs {@link #COLORSPACE_INFO}, {@link #COLORSPACE_LABEL} and {@link #COLORSPACE_SET}.
      */
     public static final String CAP_COLOR_SPACE = "colorspace";
     /**
@@ -436,12 +465,18 @@ public final class CoreProtocol {
      * 0 none), {@link #KEY_PRESENT} (the input shows a signal with a size), {@link #KEY_HDR_TYPE} (the vendor's HDR type
      * read now, absent when unread), {@link #KEY_LABEL} (the vendor's colour space code: 1 BT.2020, 2 DCI-P3, 3 BT.709,
      * -1 no label or a colorimetry the vendor does not map; absent when unread), {@link #KEY_GAME} (the game picture is
-     * on), {@link #KEY_OPTIONS} (the row's tokens); with {@link #KEY_VALUE} asked ({@link #KEY_ON} true): the row's
+     * on), {@link #KEY_IN_GAME} (level 19), {@link #KEY_OPTIONS} (the row's tokens); with {@link #KEY_VALUE} asked ({@link #KEY_ON} true): the row's
      * value now (the slot on screen), {@link #KEY_MODE} (the picture mode token) and {@link #KEY_SWITCHABLE} (false when
      * the vendor does not switch the colour space in the lens mode on now: the 5-segment Boost mode, dispcomm.ini
      * LensDispSupportColorSpace; absent when the unit does not tell).
      */
     public static final String COLORSPACE_INFO = "info";
+    /**
+     * colorspace.label (level 19): {@link #KEY_PORT} and {@link #KEY_LABEL} alone, as colorspace.info has them and at its pace. It costs one call of the vendor, none while an
+     * open signal panel or another module keeps the label fresh, and none over the apps: for a look every now and then, since the vendor sends no event when an SDR source
+     * changes only its colour space. Not there on a projector that has the label only from a report of its HDMI receiver, which costs too much for that.
+     */
+    public static final String COLORSPACE_LABEL = "label";
     /** colorspace.set {@link #KEY_VALUE} (a token of the row): written as the menu row writes it; refused with
      *  {@link #KEY_REFUSED} and {@link #KEY_REASON} (the menu's stock refusal, or {@link #COLORSPACE_VENDOR}). */
     public static final String COLORSPACE_SET = "set";
@@ -650,6 +685,11 @@ public final class CoreProtocol {
     public static final String KEY_VIDEO_MILLI = "video_milli";
     public static final String KEY_PANEL_HZ = "panel_hz";
     public static final String KEY_ANDROID_CENTI = "android_centi";
+    /**
+     * signal.info, level 19, for who names it in {@link #KEY_WANT}: HGiG is on in the game menu of the projector (Boolean), so the console maps the tones and the
+     * projector's own tone mapping is off. Absent where the model has no HGiG or did not say. The vendor drops it with the game mode and with every change of the input.
+     */
+    public static final String KEY_HGIG = "hgig";
     /** stereo.receiver: the signal is interlaced. */
     public static final String KEY_INTERLACED = "interlaced";
     /** stereo.receiver: the HDMI 3D_Structure the source announces (0 frame packing, 6 top and bottom, 8 side by side
@@ -688,6 +728,11 @@ public final class CoreProtocol {
     public static final String KEY_MODE = "mode";
     /** colorspace.info: the vendor switches the colour space in the lens mode now (Boolean), absent = not told. */
     public static final String KEY_SWITCHABLE = "switchable";
+    /**
+     * colorspace.info (level 19): true where the game menu of the stock has the colour space, so that a write is at home in a game too. It is never false: not there means that the
+     * stock keeps it out of a game, or that nobody knows.
+     */
+    public static final String KEY_IN_GAME = "in_game";
 
     // ---- errors (KEY_ERROR)
     /** The caller is not signed by a key the Core trusts for this operation. */

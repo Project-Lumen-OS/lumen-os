@@ -259,7 +259,7 @@ final class PictureSettingsRuleTest {
         Set<String> x50Off = new HashSet<>(Arrays.asList("picture.mode", "picture.3d",
                 "picture.anti_rbe", "picture.anti_rbe_mode", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain",
                 "picture.dv_screen.size",
-                "picture.iris", "picture.iris_light", "picture.reset_all", "picture.settings", "picture.style_filter",
+                "picture.iris", "picture.iris_format", "picture.iris_light", "picture.reset_all", "picture.settings", "picture.style_filter",
                 "picture.custom_new", "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.anti_rbe_off_3d"));
         Set<String> hbOff = new HashSet<>(Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));

@@ -145,15 +145,17 @@ public final class PaneRow extends LinearLayout {
 
     /**
      * A mark at the end: a chevron on a row that opens a page (an auto-mirrored drawable points along the reading
-     * direction), the radio button of a choice, a check.
+     * direction), the radio button of a choice, a check. Another one takes its place.
      */
     public PaneRow withMark(Drawable d) {
-        Context c = getContext();
-        mark = new ImageView(c);
+        if (mark == null) {
+            Context c = getContext();
+            mark = new ImageView(c);
+            LayoutParams lp = new LayoutParams(Ui.px(c, kind.mark), Ui.px(c, kind.mark));
+            lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
+            addView(mark, lp);
+        }
         mark.setImageDrawable(d.mutate());
-        LayoutParams lp = new LayoutParams(Ui.px(c, kind.mark), Ui.px(c, kind.mark));
-        lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
-        addView(mark, lp);
         paint(isFocused());
         return this;
     }

@@ -18,7 +18,7 @@ import org.lumen.menu.Model;
 /** SoundOutputs, the page of the sound output: its rows, the output that its card names, Auto, paired devices that are off, a speaker that keeps HDMI ARC, and the list of every model. */
 final class SoundOutputsTest {
     /** The models whose kernel reports no headphone plug (the MT9660 line): the jack row is manual. */
-    private static final Set<String> JACK_MANUAL = Set.of("g0130", "g0147");
+    private static final Set<String> JACK_MANUAL = Set.of("g0130");
     /** The models with an optical jack (stock audio.ini spdif_jack_type 1), and their list. */
     private static final Set<String> OPTICAL = Set.of("h0061", "h0062", "h0063", "g0111", "g0100");
     private static final List<String> WITH_OPTICAL = Arrays.asList("auto", "speaker", "optical", "arc", "wired", "bt", "usb");
@@ -172,6 +172,7 @@ final class SoundOutputsTest {
             else assertWithMessage(d + ": no optical row, its stock has no such jack").that(model.contains("optical")).isFalse();
         }
         assertWithMessage("Play 6 has no jack (stock dayao tree)").that(Model.of("g0058").menu.options(FeatureId.SOUND_OUTPUT).contains("wired")).isFalse();
+        assertWithMessage("Z6X Pro has no jack (an owner of one; its stock does not say so)").that(Model.of("g0147").menu.options(FeatureId.SOUND_OUTPUT).contains("wired")).isFalse();
         assertWithMessage("Z9X lists ARC, headphones, Bluetooth, USB (stock voice_output)")
                 .that(Model.of("g0082").menu.options(FeatureId.SOUND_OUTPUT)).isEqualTo(ALL);
     }

@@ -14,8 +14,12 @@ import org.lumen.system.FirstSetup;
  * count strSuspendCnt has reached strMaxCount: strSuspendCnt is 1 at boot and grows by one in the STR prepare of every
  * sleep that stays a sleep, strMaxCount is {@link #LIMIT} read once at boot. So with a limit of N the Nth sleep of a boot
  * is a cold power off. Stock's other reasons are not Lumen's to read: an update ready (Lumen's updater restarts instead,
- * UpdateRestart), the vendor's own OTA and temperature props and the framework's pending broadcasts and false-wakeup
+ * UpdateRestart), the vendor's own OTA props and the framework's pending broadcasts and false-wakeup
  * alarm (no writer of them runs under Lumen).
+ *
+ * <p>One reason more is there while the projector is about to turn itself off for the heat ({@link #noMoreSleep}). An app of the stock (XRMService) sets
+ * sys.xgimi.xrm.temperature_err at the event of the vendor and leaves it for the rest of the boot, and getShutdownMode reads it: a press of the power key during the warning is the
+ * power off, and so is every other sleep. It counts in Lumen OS Live and during an update too, where the projector would have to turn off all the same.
  *
  * <p>The same property, the same 15 and the same two conditions are in the stock of every XGIMI line. No model sets the property, only
  * factory boards do (0). The adapter of a maker whose stock has no such rule does not ask here.
@@ -94,13 +98,22 @@ public final class SleepRule {
     }
 
     private static final Boot BOOT = new Boot();
+    /** Why no sleep of this boot stays one, null while they may. */
+    private static volatile String sEnd;
 
     private SleepRule() {}
 
     /** Any thread: the answer for the sleep under way on this unit ({@link Boot#decide}), null = STR. */
     public static String decide(Context c) {
-        return BOOT.decide(inputs(c));
+        String end = sEnd;
+        return end != null ? end : BOOT.decide(inputs(c));
     }
+
+    /** Any thread: from now on every sleep of this boot is a power off, {@code why}. */
+    static void noMoreSleep(String why) { sEnd = why; }
+
+    /** Why it is, null while the projector may sleep. */
+    static String noMoreSleep() { return sEnd; }
 
     /** Any thread: the projector is awake again (SCREEN_ON, a standby that ended without STR). */
     public static void woke() {

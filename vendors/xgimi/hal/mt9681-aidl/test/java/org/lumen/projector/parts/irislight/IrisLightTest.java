@@ -3,6 +3,7 @@ package org.lumen.projector.parts.irislight;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -56,7 +57,7 @@ public final class IrisLightTest {
 
     private final List<String> sent = new ArrayList<>();
     private int iris = F4, stored = 4, runs = 4, picture = MOVIE;
-    private boolean stubborn;
+    private boolean stubborn, lost;
     private final PictureHal vendor = (PictureHal) Proxy.newProxyInstance(PictureHal.class.getClassLoader(), new Class<?>[] {PictureHal.class}, (proxy, m, args) -> {
         switch (m.getName()) {
             case "irisLevel": return iris;
@@ -70,6 +71,7 @@ public final class IrisLightTest {
                 return null;
             case "lightLevelSet":
                 sent.add("light " + args[0]);
+                if (lost) throw new IllegalStateException("lost");
                 if (!stubborn) stored = runs = (int) args[0];
                 return null;
             default: throw new AssertionError(m.getName());
@@ -115,6 +117,21 @@ public final class IrisLightTest {
         goes(stop);
         assertThat(lamp(level)).isEqualTo(level);
         sent();
+    }
+
+    /** The iris has moved, and the vendor has put its full light on. The checks are what brings the level of the user then. */
+    @Test
+    void aLevelThatGetsLostBehindTheIrisComesWithTheChecks() throws Exception {
+        lowered(F7, 5);
+        goes(F4);
+        checks.clear();
+        lost = true;
+        assertThrows(IllegalStateException.class, () -> goes(F7));
+        assertThat(runs).isEqualTo(FORCED);
+        assertThat(checks).hasSize(PictureHold.CHECKS_MS.length);
+        lost = false;
+        assertThat(IrisLight.LIGHT.check(vendor, true)).isEqualTo(PictureHold.WRITTEN);
+        assertThat(runs).isEqualTo(5);
     }
 
     // ------------------------------------------------------------------ who has it
