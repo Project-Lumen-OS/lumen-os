@@ -20,10 +20,10 @@ public interface DimHal {
      */
     boolean userLight(int mode, int permille) throws Exception;
 
-    /** The HDR type of the signal now (0 = SDR). */
+    /** GmTvManager 78 getHdrType: the HDR type of the signal now (StereoGmpf.HDR_SDR, 0). */
     int hdrType() throws Exception;
 
-    /** The 3D format now (0 = 2D). */
+    /** DisplayManager 24 getCurrent3DFormat: the 3D format now. 2D is a format too, and not 0 (StereoGmpf.FORMAT_OFF, 1). */
     int format3d() throws Exception;
 
     /** The game mode properties (GameState.running). */

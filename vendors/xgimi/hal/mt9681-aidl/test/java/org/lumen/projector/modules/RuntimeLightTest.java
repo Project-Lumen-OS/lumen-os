@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.projector.hal.StereoGmpf;
 
 /**
  * The light that a Store module dims: the one call for it, never stored, the way back to the level of the user, and when the module has to leave
@@ -19,7 +20,7 @@ public final class RuntimeLightTest {
     private static final int MODE = 3, GAME_ON = 0, GAME_OFF = 1;
 
     private final List<String> sent = new ArrayList<>();
-    private int level = 7, hdr, threeD, black;
+    private int level = 7, hdr, threeD = StereoGmpf.FORMAT_OFF, black;
     private int[] game = {GAME_OFF, 0, 0};
     private boolean on = true, refuses, mute, blackFrame, blackStays, blackSaysNo;
     private String mark = "";
@@ -103,17 +104,18 @@ public final class RuntimeLightTest {
         assertThrows(IllegalStateException.class, light::restore);
     }
 
-    /** Each of these has a light of its own. */
+    /** Each of these has a light of its own. What an ordinary film answers is in the fields above: for 2D the vendor says 1, and an add-on that took that for 3D never dimmed. */
     @Test
     void theLightIsTheProjectorsInThese() {
         assertThat(light.paused()).isFalse();
-        Runnable[] own = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = 2, () -> game = new int[] {GAME_ON, 0, 2}, () -> mute = true};
+        Runnable[] own = {() -> blackFrame = true, () -> on = false, () -> hdr = 1, () -> threeD = StereoGmpf.FORMAT_SBS, () -> threeD = StereoGmpf.FORMAT_TB, () -> threeD = StereoGmpf.FORMAT_FRAME_PACKING, () -> game = new int[] {GAME_ON, 0, 2}, () -> mute = true};
         for (int i = 0; i < own.length; i++) {
             own[i].run();
             assertWithMessage("" + i).that(light.paused()).isTrue();
             blackFrame = mute = false;
             on = true;
-            hdr = threeD = 0;
+            hdr = 0;
+            threeD = StereoGmpf.FORMAT_OFF;
             game = new int[] {GAME_OFF, 0, 0};
         }
         assertThat(light.paused()).isFalse();

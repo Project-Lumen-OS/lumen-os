@@ -3,6 +3,7 @@ package org.lumen.projector.modules;
 
 import org.lumen.aipq.DynamicLight;
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.concurrent.Executor;
@@ -93,7 +94,7 @@ final class RuntimeLight {
         public boolean paused() {
             try {
                 if (blackFrameOff.getAsBoolean() || !h.screenOn()) return true;      // Full frame to black has priority
-                if (h.hdrType() != 0 || h.format3d() != 0) return true;
+                if (h.hdrType() != StereoGmpf.HDR_SDR || h.format3d() != StereoGmpf.FORMAT_OFF) return true;
                 if (GameState.running(h.gameProp())) return true;
                 DbleSwitch.Check d = DBLE.check(dble);
                 if (d == DbleSwitch.Check.RESTORED) hal.execute(DBLE::retake);       // the vendor re-applied it: off again
