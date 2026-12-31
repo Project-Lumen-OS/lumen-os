@@ -8,7 +8,9 @@
 H0061 H0062 H0063	rows	zoom.move settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset keystone.color_uniformity picture.anti_rbe_mode
 # original_frame, af_tips: as on the X50. ai_contrast_in_hdr: this settings app leaves the AI contrast switch in the menu while HDR plays, from
 # V1.3.38 on (FirmwareRows.aiContrastInHdr); that of every other family model hides it there.
-H0061 H0062 H0063	traits	dolby_modes original_frame af_tips ai_contrast_in_hdr
+# dble_every_format: as on the X50, DBLE is the work of the FPGA, and the libxgimi.so of V1.3.38 lets nothing but its reasons 0, 14, 15 and 18 switch it off
+# (checkAndOffDBWithToast, mask 0x4C001). Dolby Vision is reason 9. The one of V1.3.44 has not been read.
+H0061 H0062 H0063	traits	dolby_modes original_frame af_tips ai_contrast_in_hdr dble_every_format
 # As on the X50, with the libxgimi.so of its V1.3.38. Not V1.2.54 and V1.2.99, whose settings apps nobody has read, and not V1.3.44, whose libxgimi.so
 # (sha256 8e767d05...) nobody has read.
 H0061 H0062 H0063	fan_steps	v1.3.38

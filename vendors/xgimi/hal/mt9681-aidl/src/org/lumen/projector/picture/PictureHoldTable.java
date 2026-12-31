@@ -36,9 +36,14 @@ public final class PictureHoldTable {
         return PictureHal.DYNAMIC_BLACK_LOW;
     }
 
+    /** The vendor of this model takes the dynamic black in the picture on screen: its format and its mode. */
+    private static boolean blackTaken(PictureHal p) throws Exception {
+        return PictureHolds.blackVideo(p.hdrType()) && PicturePageSequences.dynamicBlackAllowed(p.pictureMode());
+    }
+
     /** {@code levels}: those of the row, null without one. */
     static PictureHold.Field dble(PictureHal p, int[] levels) {
-        PictureHold.Gate gate = () -> PictureHolds.video(p.hdrType()) && PicturePageSequences.dynamicBlackAllowed(p.pictureMode());
+        PictureHold.Gate gate = () -> blackTaken(p);
         PictureHold.Part sw = new PictureHold.Part(p::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(p, v == 1), 0, 1);
         if (levels == null) return new PictureHold.Field(PictureHolds.BLACK, gate, sw);
         return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(p.dynamicBlackLevel(), levels),
@@ -100,7 +105,7 @@ public final class PictureHoldTable {
      */
     private static void antiRbeBorrow(PictureHal p, boolean on) throws Exception {
         VendorSideEffects.Action rbe = () -> antiRbeWrite(p, on);
-        if (dble(p) == null || !PictureHolds.video(p.hdrType()) || !PicturePageSequences.dynamicBlackAllowed(p.pictureMode())) {
+        if (dble(p) == null || !blackTaken(p)) {
             rbe.run();
             return;
         }

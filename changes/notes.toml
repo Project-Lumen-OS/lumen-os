@@ -272,3 +272,20 @@ from = "hdr-marks-1231.md"
 en = "A film in HDR10 or HLG now shows the mark HDR10 or HLG for three seconds at every start, as Dolby Vision and HDR10+ do. It comes about a second after the start. Before, nothing named these two formats at every start. Checked by tests, not on a projector yet."
 ru = "Когда начинается фильм в HDR10 или HLG, теперь каждый раз на три секунды появляется знак HDR10 или HLG, как у Dolby Vision и HDR10+. Он появляется примерно через секунду после начала. Раньше эти два формата при каждом запуске никак не обозначались. Проверено тестами, на проекторе ещё нет."
 short = ["A mark for HDR10 and HLG. Not tried yet.", "Знак для HDR10 и HLG. Не проверено."]
+
+[[note]]
+id = "dble-formats"
+day = "2026-12-31"
+for = "x50 titan"
+from = "dble-formats-1231.md"
+en = "\"Same contrast & DBLE everywhere\" now keeps DBLE in Dolby Vision, HDR10+ and HLG too. Before, it did so in SDR and HDR10 only, and in the other formats DBLE was off until you turned it on there. If you have the option and DBLE on, dark scenes in these formats will now be dimmed as well. AI, local and dynamic contrast stay the same in SDR and HDR10, as before. Checked by tests, not on a projector yet."
+ru = "«Одинаковый контраст и DBLE везде» теперь сохраняет DBLE и в Dolby Vision, HDR10+ и HLG. Раньше так было только в SDR и HDR10, а в остальных форматах DBLE был выключен, пока его не включишь там отдельно. Если у вас включены и опция, и DBLE, тёмные сцены в этих форматах теперь тоже будут затемняться. AI-контраст, локальный и динамический контраст, как и раньше, одинаковы в SDR и HDR10. Проверено тестами, на проекторе ещё нет."
+short = ["DBLE stays the same in every format. Not tried yet.", "DBLE одинаков во всех форматах. Не проверено."]
+
+[[note]]
+id = "contrast-text"
+day = "2026-12-31"
+for = "all -x50 -titan -jmgo -n5s-ultra"
+from = "dble-formats-1231.md"
+en = "The text under \"Same contrast & DBLE everywhere\" now says that the option works in SDR and HDR10. Before, it promised every kind of HDR. The option itself works as before."
+ru = "В тексте под настройкой «Одинаковый контраст и DBLE везде» теперь сказано, что она работает в SDR и HDR10. Раньше он обещал любой HDR. Сама настройка работает как прежде."

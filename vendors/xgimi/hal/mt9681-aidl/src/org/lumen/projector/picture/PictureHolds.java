@@ -13,9 +13,9 @@ import java.util.Set;
 
 /**
  * The side of the MT9681 family of the user's option "Same contrast and DBLE everywhere" (picture.keep_contrast, off = stock; engine
- * org.lumen.aipq.PictureHold): one value per setting, with its level, for every picture mode, SDR and HDR10 and every
- * input; the user's last change on a setting's own row becomes that value. This class holds the engine, the store and
- * the rows the model offers; PictureHoldTable is the table. The settings, each only where this model offers its row,
+ * org.lumen.aipq.PictureHold): one value per setting, with its level, for every picture mode and every input, in SDR and
+ * HDR10, the dynamic black of some models in the other formats too; the user's last change on a setting's own row becomes
+ * that value. This class holds the engine, the store and the rows the model offers; PictureHoldTable is the table. The settings, each only where this model offers its row,
  * over the stock calls of that row and the values it writes:
  *   AI contrast       GmTvManager 157 / 156: 0, 1 (no level exists: xgimipq.db has only ai_contrast_sw)
  *   dynamic black     DisplayManager 174 / 172: 0, 1; on a firmware with the dynamic black page also its level 175 /
@@ -24,8 +24,9 @@ import java.util.Set;
  *   dynamic contrast  GmTvManager 114 / 113: 0, 1 (no level exists: xgimipq.db has only dy_contrast_sw)
  * Every MT9681 xgimipq.db read keeps all of them per window-input-mode-videotype key (vendors/xgimi/stock-settings/pq_hold.tsv),
  * which is why the vendor loads another value on a picture mode, signal or input change. The gate: SDR or HDR10 on
- * screen (78 reads 0 or 1; Dolby Vision, HLG and the other kinds stay as stock) and, for the dynamic black, a picture
- * mode the vendor takes it in (PicturePageSequences.dynamicBlackAllowed). Plain Java, the calls on the caller's HAL thread.
+ * screen (78 reads 0 or 1; Dolby Vision, HLG and the other kinds stay as stock). The dynamic black has its own: the formats
+ * in which the vendor of this model takes it ({@link #blackVideo}) and a picture mode in which it does
+ * (PicturePageSequences.dynamicBlackAllowed). Plain Java, the calls on the caller's HAL thread.
  */
 public final class PictureHolds {
     private PictureHolds() {}
@@ -43,6 +44,7 @@ public final class PictureHolds {
     private static volatile ThreeDOriginalFrame sFrame = new ThreeDOriginalFrame(null);
     private static volatile GameOriginalFrame sGame = new GameOriginalFrame(null);
     private static volatile Set<FeatureId> sRows = Collections.emptySet();
+    private static volatile boolean sBlackInEveryFormat;
 
     /**
      * The app's store, once at its start (null: the options read off and take no value): this option, Turn off DBLE
@@ -76,8 +78,12 @@ public final class PictureHolds {
 
     public static boolean on() { return sHold.on(); }
 
-    /** The rows this model offers (Mt9681Features at its start): which settings the table holds, the dynamic black level. */
-    public static void offer(Set<FeatureId> rows) {
+    /**
+     * What this model has, from the start of the app and from its menu: the rows, which say which settings the table holds, and whether its vendor takes the
+     * dynamic black in every format (ModelMenu.dbleInEveryFormat).
+     */
+    public static void offer(Set<FeatureId> rows, boolean blackInEveryFormat) {
+        sBlackInEveryFormat = blackInEveryFormat;
         sRows = rows.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(EnumSet.copyOf(rows));
     }
 
@@ -106,10 +112,16 @@ public final class PictureHolds {
 
     /** GmTvManager 78 getHdrType: SDR 0, HDR10 1 (ProPictureSequences.HDR_SDR / HDR_HDR10, pinned by HeldPictureTest). */
     public static final int SDR = 0, HDR10 = 1;
+    private static final int DOLBY_VISION = 2, HLG = 4, HDR10_PLUS = 5;
 
     /** A picture the option holds in: SDR or HDR10 (GmTvManager 78). */
     public static boolean video(int hdrType) {
         return hdrType == SDR || hdrType == HDR10;
+    }
+
+    /** A picture in which the dynamic black is held. Never HDR Vivid, whose picture mode refuses it (PicturePageSequences). */
+    static boolean blackVideo(int hdrType) {
+        return video(hdrType) || sBlackInEveryFormat && (hdrType == DOLBY_VISION || hdrType == HLG || hdrType == HDR10_PLUS);
     }
 
     /** HDR10 on screen with the option on: the AI contrast and local contrast rows stay (stock hides them in HDR). */

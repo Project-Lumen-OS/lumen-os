@@ -15,9 +15,10 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   change, a new signal, the wake or the boot loads another value. With the option on, the user's last choice of each
   setting (switch and level) is the one value for all of them; the same triggers as `AiPq` (picture mode event, stable
   signal, screen on, boot) run a check: read, write only what differs, read back. Each family gives a data table of
-  fields over its own calls (MT9681 projectors: `PictureHoldTable`, `PictureHolds`); a value its stock row never writes, Dolby
-  Vision, HLG and the picture modes where stock refuses a setting are left to the vendor. Tested by
-  `PictureHoldTest`.
+  fields over its own calls (MT9681 projectors: `PictureHoldTable`, `PictureHolds`); a value its stock row never writes and
+  the formats and picture modes where stock refuses a setting are left to the vendor. The contrast is held in SDR and HDR10. So is
+  the dynamic black, and in Dolby Vision, HDR10+ and HLG too where the vendor of the model takes it there (`dble_every_format` in the
+  `hal/stock_rows.tsv` of a line). Tested by `PictureHoldTest`.
 
 Rules of stock rows that more than one family of projectors has: `AutoSwitch` (the automatic change of the picture mode),
 `StyleFilter`, `DolbyMode` (the picture modes Dolby Vision Bright and Dark), `DolbyScreen` (the size and the gain of the screen for Dolby Vision) and `DynamicBlack` (its three levels and the level tuning).
