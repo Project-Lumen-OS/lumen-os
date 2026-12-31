@@ -29,7 +29,7 @@ public final class SignalInfo {
      */
     static Need need(boolean costly) {
         return Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.VIDEO, SignalItem.PANEL)
-                .and(4_000, SignalItem.VRR, SignalItem.ALLM, SignalItem.GAME)
+                .and(4_000, SignalItem.VRR, SignalItem.ALLM, SignalItem.GAME, SignalItem.HGIG)
                 .and(10_000, SignalItem.RANGE, SignalItem.DV_MODE, SignalItem.CHIP, SignalItem.CHIP_RATE, SignalItem.SCREEN)
                 .and(costly ? Need.ONCE : RECHECK_MS, SignalItem.HDMI_FORMAT)
                 .localHdr();
@@ -60,6 +60,7 @@ public final class SignalInfo {
         put(m, "vrr", s.vrr);
         put(m, "allm", s.allm);
         put(m, CoreProtocol.KEY_GAME, s.game);
+        put(m, CoreProtocol.KEY_HGIG, s.hgig);
         put(m, "range", s.range);
         put(m, "dv_mode", s.dvMode);
         m.put("chip_width", s.chipWidth);

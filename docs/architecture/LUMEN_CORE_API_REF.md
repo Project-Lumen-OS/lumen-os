@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 18, oldest level answered 1.
+API level 19, oldest level answered 1.
 
 ## Operations
 
@@ -101,6 +101,7 @@ API level 18, oldest level answered 1.
 | `KEY_HDR_TYPE` | `hdr_type` |
 | `KEY_HEIGHT` | `height` |
 | `KEY_HELD` | `held` |
+| `KEY_HGIG` | `hgig` |
 | `KEY_HIDDEN_BY` | `hidden_by` |
 | `KEY_HIGH` | `high` |
 | `KEY_HIST` | `hist` |

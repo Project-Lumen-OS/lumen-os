@@ -201,6 +201,20 @@ final class SignalInfoTest {
         assertThat(info(s)).containsAtLeast("interlaced", true, "dvi", false, "dv_mode", 1);
     }
 
+    /** Lumen HDR pauses for it: a yes, a no, and nothing where the vendor is silent or the model has no HGiG. */
+    @Test void hgigOfTheGameMenu() throws Exception {
+        for (Boolean says : new Boolean[] {true, false, null}) {
+            Sim s = model("x50", 2);
+            s.unit.hgig = says;
+            Map<String, Object> m = info(s);
+            assertWithMessage("%s", says).that(m.get("hgig")).isEqualTo(says);
+            assertWithMessage("%s", says).that(m.containsKey("hgig")).isEqualTo(says != null);
+        }
+        Sim play6 = model("play6", 0);
+        play6.unit.hgig = true;
+        assertThat(info(play6)).doesNotContainKey("hgig");
+    }
+
     /** The receiver's report names what it does not know with 0, but 0 is a real transfer: SDR. */
     @Test void aReportWithoutItsNumbers() throws Exception {
         Sim s = model("z9x", 2);

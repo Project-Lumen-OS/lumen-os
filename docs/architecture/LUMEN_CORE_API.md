@@ -23,12 +23,12 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   (`apps/core/lumen-core/manifest/lumen-core.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 18, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 19, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `hgig` in `signal.info`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -189,6 +189,9 @@ for all of them (at most two calls a second together, [README](../../apps/core/l
 
 - `port`: the HDMI input on screen, 0 = the projector's apps. `width`, `height`, `interlaced`, `dvi`, `vrr`, `allm`, `range`,
   `dv_mode`: the HDMI input's. Over the apps the sizes are 0 and the others are absent.
+- `game`: the game mode runs. `hgig` (level 19): HGiG is on in the game menu, so the console maps the tones and the projector does not. A
+  module with a tone curve of its own steps aside then. It is absent where the model has no HGiG or the vendor does not answer, and on an older
+  Core; a module must not take that for a no that was said. The vendor drops HGiG with the game mode and with every change of the input.
 - Every answer is about the signal on screen now. A new input, a new format (the vendor's event) or another size drops what
   the old one told, and a value that nobody has read for the new one yet, or that the vendor does not answer, is absent.
   An answer waits for the first reads of a signal, 1.5 s at the most.

@@ -108,5 +108,7 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.KEY_PAUSED + " " + CoreProtocol.KEY_REASON).isEqualTo("paused reason");
         assertThat(java.util.Arrays.asList(CoreProtocol.LIGHT_OFF, CoreProtocol.LIGHT_HDR, CoreProtocol.LIGHT_3D, CoreProtocol.LIGHT_GAME, CoreProtocol.LIGHT_BOOST,
                 CoreProtocol.LIGHT_IRIS, CoreProtocol.LIGHT_DBLE, CoreProtocol.LIGHT_UNREAD)).containsExactly("off", "hdr", "3d", "game", "boost", "iris", "dble", "unread").inOrder();
+        // level 19: the module Lumen HDR names it
+        assertThat(CoreProtocol.KEY_HGIG).isEqualTo("hgig");
     }
 }
