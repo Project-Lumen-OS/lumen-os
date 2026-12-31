@@ -9,7 +9,9 @@ import android.app.Application;
 import android.provider.Settings;
 
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -122,6 +124,23 @@ public final class InputTilesTest {
         start("input:1");
         screen.close();
         screen = new MenuOnScreen(app, AppStore.of(app, device, new OneThread()));
+        screen.menu.show(null);
+        assertThat(screen.tile("input:1")).isNotNull();
+    }
+
+    /** A new language makes a new menu while the old one still waits for its answer: each has the tiles by its own. */
+    @Test
+    public void anAnswerToTheMenuOfBeforeIsNoneToThisOne() throws Exception {
+        start("input:1");
+        screen.close();
+        ReflectionHelpers.setStaticField(InputTiles.class, "known", List.of());
+        CountDownLatch bothAsked = new CountDownLatch(1);
+        ReflectionHelpers.<ExecutorService>getStaticField(InputTiles.class, "BG").submit(() -> bothAsked.await(1, TimeUnit.MINUTES));
+        MenuOnScreen before = new MenuOnScreen(app, AppStore.of(app, device, new OneThread()));
+        screen = new MenuOnScreen(app, AppStore.of(app, device, new OneThread()));
+        bothAsked.countDown();
+        read();
+        before.close();
         screen.menu.show(null);
         assertThat(screen.tile("input:1")).isNotNull();
     }

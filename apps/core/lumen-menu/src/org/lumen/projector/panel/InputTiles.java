@@ -30,13 +30,15 @@ final class InputTiles implements QuickSource {
     private static final String PREFIX = QuickCatalog.INPUT;
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-input-tiles"));
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** The last answer of the HDMI app, also for the next menu: its first picture has the tiles then. */
+    /** The last answer of the HDMI app, for the next menu: its first picture has the tiles then. */
     private static List<HdmiPort> known = List.of();
 
     private final MenuController menu;
     private final Card card;
     private final Map<Integer, TileIcon> icons = new HashMap<>();
     private final Newest reads = new Newest();
+    /** The answer that the tiles of this menu are made of. Another menu may have heard a newer one. */
+    private List<HdmiPort> ports = known;
     private boolean wanted, onScreen;
     private HdmiPorts.Watch watch;
 
@@ -47,11 +49,11 @@ final class InputTiles implements QuickSource {
 
     @Override public List<QuickItem> items() {
         if (!menu.has(FeatureId.INPUT)) return List.of();
-        return known.stream().map(p -> QuickItem.of(PREFIX + p.port, ItemKind.SHORTCUT, MenuSpec.SOURCE, "hdmi " + p.port + " " + p.line())).toList();
+        return ports.stream().map(p -> QuickItem.of(PREFIX + p.port, ItemKind.SHORTCUT, MenuSpec.SOURCE, "hdmi " + p.port + " " + p.line())).toList();
     }
 
-    private static HdmiPort port(String id) {
-        for (HdmiPort p : known) if (id.equals(PREFIX + p.port)) return p;
+    private HdmiPort port(String id) {
+        for (HdmiPort p : ports) if (id.equals(PREFIX + p.port)) return p;
         return null;
     }
 
@@ -99,16 +101,16 @@ final class InputTiles implements QuickSource {
     private void read() {
         Consumer<List<HdmiPort>> answer = reads.only(this::heard);
         BG.execute(() -> {
-            List<HdmiPort> ports = HdmiPorts.read(menu.app);
-            MAIN.post(() -> answer.accept(ports));
+            List<HdmiPort> now = HdmiPorts.read(menu.app);
+            MAIN.post(() -> answer.accept(now));
         });
     }
 
     /** Null: the HDMI app did not answer, and what it said last stays. */
-    private void heard(List<HdmiPort> ports) {
-        if (ports == null) return;
-        boolean others = !names(ports).equals(names(known));
-        known = ports;
+    private void heard(List<HdmiPort> now) {
+        if (now == null) return;
+        boolean others = !names(now).equals(names(ports));
+        ports = known = now;
         if (others) card.replaced();
         else card.changed();
     }

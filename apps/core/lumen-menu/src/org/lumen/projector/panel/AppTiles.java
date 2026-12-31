@@ -39,7 +39,7 @@ final class AppTiles implements QuickSource {
     private static final int PICTURE = 56;
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-app-tiles"));
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** By the id of the tile what was read last, also for the next menu: its first picture has the tiles then. */
+    /** By the id of the tile what was read last, for the next menu: its first picture has the tiles then. */
     private static Map<String, App> known = Map.of();
 
     /** {@code updated}: when it was installed or updated last, its icon is the same until then. */
@@ -48,6 +48,8 @@ final class AppTiles implements QuickSource {
     private final MenuController menu;
     private final Card card;
     private final Newest reads = new Newest();
+    /** What the tiles of this menu are made of. Another menu may have read since. */
+    private Map<String, App> apps = known;
 
     AppTiles(MenuController menu, Card card) {
         this.menu = menu;
@@ -55,18 +57,18 @@ final class AppTiles implements QuickSource {
     }
 
     @Override public List<QuickItem> items() {
-        return known.entrySet().stream().map(e -> QuickItem.of(e.getKey(), ItemKind.SHORTCUT, QuickCatalog.APPS, e.getValue().pkg)).toList();
+        return apps.entrySet().stream().map(e -> QuickItem.of(e.getKey(), ItemKind.SHORTCUT, QuickCatalog.APPS, e.getValue().pkg)).toList();
     }
 
-    @Override public CharSequence title(String id) { return known.get(id).name; }
+    @Override public CharSequence title(String id) { return apps.get(id).name; }
 
-    @Override public TileIcon icon(String id) { return known.get(id).icon; }
+    @Override public TileIcon icon(String id) { return apps.get(id).icon; }
 
     @Override public Face now(String id, MenuState st) { return Face.PLAIN; }
 
     @Override public void press(String id) {
         if (!menu.setupDone(id)) return;
-        String pkg = known.get(id).pkg;
+        String pkg = apps.get(id).pkg;
         menu.closeThen(() -> { if (!KeyApps.launch(menu.app, pkg)) menu.host.toast(R.string.lumen_qe_unavailable); });
     }
 
@@ -75,14 +77,15 @@ final class AppTiles implements QuickSource {
     @Override public void look(Set<String> ids, boolean every) {
         List<String> pkgs = ids.stream().filter(id -> id.startsWith(PREFIX)).map(id -> id.substring(PREFIX.length())).toList();
         if (!every) {                                          // the icons of the whole list go with the editor
-            known = new LinkedHashMap<>(known);
-            known.keySet().retainAll(ids);
+            apps = new LinkedHashMap<>(apps);
+            apps.keySet().retainAll(ids);
+            known = apps;
             if (pkgs.isEmpty()) {
                 reads.drop();
                 return;
             }
         }
-        Map<String, App> before = known;
+        Map<String, App> before = apps;
         Consumer<Map<String, App>> answer = reads.only(this::heard);
         BG.execute(() -> {
             Map<String, App> now = new LinkedHashMap<>();
@@ -93,8 +96,8 @@ final class AppTiles implements QuickSource {
     }
 
     private void heard(Map<String, App> now) {
-        boolean others = !now.equals(known);
-        known = now;
+        boolean others = !now.equals(apps);
+        apps = known = now;
         if (others) card.replaced();
     }
 
