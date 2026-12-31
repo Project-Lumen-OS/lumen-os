@@ -19,8 +19,14 @@ public interface Shark {
     /** getString of a {@link SharkWire#GET_STRING} row. */
     String getText(SharkCall call) throws SharkException;
 
-    /** getIntArray of a {@link SharkWire#GET_INT_ARRAY} row: what {@code key} says for {@code what}. */
-    int[] getArray(SharkCall call, String key, int what) throws SharkException;
+    /** putIntArray of a {@link SharkWire#PUT_INT_ARRAY} row; the HAL's answer (stock: success when {@code >= 0}). */
+    int putArray(SharkCall call, int... values) throws SharkException;
+
+    /** getIntArray of a {@link SharkWire#GET_INT_ARRAY} row: what {@code key} says for {@code what}, both empty for most. */
+    int[] getArray(SharkCall call, String key, int... what) throws SharkException;
+
+    /** readSysfs of a {@link SharkWire#READ_SYSFS} row, "" when the node is not there. */
+    String readNode(SharkCall call) throws SharkException;
 
     /** The wire check every transport makes before it sends: a row goes only on its own wire. */
     static void require(SharkCall call, SharkWire wire) {

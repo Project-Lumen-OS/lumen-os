@@ -70,4 +70,11 @@ public final class JmgoStartTest {
         assertThat(Family.keys().power(app, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_POWER), false)).isFalse();
         assertThat(Family.keys().power(app, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SETTINGS), false)).isFalse();
     }
+
+    /** What waits for the first look at the heat has said so before it. */
+    @Test public void theGuardOverTheHeatIsAPartOfEachStart() {
+        List<String> names = new ArrayList<>();
+        Family.modules().steps(null).forEach(s -> names.add(s.name));
+        assertThat(names).containsAtLeast("Screensaver", "JmgoGuard").inOrder();
+    }
 }

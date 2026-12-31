@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">Helligkeit verringert</string>
+    <string name="heat_lowered_hot">Der Projektor wird zu heiß. Prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_lowered_unread">Die Temperatur lässt sich nicht lesen. Die Helligkeit ist wieder wie beim Start.</string>
+    <string name="heat_lowered_fans">Mit den Lüftern stimmt etwas nicht. Die Helligkeit ist wieder wie beim Start.</string>
+    <string name="heat_off">Der Projektor ist zu heiß</string>
+    <string name="heat_off_text">Er schaltet sich in %1$d s aus. Prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_fan">Mit einem Lüfter stimmt etwas nicht</string>
+    <string name="heat_unread">Die Temperatur lässt sich nicht lesen</string>
+    <string name="heat_fan_text">Der Projektor schaltet sich in %1$d s aus, bevor er zu heiß wird.</string>
+    <string name="heat_was_off">Der Projektor hat sich ausgeschaltet</string>
+    <string name="heat_was_off_text">Er war zu heiß. Stellen Sie ihn nicht an einen heißen Ort und prüfen Sie, ob die Lüftungsöffnungen frei sind.</string>
+    <string name="heat_was_off_unread">Seine Temperatur ließ sich nicht lesen.</string>
+    <string name="heat_limit_hot">Nur bis %1$d, solange der Projektor heiß ist. Die höheren Stufen kommen zurück, wenn er abgekühlt ist.</string>
+    <string name="heat_limit_unread">Nur bis %1$d, weil sich die Temperatur nicht lesen lässt.</string>
+    <string name="heat_limit_fans">Nur bis %1$d, weil mit den Lüftern etwas nicht stimmt.</string>
+    <string name="heat_limit_iris">Nur bis %1$d, weil die Blende nicht ganz offen ist. Öffnen können Sie sie in den Einstellungen von JMGO.</string>
+</resources>

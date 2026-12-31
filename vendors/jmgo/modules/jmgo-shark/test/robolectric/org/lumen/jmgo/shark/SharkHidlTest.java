@@ -82,7 +82,7 @@ public final class SharkHidlTest {
             if (of != process) throw new DeadObjectException();
             CALLS.add(code + " " + Shadow.<Words>extract(q).values);
             Deque<Object> answer = Shadow.<Words>extract(r).values;
-            answer.add(code == SharkWire.GET_STRING.code ? "a text" : code == SharkWire.GET_INT_ARRAY.code ? new ArrayList<>(List.of(41, 42)) : (Object) level);
+            answer.add(code == SharkWire.GET_STRING.code || code == SharkWire.READ_SYSFS.code ? "a text" : code == SharkWire.GET_INT_ARRAY.code ? new ArrayList<>(List.of(41, 42)) : (Object) level);
         }
 
         @Override public IHwInterface queryLocalInterface(String descriptor) { return null; }
@@ -130,6 +130,15 @@ public final class SharkHidlTest {
         assertThat(worker(() -> shark.getArray(array, "tmp", 3))).isEqualTo(new int[] {41, 42});
         assertThat(CALLS).containsExactly("look " + SharkHidl.DESCRIPTOR + "/default", "5" + head + put.id + ", , 7]", "6" + head + get.id + ", ]",
                 "8" + head + array.id + ", tmp, [3]]").inOrder();
+    }
+
+    @Test public void numbersGoInOneListAndANodeHasNoModule() throws Exception {
+        String of = " [vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager, ";
+        SharkHidl quiet = SharkHidl.quiet();
+        assertThat(worker(() -> quiet.putArray(SharkCall.FAN_SET_DUTY, 50, 60))).isEqualTo(LEVEL);
+        assertThat(worker(() -> quiet.getArray(SharkCall.FAN_GET_TACHOMETER, ""))).isEqualTo(new int[] {41, 42});
+        assertThat(worker(() -> quiet.readNode(SharkCall.GPIO_GET_VALUE))).isEqualTo("a text");
+        assertThat(sent()).containsExactly("7" + of + "0, 230, , [50, 60]]", "8" + of + "0, 233, , []]", "2" + of + "/sys/class/gpio/gpio1023/value, ]").inOrder();
     }
 
     /** The light of a wake, or a press on the remote, went to the dead process and was lost. */

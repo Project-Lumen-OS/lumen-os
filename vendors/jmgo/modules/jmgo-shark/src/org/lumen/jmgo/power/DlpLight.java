@@ -101,6 +101,14 @@ public final class DlpLight {
         guard.setReferenceCounted(false);
     }
 
+    /** {@link DlpPower#end}, then {@code then}, on the worker thread. */
+    public void end(Runnable then) {
+        worker.post(() -> {
+            power.end();
+            then.run();
+        });
+    }
+
     public static synchronized DlpLight get(Context c) {
         if (sInstance == null) sInstance = new DlpLight(c.getApplicationContext());
         return sInstance;

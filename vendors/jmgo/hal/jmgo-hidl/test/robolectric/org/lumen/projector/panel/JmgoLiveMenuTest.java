@@ -73,7 +73,7 @@ public final class JmgoLiveMenuTest {
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         LightTable table = LightTable.parse(Files.readString(model.asset("lumen_jmgo/light.tsv")));
         DlpBrightness light = new DlpBrightness(engine, table, new FirstLight(app), ms -> { }, engine.log::add);
-        store = MenuOnScreen.store(app, new JmgoFeatures(app, engine, light, tv.picture(), thread::add, thread::add, Runnable::run));
+        store = MenuOnScreen.store(app, new JmgoFeatures(app, engine, light, top -> null, tv.picture(), thread::add, thread::add, Runnable::run));
     }
 
     private MenuCheck rows() {

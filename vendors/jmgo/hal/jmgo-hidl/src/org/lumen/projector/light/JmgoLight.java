@@ -9,14 +9,9 @@ import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.shark.SharkHidl;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-
-/** The one light level of the app, for the menu and for the screensaver. */
+/** The one light level of the app, by the table devices/&lt;code&gt;/hal/light.tsv: for the menu, for the screensaver and for the guard over the heat. */
 public final class JmgoLight {
     private static final String TAG = "LumenJmgoLevel";
-    /** The table of the model: devices/&lt;code&gt;/hal/light.tsv. */
-    private static final String TABLE = "lumen_jmgo/light.tsv";
 
     private static boolean sAsked;
     private static DlpBrightness sLight;
@@ -28,8 +23,8 @@ public final class JmgoLight {
         if (sAsked) return sLight;
         sAsked = true;
         Context app = c.getApplicationContext();
-        try (InputStream in = app.getAssets().open(TABLE)) {
-            LightTable table = LightTable.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        try {
+            LightTable table = LightTable.parse(JmgoTables.text(app, "light.tsv"));
             sLight = new DlpBrightness(new SharkHidl(), table, new FirstLight(app), SystemClock::sleep, m -> Log.i(TAG, m));
         } catch (Exception e) {
             Log.e(TAG, "no light level: " + e);

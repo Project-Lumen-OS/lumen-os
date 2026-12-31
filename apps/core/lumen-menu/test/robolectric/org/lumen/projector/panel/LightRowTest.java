@@ -18,6 +18,7 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -127,6 +128,26 @@ public final class LightRowTest {
         screen.press(LEFT);
         MenuOnScreen.idle(1_000);
         assertThat(device.sent).containsExactly("boost=on", "boost=off").inOrder();
+    }
+
+    /** The device lets the light go no further than to 7 now: a press past that says why, and is no step to Boost. */
+    @Test
+    public void aPressPastALowerEndSaysTheReason() {
+        level(7);
+        device.extra = b -> b.top(FeatureId.LAMP, 7);
+        screen.refresh();
+        light();
+        screen.press(RIGHT, RIGHT);
+        MenuOnScreen.idle(300);
+        assertThat(Notify.onScreen()).isFalse();
+        device.extra = b -> b.top(FeatureId.LAMP, 7).note(FeatureId.LAMP, "too hot");
+        screen.refresh();
+        light();
+        screen.press(RIGHT, RIGHT);
+        MenuOnScreen.idle(300);
+        assertThat(Notify.onScreen()).isTrue();
+        MenuOnScreen.idle(1_000);
+        assertThat(device.sent).isEmpty();
     }
 
     /** The dynamic iris and the narrow stops hold the light: every light row is empty and closed, and open again with the iris. */

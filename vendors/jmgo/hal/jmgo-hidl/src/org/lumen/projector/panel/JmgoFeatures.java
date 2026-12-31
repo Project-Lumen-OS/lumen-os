@@ -25,8 +25,10 @@ import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.diag.DiagnosticsRow;
 import org.lumen.projector.diag.JmgoDiagnostics;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.light.JmgoGuard;
 import org.lumen.projector.light.JmgoHeat;
 import org.lumen.projector.light.JmgoLight;
+import org.lumen.projector.light.LightWish;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
@@ -37,6 +39,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 /**
@@ -61,6 +64,9 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private final Executor thread, tvThread, main;
     /** Null when the model has no table: then its light has no row. */
     private final DlpBrightness light;
+    /** Why the light goes no further than to a level, null when nothing holds it. */
+    private final IntFunction<String> why;
+    private final LightWish wish;
     private final DlpFlip flip;
     /** The light had a level since the start of the app: one that is not read now has failed. On {@link #thread}. */
     private boolean lit;
@@ -68,16 +74,20 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private final DiagnosticsRow diagnostics;
 
     public JmgoFeatures(Context app) {
-        this(app, new SharkHidl(), JmgoLight.get(app), new TvPicture(new TvBinder(), SystemClock::sleep, m -> Log.i(TAG, m)), DlpLight.get(app).thread(),
+        this(app, new SharkHidl(), JmgoLight.get(app), why(JmgoGuard.get(app)), new TvPicture(new TvBinder(), SystemClock::sleep, m -> Log.i(TAG, m)), DlpLight.get(app).thread(),
                 Executors.newSingleThreadExecutor(r -> new Thread(r, "LumenJmgoTv")), r -> Ui.main().post(r));
     }
 
-    JmgoFeatures(Context app, Shark shark, DlpBrightness light, TvPicture tv, Executor thread, Executor tvThread, Executor main) {
+    private static IntFunction<String> why(JmgoGuard guard) { return guard == null ? top -> null : guard::why; }
+
+    JmgoFeatures(Context app, Shark shark, DlpBrightness light, IntFunction<String> why, TvPicture tv, Executor thread, Executor tvThread, Executor main) {
         this.app = app;
         this.thread = thread;
         this.tvThread = tvThread;
         this.main = main;
         this.light = light;
+        this.why = why;
+        wish = new LightWish(app);
         picture = new JmgoPicture(tv);
         diagnostics = new DiagnosticsRow(app, new JmgoDiagnostics(app, shark, JmgoHeat.of(app, shark), thread, main));
         flip = new DlpFlip(shark, SystemClock::sleep, SystemClock::elapsedRealtime, m -> Log.i(TAG, m));
@@ -99,12 +109,13 @@ public final class JmgoFeatures implements ProjectorFeatures {
         });
     }
 
-    /** On the thread of the bridge. The row of the light is there only while there is something to choose, never above the light of the start. */
+    /** On the thread of the bridge. The row of the light is there while there is something to choose, or a reason why there is not. */
     private MenuState state() {
         MenuState.Builder b = MenuState.builder();
         DlpBrightness.Level level = light == null ? null : light.read();
-        boolean there = level != null && level.top > 1;
-        if (there) b.number(FeatureId.LAMP, level.now).top(FeatureId.LAMP, level.top);
+        String held = level == null || level.top == light.levels() ? null : why.apply(level.top);
+        boolean there = level != null && (level.top > 1 || held != null);
+        if (there) b.number(FeatureId.LAMP, level.now).top(FeatureId.LAMP, level.top).note(FeatureId.LAMP, held);
         else b.hideIf(FeatureId.LAMP, level != null || !lit);
         lit |= there;
         PeqEngine eq = JmgoPeq.usable() ? PeqEngine.get() : null;
@@ -119,13 +130,19 @@ public final class JmgoFeatures implements ProjectorFeatures {
 
     @Override public void set(FeatureId feature, String value, Consumer<Result> cb) {
         switch (feature) {
-            case LAMP: write(() -> light != null && light.set(Integer.parseInt(value)), cb); return;
+            case LAMP: write(() -> choose(Integer.parseInt(value)), cb); return;
             case PROJECTION_MODE: write(() -> turn(now -> Placement.of(value).from(now, false)), cb); return;
             case PROJECTION_REAR: write(() -> turn(now -> Placement.rear(now, "on".equals(value))), cb); return;
             default:
                 if (ProjectorFeatures.offers(JmgoPicture.ROWS, feature)) onTv(() -> picture.set(feature, value), cb);
                 else cb.accept(Result.refused(null, null));
         }
+    }
+
+    private boolean choose(int level) {
+        if (light == null || !light.set(level)) return false;
+        wish.chosen(level);
+        return true;
     }
 
     /** What a choice makes of the put mode now. */

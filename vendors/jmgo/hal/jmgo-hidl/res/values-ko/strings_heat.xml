@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/strings_heat.xml. -->
+<resources>
+    <string name="heat_lowered">밝기를 낮췄습니다</string>
+    <string name="heat_lowered_hot">프로젝터가 너무 뜨거워지고 있습니다. 통풍구가 막혀 있지 않은지 확인하세요.</string>
+    <string name="heat_lowered_unread">온도를 읽을 수 없습니다. 밝기가 시작할 때의 값으로 돌아갔습니다.</string>
+    <string name="heat_lowered_fans">팬에 문제가 있습니다. 밝기가 시작할 때의 값으로 돌아갔습니다.</string>
+    <string name="heat_off">프로젝터가 너무 뜨겁습니다</string>
+    <string name="heat_off_text">%1$d초 후 꺼집니다. 통풍구가 막혀 있지 않은지 확인하세요.</string>
+    <string name="heat_fan">팬에 문제가 있습니다</string>
+    <string name="heat_unread">온도를 읽을 수 없습니다</string>
+    <string name="heat_fan_text">너무 뜨거워지기 전에 프로젝터가 %1$d초 후 꺼집니다.</string>
+    <string name="heat_was_off">프로젝터가 저절로 꺼졌습니다</string>
+    <string name="heat_was_off_text">너무 뜨거웠습니다. 더운 곳에 두지 말고 통풍구가 막혀 있지 않은지 확인하세요.</string>
+    <string name="heat_was_off_unread">온도를 읽을 수 없었습니다.</string>
+    <string name="heat_limit_hot">프로젝터가 뜨거운 동안에는 %1$d까지만 가능합니다. 식으면 더 높은 단계를 다시 쓸 수 있습니다.</string>
+    <string name="heat_limit_unread">온도를 읽을 수 없어 %1$d까지만 가능합니다.</string>
+    <string name="heat_limit_fans">팬에 문제가 있어 %1$d까지만 가능합니다.</string>
+    <string name="heat_limit_iris">조리개가 완전히 열려 있지 않아 %1$d까지만 가능합니다. JMGO 설정에서 열 수 있습니다.</string>
+</resources>

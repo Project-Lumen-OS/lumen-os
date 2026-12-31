@@ -14,9 +14,10 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.lumen.jmgo.light.DlpBrightness.Fit;
 import org.lumen.jmgo.power.FakeShark;
 
-/** The light level over a vendor that keeps the currents: never brighter than at the first look of the boot, whatever is asked. */
+/** The light level over a vendor that keeps the currents: never brighter than at the first look of the boot, but for what the guard over the heat opens. */
 class DlpBrightnessTest {
     private final FakeShark hal = new FakeShark();
     private final List<Long> pauses = new ArrayList<>();
@@ -185,6 +186,147 @@ class DlpBrightnessTest {
         assertThat(light().set(1)).isTrue();
         hal.log.clear();
         assertThat(said(light().read())).isEqualTo("1 of " + top.replaceAll(".* ", ""));
+    }
+
+    /** Only the guard over the heat opens what is above the light of the start, and its next word closes it again. */
+    @Test
+    void theGuardOpensTheLevelsAboveTheStart() {
+        hal.currents = "R400G350B380C0";
+        DlpBrightness light = light();
+        light.room(3, light.levels());
+        assertThat(said(light.read())).isEqualTo("2 of 3");
+        assertThat(light.set(3)).isTrue();
+        assertThat(hal.currents).isEqualTo("R500G400B460C0");
+        light.room(DlpBrightness.START, light.levels());
+        assertThat(said(light.read())).isEqualTo("2 of 2");
+        assertThat(light.level()).isEqualTo(3);
+        assertThat(light.set(3)).isFalse();
+        assertThat(light.fit()).isEqualTo(Fit.LOWERED);
+        assertThat(hal.currents).isEqualTo("R400G350B380C0");
+        hal.calls.clear();
+        assertThat(light.fit()).isEqualTo(Fit.KEPT);
+        assertThat(hal.calls).isEmpty();
+    }
+
+    /** The guard has to know a light that is still too bright from one that is not. */
+    @Test
+    void aLightThatDoesNotGoDownIsNoneThatFits() {
+        hal.currents = "R500G400B460C0";
+        DlpBrightness light = light();
+        light.room(3, 1);
+        hal.textWrites = 0;
+        assertThat(light.fit()).isEqualTo(Fit.FAILED);
+        hal.textWrites = 9;
+        hal.keeps = "R500G400B460C0";
+        assertThat(light.fit()).isEqualTo(Fit.FAILED);
+        hal.keeps = null;
+        hal.textWrites = Integer.MAX_VALUE;
+        hal.deadGet = true;
+        assertThat(light.fit()).isEqualTo(Fit.FAILED);
+        hal.deadGet = false;
+        assertThat(light.fit()).isEqualTo(Fit.LOWERED);
+        hal.currents = "R299G300B300C0";                           // darker than the table: the projector's own, and no risk
+        hal.calls.clear();
+        assertThat(light.fit()).isEqualTo(Fit.KEPT);
+        hal.currents = "R501G400B460C0";
+        assertThat(light.fit()).isEqualTo(Fit.FAILED);
+        assertThat(hal.calls).isEmpty();
+        hal.currents = "R400G350B380C0";
+        first = "R1023G950B920C0";
+        assertThat(light.fit()).isEqualTo(Fit.FAILED);
+    }
+
+    /** The performance mode of the stock: more current than any level, and no level of Lumen could lower it. */
+    @Test
+    void aLightAboveTheTableGoesDownToTheBrightestLevel() {
+        hal.currents = "R500G410B460C0";
+        diskFull = true;
+        assertThat(light().tame()).isTrue();
+        assertThat(hal.calls).containsExactly("put 201 R500G400B460C0");
+        assertThat(said(light().read())).isEqualTo("3 of 3");
+        assertThat(light().set(1)).isFalse();
+        diskFull = false;
+        assertThat(light().set(1)).isTrue();
+        assertThat(first).isEqualTo("R500G400B460C0");
+    }
+
+    /** No laser gets more by it. */
+    @Test
+    void onlyTheLasersThatHaveTooMuchGoDown() {
+        hal.currents = "R320G470B470C0";
+        assertThat(light().tame()).isTrue();
+        assertThat(hal.currents).isEqualTo("R320G400B460C0");
+        assertThat(said(light().read())).isEqualTo("3 of 3");
+    }
+
+    @Test
+    void aLightThatIsNotTooBrightIsNotTouchedByIt() {
+        for (String own : new String[] {"R500G400B460C0", "R299G270B260C0", "R340G320B332C0"}) {
+            hal.currents = own;
+            assertThat(light().tame()).isTrue();
+        }
+        hal.currents = "off";
+        assertThat(light().tame()).isFalse();
+        assertThat(hal.calls).isEmpty();
+        assertThat(first).isNull();
+        hal.currents = "R501G400B460C0";
+        hal.textWrites = 0;
+        assertThat(light().tame()).isFalse();
+    }
+
+    /** The start was brighter than the guard may open: that light stays allowed. */
+    @Test
+    void theLightOfTheStartIsAlwaysThere() {
+        hal.currents = "R500G400B460C0";
+        DlpBrightness light = light();
+        light.room(2, light.levels());
+        assertThat(said(light.read())).isEqualTo("3 of 3");
+    }
+
+    @Test
+    void aHeldLightGoesNoHigherWhateverIsOpen() {
+        hal.currents = "R500G400B460C0";
+        DlpBrightness light = light();
+        light.room(3, 2);
+        assertThat(said(light.read())).isEqualTo("2 of 2");
+        assertThat(light.set(3)).isFalse();
+        assertThat(light.fit()).isEqualTo(Fit.LOWERED);
+        assertThat(hal.currents).isEqualTo("R400G350B380C0");
+        light.room(3, light.levels());
+        assertThat(said(light.read())).isEqualTo("2 of 3");
+    }
+
+    /** Less light may never wait for the disk. */
+    @Test
+    void downIsNoMatterOfTheDisk() {
+        hal.currents = "R500G400B460C0";
+        diskFull = true;
+        DlpBrightness light = light();
+        light.room(3, 1);
+        assertThat(light.fit()).isEqualTo(Fit.LOWERED);
+        assertThat(hal.currents).isEqualTo("R300G300B300C0");
+        light.room(3, light.levels());
+        assertThat(light.set(2)).isFalse();
+        assertThat(hal.log).contains("light level 2 not written: the limit R500G400B460C0 is not on the disk");
+    }
+
+    @Test
+    void whatWasLentComesBackAsFarAsItMay() {
+        hal.currents = "R400G350B380C0";
+        DlpBrightness light = light();
+        assertThat(light.set(1)).isTrue();
+        assertThat(light.back(3)).isFalse();                       // not yet: nobody has looked at the heat
+        assertThat(light.level()).isEqualTo(2);
+        assertThat(light.back(2)).isTrue();                        // that much needs nobody
+        light.room(3, light.levels());
+        assertThat(light.back(3)).isTrue();
+        assertThat(light.level()).isEqualTo(3);
+        light.room(3, 1);
+        assertThat(light.back(3)).isTrue();                        // no more will come
+        assertThat(light.level()).isEqualTo(1);
+        hal.dead = true;
+        assertThat(light.back(1)).isFalse();
+        assertThat(light.level()).isEqualTo(0);
     }
 
     private static LightTable of(String model) throws IOException {

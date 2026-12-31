@@ -43,7 +43,7 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 | keystone | `KEYSTONE_COMPATIBLE_ID` 264 | 520 |
 | `SCREEN_FREQ_VAL_DEFAULT` | 60 | 120 |
 | the kernel's driver of the overlap | `CONFIG_MCU_SLAVE_OVERLAP` | `CONFIG_OVERLAP_BASE`, `CONFIG_CLOCK_GENERATOR` (1.1.31.25) |
-| fan | 43, 51 and 50 degrees as its aims | 48, 52 and 50 |
+| fan | 43, 51 and 50 degrees as its aims while it is cool. The limits are the same, [but for the DMD](../kd11cn/README.md#the-guard-over-the-heat) | 48, 52 and 50 |
 | white field of the factory | the light must not go off in it: its settings say that the power would jump (`FACTORY_WHITE_MODE_DLP_ENABLE`). Only the test menu of the factory uses it, and Lumen has no such picture | goes off |
 
 So a value of the KD11CN is not one of the KD21CN because the two are sisters.
@@ -96,9 +96,8 @@ The one alarm that was tried had a 0, and `suspend_stats` counted five sleeps an
 
 By weight, the heaviest first:
 
-1. **Heat.** hippo drives the fan by the temperature of the lasers, dims them at 58 degrees and switches them off at 58.5, and it does not run under Lumen. By the kernel and the device tree both fans then turn at 50 % all the time,
-   more than the stock gives them in its normal light modes ([where that was read](../kd11cn/README.md#features-of-stock-11526-and-the-jmgo-layer)). Nobody has seen it, nothing switches the light off when it gets hot all the same, and nobody knows
-   whether the fans come back after a sleep.
+1. **Heat at the higher levels.** Lumen has [a guard over it](../kd11cn/README.md#the-guard-over-the-heat) since 31.12.2026, with the numbers of the stock, and it opens all ten levels. It is checked by tests, and no projector has run it yet.
+   Measured on that day without it: both fans at about 1450 turns a minute all the time, also after a sleep, and the lasers at 27 to 31 degrees at level 3. Nobody knows how warm they get at level 10, or whether the pin of the iris says 1.
 2. **No eye protection.** The lasers stay as bright as they are when somebody stands in front of the lens.
 3. **The light after a sleep.** Its faults are found and repaired ([above](#the-light-and-a-sleep)), and the repair waits for its first projector. Not repaired: an alarm of Android in the night turns the projector on, and nothing turns it off again.
 4. **The remote.** It worked at the first start. Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
@@ -121,7 +120,8 @@ Stop at the first answer that is not the expected one: restart the projector, an
 5. **Sleep and wake** with the power key: the light goes off, and comes back about four seconds after the wake. The wall is never white in between. Both fans have to turn again: the tachometer as before the sleep. In standby an arrow key must not wake the projector.
 6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone. Then a restart into the stock, use the remote there, and start Lumen once more. If it does not answer within a minute, hold Settings and Menu
    until the light of the remote blinks: "Remote connected" has to come within fifteen seconds. If not, `adb logcat -s LumenRemote` has the line `advert` that says what the remote sends.
-7. **The light level**, one step down and back. It never gets brighter than at the start.
+7. **The light level**, one step down and back, then the guard: Settings, Diagnostics has to show six temperatures, two fans that turn and `1023 iris open: 1`, and the slider goes to 10. Then level 6, 8 and 10, ten minutes each, with the diagnostics open
+   every two minutes. A laser stays under 54 degrees, and the log of `LumenJmgoGuard` stays empty. Over 58.5 without a warning within half a minute: pull the plug.
 8. **The picture rows**, first read against the settings of the stock, then contrast by ten and back.
 9. **The projection** (table, ceiling, rear), sound, Bluetooth, casting.
 

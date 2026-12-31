@@ -11,6 +11,11 @@
 # What the driver behind /sys/class/jmgo_dlp does with 204, 205, 208 and 215 while the light engine starts: devices/kd21cn/README.md, "The light and a sleep".
 # A row is added only with the stock caller named in the code that uses it.
 # The stock 1.1.31.16 and 1.1.31.18 of the KD21CN have the same: devices/kd21cn/stock/v1.1.31.16.tsv.
+# IIO is the only client with a key. Fan.setDuty takes one number in per cent for each fan, Fan.getTachometer gives one for each: both are the nodes duty and
+# tachometer of /sys/class/jmgo_fan. Display.setFunctionParam names a function of the light engine by its number, Display.getFunctionParam then gives its answer in
+# bytes: function 4 is the temperature of the DMD, two bytes with a sign, the lower one first (BaseDisplayPolicy.getDmdTemperature).
+# Gpio.getValue has no id of the vendor: it is the node /sys/class/gpio/gpio<id>/value, read over the vendor as the stock does. The device tree of the
+# KD21CN 1.1.31.18 exports the pin (jmgo_gpio_export gpios = 25 19 1023), and init.jmgo.rc writes that export when the start is complete.
 # client	method	id	wire
 Display	setEnable	205	putInt
 Display	isEnable	205	getInt
@@ -25,3 +30,9 @@ Display	setFlip	202	putInt
 Display	getFlip	202	getInt
 Amp	setChannelSwitch	261	putInt
 IIO	getVoltages	530	getIntArray
+Fan	setDuty	230	putIntArray
+Fan	getTachometer	233	getIntArray
+Gpio	getValue	1023	readSysfs
+Display	getVersion	212	getString
+Display	setFunctionParam	442	putIntArray
+Display	getFunctionParam	442	getIntArray
