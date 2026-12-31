@@ -39,6 +39,7 @@ class Works(private val root: Path, private val models: Models, private val wave
     override fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit) = Publication(facts, kit, hub, store, verified(facts, say), say)
     override fun open(facts: ReleaseFacts, say: (String) -> Unit) { if (facts is ReleaseFacts.Updates) UpdateRules(root, facts).requireOpen(facts.stable.name, field::of)?.let { seen -> say("ok   $seen") } }
     override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) = stable(facts, work, true, say)
+    override fun <T> patiently(step: () -> T): T = signatures.patiently(step)
 
     fun stable(facts: ReleaseFacts, work: Path, really: Boolean, say: (String) -> Unit) = Stable(facts, work, hub, certificates.of(facts), { open(it, say) },
         { folder, name -> signatures.sign(QuestionKind.STABLE, facts.model.id, "${facts.version}", certificates.of(facts), folder, listOf(name)) }, say).run(really)

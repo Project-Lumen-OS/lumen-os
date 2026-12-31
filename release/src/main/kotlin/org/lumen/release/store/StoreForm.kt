@@ -16,10 +16,12 @@ import org.lumen.imageplan.approval.StoreTable
 import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.line
 import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
 import org.lumen.imageplan.storelist.StoreList
 import org.lumen.imageplan.storelist.StoreList.Companion.isFor
 import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.imageplan.storelist.StoreSets
+import org.lumen.imageplan.texts
 import org.lumen.models.Models
 import org.lumen.release.Certificate
 import org.lumen.release.Git
@@ -168,11 +170,16 @@ internal class StoreAsk(private val desk: StoreDesk) {
         val (code, version) = said("android:versionCode").toLong() to said("android:versionName")
         val before = out(now, id, offer.models)
         need(code > before) { "$id has the version $code, and the Store has $before already" }
+        // An entry names models, or a recipe such as host. The build takes the second for the models that have a Lumen Core in the Store, and says nothing about the others.
+        val named = readJsonObject(desk.source.file(press.commit, "apps/modules/$id/store/entry.json").orEmpty().encodeToByteArray()).texts("models").toSet()
+        val cored = now.v4.entries.values.filter { it["kind"]?.asString == "core" }.flatMap(StoreList::builds)
+        val without = offer.models.filter { model -> model !in named && cored.none { it.isFor(setOf(model)) } && press.cores.none { model in it.models } }
+        need(without.isEmpty()) { "$id would not reach ${without.joinToString(" ")}: the Store has no Lumen Core there yet. Put the word ${StorePress.CORE} into the field store too, or leave them out" }
         // The table of the README has the level that the build has worked out. The build asks it once more.
         val level = Regex("(?m)^\\| \\[`$id`]\\([^)]*\\) \\| .* \\| ([0-9]+) \\|$").find(desk.source.file(press.commit, "README.md").orEmpty())?.groupValues?.get(1)?.toLong()
         if (level != null) for (model in offer.models) {
             val own = images.rows[model].orEmpty().keys
-            val cores = now.v4.entries.values.filter { it["kind"]?.asString == "core" }.flatMap(StoreList::builds).filter { it.isFor(setOf(model)) }.map { it.number("min_os_code") to it.number("core_api") }
+            val cores = cored.filter { it.isFor(setOf(model)) }.map { it.number("min_os_code") to it.number("core_api") }
             val gets = own.any { image -> image.coreApi >= level || cores.any { (from, api) -> from <= image.code && api >= level } } || press.cores.any { model in it.models } && images.level >= level
             need(gets) { "$id needs Lumen Core $level, and no image of $model that is out has it or gets it from the Store. Put the word ${StorePress.CORE} into the field store too" }
         }

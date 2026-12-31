@@ -7,8 +7,13 @@ import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.Refused
+import org.lumen.release.catalogue.Catalogue
+import org.lumen.release.catalogue.LiveList
+import org.lumen.release.catalogue.LiveLists
+import org.lumen.release.catalogue.Recorded
 
 /** The steps with their properties, on the real models, as far as these go without an image and without the network. */
 class ReleaseStepsTest {
@@ -68,6 +73,61 @@ class ReleaseStepsTest {
         Release(Checkout.root, Given("releaseStage", given.map { "${it.first}=${it.second}" }), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, _, _, really, only, _, _, _ -> asked += only; really }).run("releaseStage")
         assertThat(asked).containsExactly(listOf("g0153", "g0111"))
         assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are out\n")
+    }
+
+    /** What release.sh says to the task: the press, and how long its runner may wait. */
+    @Test fun `a stage waits in its place for what its press has asked before`() {
+        Files.writeString(Files.createDirectory(dir.resolve("9.x")).resolve("models.tsv"), "g0111\t1.0.10-beta40\n")
+        val handover = Files.createDirectory(dir.resolve("handover"))
+        val token = Files.writeString(dir.resolve("token"), "t\n")
+        var rests = 0
+        fun stage(vararg more: Pair<String, Any>) {
+            val given = listOf("stage" to "live-catalogue", "releases" to dir, "images" to "9.x", "handover" to handover, "commit" to Neutral.COMMIT, "report" to dir.resolve("report")) + more
+            Release(Checkout.root, Given("releaseStage", given.map { "${it.first}=${it.second}" }), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, work, _, _, _, _, sign, _ ->
+                Files.writeString(work.resolve("catalog.json"), "{}")
+                sign(Certificate(Neutral.certificate), work, 1, listOf("catalog.json"))
+                true
+            }, { rests++; answerAll(handover) }).run("releaseStage")
+        }
+        assertThrows<Unsigned> { stage("approval" to 7, "patience" to 360) }
+        hangOut(handover)
+        assertThrows<Unsigned> { stage() }
+        assertThrows<Unsigned> { stage("approval" to 7) }
+        assertThrows<Unsigned> { stage("patience" to 360) }
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live wait for their signature\n")
+        assertThat(rests).isEqualTo(0)
+        stage("approval" to 7, "patience" to 360)
+        assertThat(rests).isEqualTo(1)
+        assertThat(said.single()).startsWith("The computer with the keys has been asked for catalogue-live-")
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are out\n")
+    }
+
+    /** Somebody takes the release back while the stage waits for the signature of the lists that name it, and makes the lists right himself: these say what is out, and nobody would look at them again. */
+    @Test fun `lists that waited for their signature say what is out behind the wait`() {
+        val all = Recorded().make()
+        val names = LiveList.entries.flatMap { listOf(it.file, "${it.file}.sig") }
+        val token = Files.writeString(dir.resolve("token"), "t\n")
+        for (back in listOf(false, true)) PlayedGitHub().use { played ->
+            val place = Files.createDirectory(dir.resolve("back-$back"))
+            val handover = Files.createDirectory(place.resolve("handover"))
+            Files.writeString(Files.createDirectory(place.resolve("9.x")).resolve("models.tsv"), "g0111\t1.0.10-beta40\n")
+            val index = played.release("index", beta = false)
+            for (list in LiveList.entries) Catalogue(100, all.rows.take(3), all.makers).text(list).encodeToByteArray().let { index.files += mapOf(list.file to it, "${list.file}.sig" to Neutral.signature(it)) }
+            val before = index.files.toMap()
+            var (rows, rests) = all.rows to 0
+            fun stage() = Release(Checkout.root, Given("releaseStage", listOf("stage" to "live-catalogue", "releases" to place, "images" to "9.x", "handover" to handover, "commit" to Neutral.COMMIT, "report" to place.resolve("report"), "approval" to 7, "patience" to 360).map { "${it.first}=${it.second}" }),
+                mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, work, _, really, _, _, sign, say ->
+                    val certificate = Certificate(Neutral.certificate)
+                    LiveLists(work.resolve("new"), played.hub(), certificate, { folder, serial, files -> sign(certificate, folder, serial, files) }, say).run(1000, really, emptyMap()) { serial -> Catalogue(serial, rows, all.makers) }
+                }, { rests++; if (back) rows = all.rows.take(3); answerAll(handover) }).run("releaseStage")
+            assertThrows<Unsigned> { stage() }
+            hangOut(handover)
+            stage()
+            assertThat(rests).isEqualTo(1)
+            assertThat(Files.readString(place.resolve("report"))).isEqualTo("* the lists of Lumen OS Live are ${if (back) "right already" else "out"}\n")
+            assertThat(played.changes.filter { it.startsWith("upload ") }.map { it.removePrefix("upload index/") }).let { if (back) it.isEmpty() else it.containsExactlyElementsIn(names) }
+            assertThat(names.all { index.files.getValue(it).contentEquals(before.getValue(it)) }).isEqualTo(back)
+        }
     }
 
     @Test fun `a signature that is missing leaves its mark for the workflow`() {

@@ -110,7 +110,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a trial, a beta or a stable. One for all computers. A model has about 340 MB in it with the answer, for a week |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
-| `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it |
+| `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it, and has a folder of its own beside `LUMEN_RELEASES` |
 | `LUMEN_GRADLE_HOME`, `LUMEN_WORKERS` | an unpacked Gradle in the place of the wrapper, tasks at a time (2) |
 | `LUMEN_GRADLE_USER_HOME` | a Gradle home that stays. Only for somebody who builds alone: a job could leave something in it for the next one |
 
@@ -118,9 +118,9 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 
 | variable | |
 |---|---|
-| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days |
+| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days. Beside it, in the folder `programs`, the stages keep [what they have downloaded and compiled](../image-plan/CACHE.md#what-the-stages-of-a-release-keep), about 700 MB for each of the last two commits of their programs. The folder around both has to belong to the account of this runner alone, with the mode 700, or each stage begins with nothing |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
-| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
+| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else. The stage `take` never sees it: it asks GitHub with the token of its job, which can only read |
 
 It also needs what `./gradlew doctor -Prelease=true` asks for.
 
@@ -143,7 +143,7 @@ The form has these fields:
 
 **What a commit needs is done once.** Only `plan` asks GitHub for sources, and only for what its computer does not have yet. It leaves the history in one file, and git proves each source by the commit when a later job unpacks it. A later job goes to GitHub only if that file is not there. `plan`, `common` and `core` keep every result of a task, so nobody compiles the build again. The images of one base and one version stand in one job, which reads the tree of the base once. The jobs take about as long as each other, and there are more jobs than computers if there are many images, so a slow computer takes fewer. If one goes away its jobs go to the others. Only the one with the label `lumen-infra-common` cannot be replaced: it has the seed and the store too.
 
-Every job begins in an empty folder with an empty home. What it takes from an earlier job or run is a source that its commit proves, a library that is compared with its digest, or something that `plan` or `common` have made out of a commit of `main`. For a build that takes nothing from anybody see [CACHE.md](../image-plan/CACHE.md#a-clean-build).
+Every job begins in an empty folder with an empty home. What it takes from an earlier job or run is a source that its commit proves, a library that is compared with its digest, or something that `plan` or `common` have made out of a commit of `main`. A stage of a release takes nothing of `plan` and `common` but the images and their tables. It goes on from what an earlier stage of the same commit has downloaded and compiled, if GitHub has the digest of it ([CACHE.md](../image-plan/CACHE.md#what-the-stages-of-a-release-keep)). For a build that takes nothing from anybody see [CACHE.md](../image-plan/CACHE.md#a-clean-build).
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). An image that fails or waits does not stop the others of its job, and the next attempt takes over those that are done. In the public run it does the same: the job finds the run over there that it has started, and goes on with it. For another commit use `repeat`.
 
@@ -153,7 +153,7 @@ A beta has to have something new to say to the users of each of its models. The 
 
 ## Signatures
 
-An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a trial, a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`, so no job waits on a runner. A question is named by its content, so the same files are never asked twice. The stages of a release ask in the same way.
+An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a trial, a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`. A question is named by its content, so the same files are never asked twice. The stages of a release ask in the same way.
 
 Then nobody has to do anything:
 
@@ -164,7 +164,9 @@ Then nobody has to do anything:
    * the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)),
    * the commit of the images is on `main`, and `check` has ended well for it there, for a beta or a stable `thorough` too,
    * the question is one that this stage asks, about a model and a kind of version that the form has. A press for the Store asks two kinds of its own, and a press for images never asks them ([The Store](#the-store)).
-4. The public job starts the waiting jobs again after three minutes, and then less and less often.
+4. The public job starts the waiting jobs again after 15 seconds, while that computer is still at work. The answer is mostly there when they need it.
+
+**A runner waits six minutes at most.** A new question ends its job, because nobody can answer it before the public run has hung out its name. The next start finds the same question in the table of the run before, and only then the program that needs the answer waits and looks every five seconds ([Patience.kt](../release/src/main/kotlin/org/lumen/release/publish/Patience.kt)). Behind such a wait a step begins once more: whether the release is out, what the channels and the lists say and whether the word of a person still stands is asked directly before a change, and not some minutes earlier. The six minutes are for all questions of a job together. The table of an answer comes last and in one move, so nobody reads a half of it. Behind the six minutes the job ends with `waits` again, and the public job starts it after three minutes, and then less and less often. What a person starts by hand never waits.
 
 A question that is refused gets the reason in the place of an answer, and the report shows it. One that no run of the button asks is left alone. The report also says when the computer with the keys has looked into the folder last, so nobody waits for one that is off.
 
@@ -203,12 +205,12 @@ The report of the images ends with their word, `<run>.<40 signs of a digest>`: t
 |---|---|
 | a computer that makes images | GitHub gives its waiting jobs to the others. The job that was running there fails after some minutes and is started again elsewhere |
 | the first computer | it alone has the common part, the store of the images and the publication. Nothing goes on without it. Jobs wait for it, the public run says so after a quarter of an hour, and it goes on by itself. A job of GitHub lasts six hours at most, then `Re-run failed jobs` |
-| the computer with the keys | the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
+| the computer with the keys | each start waits six minutes for it, and the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
 | one model of many, because another press has published its version meanwhile | that version stays as it is, the report names it, and the others go on |
 | a stage in the middle of a publication | it is tried three times. Its programs go on behind the last step that they have finished. Each release comes before its channel, so no installed system is offered a file that is not there |
-| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it |
+| the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it. If that has asked for a signature meanwhile, the new attempt hangs the question out first and then starts it again |
 
-These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)).
+These stages are the steps of [tools/release](../tools/release/README.md), the same ones that a person can start by hand ([RELEASE.md](RELEASE.md)). Inside of a stage up to three models are on their way at the same time, and a group of [wave.tsv](../tools/release/wave.tsv) still goes out behind the one before it ([what goes side by side](../tools/release/README.md#several-models-at-a-time)).
 
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 
@@ -219,7 +221,7 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 * the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
 
-The gate takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. It compares its own copy of each image with the accepted one, and only that copy goes on.
+The gate runs nothing that another account or a job of another kind has written. Only the first stage of a commit brings and compiles everything itself, in two or three minutes: its Gradle comes from the address in the wrapper, compared by its digest, and its programs are compiled out of the sources that the commit proves. The next stages of the very same commit go on from what it has left, and only if GitHub has the digest of it, which that stage has hung out before it did anything of the release ([CACHE.md](../image-plan/CACHE.md#what-the-stages-of-a-release-keep)). The gate compares its own copy of each image with the accepted one, and only that copy goes on.
 
 ### The Store
 
@@ -237,7 +239,7 @@ What Lumen Store brings beside the images goes the same way, by the same button:
 
 **What cannot happen by mistake.** [StoreChange.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/storelist/StoreChange.kt) holds the new lists to those before them: what nobody has named stays byte for byte, serials only grow, a new package has the one form of an address and the key of its kind, a text has 400 signs at most, and no new Core comes into `v3`, whose Store installed one without asking. The job that builds asks it, the stage asks it, and the computer with the keys asks it again with lists that it has fetched itself. That one also reads store.toml and the entry of the module at the approved commit, and the name inside of each package. A list is made of the newest signed one of server and release, so a press that the server has not taken yet is not lost. A serial goes up by 1000 at most: a Store refuses every list below the highest one that it has seen.
 
-**What code of other people reaches.** The build of lumen-modules runs what anybody has brought into that repository. It has no token, and a package of it gets the key of the modules at most: the stage asks for the platform key of a model only for a Lumen Core whose digest the job `core` has written down, and a question that stands in the report of that build is hung out nowhere. GitHub has that digest in the name of the job `store` before that one begins ([made.sh](../image-plan/ci/made.sh)). The classes of the older Stores run on the computer that publishes, and a tag needs no pull request, so only those run whose digests are in [readers.tsv](../apps/store/readers.tsv) of `main`. Whoever changes such a class adds its row, and a test says which one.
+**What code of other people reaches.** The build of lumen-modules runs what anybody has brought into that repository. It has no token, and a package of it gets the key of the modules at most: the stage asks for the platform key of a model only for a Lumen Core whose digest the job `core` has written down, and a question that stands in the report of that build is hung out nowhere. GitHub has that digest in the name of the job `store` before that one begins ([made.sh](../image-plan/ci/made.sh)). The classes of the older Stores run on the computer that publishes, and a tag needs no pull request, so only those run whose digests are in [readers.tsv](../apps/store/readers.tsv), in the commit whose programs the stage runs. Whoever changes such a class adds its row, and a test says which one. A merge into `main` alone starts no new class there: the stage `take` of a press for the Store stops at it until `stage.yml` of the private repository names a commit with the row, which the owner has looked at.
 
 **Until the change behind a press is merged** no image of its projectors is planned if the press has brought a Lumen Core. Such an image could have another one under the same number, and Android would go on with the one of the Store.
 

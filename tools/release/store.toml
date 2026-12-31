@@ -24,6 +24,30 @@ package = "org.lumen.module.hdr"
 kind = "module"
 package = "org.lumen.module.autocolorspace"
 
+[auto3d]
+kind = "module"
+package = "org.lumen.module.auto3d"
+
+[mcpcm]
+kind = "module"
+package = "org.lumen.module.mcpcm"
+
+[modes3d]
+kind = "module"
+package = "org.lumen.module.modes3d"
+
+[picture-hud]
+kind = "module"
+package = "org.lumen.module.picturehud"
+
+[dynamic-light]
+kind = "module"
+package = "org.lumen.module.dynamiclight"
+
+[clipguard]
+kind = "module"
+package = "org.lumen.module.clipguard"
+
 [core]
 kind = "core"
 package = "org.lumen.projector"

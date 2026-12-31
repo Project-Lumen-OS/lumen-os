@@ -4,7 +4,7 @@
 # what a person would do there: it starts a job again that has failed, and one that has waited for a signature. For the jobs of image.yml and release.yml behind an environment, on a runner of GitHub.
 # usage: lumen.sh ENVIRONMENT STEP...      in their order: images, take, release, ota, live-catalogue
 # It ends when all steps are done, and then RUNNER_TEMP/lumen/made has the word of the images and their models. Or it ends with the output `asked`, the name under which this run has to say what it asks
-# the computer with the keys, because only an action can hang that out. The same call goes on from there. A new attempt of this job finds the images that the one before has started.
+# the computer with the keys, because only an action can hang that out. The same call goes on from there. A new attempt of this job finds what the one before has started, and first says what that asks.
 # LUMEN_START has the fields of the form for the step images, IMAGES the word of images that are there already.
 # LUMEN_INFRA_TOKEN is a secret of that environment alone: a fine-grained token with nothing but Actions, read and write, on the private repository. It goes to
 # curl through a pipe and is in no command line and no file. The report comes back without a log and without the name of a computer.
@@ -51,26 +51,32 @@ found() {
     jq --raw-output --arg id "$GITHUB_RUN_ID" --arg title "$step $word" "[.workflow_runs[] | select($2)][0] // empty | \"\(.id) \(.run_attempt) \(.status) \(.conclusion)\""
 }
 
-# Sets `run`, and `least`, the attempt whose end counts.
+# Sets `run`, and `least`, the attempt whose end counts. `old` says that this one has ended already, after a job that was gone by then.
 begin() {
-  local seen state
-  least=1
+  local seen state=
+  least=1 old=
   if [[ $step == images ]]; then
     # Its title ends with the number of this run, see run-name in ci/forms/image.yml.
     seen=$(found image.yml '.display_title | endswith(" for " + $id)')
-    if [[ -z $seen ]]; then start image.yml "$(jq --compact-output --arg id "$GITHUB_RUN_ID" '. + {approval: $id}' <<< "${LUMEN_START:?}")"; else
-      read -r run least state end <<< "$seen"
-      if [[ $state == completed && $end != success ]]; then
-        ask --fail --request POST "$api/runs/$run/rerun-failed-jobs" > /dev/null || stop "run $run cannot be started again: $page/runs/$run"
-        least=$((least + 1))
-      fi
-    fi
   else
     # A stage has a new run for each try. One that is still at work is the one of an attempt before.
     seen=$(found stage.yml '.display_title == $title and .status != "completed"')
-    if [[ -n $seen ]]; then read -r run least state end <<< "$seen"; else
-      start stage.yml "$(jq --null-input --compact-output --arg images "$word" --arg stage "$step" --arg id "$GITHUB_RUN_ID" '{images: $images, stage: $stage, approval: $id}')"
+    [[ -n $seen || -e $kept/$step.read ]] || seen=$(found stage.yml '.display_title == $title')
+  fi
+  if [[ -n $seen ]]; then read -r run least state end <<< "$seen"; fi
+  if [[ $state == completed && $end != success && ! -e $kept/$step.read ]]; then
+    # What it asks may hang nowhere. Then nobody answers that, and the next start would wait for it in vain, so its report is read before anything starts. A stage may also be one of another press for these
+    # images. What that one asks opens nothing here, and then this only costs a look.
+    old=yes
+  elif [[ $step == images ]]; then
+    if [[ -z $seen ]]; then start image.yml "$(jq --compact-output --arg id "$GITHUB_RUN_ID" '. + {approval: $id}' <<< "${LUMEN_START:?}")"
+    elif [[ $state == completed && $end != success ]]; then
+      ask --fail --request POST "$api/runs/$run/rerun-failed-jobs" > /dev/null || stop "run $run cannot be started again: $page/runs/$run"
+      least=$((least + 1))
     fi
+  elif [[ -z $seen || $state == completed ]]; then
+    least=1
+    start stage.yml "$(jq --null-input --compact-output --arg images "$word" --arg stage "$step" --arg id "$GITHUB_RUN_ID" '{images: $images, stage: $stage, approval: $id}')"
   fi
   echo "$step is run $page/runs/$run"
 }
@@ -99,6 +105,7 @@ follow() {
   place=$(ask --fail "$api/runs/$run/artifacts?name=public" | jq --raw-output '.artifacts[0].id // empty') || place=
   if [[ $place =~ ^[0-9]+$ ]] && ask --fail --location --output "$kept/public.zip" "$api/artifacts/$place/zip"; then unzip -p "$kept/public.zip" public.md | head -c 65536 > "$kept/public.md"
   else echo "The run has left no report" > "$kept/public.md"; fi
+  touch "$kept/$step.read"
 }
 show() { { echo; echo "Run [$run]($page/runs/$run) of the private repository, $step"; echo; cat "$kept/public.md"; } >> "$GITHUB_STEP_SUMMARY"; }
 
@@ -108,9 +115,10 @@ for step in "$@"; do
   [[ $step == images || $word =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || stop "there are no images for the stage $step"
   failed=0 waited=0
   while :; do
-    # The computer with the keys looks every minute, and then it signs for a while. A look for an answer that is not there yet costs a start.
+    # Behind a new question the next start comes at once, some seconds after everybody can see what this run has hung out. The programs over there need minutes before they look for the answer, and then they
+    # wait some more for it in their place, see Patience.kt. If there is none even then, the computer with the keys is off or has much to do. Each look costs a start, and they come less and less often.
     if [[ -e $kept/waits ]]; then
-      case $waited in 0 | 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
+      case $waited in 0) nap 15 ;; 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
       waited=$((waited + 1))
       [[ $waited -ne 5 ]] || say "* The computer with the keys has not answered for more than a quarter of an hour. Is it on, and is its watch? This job goes on asking"
     fi
@@ -127,6 +135,8 @@ for step in "$@"; do
       echo "asked=$asked" >> "${GITHUB_OUTPUT:?}"; exit 0
     fi
     rm -f "$kept/waits"
+    # Whatever has stopped it then, this attempt is there to try it again.
+    [[ -z $old ]] || continue
     failed=$((failed + 1))
     # A refusal is an answer, and the same question gets it again. Everything else may be a computer that has gone or a line that broke, and another one takes it.
     if [[ $failed -ge 3 ]] || grep -qE '^### Lumen images: (not started|[a-z-]+ refused)' "$kept/public.md"; then show; stop "run $run ended with $end. The reasons are above and in $page/runs/$run. $again"; fi

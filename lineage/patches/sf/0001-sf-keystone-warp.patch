@@ -10,6 +10,9 @@ sampled every layer with GL_LINEAR and drew into a 4x MSAA target; here every bu
 linear while the keystone is on, rectangular layers get edge anti-aliasing, and the client target is
 rendered with 4x MSAA like stock (AutoBackendTexture, GL_EXT_multisampled_render_to_texture on the
 Mali-G52, falls back to no MSAA if the driver refuses).
+Beyond the stock (2026-12-31, stair-steps on a projector whose correction leaves half the height): the 4 samples of the stock are for the
+edges, its layers get one sample a pixel. Where the quad is below 80 % of the panel in one direction, each pixel of a layer is the mean of two
+samples in that direction. Above it nothing changes, and it costs nothing.
 In the set every of lineage/bases/sets.toml. The vendor of the Play 6 and of the Z6X Pro Flagship (G0147) leaves the whole keystone to
 SurfaceFlinger (KstAdjustDeviceType 0), that of the Z9X HB (type 10, the same MT9660) as long as the correction or the lens moves.
 On the others that were read the HWC or a chip bends the picture: vendor.mstar.hwc.glcomposite is 1 and nobody publishes corners, so
@@ -105,7 +108,46 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/AutoBackendTexture.cpp b/fr
 diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp
 --- a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp	2026-10-29 02:16:13
 +++ b/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp	2026-10-29 02:16:15
-@@ -558,6 +558,24 @@
+@@ -24,6 +24,7 @@
+ #include <GrContextOptions.h>
+ #include <GrTypes.h>
+ #include <SkBlendMode.h>
++#include <SkBlenders.h>
+ #include <SkCanvas.h>
+ #include <SkColor.h>
+ #include <SkColorFilter.h>
+@@ -66,6 +67,7 @@
+ #include <ui/HdrRenderTypeUtils.h>
+ #include <utils/Trace.h>
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cstdint>
+ #include <deque>
+@@ -541,6 +543,22 @@
+                                         hardwareBuffer, parameters.display.renderIntent);
+     }
+     return parameters.shader;
++}
++
++// Lumen: a strong keystone squeezes the picture, up to half its height. One sample a pixel then misses lines of it, and
++// what is thin or nearly level goes in steps, on the stock too. So each pixel becomes the mean of two samples, half a
++// pixel of the panel apart in the direction of the squeeze. This is the way from its middle to one of them, 0 where the
++// shorter one of two facing sides still has 80 % of the panel.
++static SkVector keystoneStep(const DisplaySettings& display) {
++    if (CC_LIKELY(!display.keystone)) return {0.f, 0.f};
++    constexpr float kSqueezed = 0.8f, kQuarter = 0.25f;
++    const auto& q = display.keystoneQuad; // TL, TR, BR, BL
++    const auto side = [&q](size_t a, size_t b) {
++        return std::hypot(q[2 * a] - q[2 * b], q[2 * a + 1] - q[2 * b + 1]);
++    };
++    const float across = std::min(side(0, 1), side(3, 2)) / display.physicalDisplay.width();
++    const float down = std::min(side(0, 3), side(1, 2)) / display.physicalDisplay.height();
++    return {across < kSqueezed ? kQuarter : 0.f, down < kSqueezed ? kQuarter : 0.f};
+ }
+ 
+ void SkiaRenderEngine::initCanvas(SkCanvas* canvas, const DisplaySettings& display) {
+@@ -558,6 +576,24 @@
      // displays might have different scaling when compared to the physical screen.
  
      canvas->clipRect(getSkRect(display.physicalDisplay));
@@ -130,7 +172,7 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
      canvas->translate(display.physicalDisplay.left, display.physicalDisplay.top);
  
      const auto clipWidth = display.clip.width();
-@@ -996,7 +1014,9 @@
+@@ -996,7 +1032,9 @@
  
              sk_sp<SkShader> shader;
  
@@ -141,7 +183,35 @@ diff -ruN a/frameworks/native/libs/renderengine/skia/SkiaRenderEngine.cpp b/fram
                  shader = image->makeShader(SkTileMode::kClamp, SkTileMode::kClamp,
                                             SkSamplingOptions(
                                                     {SkFilterMode::kLinear, SkMipmapMode::kNone}),
-@@ -1128,6 +1148,9 @@
+@@ -1005,6 +1043,27 @@
+                 shader = image->makeShader(SkSamplingOptions(), matrix);
+             }
+ 
++            // Lumen: two samples a pixel where the keystone squeezes the picture (keystoneStep). The matrix is made
++            // here in one piece: SkShader::makeWithLocalMatrix joins two of them the other way round on Android
++            // (b/256873449).
++            const SkVector toSample = keystoneStep(display);
++            const SkMatrix toPanel = canvas->getTotalMatrix();
++            if (SkMatrix toLayer; CC_UNLIKELY(!toSample.isZero()) && toPanel.invert(&toLayer)) {
++                const auto sample = [&](float side) {
++                    const SkMatrix step = SkMatrix::Translate(toSample * side);
++                    const SkMatrix moved =
++                            SkMatrix::Concat(toLayer,
++                                             SkMatrix::Concat(step, SkMatrix::Concat(toPanel, matrix)));
++                    return image->makeShader(SkTileMode::kClamp, SkTileMode::kClamp,
++                                             SkSamplingOptions(
++                                                     {SkFilterMode::kLinear, SkMipmapMode::kNone}),
++                                             &moved);
++                };
++                static const sk_sp<SkBlender> kMean =
++                        SkBlenders::Arithmetic(0.f, 0.5f, 0.5f, 0.f, /*enforcePremul=*/false);
++                shader = SkShaders::Blend(kMean, sample(-1.f), sample(1.f));
++            }
++
+             if (useIsOpaqueWorkaround) {
+                 shader = SkShaders::Blend(SkBlendMode::kPlus, shader,
+                                           SkShaders::Color(SkColors::kBlack,
+@@ -1128,6 +1187,9 @@
              paint.setAntiAlias(true);
              canvas->drawRRect(bounds, paint);
          } else {
