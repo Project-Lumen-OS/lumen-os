@@ -9,14 +9,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Test;
-import org.lumen.projector.power.GmpfHeat;
-import org.lumen.projector.power.HeatEvents;
-import org.lumen.testkit.AndroidCalls;
-import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowSystemProperties;
 
 /** How the app asks the vendor for its events: two calls for each kind, in the order of stock, and none of them twice on one connection. */
-@Config(shadows = AndroidCalls.Power.class)
 public final class Play6EventsTest extends Play6Session {
     private static final List<String> CODES = Arrays.asList("298", "306", "235", "242", "215", "227");
 
@@ -81,31 +76,5 @@ public final class Play6EventsTest extends Play6Session {
         run(600);
         assertThat(asked()).containsExactly("298", "306", "215", "227").inOrder();
         assertThat(Hal.describePowerListener()).contains(Hal.POWER_LISTENER_SWITCH + "=0");
-    }
-
-    // ------------------------------------------------------------------ the guard over the heat, which is the vendor's
-    private final HeatQuestions.World guard = new HeatQuestions.World() {
-        @Override public void says(int type, String text) { FakeHwBinder.heatEvent(type, text); }
-
-        @Override public void go(long ms) { run(ms); }
-    };
-
-    @Override protected void install() {
-        HeatQuestions.newProcess(app);
-        GmpfHeat.install(app);
-    }
-
-    @Test public void eachWordOfTheHeatGuardEndsTheProjectorInItsTime() { HeatQuestions.everyWordEndsInItsTime(app, "g0058", guard); }
-
-    @Test public void noOtherEventOfTheHeatGuardEndsAnything() { HeatQuestions.noOtherEventEndsAnything(app, "g0058", guard); }
-
-    @Test public void theVendorHasTheHeatCallbackInEachOfItsProcesses() {
-        assertThat(HeatEvents.describe()).startsWith("registered");
-        order();
-        Vendor.die(false);
-        run(1_000);
-        assertThat(order()).containsAtLeast("432(pid, callback)", "440(pid, callback)").inOrder();
-        run(60_000);
-        assertThat(order()).isEmpty();
     }
 }

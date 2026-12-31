@@ -57,7 +57,10 @@ public class FakeServices extends ShadowServiceManager {
     static void event(int type, String value) { event(callback, "xgimi.hardware.gmpf.IProjectorFocusCallback", type, value); }
 
     /** Its guard over the heat says something. */
-    static void heatEvent(int type, String value) { event(heat, "xgimi.hardware.gmpf.ITemperatureCallback", type, value); }
+    static void heatEvent(int type, String value) { heatEvent(heat, type, value); }
+
+    /** The same through the callback that another vendor of a test got. */
+    static void heatEvent(IBinder callback, int type, String value) { event(callback, "xgimi.hardware.gmpf.ITemperatureCallback", type, value); }
 
     private static void event(IBinder callback, String descriptor, int type, String value) {
         Parcel q = Parcel.obtain();

@@ -43,7 +43,7 @@ public final class Mt9681HeatTest implements HeatQuestions.World {
         FakeServices.hash = GmpfHash.X50;
         FakeServices.words = true;
         HeatQuestions.newProcess(app);
-        HeatEvents.install(app);
+        HeatQuestions.processStarts(app);
         VendorEvents.install();
         go(100);
     }
@@ -69,6 +69,8 @@ public final class Mt9681HeatTest implements HeatQuestions.World {
 
     /** The same table: the SystemUI of the Dangbei was read too. */
     @Test public void noOtherEventOfTheGuardEndsAnything() { HeatQuestions.noOtherEventEndsAnything(app, "g0153", this); }
+
+    @Test public void theEndOfTheStartIsHeard() { HeatQuestions.theEndOfTheStartIsHeard(app, () -> Family.modules().bootCompleted(app), this); }
 
     /** The vendor adds each callback to its list, so one more would only be one more. One too few, and nobody hears of the heat: it is looked for as long as it takes. */
     @Test public void theVendorHasTheCallbackInEachOfItsProcesses() {

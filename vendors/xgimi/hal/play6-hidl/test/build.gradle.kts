@@ -4,7 +4,7 @@
 //   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery; Play6SetupEventsTest: the remote
 //                    module that starts late, as Lumen Setup hears of it; Play6StartTest: the start gate and the order behind it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
 //                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors;
-//                    Play6EventsTest: how the vendor is asked for its events, and what its guard over the heat ends; Play6LightModesTest: the lamp and the light of the closed projector
+//                    Play6EventsTest: how the vendor is asked for its events; Play6HeatTest: what its guard over the heat ends; Play6LightModesTest: the lamp and the light of the closed projector
 //                    Play6CornersTest, Play6ZoomTest: the calls of the four corners and of zoom and shift
 //                    Play6ScreensaverTest: the light while a screensaver runs
 //                    Play6HandshakeTest: what the vendor hears first in a boot

@@ -8,15 +8,14 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.lumen.projector.power.GmpfHeat;
 import org.lumen.testkit.AndroidCalls;
 import org.robolectric.annotation.Config;
 
 /**
  * The guard over the heat of a gmpf projector is the vendor's own, and only says that the projector has to turn off. The app hears it on every connection, and it is Lumen that turns the
- * projector off, as an app of the stock did.
+ * projector off, as an app of the stock did. The app starts as its family starts it.
  */
-@Config(shadows = AndroidCalls.Power.class)
+@Config(shadows = AndroidCalls.Power.class, instrumentedPackages = HeatQuestions.OWN_CLASSES)
 public abstract class HeatSession extends GmpfSession implements HeatQuestions.World {
     private final GmpfFamily family;
     private final String model;
@@ -32,7 +31,7 @@ public abstract class HeatSession extends GmpfSession implements HeatQuestions.W
     @Before public final void aProjectorThatListensToIt() {
         family.clean();
         HeatQuestions.newProcess(app);
-        GmpfHeat.install(app);
+        HeatQuestions.processStarts(app);
         boot();
     }
 
@@ -45,6 +44,8 @@ public abstract class HeatSession extends GmpfSession implements HeatQuestions.W
     @Test public final void eachWordOfTheGuardEndsTheProjectorInItsTime() { HeatQuestions.everyWordEndsInItsTime(app, model, this); }
 
     @Test public final void noOtherEventOfTheGuardEndsAnything() { HeatQuestions.noOtherEventEndsAnything(app, model, this); }
+
+    @Test public final void theEndOfTheStartIsHeard() { HeatQuestions.theEndOfTheStartIsHeard(app, () -> Family.modules().bootCompleted(app), this); }
 
     /** A vendor whose heat service comes long after the others, or refuses it for minutes. */
     @Test public final void theCallbackIsGivenHoweverLongTheVendorTakes() {

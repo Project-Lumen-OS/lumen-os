@@ -39,7 +39,8 @@
 //                                     the hint window of the screen fit
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
-//                    Mt9681HeatTest   what the guard of the vendor over the heat says turns the projector off, and nothing else does
+//                    Mt9681HeatTest   what the guard of the vendor over the heat says turns the projector off, and nothing else does; HeatOnScreenTest: the same over the whole app
+//                                     (WholeApp), with the warning and the word of the next start in the activity of the menu
 //                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, when it is left alone, and what ends one;
 //                                     DimmedLightTest: the Boost and the iris in the middle of a dim of an add-on;
 //                                     LentDbleTest: the dynamic black that an add-on holds off comes back in every picture, beside 3D and the held values;

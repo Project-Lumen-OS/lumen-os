@@ -26,7 +26,7 @@
 //                    HidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
 //                    GmpfFeatureListTest (gmpf/test/robolectric): whether the light of a model has a step for the Boost, and whether its stock asks before the ceiling
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
-//                    HidlHeatTest (gmpf/test/robolectric HeatSession, gmpf/test/vendor HeatQuestions): what the guard of the vendor over the heat says turns the projector off, and nothing else does
+//                    HidlHeatTest (gmpf/test/robolectric HeatSession, gmpf/test/vendor HeatQuestions): what the guard of the vendor over the heat says turns the projector off, and nothing else does, over the start of the app as the family has it
 //                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    HidlAnglesTest: the level angles and the keystone that waits for them, the fans for thin air
 //                    HidlLensMemoryTest: the stored positions of the lens of the T10, and what waits while it goes to one
