@@ -2,9 +2,10 @@
 # class, method, line, bytecode index and description as build/.../pitest/mutations.xml names them, then the proof.
 class	method	line	index	description	reason
 AiPq	monitorStep	221	51	negated conditional	both types are scenes of the table and no Youku state, and for each of those updatePQ with playing = false writes the scene of the model
-ThreeDBlack	owesAny	123	9	changed conditional boundary	s <= SLOTS asks for one slot more, whose key nobody writes: enter gives up at s == SLOTS
-ThreeDBlack	owedOn	138	9	changed conditional boundary	as above: the slot SLOTS is never owed
-ThreeDBlack	lambda$back$4	186	9	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$back$4	back does not take the answer of the check that follows the way back
-ThreeDBlack	lambda$chose$7	221	22	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$chose$7	nobody asks chose for an answer
-ThreeDBlack	lambda$choseLevel$8	230	21	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$choseLevel$8	nobody asks choseLevel for an answer
-ThreeDBlack	enter	257	72	changed conditional boundary	s <= SLOTS asks for the slot SLOTS too, which is never owed: the loop ends there with the same s
+ThreeDBlack	owesAny	125	9	changed conditional boundary	s <= SLOTS asks for one slot more, whose key nobody writes: enter gives up at s == SLOTS
+ThreeDBlack	owedOn	140	9	changed conditional boundary	as above: the slot SLOTS is never owed
+ThreeDBlack	lambda$back$4	190	9	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$back$4	back does not take the answer of the check that follows the way back
+ThreeDBlack	lambda$chose$7	222	22	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$chose$7	nobody asks chose for an answer
+ThreeDBlack	choseEverywhere	228	9	changed conditional boundary	as above: the slot SLOTS is never owed
+ThreeDBlack	lambda$choseLevel$8	240	36	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$choseLevel$8	nobody asks choseLevel for an answer
+ThreeDBlack	enter	267	72	changed conditional boundary	s <= SLOTS asks for the slot SLOTS too, which is never owed: the loop ends there with the same s
