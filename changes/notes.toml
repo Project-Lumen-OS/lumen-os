@@ -263,3 +263,11 @@ from = "bluetooth-files-1231.md"
 en = "Phones no longer offer to send a file to the projector over Bluetooth. Such a file never arrived, because nobody could accept it, and on one Z9X HB it stopped Bluetooth for some seconds, the remote too. A phone that was paired before may still show the projector in its list, and sending then fails. Pairing it again removes the entry. The projector no longer sends files that way either. Headphones, speakers and remotes are not affected. Nobody has tried it on a projector yet."
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
+[[note]]
+id = "jmgo-light"
+day = "2026-12-31"
+for = "jmgo n5s-ultra"
+from = "jmgo-light-1231.md"
+en = "Sleep: the wall should no longer light up white while the projector sleeps or wakes, and the picture should come back every time. If the projector turns itself on while it is still going to sleep, it goes back to sleep. The cause was found on an N5S Ultra. Nobody has tried the repair on a projector yet, so please write how it went."
+ru = "Сон: стена больше не должна светиться белым, пока проектор спит или просыпается, а картинка должна возвращаться каждый раз. Если проектор включился сам, ещё не успев заснуть, он засыпает снова. Причина найдена на N5S Ultra. Само исправление на проекторе ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["No white wall after a sleep. Not tried yet.", "Стена не светится белым после сна. Не проверено."]
