@@ -6,6 +6,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.view.KeyEvent;
@@ -26,6 +28,7 @@ import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.LumenTheme;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
@@ -37,8 +40,8 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = NoVirtualDevices.class)
 public final class TwoPaneTest {
-    /** GROWTH: what the row with the focus grows at the top and at the bottom, and a pixel. */
-    private static final int SCREEN = 1080, GROWTH = 3;
+    /** What the row with the focus grows at the top and at the bottom, and a pixel. */
+    private static final int GROWTH = 3;
     private Activity screen;
     private TwoPane page;
     private final List<PaneRow> rows = new ArrayList<>();
@@ -46,12 +49,21 @@ public final class TwoPaneTest {
     @Before
     public void aScreenOfARemote() {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
-        screen = Robolectric.buildActivity(Activity.class).setup().get();
+        ActivityController<Activity> c = Robolectric.buildActivity(Activity.class).create();
+        screen = c.get();
+        screen.setTheme(android.R.style.Theme_DeviceDefault_NoActionBar);
+        c.start().resume().visible();
         page = new TwoPane(screen, LumenTheme.LIGHT);
         page.guide("Picture", "A page", "What it does");
     }
 
-    private static void idle() { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_000)); }
+    /** A second of the screen: a list scrolls while it is drawn. */
+    private void idle() {
+        for (int i = 0; i < 10; i++) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+            page.draw(new Canvas(Bitmap.createBitmap(page.getWidth(), page.getHeight(), Bitmap.Config.ARGB_8888)));
+        }
+    }
 
     private void show(int n, String last) {
         for (int i = 0; i < n; i++) rows.add(page.row(null, "Row " + i, null));
@@ -71,10 +83,12 @@ public final class TwoPaneTest {
         idle();
     }
 
-    private static Rect on(View v) {
-        int[] at = new int[2];
+    /** Where it stands on the page. */
+    private Rect on(View v) {
+        int[] at = new int[2], of = new int[2];
         v.getLocationInWindow(at);
-        return new Rect(at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight());
+        page.getLocationInWindow(of);
+        return new Rect(at[0], at[1] - of[1], at[0] + v.getWidth(), at[1] - of[1] + v.getHeight());
     }
 
     private static TextView text(View v, String words) {
@@ -92,7 +106,7 @@ public final class TwoPaneTest {
         assertThat(r.getGlobalVisibleRect(seen)).isTrue();
         assertWithMessage(r.title() + " at " + is).that(seen.height()).isAtLeast(PaneStyle.ROW_H);
         assertWithMessage(r.title() + " at " + is).that(is.top).isAtLeast(10);
-        assertWithMessage(r.title() + " at " + is).that(is.bottom).isAtMost(SCREEN - 10);
+        assertWithMessage(r.title() + " at " + is).that(is.bottom).isAtMost(page.getHeight() - 10);
     }
 
     @Test
@@ -110,7 +124,7 @@ public final class TwoPaneTest {
             if (down) {
                 press(key);
                 Rect end = on(text(page, "The end"));
-                assertWithMessage("what stands under the last row, at " + end).that(end.height() > 0 && end.bottom <= SCREEN).isTrue();
+                assertWithMessage("what stands under the last row, at " + end).that(end.height() > 0 && end.bottom <= page.getHeight()).isTrue();
             }
         }
     }
@@ -119,7 +133,7 @@ public final class TwoPaneTest {
     @Test
     public void aShortPageStandsInTheMiddle() {
         show(4, null);
-        int over = on(rows.get(0)).top, under = SCREEN - PaneStyle.PAD_BOTTOM - on(rows.get(3)).bottom;
+        int over = on(rows.get(0)).top, under = page.getHeight() - PaneStyle.PAD_BOTTOM - on(rows.get(3)).bottom;
         assertThat(Math.abs(over - under)).isAtMost(GROWTH);
         for (PaneRow r : rows) whole(r);
     }
@@ -132,7 +146,7 @@ public final class TwoPaneTest {
         rows.get(7).requestFocus();
         idle();
         assertThat(Math.abs(on(rows.get(0)).top - at)).isAtMost(GROWTH);
-        assertThat(on(rows.get(7)).bottom).isAtMost(SCREEN - PaneStyle.PAD_BOTTOM + GROWTH);
+        assertThat(on(rows.get(7)).bottom).isAtMost(page.getHeight() - PaneStyle.PAD_BOTTOM + GROWTH);
     }
 
     /** The mark of a choice moves from row to row, and a row has one. */
