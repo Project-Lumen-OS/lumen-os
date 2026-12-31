@@ -41,7 +41,7 @@ internal class WorkflowTest : Ground() {
             val steps = workflow.jobs.flatMap { it.steps }
             check(steps.none { "\${{" in "${it["run"]}" }) { "a value in a command" } // it reaches a job as data, whoever wrote it
             // GitHub reads the artifacts of another run with it, and asks it about earlier stages and the press.
-            same(Regex("github\\.token").findAll(text).count(), steps.count { (it["with"] as? Map<*, *>)?.containsKey("run-id") == true || (it["env"] as? Map<*, *>)?.containsKey("TOKEN") == true })
+            same(Regex("github\\.token").findAll(text).count(), steps.count { (it["with"] as? Map<*, *>)?.containsKey("run-id") == true || (it["env"] as? Map<*, *>)?.keys.orEmpty().any { name -> name == "TOKEN" || name == "LUMEN_ASK_TOKEN" } })
             for (job in workflow.jobs) {
                 check(job.minutes in 1..350)
                 val checkout = job.steps.singleOrNull { "${it["uses"]}".startsWith("actions/checkout@") }?.get("with") as Map<*, *>?
