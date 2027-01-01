@@ -33,6 +33,8 @@ public final class Mt9681StartTest {
         before("Mt9681Core", "LumenCore.start", "Core gives the light to the modules that it binds");
         before("HdmiCoreCaps", "LumenCore.start", "a module asks for them at once");
         before("FanFamily", "LumenCore.start", "a module asks for the fans at once");
+        before("GlassesFamily", "LumenCore.start", "a module asks for the glasses at once");
+        before("GlassesFamily", "VendorHalt", "the chip falls silent before the vendor switches the USB hub off, where it is");
         before("Mt9681AudioPath", "SoundOutput", "the output is chosen on the path");
         before("CecVendorWake", "SleepSource", "a sleep asks the wake flag");
         before("Mt9681InputWindow", "GameMenu", "the game menu asks which input is shown");

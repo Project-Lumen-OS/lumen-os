@@ -53,6 +53,7 @@ import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.DvBlackFamily;
 import org.lumen.projector.modules.EarcPcm;
 import org.lumen.projector.modules.FanFamily;
+import org.lumen.projector.modules.GlassesFamily;
 import org.lumen.projector.modules.Mt9681Core;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.CustomPictures;
@@ -183,6 +184,8 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("About", Mt9681Modules::about));
         // the steps of the fans for a Store module, on the models whose stock has them
         s.add(ModuleStep.of("FanFamily", () -> FanFamily.install(app)));
+        // the 3D glasses with Bluetooth for a Store module, on a model that was calibrated for them. What an earlier process of this app has left between Android and the vendor goes first
+        s.add(ModuleStep.of("GlassesFamily", () -> GlassesFamily.install(app)));
         s.add(CommonSteps.lumenCore(app));
         // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock UI is a
         // 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)
