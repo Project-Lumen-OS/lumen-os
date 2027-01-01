@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothManager;
 import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemProperties;
 import android.provider.Settings;
@@ -73,7 +74,8 @@ final class AndroidHost implements Host {
 
     private static int state(BluetoothAdapter b) { return b == null ? BluetoothAdapter.STATE_OFF : b.getState(); }
 
-    private boolean setting() { return Settings.Global.getInt(app.getContentResolver(), Settings.Global.BLUETOOTH_ON, 0) != 0; }
+    /** 2 is a Bluetooth that comes back with the end of airplane mode, and nobody wants it before. */
+    private boolean setting() { return Settings.Global.getInt(app.getContentResolver(), Settings.Global.BLUETOOTH_ON, 0) == 1; }
 
     @Override public boolean bluetoothOn() { return state(bluetooth()) == BluetoothAdapter.STATE_ON; }
 
@@ -99,6 +101,19 @@ final class AndroidHost implements Host {
     private static boolean reaches(BluetoothAdapter b, int state, long ms) throws InterruptedException {
         for (long end = System.nanoTime() + ms * 1_000_000; System.nanoTime() < end; Thread.sleep(100)) if (state(b) == state) return true;
         return state(b) == state;
+    }
+
+    // ------------------------------------------------------------------ sleep
+
+    private PowerManager power() { return app.getSystemService(PowerManager.class); }
+
+    @Override public boolean awake() { return power().isInteractive(); }
+
+    @Override public Work stayUp(long ms) {
+        PowerManager.WakeLock lock = power().newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:rf3d");
+        lock.setReferenceCounted(false);                         // it may have let go by itself
+        lock.acquire(ms);
+        return lock::release;
     }
 
     // ------------------------------------------------------------------ threads and time

@@ -128,6 +128,9 @@ final class Display {
     /** The chip has said that it does. */
     synchronized boolean sending() { return sending; }
 
+    /** The chip broadcasts, as its memory shows: its answer came too late to be heard. */
+    synchronized void sends() { sending = on; }
+
     /** The chip has the address for the broadcast. */
     synchronized boolean kept() { return kept; }
 

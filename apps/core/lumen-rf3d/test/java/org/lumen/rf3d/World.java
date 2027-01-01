@@ -46,6 +46,16 @@ final class World implements Host, Chip {
     double hertz = 120;
     /** The screen shows nothing. */
     boolean dark;
+    /** So long the chip takes to answer the next command that starts or ends the broadcast. */
+    long slowUs;
+    /** What happens as soon as the program is in the chip. */
+    Runnable loaded = () -> {};
+
+    // ---- the sleep
+    boolean awake = true;
+    private final List<Long> upUntil = new ArrayList<>();
+    /** Bluetooth was started anew while the projector could have fallen asleep. */
+    boolean risky;
 
     // ------------------------------------------------------------------ time
 
@@ -118,6 +128,19 @@ final class World implements Host, Chip {
 
     @Override public void run(String thread, Runnable life) {}
 
+    // ------------------------------------------------------------------ the sleep
+
+    @Override public boolean awake() { return awake; }
+
+    @Override public Work stayUp(long ms) {
+        Long end = now + ms * 1_000_000;
+        upUntil.add(end);
+        return () -> upUntil.remove(end);
+    }
+
+    /** Somebody keeps the projector from falling asleep. */
+    boolean held() { return upUntil.stream().anyMatch(end -> end > now); }
+
     // ------------------------------------------------------------------ init and the vendor
 
     @Override public Link link() { return holder instanceof String && vendorLives && frozen ? new At() : null; }
@@ -160,8 +183,13 @@ final class World implements Host, Chip {
         w.mark = dead.mark;
         w.program = dead.program;
         w.holder = dead.holder instanceof String ? dead.holder : null;
-        w.on = w.holder != null;
-        w.waits = w.holder == null;
+        if (w.holder != null) return w;
+        // it notices only after two seconds that its service has gone
+        w.in(2_000_000, () -> {
+            if (w.started) return;
+            w.on = false;
+            w.in(1_000_000, () -> w.waits = w.returns && !w.started);
+        });
         return w;
     }
 
@@ -169,6 +197,10 @@ final class World implements Host, Chip {
 
     /** It was on and looks for the service by itself. */
     private boolean waits;
+    /** It was started anew from outside. */
+    private boolean started;
+    /** After a fall Android starts it again. */
+    boolean returns = true;
 
     @Override public boolean bluetoothOn() {
         if (waits && holder != null) {
@@ -204,11 +236,13 @@ final class World implements Host, Chip {
     /** It ends itself and is there again after a second. */
     void bluetoothFalls() {
         goes();
-        in(1_000_000, this::comes);
+        if (returns) in(1_000_000, this::comes);
     }
 
     @Override public boolean restartBluetooth() {
         did.add("bluetooth");
+        started = true;
+        risky |= !held();
         if (bluetoothThrows != null) throw bluetoothThrows;
         goes();
         sleep(2_000);
@@ -303,7 +337,9 @@ final class World implements Host, Chip {
         if (code == Display.BROADCAST && status == 0) sends = c[3] == 1;
         long ticks = (long) Math.floor(clockUs(now / 1000.0) / 312.5) & (1L << 28) - 1;
         byte[] e = {0x0e, 12, 1, (byte) code, (byte) (code >> 8), (byte) status, 0, 0, (byte) ticks, (byte) (ticks >> 8), (byte) (ticks >> 16), (byte) (ticks >> 24), 0, 0};
-        in(700, () -> { if (from.open) from.pipe.fromChip(e); });
+        long us = code == Display.BROADCAST && slowUs > 0 ? slowUs : 700;
+        if (code == Display.BROADCAST) slowUs = 0;
+        in(us, () -> { if (from.open) from.pipe.fromChip(e); });
     }
 
     /** What the clock of the chip says at a moment of ours. */
@@ -318,6 +354,7 @@ final class World implements Host, Chip {
     @Override public Program load() {
         did.add("load");
         if (program == Program.STOCK) program = keeps ? Program.THERE : Program.STOCK;
+        loaded.run();
         return program == Program.STOCK ? Program.NOT_TAKEN : program;
     }
 

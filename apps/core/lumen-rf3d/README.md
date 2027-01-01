@@ -30,7 +30,11 @@ shut. Nothing is written into the DLP, and nothing into the flash of the Bluetoo
 3. **The way back.** Whatever goes wrong, the vendor's service gets its place back. While the place is taken, the property `sys.lumen.rf3d` has the name of that service for init. If the app dies, its next start finds
    it there and starts the service anew, and Android's Bluetooth finds it again. The property is in memory only, and so is everything else here: a restart of the projector has the stock.
 
-Bluetooth that the user has switched off stays off. If the vendor's service or the chip starts anew more than three times in ten minutes, the engine gives the place back and says that it failed.
+Bluetooth that the user has switched off stays off. One that he wants and that has gone by itself is Android's to start again. If it is not there after half a minute, the engine gives the place back and switches it on. If the
+vendor's service, the chip or Android's Bluetooth fails more than three times in ten minutes, the place goes back too, and the engine says that it failed.
+
+A sleep must not cut a restart of Bluetooth in two, for the remote could not end it then. So the engine begins nothing at a dark screen, and gives nothing back there while the remote works. It keeps the projector awake from the
+program in the chip until Bluetooth is on again, and until the chip has ended a broadcast.
 
 ## Left and right
 
@@ -43,12 +47,14 @@ picture, nobody can know it any more. Then the log says that the eyes may have c
 On a XGIMI RS30 Pro Flagship (MT7920, Android 14, 3D side by side at 120 Hz), with Full HD 3D glasses:
 
 * The shutters alternate, and they follow our values: with longer pauses between the eyes the glasses get darker. The chip of the projector sends this itself.
-* An earlier version of the program in the chip has broadcast for 17.5 hours without a refused command.
-* Each eye sees its own picture, and a pair of DLP-Link glasses shows 3D at the same time. That was measured while the chip of another projector sent the signal. The shift was clean from -7000 to -4000 us, and -5500 was
-  taken. At +3200 us the picture got red: that is the flash of DLP-Link, which falls into open shutters there.
+* An earlier version of the program in the chip has broadcast for 17.5 hours without a refused command. The one that is here has not run for so long yet.
+* Each eye sees its own picture, and a pair of DLP-Link glasses shows 3D at the same time. That was measured while the chip of another projector sent the signal, with `guardUs` 2000.
+  Of the steps from -4000 to +4000 us the first one was the cleanest, and from -7000 to -5000 all were equally clean, so -5500 was taken. At +3200 us the picture got red: that is the flash of DLP-Link, which falls into open
+  shutters there. Swapped eyes are half a pair away, at about +2800 us at 120 Hz, so a red tint is most likely a sign of them.
 
-Nobody has tried: a whole 3D film with this shift from the chip of the RS30 itself, Bluetooth sound at the same time, the remote during the broadcast, sleep and wake. All of the above was seen with a trial that was started by hand
-and had the same program for the chip. This engine, which takes the place as a part of the projector app and writes the chip through Android's USB service, has run in its tests only.
+Not checked yet: a 3D picture with this shift from the chip of the RS30 itself, and so a whole film too; the picture with a `guardUs` of 1200 or 500, where the shutters stay open longer than in the measurement; many hours with this
+version of the program; Bluetooth sound at the same time; the remote during the broadcast; sleep and wake. All of the above was seen with a trial that was started by hand. This engine, which takes the place as a part of the
+projector app and writes the chip through Android's USB service, has run in its tests only.
 
 The chip does not say whether any glasses listen, neither when they look for a display nor when they have found the broadcast. So the log cannot tell it either.
 

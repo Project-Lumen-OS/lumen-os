@@ -24,7 +24,7 @@ interface Host {
 
     boolean bluetoothOn();
 
-    /** Whether the user has Bluetooth on. Our own restart of it does not change that. */
+    /** Whether the user has Bluetooth on. Our own restart of it does not change that. One that airplane mode has taken away is off. */
     boolean bluetoothWanted();
 
     /** Android's Bluetooth off and on, without a trace in its settings. False: it was not on again in time, and was told once more to go on. */
@@ -35,6 +35,12 @@ interface Host {
 
     /** False: it was not kept, and nothing may be taken. */
     boolean mark(String service);
+
+    /** Android is awake. */
+    boolean awake();
+
+    /** The projector does not fall asleep under us until this is closed, or for {@code ms}: then it lets go by itself. Returns at once. */
+    Work stayUp(long ms);
 
     /** Each vsync goes to {@code vsync}, in ns of {@link #now}, on a thread of its own with a looper. */
     Work beat(LongConsumer vsync);

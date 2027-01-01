@@ -31,6 +31,10 @@ final class Life implements Glasses {
     private static final long BLUETOOTH_AGAIN_MS = 60_000;
     private static final long MEND_MS = 30_000, MEND_LONGEST_MS = 300_000;
     private static final long WORDS_MS = 60_000;
+    /** One that has lost its service says for some seconds that it is on, and then ends itself. */
+    private static final long DIES_MS = 8_000;
+    /** So long the projector is kept awake at the most: for a restart of Bluetooth with all that can go wrong in it, and for the end of a broadcast. */
+    private static final long UP_MS = 180_000, HUSH_MS = 2_000;
 
     /** Here it does not go on. What is taken goes back. */
     private static final class Stop extends Exception {
@@ -84,7 +88,11 @@ final class Life implements Glasses {
     private Host.Work beat;
     private long watchAt, wordsAt, keptBy, settledAt, closedAt, goneAt;
     private int untaken;
-    private final Deque<Long> deaths = new ArrayDeque<>(), loads = new ArrayDeque<>(), strays = new ArrayDeque<>();
+    /** Android's Bluetooth was with us at the last look. */
+    private boolean opened;
+    private final Deque<Long> deaths = new ArrayDeque<>(), loads = new ArrayDeque<>(), strays = new ArrayDeque<>(), falls = new ArrayDeque<>();
+    /** Keeps the projector awake, null while nothing is under way that a sleep must not cut in two. */
+    private Host.Work up;
 
     Life(Host host, Chip chip, Consumer<String> say, Consumer<Look> heard) {
         this.host = host;
@@ -97,7 +105,9 @@ final class Life implements Glasses {
 
     @Override public void want(Wish w) {
         Objects.requireNonNull(w);
+        boolean ends;
         synchronized (lock) {
+            ends = wish.broadcast() && !w.broadcast();
             if (!w.place()) forget = true;
             else if (!wish.equals(w) && switch (look.state()) {
                 case OFF -> true;
@@ -107,6 +117,7 @@ final class Life implements Glasses {
             }) look = STARTING;
             wish = w;
         }
+        if (ends) host.stayUp(HUSH_MS);                          // mostly the screen has gone dark, and the chip has to hear of it before the projector sleeps
         wake();
     }
 
@@ -173,6 +184,7 @@ final class Life implements Glasses {
                 deaths.clear();
                 loads.clear();
                 strays.clear();
+                falls.clear();
             }
         }
         try {
@@ -183,19 +195,30 @@ final class Life implements Glasses {
             throw e;
         } catch (Exception e) {
             back(new Stop(Fault.SERVICE, "broken off: " + e));
+        } finally {
+            if (up != null) up.close();
+            up = null;
         }
         return SOON_MS;
     }
+
+    /** Until the end of this turn. Bluetooth is off meanwhile, and a projector that sleeps without it does not hear its remote. */
+    private void stayUp() { if (up == null) up = host.stayUp(UP_MS); }
 
     private long step() throws Exception {
         show(look());                                            // want() has set it, and nobody has heard of it yet
         if (mending() && host.now() >= mendAt) mend();
         if (link != null) {
-            if (!wish().place()) throw unwanted();
+            if (!wish().place()) {
+                if (host.awake() || !link.alive() || !link.open()) throw unwanted();
+                silence();
+                return WATCH_MS;                                 // the remote works, and has to wake the projector first
+            }
             return care();
         }
         if (!wish().place()) show(Look.OFF);
         else if (!ended && !mending()) {
+            if (!host.awake()) return WATCH_MS;
             if (host.now() >= againAt) take();
             return link != null ? SOON_MS : Math.max(1, (againAt - host.now()) / MS);
         }
@@ -256,23 +279,28 @@ final class Life implements Glasses {
 
     // ------------------------------------------------------------------ taking
 
-    /** Up to the program in the chip nothing of the projector has changed. */
-    private void take() throws Exception {
+    /** Up to the program in the chip nothing of the projector has changed. False: the screen has gone dark, and it waits for the wake. */
+    private boolean take() throws Exception {
         // after an earlier Core that died Android's Bluetooth is still on its way, and our own restart does for both
         if (!(mending() ? host.bluetoothWanted() : host.bluetoothOn())) throw new Stop(NO_BLUETOOTH, WATCH_MS, "Bluetooth is off");
-        programOr(chip.look());
+        Chip.Program p = chip.look();
+        programOr(p);
         show(STARTING);
         String name = host.service();
         if (name == null) throw new Stop(Fault.SERVICE, "no certain name of the vendor's Bluetooth service");
-        Chip.Program p = chip.load();
+        stayUp();
+        if (p == Chip.Program.STOCK) comes(SETTLE_MS, () -> false);      // it may have started just now, and its driver still be busy with it
+        p = chip.load();
         if (p == Chip.Program.NOT_TAKEN) {
             waitFor(SETTLE_MS);
             p = chip.load();
         }
         programOr(p);
         if (leaves()) throw unwanted();
+        if (!host.awake()) return false;
         say.accept("the program is in the chip, the service is " + name);
         stand(name);
+        return true;
     }
 
     /** Goes on with a chip that has our program or may get it. */
@@ -298,6 +326,7 @@ final class Life implements Glasses {
         sure = refused = unheard = false;
         keptBy = settledAt = closedAt = goneAt = 0;
         untaken = 0;
+        opened = false;
         display = new Display(l.pipe, ear(l), say);
         l.hears(this::wake);
         try {
@@ -309,11 +338,15 @@ final class Life implements Glasses {
         say.accept("in the place of the vendor's service");
         if (host.bluetoothWanted()) {                            // one that the user has switched off stays off, and finds us when it comes
             host.restartBluetooth();
-            if (!comes(COMES_MS, l::open)) throw tooOften(strays) ? new Stop(Fault.SERVICE, "Android's Bluetooth does not come to us") : new Stop(NO_BLUETOOTH, BLUETOOTH_AGAIN_MS, "Android's Bluetooth did not come to us");
+            if (!comes(COMES_MS, l::open)) throw stray("Android's Bluetooth does not come to us");
         }
+        opened = l.open();
         synchronized (lock) { mending = false; }
         watchAt = host.now() + WATCH_MS * MS;
     }
+
+    /** With the place given back it may work again, and each new try costs the remote once more. */
+    private Stop stray(String why) { return tooOften(strays) ? new Stop(Fault.SERVICE, why) : new Stop(NO_BLUETOOTH, BLUETOOTH_AGAIN_MS, why); }
 
     /** What the chip says through {@code l}. A link that has been left says nothing. */
     private Display.Ear ear(Link l) {
@@ -371,12 +404,21 @@ final class Life implements Glasses {
     private Look state() throws Stop {
         long now = host.now();
         if (!link.open()) {
-            if (closedAt == 0) closedAt = now;
+            boolean fell = opened;
+            opened = false;
             keptBy = settledAt = 0;
-            if (host.bluetoothWanted() && now - closedAt < AWAY_MS * MS) return STARTING;
-            silence();
-            return NO_BLUETOOTH;
+            if (!host.bluetoothWanted()) {
+                closedAt = 0;
+                silence();
+                return NO_BLUETOOTH;
+            }
+            if (fell && tooOften(falls)) throw new Stop(Fault.SERVICE, "Android's Bluetooth falls again and again");
+            if (closedAt == 0) closedAt = now;
+            if (now - closedAt < AWAY_MS * MS) return STARTING;
+            // Android gives up after some tries of its own, and nobody else would switch it on
+            throw stray("Android's Bluetooth does not come back to us");
         }
+        opened = true;
         closedAt = 0;
         if (goneAt != 0) return now - goneAt > AWAY_MS * MS ? NO_CHIP : STARTING;
         if (!display.kept()) {
@@ -437,18 +479,22 @@ final class Life implements Glasses {
         Chip.Program p = chip.look();
         if (p == Chip.Program.STOCK) {
             say.accept("the chip has started anew");
+            // it may be our program that makes it fall, so the last time the chip stays as it is
+            if (untaken == 0 && tooOften(loads)) throw new Stop(Fault.CHIP, "the chip starts anew again and again");
             show(STARTING);
-            waitFor(SETTLE_MS);
-            if (leaves()) throw unwanted();
+            stayUp();
+            comes(SETTLE_MS, () -> false);
             p = chip.load();
             if (p == Chip.Program.THERE) {
-                if (tooOften(loads)) throw new Stop(Fault.CHIP, "the chip starts anew again and again");
                 display.keep();
                 if (broadcast != null) broadcast.again();
             }
-        } else if (p == Chip.Program.THERE && link.open() && broadcast != null && broadcast.ageNs() > 2 * WATCH_MS * MS && !chip.sends()) {
-            say.accept("the chip does not broadcast, it is told once more");
-            broadcast.again();
+        } else if (p == Chip.Program.THERE && link.open() && broadcast != null && broadcast.ageNs() > 2 * WATCH_MS * MS) {
+            if (chip.sends()) display.sends();
+            else {
+                say.accept("the chip does not broadcast, it is told once more");
+                broadcast.again();
+            }
         }
         if (p == Chip.Program.NO_CHIP || p == Chip.Program.NOT_TAKEN && ++untaken < 2) {
             if (goneAt == 0) goneAt = host.now();
@@ -462,6 +508,7 @@ final class Life implements Glasses {
     /** The vendor's service is another one now. It has registered itself, and so it has its place back, but Android's Bluetooth is still with us. */
     private void vendorAgain(String why) throws Exception {
         say.accept(why);
+        stayUp();
         hush();
         show(STARTING);
         boolean often = tooOften(deaths);
@@ -498,6 +545,7 @@ final class Life implements Glasses {
     private void giveBack() throws InterruptedException {
         boolean back = true, on = true;
         Link l = link;
+        if (l != null) stayUp();
         if (broadcast != null || beat != null) tried("the end of the broadcast", () -> {
             silence();
             return l == null || waitFor(1_000, l.pipe::idle);
@@ -520,6 +568,20 @@ final class Life implements Glasses {
             mendMs = MEND_MS;
             mendAt = host.now() + mendMs * MS;
         } else if (!mending()) host.mark("");
+    }
+
+    /** Android's Bluetooth is on, and not only still on ({@link #DIES_MS}): it went and came, or nothing has happened to it for so long. */
+    private boolean staysOn(long ms) throws InterruptedException {
+        long[] since = {0};
+        boolean[] fell = {false};
+        return waitFor(ms, () -> {
+            if (!host.bluetoothOn()) {
+                fell[0] = true;
+                return false;
+            }
+            if (since[0] == 0) since[0] = host.now();
+            return fell[0] || host.now() - since[0] >= DIES_MS * MS;
+        });
     }
 
     private boolean revived(String name) throws InterruptedException {
@@ -547,22 +609,22 @@ final class Life implements Glasses {
      * Android's Bluetooth waits for it.
      */
     private void mend() throws Exception {
+        stayUp();                                                // also at a dark screen: without this its remote is dead
         String name = host.mark().isEmpty() ? service : host.mark();
         boolean lives = vendorLives();
         for (int i = 0; i < OFTEN && !lives; i++) {
             say.accept("the vendor's service " + name + " has lost its place, it starts anew");
             lives = revived(name);
         }
-        if (lives && wish().place() && !ended && host.now() >= againAt) {
+        if (lives && wish().place() && !ended && host.awake() && host.now() >= againAt) {
             try {
-                take();
-                return;
+                if (take()) return;
             } catch (Stop s) {
                 back(s);
             }
             if (!mending() || mendAt > host.now()) return;
         }
-        if (lives && (!host.bluetoothWanted() || !stray && waitFor(20_000, host::bluetoothOn) || tried("Android's Bluetooth", host::restartBluetooth))) {
+        if (lives && (!host.bluetoothWanted() || !stray && staysOn(20_000) || tried("Android's Bluetooth", host::restartBluetooth))) {
             stray = false;
             host.mark("");
             synchronized (lock) { mending = false; }
@@ -571,8 +633,8 @@ final class Life implements Glasses {
             return;
         }
         if (wish().place() && !ended) {
-            ended = true;
-            show(new Look(State.FAILED, Fault.SERVICE));
+            ended = !lives;                                      // a Bluetooth that is not on yet is tried until it is, and then the glasses go on by themselves
+            show(lives ? NO_BLUETOOTH : new Look(State.FAILED, Fault.SERVICE));
         }
         mendAt = host.now() + mendMs * MS;
         mendMs = Math.min(MEND_LONGEST_MS, 2 * mendMs);

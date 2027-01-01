@@ -3,6 +3,7 @@ package org.lumen.rf3d;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.rf3d.Glasses.Fault;
 import org.lumen.rf3d.Glasses.Look;
@@ -35,6 +36,13 @@ class LifeTest {
         assertThat(w.remote()).isTrue();
         assertThat(w.mark).isEmpty();
         assertThat(w.sends).isFalse();
+    }
+
+    /** Whatever a test has done: nobody keeps the projector from its sleep for ever, and no restart of Bluetooth was left alone with one. */
+    @AfterEach void theSleepIsFree() throws InterruptedException {
+        w.sleep(2_000);
+        assertThat(w.held()).isFalse();
+        assertThat(w.risky).isFalse();
     }
 
     private static int u16(byte[] m, int at) { return (m[at] & 255) | (m[at + 1] & 255) << 8; }
@@ -307,10 +315,14 @@ class LifeTest {
             w.go(7_000);
             assertThat(w.comes(State.ON, 20_000)).isTrue();
         }
+        w.steps();
         w.chipRestarts();
         w.go(60_000);
         assertThat(w.life.look()).isEqualTo(failed(Fault.CHIP));
         gaveItBack();
+        // what may have made it fall is not written once more
+        assertThat(w.steps()).containsExactly("give", "bluetooth", UNMARK).inOrder();
+        assertThat(w.program).isEqualTo(Chip.Program.STOCK);
     }
 
     @Test void aChipThatIsAwayForLongIsNamedAndHeals() {
@@ -344,6 +356,72 @@ class LifeTest {
         assertThat(w.sends).isTrue();
         assertThat(w.steps()).isEmpty();
         assertThat(w.screens).isEqualTo(1);
+    }
+
+    /** Android gives up after some tries of its own. The setting is on, so the user waits for his remote and nobody else would bring it back. */
+    @Test void aBluetoothThatStaysAwayIsBroughtBack() {
+        broadcasts();
+        w.returns = false;
+        w.bluetoothFalls();
+        w.go(25_000);
+        assertThat(w.life.look().state()).isEqualTo(State.STARTING);
+        w.go(15_000);
+        assertThat(w.life.look()).isEqualTo(failed(Fault.BLUETOOTH));
+        assertThat(w.steps()).containsExactly("give", "bluetooth", UNMARK).inOrder();
+        gaveItBack();
+        assertThat(w.comes(State.ON, 90_000)).isTrue();
+        // and while the chip is away it is tried until it works
+        w.steps();
+        w.program = Chip.Program.NO_CHIP;
+        w.bluetoothComes = false;
+        w.bluetoothFalls();
+        w.go(300_000);
+        assertThat(w.remote()).isFalse();
+        assertThat(w.mark).isEqualTo(World.SERVICE);
+        w.program = Chip.Program.STOCK;
+        w.bluetoothComes = true;
+        w.go(310_000);
+        assertThat(w.remote()).isTrue();
+        assertThat(w.comes(State.ON, 90_000)).isTrue();
+    }
+
+    /** It may be the broadcast that makes it fall, and the remote is gone each time. */
+    @Test void afterTheFourthFallBluetoothIsLeftAlone() {
+        broadcasts();
+        for (int i = 0; i < 3; i++) {
+            w.bluetoothFalls();
+            w.go(500);
+            assertThat(w.comes(State.ON, 20_000)).isTrue();
+        }
+        assertThat(w.steps()).isEmpty();
+        w.bluetoothFalls();
+        w.go(60_000);
+        assertThat(w.life.look()).isEqualTo(failed(Fault.SERVICE));
+        assertThat(w.steps()).containsExactly("give", "bluetooth", UNMARK).inOrder();
+        gaveItBack();
+    }
+
+    /** A user who switches it off and on makes it no failure, however often. */
+    @Test void whatTheUserSwitchesIsNoFall() {
+        broadcasts();
+        for (int i = 0; i < 6; i++) {
+            w.userSwitches(false);
+            w.go(40_000);
+            w.userSwitches(true);
+            assertThat(w.comes(State.ON, 20_000)).isTrue();
+        }
+        assertThat(w.steps()).isEmpty();
+    }
+
+    /** The chip sends, and only its word for it came too late. */
+    @Test void aLateAnswerIsNotWaitedForForEver() {
+        w.slowUs = 600_000;
+        w.life.want(ON);
+        w.go(60_000, () -> w.sends);
+        w.go(1_000);
+        assertThat(w.life.look().state()).isEqualTo(State.STARTING);
+        assertThat(w.comes(State.ON, 16_000)).isTrue();
+        assertThat(w.codes().stream().filter(c -> c == Display.BROADCAST).count()).isEqualTo(1);
     }
 
     /** Bluetooth that the user has switched off is his. */
@@ -424,6 +502,72 @@ class LifeTest {
         gaveItBack();
     }
 
+    // ------------------------------------------------------------------ the sleep
+
+    /** Bluetooth would be off for the whole sleep, and the remote could not end it. */
+    @Test void whoeverFallsAsleepOnTheWayThereKeepsHisRemote() {
+        w.loaded = () -> w.awake = false;
+        w.life.want(ON);
+        w.life.want(PLACE);
+        w.go(600_000);
+        assertThat(w.steps()).containsExactly("load");
+        assertThat(w.remote()).isTrue();
+        assertThat(w.held()).isFalse();
+        w.loaded = () -> {};
+        w.awake = true;
+        assertThat(w.comes(State.READY, 30_000)).isTrue();
+        assertThat(w.steps()).containsExactly("load", MARK, "stand", "bluetooth").inOrder();
+    }
+
+    @Test void nothingGoesBackWhileTheRemoteHasToWakeTheProjector() {
+        broadcasts();
+        w.awake = false;
+        w.life.want(Wish.NOTHING);
+        w.go(600_000);
+        assertThat(w.steps()).isEmpty();
+        assertThat(w.sends).isFalse();
+        assertThat(w.remote()).isTrue();
+        assertThat(w.held()).isFalse();
+        w.awake = true;
+        w.go(20_000);
+        assertThat(w.steps()).containsExactly("give", "bluetooth", UNMARK).inOrder();
+        gaveItBack();
+        // without a Bluetooth that works there is nothing to wait for
+        broadcasts();
+        w.awake = false;
+        w.returns = false;
+        w.bluetoothFalls();
+        w.life.want(Wish.NOTHING);
+        w.go(20_000);
+        gaveItBack();
+    }
+
+    @Test void theChipFallsSilentBeforeTheProjectorSleeps() {
+        broadcasts();
+        w.awake = false;
+        w.life.want(PLACE);
+        assertThat(w.held()).isTrue();                           // before anybody has done anything
+        w.go(1_900, () -> !w.held());
+        assertThat(w.sends).isFalse();
+        assertThat(w.held()).isTrue();
+        w.go(200);
+        assertThat(w.held()).isFalse();
+    }
+
+    /** A Core that died in the dark is repaired at once. The glasses come after the wake. */
+    @Test void aRepairDoesNotWaitForTheWake() {
+        broadcasts();
+        w = World.after(w);
+        w.awake = false;
+        w.life.repair();
+        w.life.want(PLACE);
+        w.go(30_000);
+        assertThat(w.steps()).containsExactly(RESTART, UNMARK).inOrder();
+        gaveItBack();
+        w.awake = true;
+        assertThat(w.comes(State.READY, 30_000)).isTrue();
+    }
+
     // ------------------------------------------------------------------ an earlier process that died with the place
 
     @Test void withoutAMarkTheRepairTouchesNothing() {
@@ -442,6 +586,18 @@ class LifeTest {
         assertThat(w.steps()).containsExactly(RESTART, UNMARK).inOrder();
         gaveItBack();
         assertThat(w.looks).isEmpty();
+    }
+
+    /** Right after the death it still says that it is on. Whoever believes that takes the mark away, and nobody helps when it does not come back from its fall. */
+    @Test void aBluetoothThatIsAboutToFallIsNotTakenForOneThatWorks() {
+        broadcasts();
+        w = World.after(w);
+        w.returns = false;
+        assertThat(w.bluetoothOn()).isTrue();
+        w.life.repair();
+        w.go(30_000);
+        assertThat(w.steps()).containsExactly(RESTART, "bluetooth", UNMARK).inOrder();
+        gaveItBack();
     }
 
     @Test void withAModuleThatIsBackItCostsOneRestartOfBluetooth() {
