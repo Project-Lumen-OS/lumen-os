@@ -215,8 +215,8 @@ public final class ModuleRows {
     private static final String TOKEN = "[a-z0-9][a-z0-9_]{0,23}";
     private static final String CLASS = "\\.?[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*";
     private static final String INT = "-?[0-9]{1,6}";
-    /** A menu row key (lumen-menu FeatureId ids: picture.dynamic_black, sound.earc). */
-    private static final String ANCHOR = NAME + "(\\." + NAME + "){0,3}";
+    /** A menu row key (lumen-menu FeatureId ids: picture.dynamic_black, picture.3d). Only its first part has to begin with a letter. */
+    private static final String ANCHOR = NAME + "(\\.[a-z0-9][a-z0-9_]{0,39}){0,3}";
     /** More anchors than this for one row is refused. */
     public static final int MAX_ANCHORS = 4;
 

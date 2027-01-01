@@ -210,6 +210,8 @@ public final class ModuleRowsTest {
             "beside nope picture.hdr\n",                                     // no such row
             "beside flag Picture.hdr\n",                                     // not a menu row key
             "beside flag picture..hdr\n",
+            "beside flag picture._3d\n",
+            "beside flag 3d.picture\n",
             "beside flag picture.hdr picture.hdr\n",                         // an anchor twice
             "beside flag a b c d e\n",                                       // more than MAX_ANCHORS
             "beside flag picture.hdr\nbeside flag picture.3d\n",             // a row twice
@@ -224,6 +226,7 @@ public final class ModuleRowsTest {
             for (ModuleRows.Row row : r.rows()) assertThat(row.beside()).isEmpty();
         }
         assertThat(ModuleRows.parse(GOOD, "beside flag a b c d\n").row("flag").beside()).hasSize(ModuleRows.MAX_ANCHORS);
+        assertThat(ModuleRows.parse(GOOD, "beside flag picture.3d sound.5_1\n").row("flag").beside()).containsExactly("picture.3d", "sound.5_1").inOrder();
         assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse("bogus\n", "beside flag picture.hdr\n"));
     }
 
