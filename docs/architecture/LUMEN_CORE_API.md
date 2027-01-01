@@ -292,7 +292,7 @@ that, and the step does not come back.
 
 ## The Bluetooth 3D glasses (GlassesCap, MT9681 `GlassesFamily`, lumen-rf3d)
 
-Glasses for the 3D Synchronization Profile (sold as Full HD 3D Glasses) take the beat of the screen from a Bluetooth broadcast, so any number of pairs works, and glasses for DLP-Link go on beside them.
+Glasses for the 3D Synchronization Profile (sold as Full HD 3D Glasses) take the beat of the screen from a Bluetooth broadcast, to which any number of pairs may listen (one was tried), and glasses for DLP-Link go on beside them.
 The engine is [lumen-rf3d](../../apps/core/lumen-rf3d/README.md). It stands between Android's Bluetooth and the vendor's service, passes everything of Android through, and adds the commands of the
 glasses. `GlassesCap` says who may have them and for how long, `GlassesFamily` brings the two together with the calibration of the model.
 
@@ -308,7 +308,7 @@ glasses. `GlassesCap` says who may have them and for how long, `GlassesFamily` b
 | `ready` | taken, and nothing is sent |
 | `on` | the chip broadcasts. Whether a pair listens nobody can tell |
 | `other_firmware` | the chip has a firmware that the program was not made for. Nothing was written and nothing taken |
-| `failed` | `reason` says why. By themselves heal `no_chip` (it is not on the USB bus or does not answer) and `bluetooth` (off, or not back yet; Core never switches on what the user has switched off). The others stay until the module has let go and asks again: `restart` (an earlier program is in the chip, and only a restart of the projector takes it out), `chip` (it did not keep the program, or refused a command), `service` (no service of the vendor that Core knows, or no certain way back to it) |
+| `failed` | `reason` says why. By themselves heal `no_chip` (it is not on the USB bus or does not answer) and `bluetooth` (off, or not back yet; Core never switches on what the user has switched off). The others stay until the module has let go and asks again: `restart` (an earlier program is in the chip, and only a restart of the projector takes it out), `chip` (it did not keep the program, refused a command, or started anew more than three times in ten minutes), `service` (no service of the vendor that Core knows, no certain way back to it, or that service or Android's Bluetooth fell more than three times in ten minutes) |
 
 - **The chip.** The firmware of the MT7920 refuses the commands of the glasses, so a program of ours goes into its memory, over the USB control endpoint and beside the driver of Android's
   Bluetooth. Before the first word is written three words of the firmware have to read as they did in the one firmware that the program was made for, and its jumps are set only after all of it was read
@@ -316,14 +316,16 @@ glasses. `GlassesCap` says who may have them and for how long, `GlassesFamily` b
 - **The place.** `AppRules` lets one class of the projector app have binders beside `AidlTransport`: `AidlLink` of lumen-rf3d, and only for names that begin with `android.hardware.bluetooth.`. It serves nobody but
   Android's Bluetooth.
 - **The end of a module** (its row goes off, it is removed, it dies) ends the broadcast at once. The place goes back 5 s later, so that an update or a crash costs the remote once and not twice. `glasses.back`
-  does not wait. A failure is forgotten with it, and a module that is switched on anew is a new try.
-- **A sleep** ends the broadcast before the module hears of it, and the place stays: nothing goes back while the remote has to wake the projector. From the first look after the wake the module has a minute
+  does not wait. A failure is forgotten with it, and a module that is switched on anew is a new try. One that comes back after a sleep is none: a try may take the remote away twice.
+- **A sleep** ends the broadcast before the module hears of it, and the place stays: nothing is taken or goes back while the remote has to wake the projector, and a restart of Bluetooth that is under way comes to its
+  end before the projector sleeps. From the first look after the wake the module has a minute
   to come back. At a power off and a restart the chip falls silent and the place stays, for the restart gives it back.
 - **A model** takes part with the row `glasses_shift`, the time from the beat of the screen to the first picture of a pair. Every other model has no such capability, and nothing asks its chip.
 - Android does not say which of the two pictures of a pair is the left one, so a broadcast may begin with the eyes swapped. `swap_eyes` is for that. While it runs they stay as they are.
 
-Seen on a G0171: the shutters open in turn and follow our values, and the chip has broadcast for 17.5 hours without refusing a command. Nobody has tried yet: a whole film in 3D with this calibration from
-the projector's own chip (it was measured while another chip sent), Bluetooth sound at the same time, the remote during the broadcast, and a sleep and a wake.
+Seen on a G0171: the shutters open in turn and follow our values, and an earlier version of the program in the chip has broadcast for 17.5 hours without refusing a command. Not checked yet: a 3D picture, and so a whole
+film, with this calibration from the projector's own chip (it was measured while another chip sent, with `guard_us` 2000), the picture with a shorter `guard_us`, many hours with this version of the program, Bluetooth sound at
+the same time, the remote during the broadcast, and a sleep and a wake.
 
 ## Frames (MT9681 ModuleCaps)
 

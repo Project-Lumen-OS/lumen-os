@@ -31,6 +31,7 @@ G0155 G0169 G0171	lumens_mode.16	1
 G0155 G0169 G0171	lumens_mode.24	27 38 39 29 26 2 21 22 23
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
 G0155 G0169 G0171	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now
-# The 3D glasses with Bluetooth: the eyes open 5.5 ms before the beat of the screen. Looked at through a pair on a G0171 with a film side by side at 120 Hz: each eye had its own picture
-# from -7000 to -4000. The signal came from another Bluetooth chip then, so the add-on can move it by 2000 to each side. Only this model: nobody has looked at the other two.
+# The 3D glasses with Bluetooth: the eyes open 5.5 ms before the beat of the screen. Looked at through a pair on a G0171 with a film side by side at 120 Hz and both eyes shut for 2 ms at each edge
+# of a picture (guard 2000): the steps from -7000 to -5000 were equally clean, and -4000 was the cleanest of those from there to 4000. The signal came from another Bluetooth chip then, so the add-on
+# can move it by 2000 to each side. Only this model: nobody has looked at the other two.
 G0171	glasses_shift	-5500
