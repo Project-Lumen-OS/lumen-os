@@ -8,3 +8,7 @@ ru = "Добавляет ступени вентилятора для модул
 ["0.9"]
 en = "After a screensaver your brightness should come back at once. Dynamic laser should dim at last: Lumen OS took a normal picture for 3D and kept the module paused. DBLE should return in each picture mode and input after Dynamic laser or ClipGuard has switched it off. The betas of 31 December have this too. Checked by tests, not yet on a projector."
 ru = "После заставки должна сразу возвращаться ваша яркость. Dynamic laser должен наконец приглушать свет: Lumen OS принимала обычную картинку за 3D и держала модуль на паузе. DBLE должен возвращаться в каждом режиме и на каждом входе после Dynamic laser и ClipGuard. То же есть в бетах от 31 декабря. Проверено тестами, на проекторе ещё нет."
+
+["0.11"]
+en = "Brings what the module Bluetooth 3D glasses needs: the projector's own Bluetooth chip tells the glasses when each eye is to open. Nothing changes until you install the module and switch it on, and the chip is only used with the firmware that we know. Checked by tests, not yet on a projector. In Lumen OS Live restart with the button on this page."
+ru = "Добавляет то, что нужно модулю «Bluetooth 3D-очки»: Bluetooth-чип самого проектора сообщает очкам, когда открывать каждый глаз. Пока вы не установите и не включите модуль, ничего не меняется, а чип используется только с известной нам прошивкой. Проверено тестами, на проекторе ещё нет. В Lumen OS Live перезапустите проектор кнопкой на этой странице."
