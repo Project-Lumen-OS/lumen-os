@@ -47,8 +47,9 @@ public final class CoreProtocol {
      * And {@link #COLORSPACE_LABEL} (the label of the input alone, for one call of the vendor) and {@link #KEY_IN_GAME} in colorspace.info. A module that asks for
      * them gets along without: a Core before it does not know the operation, and its answer does not have the key.
      * And {@link #CAP_SYSTEM} (how busy the projector is, and which apps take the most).
+     * Level 20: {@link #CAP_GLASSES} (3D glasses with Bluetooth, which the projector's own Bluetooth chip tells when each eye is to open).
      */
-    public static final int API = 19;
+    public static final int API = 20;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -508,6 +509,42 @@ public final class CoreProtocol {
      *  have or is still on its step after Auto, so Core or the module asks later; it did not take the step. */
     public static final String FAN_NOT_A_VALUE = "value", FAN_PERFORMANCE = "performance", FAN_CHANGED = "changed", FAN_NOT_NOW = "not_now", FAN_VENDOR = "vendor";
 
+    /**
+     * glasses.VERB (level 20): 3D glasses with Bluetooth (the 3D Synchronization Profile, sold as Full HD 3D Glasses), for the module Bluetooth 3D glasses. The projector's own Bluetooth chip
+     * broadcasts the beat of the screen, and any number of pairs listens, beside glasses for DLP-Link. For that Core stands between Android's Bluetooth and the service of the vendor and puts a
+     * program into the memory of the chip, which the next start of the chip or of the projector takes out. Nothing is written into its flash. To take the glasses and to give them back starts
+     * Android's Bluetooth anew, so the remote is gone for some seconds then. The broadcast starts and stops without that.
+     * Present only on a model with a calibration of its own. Every answer comes at once: what goes on is the state, and each new state an event {@link #EV_GLASSES}.
+     */
+    public static final String CAP_GLASSES = "glasses";
+    /**
+     * glasses.info: {@link #KEY_STATE}, with {@link #GLASSES_FAILED} also {@link #KEY_REASON}; {@link #KEY_HELD} (this module has the glasses), {@link #KEY_BUSY} (another module has them). While a module
+     * has them, what it wants: {@link #KEY_VALUE}, {@link #KEY_SWAP_EYES}, {@link #KEY_GUARD_US}, {@link #KEY_TRIM_US}.
+     */
+    public static final String GLASSES_INFO = "info";
+    /**
+     * glasses.set {@link #KEY_VALUE}: {@link #GLASSES_READY}, the glasses are taken and nothing is sent, or {@link #GLASSES_ON}, they are told. With it {@link #KEY_SWAP_EYES}, {@link #KEY_GUARD_US} and
+     * {@link #KEY_TRIM_US}, each as it was without a word. Answers as glasses.info with the state of that moment, mostly {@link #GLASSES_STARTING}, or {@link #KEY_REFUSED} with {@link #KEY_REASON}:
+     * busy, {@link #GLASSES_NOT_A_VALUE}, {@link #GLASSES_NOT_NOW}.
+     */
+    public static final String GLASSES_SET = "set";
+    /** glasses.back: this module lets go. The broadcast ends and the vendor's service gets its place back at once. Answers as glasses.info. */
+    public static final String GLASSES_BACK = "back";
+    /**
+     * glasses states ({@link #KEY_STATE}): nobody has them; on the way, as at the first set and after the chip or Bluetooth has started anew; taken, and nothing is sent; the glasses are told, which
+     * says nothing about whether a pair listens; the chip has another firmware than the one that the program was made for, and nothing was written; it did not work.
+     */
+    public static final String GLASSES_OFF = "off", GLASSES_STARTING = "starting", GLASSES_READY = "ready", GLASSES_ON = "on", GLASSES_OTHER_FIRMWARE = "other_firmware",
+            GLASSES_FAILED = "failed";
+    /**
+     * Why it did not work (KEY_REASON with {@link #GLASSES_FAILED}). The first two heal by themselves: the chip does not answer; Android's Bluetooth is off or did not come back. The others stay until
+     * the module has let go and asks again: an earlier program is still in the chip, and a restart of the projector takes it out; the chip did not keep the program or refused a command; no service of the
+     * vendor that Core knows, or no certain way back to it.
+     */
+    public static final String GLASSES_NO_CHIP = "no_chip", GLASSES_BLUETOOTH = "bluetooth", GLASSES_RESTART = "restart", GLASSES_CHIP = "chip", GLASSES_SERVICE = "service";
+    /** glasses refusals (KEY_REASON) beside busy: a value or a number outside of the limits; Android sleeps or goes down. */
+    public static final String GLASSES_NOT_A_VALUE = "value", GLASSES_NOT_NOW = "not_now";
+
     // ---- event names (events.poll)
     /** Android went to sleep ("off") or woke ("on"). */
     public static final String EV_SCREEN = "screen";
@@ -527,6 +564,8 @@ public final class CoreProtocol {
     public static final String EV_LIGHT_BACK = "light_back";
     /** The projector's 3D mode changed (level 6): value = the mode now (CAP_STEREO tokens, or off). */
     public static final String EV_STEREO = "stereo";
+    /** The Bluetooth 3D glasses have another state (level 20): value = one of the GLASSES_ states. glasses.info has the reason of a failure. */
+    public static final String EV_GLASSES = "glasses";
 
     /** The service action a module that runs while its served row is on implements; Core binds it while it may run. */
     public static final String ACTION_RUN = "org.lumen.module.action.RUN";
@@ -733,6 +772,9 @@ public final class CoreProtocol {
      * stock keeps it out of a game, or that nobody knows.
      */
     public static final String KEY_IN_GAME = "in_game";
+    /** glasses (level 20): what they have now; the other eye comes first (Boolean); so many microseconds both eyes stay shut at each edge of a picture, and so many later than calibrated the eyes
+     *  open (Integer, the limits guard_min_us, guard_max_us and trim_max_us, which counts to both sides). */
+    public static final String KEY_STATE = "state", KEY_SWAP_EYES = "swap_eyes", KEY_GUARD_US = "guard_us", KEY_TRIM_US = "trim_us";
 
     // ---- errors (KEY_ERROR)
     /** The caller is not signed by a key the Core trusts for this operation. */
