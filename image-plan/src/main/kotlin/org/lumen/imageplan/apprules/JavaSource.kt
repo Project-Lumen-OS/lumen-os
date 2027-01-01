@@ -56,7 +56,11 @@ internal class JavaSource(val name: String, val text: String) {
     /** The places where [word] is used and not only written about. */
     fun uses(word: Regex): List<String> = word.findAll(code).map { at(it.range.first) }.toList()
 
+    /** What stands in quotes, each with its place, without the comments. */
+    fun quotes(): List<Pair<String, String>> = quote.findAll(code).map { at(it.range.first) to text.substring(it.range.first + 1, it.range.last) }.toList()
+
     companion object {
+        private val quote = Regex("\"[^\"\n]*\"")
         private val identifier = Regex("[A-Za-z_][A-Za-z0-9_]*")
 
         /** The word in the quotes of an argument, null for `null`. */

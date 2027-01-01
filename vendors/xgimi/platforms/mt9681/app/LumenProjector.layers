@@ -3,6 +3,8 @@ app       LumenProjector
 include   vendors/xgimi/app/LumenProjector.common
 module    lumen-gamemenu
 module    lumen-hal
+# the 3D glasses with Bluetooth: their commands for the chip, between Android's Bluetooth and the vendor's service. A model takes part with its calibration (hal/stock_rows.tsv, glasses_shift)
+module    lumen-rf3d
 # the wall colour adaptation of the stock: its card, pattern and result bar, with the data of the model
 module    lumen-wallcolor
 file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf

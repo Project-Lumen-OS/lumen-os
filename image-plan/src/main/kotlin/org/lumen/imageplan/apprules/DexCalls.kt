@@ -34,12 +34,14 @@ internal class DexCalls(private val dexdump: Path) {
             classes.bufferedReader().forEachLine { line ->
                 method.find(line)?.let { here = it.groupValues[1]; seen = true; return@forEachLine }
                 val inside = here.replace('.', '/').let { name -> transports.keys.firstOrNull { name == it || name.startsWith("$it\$") } }
+                val relay = here.replace('.', '/').let { name -> HalCalls.relays.entries.firstOrNull { name == it.key || name.startsWith("${it.key}\$") }?.value }
                 invoked.find(line)?.destructured?.let { (type, name) ->
-                    if (name == "transact") { if (inside != null && type in binders) sent[inside] = sent.getValue(inside) + 1 else if (type !in transports) problems += "$here sends a transaction with $type" }
-                    if (transports.isNotEmpty() && inside == null && (strict && type == "android/os/ServiceManager" || type == "android/os/HwBinder" && name == "getService")) problems += "$here looks for a service itself, with $type.$name"
+                    if (name == "transact") { if (inside != null && type in binders) sent[inside] = sent.getValue(inside) + 1 else if (type !in transports && relay == null) problems += "$here sends a transaction with $type" }
+                    if (transports.isNotEmpty() && inside == null && (strict && relay == null && type == "android/os/ServiceManager" || type == "android/os/HwBinder" && name == "getService")) problems += "$here looks for a service itself, with $type.$name"
                     if (strict && type == "java/lang/reflect/Method" && name == "invoke" && library.none { here == it || here.startsWith("$it\$") }) problems += "$here calls something by its name"
                     return@forEachLine
                 }
+                if (relay != null) constant.find(line)?.let { found -> if (HalCalls.strange(found.groupValues[1], relay)) problems += "$here has the name \"${found.groupValues[1]}\", and it stands before $relay* alone" }
                 if (strict && inside == null) constant.find(line)?.let { found -> if (listOf("transact", "ServiceManager").any { it in found.groupValues[1] }) problems += "$here has the text \"${found.groupValues[1]}\"" }
             }
             if (!seen) problems += "no classes to look at"
