@@ -20,7 +20,8 @@ import org.lumen.release.refusal
 
 /** The key of the lists is here the one that Android itself publishes for tests. */
 class LiveListsTest {
-    @TempDir lateinit var folder: Path
+    @TempDir lateinit var place: Path
+    private val folder get() = place.resolve("one")
     private val played = PlayedGitHub()
     private val all = Recorded().make()
     /** What the releases say now. */
@@ -39,11 +40,11 @@ class LiveListsTest {
         for (list in LiveList.entries) Catalogue(100, rows, all.makers).text(list).encodeToByteArray().let { index.files += mapOf(list.file to it, "${list.file}.sig" to sign(it)) }
     }
 
-    private fun run(now: Long = 1000, really: Boolean = true): Boolean = LiveLists(folder, played.hub(), Certificate(Neutral.certificate), { place, serial, files ->
+    private fun run(now: Long = 1000, really: Boolean = true, press: String = "one"): Boolean = LiveLists(place, press, played.hub(), Certificate(Neutral.certificate), { folder, serial, files ->
         assertThat(files).isEqualTo(names)
         asked += serial
         if (!answers) throw Waits("the signature")
-        for (name in files) Files.write(place.resolve("$name.sig"), sign(Files.readAllBytes(place.resolve(name))))
+        for (name in files) Files.write(folder.resolve("$name.sig"), sign(Files.readAllBytes(folder.resolve(name))))
     }, said::add).run(now, really, opened, gone) { serial -> Catalogue(serial, rows, all.makers) }
 
     private fun serials() = names.map { readJsonObject(played.of("index").files.getValue(it)).number("serial") }
@@ -102,6 +103,22 @@ class LiveListsTest {
         assertThat(serials()).isEqualTo(listOf(3000L, 3000L, 3000L))
     }
 
+    /** 1 January 2027: two presses for other models waited at the same time, each wrote its lists over those of the other one, and both ran out of their rounds. */
+    @Test fun `two presses that wait at the same time both get what they have asked for`() {
+        val (mine, yours) = listOf(all.rows.take(4), all.rows.take(3) + all.rows.drop(4))
+        answers = false
+        for (round in 1L..2L) { rows = mine; assertThrows<Waits> { run(1000 + round) }; rows = yours; assertThrows<Waits> { run(2000 + round, press = "two") } }
+        assertThat(asked).containsExactly(1001L, 2001L, 1001L, 2001L).inOrder()
+        answers = true
+        rows = mine
+        assertThat(run(1003)).isTrue()
+        assertThat(serials()).isEqualTo(listOf(1001L, 1001L, 1001L))
+        // What the first one has brought is in the lists of the second one too, and for that it asks once more.
+        rows = all.rows
+        assertThat(run(2003, press = "two")).isTrue()
+        assertThat(serials()).isEqualTo(listOf(2003L, 2003L, 2003L))
+    }
+
     @Test fun `a run that broke off goes on where it was`() {
         for (broken in listOf("catalog-v2.json.sig", "catalog-v2.json")) {
             played.of("index").files.clear().also { played.releases.clear() }
@@ -115,6 +132,9 @@ class LiveListsTest {
             // An upload that failed has left the place empty. Somebody puts the file back that everybody had.
             if (broken !in played.of("index").files) played.of("index").files[broken] = Files.readAllBytes(folder.resolve(broken))
             played.changes.clear()
+            // Nor does one of another press take the lists that are half out for those of somebody else.
+            assertThrows<Waits> { answers = false; run(1500, press = "two") }
+            answers = true
             assertThat(run(2000)).isTrue()
             assertThat(serials()).isEqualTo(listOf(1000L, 1000L, 1000L))
         }

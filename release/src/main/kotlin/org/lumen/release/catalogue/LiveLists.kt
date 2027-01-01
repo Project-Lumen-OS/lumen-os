@@ -10,6 +10,7 @@ import org.lumen.imageplan.number
 import org.lumen.imageplan.readJsonObject
 import org.lumen.models.Models
 import org.lumen.release.Certificate
+import org.lumen.release.hex
 import org.lumen.release.need
 import org.lumen.release.publish.GitHub
 import org.lumen.release.sha256
@@ -18,10 +19,12 @@ import org.lumen.release.sha256
  * Brings the three lists of Lumen OS Live, on the release [TAG] of its repository, to what is out now.
  *
  * All of them have one serial, which never goes back, because an app keeps the list with the highest one that it has seen. Lists that say nothing new are neither signed nor written. New
- * ones stay in [folder] as long as they say what the releases say, so a signature that somebody has given is still good in the next run. [sign] puts the signatures beside the files that
- * it is given, or waits for the computer with the keys.
+ * ones stay in the folder of their [press] in [place] as long as they say what the releases say, so a signature that somebody has given is still good in the next run. Each press has a folder of its own: on
+ * 1 January 2027 two of them waited at the same time, each wrote its lists over those of the other one, and neither ever got the signature that it had asked for. [sign] puts the signatures beside the files
+ * that it is given, or waits for the computer with the keys.
  */
-class LiveLists(private val folder: Path, private val hub: GitHub, private val certificate: Certificate, private val sign: (Path, Long, List<String>) -> Unit, private val say: (String) -> Unit) {
+class LiveLists(private val place: Path, press: String, private val hub: GitHub, private val certificate: Certificate, private val sign: (Path, Long, List<String>) -> Unit, private val say: (String) -> Unit) {
+    private val folder: Path = place.resolve(press)
     private val lists = LiveList.entries.reversed()
     private fun file(list: LiveList): Path = folder.resolve(list.file)
     private fun signature(list: LiveList): Path = folder.resolve("${list.file}.sig")
@@ -59,12 +62,15 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         return before.mapValues { (code, stocks) -> stocks.filter { it in opened[code].orEmpty() && it !in after[code].orEmpty() } }.filterValues { it.isNotEmpty() }
     }
 
-    /** The list as everybody gets it now. After a run that broke off the signature can be ours already, and the list is still the old one. */
+    /** The list as everybody gets it now. After a run that broke off, of this press or of another one, the signature can be ours already, and the list is still the old one. */
     private fun live(list: LiveList): ByteArray {
         val (bytes, signature) = listOf(list.file, "${list.file}.sig").map { name -> hub.file(TAG, name).also { need(it != null) { "$TAG/$name is not out" } }!! }
-        need(certificate.signed(sha256(bytes), signature) || Files.isRegularFile(signature(list)) && Files.readAllBytes(signature(list)).contentEquals(signature)) { "the live ${list.file} has no right signature" }
+        need(certificate.signed(sha256(bytes), signature) || given(list).any { it.contentEquals(signature) }) { "the live ${list.file} has no right signature" }
         return bytes
     }
+
+    /** The signatures that the computer with the keys has given for [list], in the folders of all presses. */
+    private fun given(list: LiveList): List<ByteArray> = place.toFile().listFiles().orEmpty().map { it.toPath().resolve("${list.file}.sig") }.filter(Files::isRegularFile).map(Files::readAllBytes)
 
     /** What a list says beside its serial, whatever the order of its projectors is. */
     private fun said(bytes: ByteArray): JsonObject = readJsonObject(bytes).let { jsonObject(it.asMap() - SERIAL + ("models" to ListChanges.rows(it))) }
@@ -98,7 +104,9 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
             val models = Models.of(root)
             val opened = models.built.flatMap { it.release.starts }.groupBy({ it.code }, { it.stock })
             val published = PublicReleases(GitHub(org.lumen.release.REPOSITORY, token), work.resolve("images.json"))
-            return LiveLists(work.resolve("new"), GitHub(REPOSITORY, token), certificate, { folder, serial, names -> sign(certificate, folder, serial, names) }, say)
+            // The same press asks for the same models when it is started again.
+            val press = only?.let { sha256(it.sorted().joinToString(" ").encodeToByteArray()).hex().take(12) } ?: "all"
+            return LiveLists(work.resolve("new"), press, GitHub(REPOSITORY, token), certificate, { folder, serial, names -> sign(certificate, folder, serial, names) }, say)
                 .run(Instant.now().epochSecond, really, opened, gone) { serial -> CatalogueMaker(root, models, published, say).make(serial, others = true, only = only) }
         }
     }
