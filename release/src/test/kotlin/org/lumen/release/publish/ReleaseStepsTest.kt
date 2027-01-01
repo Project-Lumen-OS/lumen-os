@@ -118,7 +118,7 @@ class ReleaseStepsTest {
             fun stage() = Release(Checkout.root, Given("releaseStage", listOf("stage" to "live-catalogue", "releases" to place, "images" to "9.x", "handover" to handover, "commit" to Neutral.COMMIT, "report" to place.resolve("report"), "approval" to 7, "patience" to 360).map { "${it.first}=${it.second}" }),
                 mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), said::add, { _, work, _, really, _, _, sign, say ->
                     val certificate = Certificate(Neutral.certificate)
-                    LiveLists(work.resolve("new"), played.hub(), certificate, { folder, serial, files -> sign(certificate, folder, serial, files) }, say).run(1000, really, emptyMap()) { serial -> Catalogue(serial, rows, all.makers) }
+                    LiveLists(work.resolve("new"), "one", played.hub(), certificate, { folder, serial, files -> sign(certificate, folder, serial, files) }, say).run(1000, really, emptyMap()) { serial -> Catalogue(serial, rows, all.makers) }
                 }, { rests++; if (back) rows = all.rows.take(3); answerAll(handover) }).run("releaseStage")
             assertThrows<Unsigned> { stage() }
             hangOut(handover)
