@@ -111,15 +111,22 @@ class EyesTest {
         });
     }
 
-    @Test void over60HertzAndBack() {
-        same(s -> {
-            s.at60(300, PAIR);
-            s.at120(400, PAIR);
+    /** 1 January 2027, RS30 Pro Flagship: the menu has 120 Hz and a picture in 3D 60. The count of the menu had begun at the right eye, and the film had its eyes on the wrong sides until somebody swapped them. */
+    @Test void at60HertzTheSidesAreKnown() {
+        for (int seed = 0; seed < 60; seed++) {
+            Screen s = new Screen(seed);
+            s.at120(200 + seed, PAIR);
+            boolean first = s.wrong > 0;
+            s.at60(70, PAIR);                                   // until it is counted the glasses go on as before
+            s.asked = s.wrong = 0;
             s.at60(300, PAIR);
             s.jumps(1_200);
             s.at60(300, PAIR);
             s.at120(400, PAIR);
-        });
+            assertThat(s.asked).isGreaterThan(900);
+            assertWithMessage("seed " + seed + (first ? ", begun at the right eye: " : ": ") + said).that(s.wrong).isEqualTo(0);
+        }
+        assertThat(said.stream().filter(line -> line.contains("changed sides")).toList()).isEmpty();
     }
 
     /** In between the glasses go on with the beat that was, but not for ever. */

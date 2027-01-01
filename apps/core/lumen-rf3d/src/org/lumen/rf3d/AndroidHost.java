@@ -122,16 +122,47 @@ final class AndroidHost implements Host {
     @Override public Work beat(LongConsumer vsync) {
         HandlerThread t = new HandlerThread("rf3d-beat", Process.THREAD_PRIORITY_URGENT_DISPLAY);
         t.start();
-        new Handler(t.getLooper()).post(() -> {
-            Choreographer c = Choreographer.getInstance();
-            c.postFrameCallback(new Choreographer.FrameCallback() {
-                @Override public void doFrame(long ns) {
-                    vsync.accept(ns);
-                    c.postFrameCallback(this);
-                }
-            });
-        });
-        return t::quit;
+        Beats beats = new Beats(vsync);
+        Handler h = new Handler(t.getLooper());
+        h.post(beats);
+        return () -> {
+            h.post(beats::close);
+            t.quitSafely();
+        };
+    }
+
+    /** Hears each vsync of Android, and keeps them those of the screen with its {@link Point}. All of it on one thread. */
+    private static final class Beats implements Runnable, Choreographer.FrameCallback {
+        private final LongConsumer vsync;
+        private Point point;
+        private boolean ends;
+
+        Beats(LongConsumer vsync) { this.vsync = vsync; }
+
+        @Override public void run() {
+            point = Point.orNone();
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+
+        @Override public void doFrame(long ns) {
+            if (ends) return;
+            vsync.accept(ns);
+            Choreographer.getInstance().postFrameCallback(this);
+            if (point == null) return;
+            try {
+                point.draw();
+            } catch (RuntimeException e) {                       // the display has gone: without it until the next start
+                Log.w(Link.TAG, "the point on the screen: " + e);
+                point.close();
+                point = null;
+            }
+        }
+
+        void close() {
+            ends = true;
+            if (point != null) point.close();
+            point = null;
+        }
     }
 
     @Override public Work every(String thread, long ms, Runnable step) {
