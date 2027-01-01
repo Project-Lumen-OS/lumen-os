@@ -392,6 +392,36 @@ final class GlassesCapTest {
         }
     }
 
+    /** Each try may take the remote away twice, and after a wake nobody has asked for one. */
+    @Test void aWakeIsNoNewTry() {
+        engine.fails = new GlassesCap.Look("failed", "service");
+        takes(A, ON);
+        for (int k = 0; k < 3; k++) {
+            sleeps(A);
+            pass(3 * GlassesCap.CLAIM_MS);
+            engine.news();
+            engine.awake = true;
+            pass(k * GlassesCap.CLAIM_MS / 2);                                         // before the look that sees the wake, and after it
+            assertThat(takes(A, ON)).containsAtLeast(CoreProtocol.KEY_STATE, "failed", CoreProtocol.KEY_REASON, "service");
+            assertWithMessage("wake " + k).that(engine.news()).containsExactly("on");
+        }
+        // off and on is one, also before Core has come to the end of the old run, and so is another module
+        for (boolean late : new boolean[] {true, false}) {
+            List<Runnable> undo = new ArrayList<>();
+            core.goneThread(late ? undo::add : Runnable::run);
+            core.clientGone(A);
+            engine.news();
+            takes(A, ON);
+            assertWithMessage("late " + late).that(engine.news()).containsExactly("-", "on").inOrder();
+            undo.forEach(Runnable::run);
+        }
+        sleeps(A);
+        engine.news();
+        engine.awake = true;
+        takes(B, ON);
+        assertThat(engine.news()).containsExactly("-", "on").inOrder();
+    }
+
     @Test void aFailureThatNobodyHasAnyMoreIsForgotten() {
         engine.fails = new GlassesCap.Look("failed", "restart");
         takes(A, ON);

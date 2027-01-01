@@ -15,7 +15,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * <p>Rules: (1) one module has the glasses, another one hears busy; (2) a broadcast ends at once when its module lets go, dies, is switched off or removed, and when Android goes to sleep;
  * (3) the place goes back with {@code back} at once, and else {@link #GRACE_MS} after the end of the module, for both ways start Android's Bluetooth anew and the remote is gone
  * meanwhile: a module that is back by then finds it as it was; (4) a sleep ends the run of the module, but not its place. Whoever has not come back for it {@link #CLAIM_MS} after the wake has
- * lost it; (5) nothing waits here: a call says what is wanted and what there is, and each new state is the event {@link CoreProtocol#EV_GLASSES}.
+ * lost it; (5) a failure is forgotten when the user switches the module off and on, and not at a wake: a new try may take the remote away twice, just when the user has it in his hand; (6) nothing
+ * waits here: a call says what is wanted and what there is, and each new state is the event {@link CoreProtocol#EV_GLASSES}.
  *
  * <p>Threads: any. The monitor guards the state and is held across no call of the unit that waits, for there is none.
  */
@@ -77,6 +78,8 @@ public final class GlassesCap implements CoreCalls.Capability {
     private Wish wish = Wish.NOTHING;
     /** The place was left at a sleep, and nobody has seen the projector awake since. */
     private boolean left;
+    /** The run of the module that had it ended with a sleep, so the next one is no new wish of the user. */
+    private boolean slept;
     /** The last state that an event has told. */
     private Look told = Look.OFF;
 
@@ -129,7 +132,9 @@ public final class GlassesCap implements CoreCalls.Capability {
             if (guard < GUARD_MIN_US || guard > GUARD_MAX_US || trim < -TRIM_MAX_US || trim > TRIM_MAX_US) return CoreCalls.refused(CoreProtocol.GLASSES_NOT_A_VALUE);
             if (!unit.awake() || unit.leaves()) return CoreCalls.refused(CoreProtocol.GLASSES_NOT_NOW);
             if (busy(client)) return CoreCalls.refused(CoreProtocol.KEY_BUSY);
-            if (!client.equals(holder) && ended()) unit.want(Wish.NOTHING);           // the user has switched the module on anew, so the glasses are tried anew
+            boolean wakes = slept && of(client).equals(pkg);
+            if (!client.equals(holder) && !wakes && ended()) unit.want(Wish.NOTHING); // the user has switched the module on anew, so the glasses are tried anew
+            slept = false;
             holder = client;
             pkg = of(client);
             want(new Wish(true, on, swap, guard, trim));
@@ -150,7 +155,7 @@ public final class GlassesCap implements CoreCalls.Capability {
         if (!client.equals(holder)) return;
         holder = null;
         silent();
-        left = !unit.awake();
+        left = slept = !unit.awake();
         debt.owe(left ? CLAIM_MS : GRACE_MS);
     }
 
