@@ -5,6 +5,9 @@ package org.lumen.rf3d;
 final class Line {
     private final double[] xs, ys;
     private int count, next;
+    /** The line through what is there, made when somebody asks after a new sample: a screen adds 120 of them in a second. */
+    private boolean made;
+    private double mx, my, slope;
 
     Line(int samples) {
         xs = new double[samples];
@@ -16,37 +19,51 @@ final class Line {
         ys[next] = y;
         next = (next + 1) % xs.length;
         if (count < xs.length) count++;
+        made = false;
     }
 
-    void clear() { count = next = 0; }
+    void clear() {
+        count = next = 0;
+        made = false;
+    }
 
     int size() { return count; }
 
-    private double mean(double[] v) {
-        double s = 0;
-        for (int i = 0; i < count; i++) s += v[i] / count;
-        return s;
+    private void make() {
+        if (made) return;
+        made = true;
+        // from the first sample on, for the sum of a thousand times since the start has no room for parts of a microsecond
+        double x0 = xs[0], y0 = ys[0], sx = 0, sy = 0, top = 0, below = 0;
+        for (int i = 0; i < count; i++) {
+            sx += xs[i] - x0;
+            sy += ys[i] - y0;
+        }
+        mx = count == 0 ? 0 : x0 + sx / count;
+        my = count == 0 ? 0 : y0 + sy / count;
+        for (int i = 0; i < count; i++) {
+            double x = xs[i] - mx;
+            top += x * (ys[i] - my);
+            below += x * x;
+        }
+        slope = below == 0 ? 0 : top / below;
     }
 
     double slope() {
-        double mx = mean(xs), my = mean(ys), top = 0, below = 0;
-        for (int i = 0; i < count; i++) {
-            top += (xs[i] - mx) * (ys[i] - my);
-            below += (xs[i] - mx) * (xs[i] - mx);
-        }
-        return below == 0 ? 0 : top / below;
+        make();
+        return slope;
     }
 
-    double at(double x) { return mean(ys) + slope() * (x - mean(xs)); }
-
-    /** The x whose y is {@code y}. */
-    double back(double y) { return mean(xs) + (y - mean(ys)) / slope(); }
+    double at(double x) {
+        make();
+        return my + slope * (x - mx);
+    }
 
     /** How far the samples lie from the line, as a standard deviation. */
     double noise() {
-        double k = slope(), mx = mean(xs), my = mean(ys), s = 0;
+        make();
+        double s = 0;
         for (int i = 0; i < count; i++) {
-            double d = ys[i] - my - k * (xs[i] - mx);
+            double d = ys[i] - my - slope * (xs[i] - mx);
             s += d * d / count;
         }
         return Math.sqrt(s);

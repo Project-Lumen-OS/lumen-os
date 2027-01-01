@@ -3,7 +3,8 @@ package org.lumen.rf3d;
 
 /** When the pictures for both eyes begin, in microseconds of the clock of this projector (CLOCK_MONOTONIC). */
 interface Beat {
-    boolean known();
+    /** Whether the beat can be told for the moment {@code us}. */
+    boolean known(double us);
 
     /** From one pair of pictures to the next. */
     double pairUs();

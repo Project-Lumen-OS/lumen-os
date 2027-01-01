@@ -27,6 +27,14 @@ final class ChipClock {
         line.add(t, (ticks + wraps * TICKS) * TICK_US);
     }
 
+    /** The chip has started to count anew. */
+    synchronized void clear() {
+        line.clear();
+        shortest = Double.MAX_VALUE;
+        wraps = 0;
+        last = -1;
+    }
+
     synchronized boolean known() { return line.size() >= 24; }
 
     /** The Bluetooth clock in microseconds at {@code us} of Android's. */
