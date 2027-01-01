@@ -68,7 +68,7 @@ public final class GlassesCap implements CoreCalls.Capability {
 
     private final Unit unit;
     private final BiConsumer<String, String> events;
-    /** The way back of a place that waits for its module. */
+    /** The way back of a place that waits for its module. Whoever takes it or lets it go meanwhile calls nothing off: {@link #due} looks at what there is. */
     private final Debt debt;
     /** The module that has the glasses, in its life of now; null for none. */
     private Object holder;
@@ -132,8 +132,6 @@ public final class GlassesCap implements CoreCalls.Capability {
             if (!client.equals(holder) && ended()) unit.want(Wish.NOTHING);           // the user has switched the module on anew, so the glasses are tried anew
             holder = client;
             pkg = of(client);
-            left = false;
-            debt.paid();
             want(new Wish(true, on, swap, guard, trim));
             return info(client);
         }
@@ -191,8 +189,6 @@ public final class GlassesCap implements CoreCalls.Capability {
     private void letGo() {
         holder = null;
         pkg = null;
-        left = false;
-        debt.paid();
         want(Wish.NOTHING);
     }
 
