@@ -5,3 +5,5 @@
 //            EyesTest (left and right over a jump of the beat), TimingTest (the beat of the screen on the clock of the chip), DisplayTest (Android and the glasses at one chip),
 //            InitServicesTest (the name of the vendor's service)
 plugins { id("lumen.host-test") }
+
+tasks.test { lumen.readsTree(this, "apps/core/lumen-rf3d/assets/lumen_rf3d") }
