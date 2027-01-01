@@ -27,6 +27,7 @@ Each line has a group, an address and a word of 32 bits, as it is read over USB.
 
 | group | what it means |
 |---|---|
+| `F` | a word of the stock firmware at a place that the program calls or reads, two for each. All of them have to be there before anything is written. They are never written themselves |
 | `O` | a word of the stock firmware that has to be there before anything is written. Another one is another firmware, and then nothing is written at all |
 | `W` | a word of the program, 0x0097e100 to 0x0097eafc, and of its loader, 0x0097ff00 to 0x0097ffac |
 | `S` | a word that switches it on, written in this order when all `W` have read back: the limit of the firmware's heap, which makes room for the data, and three jumps in the place of the stubs, to `h_lt`, `h_csb` and `h_train` |
@@ -47,6 +48,7 @@ The processor is an Andes NDS32, little endian for data. Any assembler for it wi
 1. Assemble `csb.s` at 0x0097e100 and `ld.s` at 0x0097ff00, and fill up each to whole words. Every four bytes, read as little endian, are one line `W`.
 2. `S` has 0x02010878 with the address of the data, and at each place of an `O` the jump `J` to the label of its command.
 3. `H` has the addresses of `hook_once` and `hook_run`.
-4. The name of the file is the version of the firmware. `Mt7920Test` knows how many words there are and where, and changes with it.
+4. `F` and `O` are read out of a chip that runs the firmware and has had no program of ours since it started: `F` at each address of the firmware in `csb.s`, and the word behind it.
+5. The name of the file is the version of the firmware. `Mt7920Test` knows how many words there are and where, and changes with it.
 
 A new version has to go through a restart of the projector on the trial too, and through a switch of Bluetooth off and on.

@@ -57,6 +57,7 @@ class Mt7920Test {
         memory.put(ALIVE, 0x7961);
         memory.put(HOOK, STOCK_HOOK);
         for (Word o : program.stock()) memory.put(o.address(), o.value());
+        for (Word f : program.proof()) memory.put(f.address(), f.value());
         chip = new Mt7920(() -> {
             if (!onTheBus) return null;
             opened++;
@@ -73,6 +74,7 @@ class Mt7920Test {
         assertThat(program.words()).hasSize(684);
         assertThat(program.words().stream().filter(w -> w.address() >= 0x0097e100 && w.address() <= 0x0097eafc)).hasSize(640);
         assertThat(program.words().stream().filter(w -> w.address() >= 0x0097ff00 && w.address() <= 0x0097ffac)).hasSize(44);
+        assertThat(program.proof()).hasSize(54);
         assertThat(program.stock().stream().map(Word::address)).containsExactly(STUB, 0x0090071c, 0x00900efc);
         assertThat(program.starts().stream().map(Word::address)).containsExactly(HEAP, STUB, 0x0090071c, 0x00900efc).inOrder();
         assertThat(program.start(STUB)).isEqualTo(0x8bba0048);
@@ -81,14 +83,14 @@ class Mt7920Test {
     }
 
     @Test void aListThatIsNotWholeIsRefused() {
-        List<String> whole = List.of("O 0x00000010 0x1", "W 0x00000020 0x2", "S 0x00000030 0x3", "S 0x00000010 0x4", "H 0x00000020 0x00000022");
+        List<String> whole = List.of("F 0x00000040 0x5", "O 0x00000010 0x1", "W 0x00000020 0x2", "S 0x00000030 0x3", "S 0x00000010 0x4", "H 0x00000020 0x00000022");
         assertThat(ChipProgram.of(whole).start(0x10)).isEqualTo(4);
         for (int i = 0; i < whole.size(); i++) {
             List<String> less = new ArrayList<>(whole);
             less.remove(i);
             assertThrows(IllegalArgumentException.class, () -> ChipProgram.of(less));
         }
-        for (String wrong : List.of("X 0x00000010 0x1", "W 0x00000021 0x1", "W 0x00000020")) {
+        for (String wrong : List.of("X 0x00000010 0x1", "F 0x00000010 0x1", "W 0x00000021 0x1", "W 0x00000020")) {
             List<String> more = new ArrayList<>(whole);
             more.add(wrong);
             assertThrows(IllegalArgumentException.class, () -> ChipProgram.of(more));
@@ -124,6 +126,20 @@ class Mt7920Test {
             memory.put(o.address(), o.value());
         }
         nothingWasWritten();
+    }
+
+    /** The places that we change can be the same in another firmware, while what the program calls has moved. */
+    @Test void aFirmwareWithAnotherWordWhereTheProgramCallsIsNeverWritten() {
+        for (boolean half : new boolean[] {false, true}) {
+            if (half) for (Word o : program.stock()) memory.put(o.address(), program.start(o.address()));
+            for (Word f : program.proof()) {
+                memory.put(f.address(), f.value() ^ 1);
+                assertThat(chip.load()).isEqualTo(Program.OTHER_FIRMWARE);
+                memory.put(f.address(), f.value());
+            }
+        }
+        nothingWasWritten();
+        assertThat(said).hasSize(2 * program.proof().size());
     }
 
     /** One of ours that was not finished is no other firmware. */

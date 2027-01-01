@@ -16,8 +16,8 @@ import java.util.function.Consumer;
 
 /**
  * The MediaTek MT7920, which USB calls 0e8d:7961. Its firmware answers the commands of the broadcast and does nothing, for the part that sends has been left out. Our program brings it, in the
- * memory of the chip alone: nothing is written for good, and the next start of the chip has the stock again. Nothing is written either unless the words of the firmware that we change are those
- * that the program was made for.
+ * memory of the chip alone: nothing is written for good, and the next start of the chip has the stock again. Nothing is written either unless the words of the firmware that we change, and those at each
+ * place that the program calls, are the ones that it was made for.
  */
 public final class Mt7920 implements Chip {
     private static final String WORDS = "lumen_rf3d/mt7920_2034_20240902.txt";
@@ -94,11 +94,18 @@ public final class Mt7920 implements Chip {
         if (hook >= OURS && hook < OURS_END) return Program.OLDER;
         for (Word o : program.stock()) {
             int is = port.read(o.address());
-            if (is == o.value() || is == program.start(o.address())) continue;
-            say.accept(String.format("another firmware, 0x%08x has 0x%08x", o.address(), is));
-            return Program.OTHER_FIRMWARE;
+            if (is != o.value() && is != program.start(o.address())) return other(o, is);
+        }
+        for (Word f : program.proof()) {
+            int is = port.read(f.address());
+            if (is != f.value()) return other(f, is);
         }
         return Program.STOCK;
+    }
+
+    private Program other(Word wanted, int is) {
+        say.accept(String.format("another firmware, 0x%08x has 0x%08x", wanted.address(), is));
+        return Program.OTHER_FIRMWARE;
     }
 
     private boolean ours(int hook) { return hook == program.once() || hook == program.stays(); }
