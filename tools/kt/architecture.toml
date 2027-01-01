@@ -111,6 +111,10 @@ from = "apps/core/lumen-updater"
 type = "android.os.ServiceManager"
 why = "update_engine is a service of Android and not of a maker"
 [[exception]]
+from = "apps/core/lumen-rf3d"
+type = "android.os.ServiceManager"
+why = "AidlLink stands between Android's Bluetooth and the service of the vendor for it. AppRules holds this one class to names of android.hardware.bluetooth"
+[[exception]]
 from = "apps/airplay"
 type = "org.lumen.miracast.core.DiscoveryHold"
 why = "AirPlay takes this one class of Miracast into its own package: the names of the request by which it pauses the other app"

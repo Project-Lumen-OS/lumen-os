@@ -40,7 +40,7 @@ public final class CoreEvents implements CoreCalls.Capability {
 
     @Override public Map<String, String> limits() {
         return Map.of("keep", String.valueOf(KEEP), "names", String.join(",", CoreProtocol.EV_SCREEN, CoreProtocol.EV_SOURCE, CoreProtocol.EV_FEATURE,
-                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO, CoreProtocol.EV_HUD));
+                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO, CoreProtocol.EV_HUD, CoreProtocol.EV_GLASSES));
     }
 
     @Override public synchronized Map<String, Object> call(String verb, Map<String, Object> args, Object client) {

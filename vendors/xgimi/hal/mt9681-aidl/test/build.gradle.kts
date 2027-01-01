@@ -44,7 +44,8 @@
 //                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, when it is left alone, and what ends one;
 //                                     DimmedLightTest: the Boost and the iris in the middle of a dim of an add-on;
 //                                     LentDbleTest: the dynamic black that an add-on holds off comes back in every picture, beside 3D and the held values;
-//                                     DbleLevelTest: which level of the dynamic black a module of the Store hears; FanFamilyTest: the fans
+//                                     DbleLevelTest: which level of the dynamic black a module of the Store hears; FanFamilyTest: the fans;
+//                                     GlassesFamilyTest: what the engine of the Bluetooth 3D glasses hears, and that only a calibrated model has one
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    Mt9681StartTest: what has to start before what; VendorRestartTest: the whole app over a vendor that starts again; Mt9681KeysTest,
 //                    Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model; Mt9681UpdateTest: what the app of an older image left

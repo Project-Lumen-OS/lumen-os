@@ -35,6 +35,7 @@ jmgo = "kd11cn"
 n5s-ultra = "kd21cn"
 
 [left_out]
+"rf-glasses-0101.md" = "a module of the Store, its page there tells it"
 
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 

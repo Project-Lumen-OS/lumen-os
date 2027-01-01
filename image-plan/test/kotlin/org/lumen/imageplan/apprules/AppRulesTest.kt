@@ -198,6 +198,16 @@ class AppRulesTest {
         named("X: src/org/lumen/x/B.java:2: it sends a transaction itself. Only an app with a transport does", change = emptyList(), more = plainApp)
     }
 
+    /** One class may stand between Android's Bluetooth and the vendor's service. It is no door to anything else, and nobody else may do the same. */
+    @Test fun aRelayOfAndroid(): Unit = lab.run {
+        fun relay(body: String, name: String = "src/org/lumen/rf3d/AidlLink") = "P1:$name.java" to java(name, "class ${name.substringAfterLast('/')} { $body }")
+        val stands = "static final String NAME = \"android.hardware.bluetooth.IBluetoothHci/default\", TAG = \"LumenRf3d\", LATE = \"chip: 0.5 s late\"; IBinder v = ServiceManager.checkService(NAME); void a(Parcel p) { v.transact(1, p, p, 0); v.transact(2, p, p, 0); }"
+        named(change = listOf(relay(stands)))
+        named("AidlLink.java:2: \"vendor.hal.ILampManager/default\", and this class stands before android.hardware.bluetooth.* alone", relay("$stands Object lamp = ServiceManager.getService(\"vendor.hal.ILampManager/default\");"))
+        named("AidlLink.java:2: forName, which leads around", relay("$stands Object o = Class.forName(n);"))
+        named("Engine.java:2: it sends a transaction itself", "Engine.java:2: IBinder, which leads around", "Engine.java:2: ServiceManager, which leads around", "Engine.java:2: Parcel, which leads around", change = listOf(relay(stands, "src/org/lumen/rf3d/Engine")))
+    }
+
     @Test fun callsOfAHIDLHAL(): Unit = lab.run {
         val other = "$codesOrigin is not the class that $LIST makes for two-v2.0 two-v1.0"
         named(other, two("\"1..10\"", "\"1..11\""))
@@ -321,6 +331,11 @@ class AppRulesTest {
         same(sends + call("android/os/IBinder;.transact"), "$own sends at 2 places, and it has to be one")
         same(sends + method("org.lumen.App.run") + call("android/os/ServiceManager;.getService") + call("android/os/HwBinder;.getService") + call("java/lang/reflect/Method;.invoke") + text("transact"),
             "org.lumen.App looks for a service itself, with android/os/ServiceManager.getService", "org.lumen.App looks for a service itself, with android/os/HwBinder.getService", "org.lumen.App calls something by its name", "org.lumen.App has the text \"transact\"")
+        // The one class that stands before Android's Bluetooth sends what both sides say, and knows no other service.
+        val stands = method("org.lumen.rf3d.AidlLink.bytes") + call("android/os/IBinder;.transact") + method("org.lumen.rf3d.AidlLink\$1.onTransact") + call("android/os/IBinder;.transact") + call("android/os/ServiceManager;.addService")
+        same(sends + stands + text("android.hardware.bluetooth.IBluetoothHci/default") + text("LumenRf3d"))
+        same(sends + stands + text("vendor.hal.ILampManager"), "org.lumen.rf3d.AidlLink\$1 has the name \"vendor.hal.ILampManager\", and it stands before android.hardware.bluetooth.* alone")
+        same(sends + method("org.lumen.rf3d.AidlLinks.bytes") + call("android/os/IBinder;.transact"), "org.lumen.rf3d.AidlLinks sends a transaction with android/os/IBinder")
         // Gson fills in a class by the names of its fields. Four of its classes may do that, and they may do nothing else.
         val byName = call("java/lang/reflect/Method;.invoke")
         same(sends + method("com.google.gson.internal.UnsafeAllocator.create") + byName + method("com.google.gson.internal.UnsafeAllocator\$1.newInstance") + byName)

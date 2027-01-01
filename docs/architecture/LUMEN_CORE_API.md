@@ -23,12 +23,12 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   (`apps/core/lumen-core/manifest/lumen-core.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 19, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 20, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without, and `system`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`, level 18 = the reason of a pause in `light.state`, and the `light` of MT9681 dims in 2D and comes back at the user's level (section "The light"), so a module that dims asks for it, level 19 = `want` of `signal.info`, and `hgig` in its answer, and `colorspace.label` and `in_game` of `colorspace.info`, which a module gets along without, and `system`, level 20 = `glasses` and the event `glasses`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -105,7 +105,7 @@ of this model has).
 |---|---|---|---|
 | `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch. One session per module: another token ends the one before it, as `close` does |
 | `settings` | Core, every model | get, put, remove, all | a store per module package in the projector app's data; 64 keys, 64-char keys, 4 KB values |
-| `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every write of a menu row, whoever made it), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`); newest 64 kept |
+| `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every write of a menu row, whoever made it), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`), `glasses` (level 20: the state of the Bluetooth 3D glasses); newest 64 kept |
 | `rows` | Core, every model | value, set | the value of one of the caller's own menu rows (ModuleRows): the user's choice or the row's default; kept in the module's settings store (`row.ID`), each change an event `feature` `PACKAGE/ID=VALUE` (level 4). Level 6: `set ID VALUE` writes one of the caller's own rows (a value the row has; the menu and the module's run follow, an event `feature` as for the user's write). Level 5: a module that runs may write `settings.put note.ID TEXT`; while the row is on the menu shows TEXT under it instead of the row's summary (the network API app: pairing code and address), and removes it when it stops |
 | `control` | Core, every model | key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall, corners, corner_step | level 5, only for apps signed with this image's platform key (a module-key caller is denied): the remote's and Lumen Home's requests besides the menu rows, each one method of the menu engine (lumen-menu MenuRemote, no HAL call of its own); the network API app (`netapi`) answers its HTTP clients with these and the menu operations (`apps/core/lumen-netapi`); `info` also answers `name` and `device`. `input_set` passes the child lock: `ok` only when the input opens, `refused` with the `reason` `child_lock` while the projector asks for the password (it opens after the right one, nobody else can type it), `not_ready` when Lumen Home, which has the lock, does not answer. Level 16: `corners` reads the four corners of the manual keystone in pixels of the panel, `corner_step` moves one of them by pixels. Every move of the lens and of a corner is `refused` with `eye_protection` while the eye protection covers the picture, and with `screen_open` while a screen of the projector or an auto keystone has the motors. The motor `shift_fine` of `lens_motors` is the lens shift in small steps; a Core that does not name it has none |
 | `light` | family light + Core limits | info, user, dim, back, off, on, state | LightGovernor (below); MT9681 today |
@@ -125,6 +125,7 @@ of this model has).
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
 | `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto, label | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms`. Level 19: `label`, the label alone, where the vendor has a call for it |
 | `fan` | X50 Ultra and Ultra Max on v1.2.54, v1.2.64 and v1.3.38, the TITANs on v1.3.38 (`fan_steps` in `hal/stock_rows.tsv`: where somebody has read both the menu of the stock and the vendor's way back to Auto) | info, set | level 17: the fans as the hidden page of the stock has them, `auto` or a fixed step `1` to `10`. `info`: what the vendor has now (`value`, absent while it has the fans for itself, as behind a dark screen). `set VALUE`: `refused` with `performance` (the stock closes its page in that picture mode), `changed` (below), `not_now`, `vendor`, `busy` or `value`, and in `value` what the fans have all the same. `set auto` over a step that no module has set changes nothing and answers with that step. A step is a fixed speed and not a floor: a low one can cool less than Auto. The heat protection of the vendor stays in charge: at the warning temperature it goes back to Auto for good, and Core never sends the step again (section "The fans"); limits `options` |
+| `glasses` | models with a calibration of their own (`glasses_shift` in `hal/stock_rows.tsv`: where somebody has looked through a pair; the RS30 Pro Flagship G0171 today) | info, set, back | level 20: 3D glasses with Bluetooth, which the projector's own Bluetooth chip tells when each eye is to open, beside glasses for DLP-Link (section "The Bluetooth 3D glasses"). `info`: `state`, with `failed` also `reason`. `set ready` takes them, `set on` also broadcasts, with `swap_eyes`, `guard_us` and `trim_us`. `back`: lets go at once. To take them and to give them back starts Android's Bluetooth anew, so the remote is gone for some seconds; the broadcast itself starts and stops without that. Nothing waits: each new state is the event `glasses`. Limits `guard_min_us`, `guard_max_us`, `trim_max_us` |
 
 ## When two modules want the same
 
@@ -138,6 +139,7 @@ asks for a row here when a capability is new.
 | `hdmi_audio`, `hdmi_dv`, `dv_black` | the first one, each a layer of its own. Core makes the EDID copies of the inputs out of all three layers | refused `busy` |
 | `colorspace` | the one that says what its Auto stands for (`colorspace.auto`) | `set` and `auto` refused `busy` |
 | `fan` | the first one, until it sets `auto`. A step that waits for its module after a sleep or a restart is no hold | refused `busy` |
+| `glasses` | the first one, until it lets go or ends. A place that only waits for its module, after a sleep or in the seconds after its end, goes to whoever comes, without another restart of Bluetooth | refused `busy` |
 | `hud.line` | the first one | refused `replaced` |
 | `overlay` | the newest card of a module whose row is on | refused `replaced`, until the panel is free |
 | `stereo` | the last one to set a mode, so the row of the user goes before Auto 3D | `busy` in `stereo.info`, and the event `stereo` |
@@ -162,6 +164,7 @@ thing (it is his then), or when a new holder has taken it (his end pays). A reco
 | `hdmi_audio`, `hdmi_dv` | the binds themselves: the bridge knows them | the bridge has taken them away, and the input on screen has read its EDID again | 5 s, twice as long each time, and with each input that comes on screen |
 | `dv_black` | the layer itself: Core reads it at its start | the layer, the vendor's rebuild and the EDID copies have the stock floor | 5 s, twice as long each time |
 | `fan` | the package and its step, on the disk, for the vendor stores the step too | the vendor says Auto after Core has sent it. If the vendor went there by itself the mark stays until the module has heard of it | 5 s, twice as long each time. Not behind a dark screen, after which the vendor would put its step back |
+| `glasses` | the name of the vendor's init service, RAM property `sys.lumen.rf3d`, for the place before that service is in RAM too | the vendor's service is under its name again and Android's Bluetooth is on | 30 s, twice as long each time, at most 5 minutes |
 | `kmod` | the kernel modules of each package, on the disk | the loader says that they are out | 5 s, twice as long each time, for 5 minutes, since each try starts the root loader; then by the next Core |
 | `overlay`, `hud` | none, it is Core's own window | at once | |
 | `frames` | none, the capture ends with Core | its last client has gone | |
@@ -178,6 +181,7 @@ When Core itself ends (a crash, its own update) or the power goes, nobody is lef
 | EDID copies (`hdmi_audio`, `hdmi_dv`) | the binds go, and an input that had one reads the vendor's file when it is on screen. A bridge that does not answer yet is asked again | the binds were in RAM |
 | `dv_black` | the stock floor goes into the layer, unless the module asks again within a minute. The same when the layer cannot be read | the vendor's own files |
 | `fan` | the step stays with the vendor and waits for its module for a minute, then Auto | an installed Lumen: the same. Lumen OS Live: a restart gives Auto back, a power cut leaves the step to the system of XGIMI (section "The fans") |
+| `glasses` | Android's Bluetooth ends with the process that stood before the vendor's service, and waits for a name that nobody has, for the vendor registers once. The mark tells it: before any module asks, Core starts the vendor's init service anew and looks until Bluetooth is on. So long the remote is gone | nothing is left: the place, its mark and the program in the chip were in RAM |
 | kernel modules | they stay, for they are the wish of the module and not of its process. Those that nobody wants any more go | Core loads them again after the boot, unless one took the kernel down |
 | cards, the line of the HUD | gone with the app | gone |
 
@@ -285,6 +289,43 @@ that, and the step does not come back.
 - `fan_steps` names each firmware whose `libxgimi.so` somebody has read (`Msrv_Temperature_Control_Pid`, `SetFanMode` and `innerThread::run`), for a low step is safe only with that code. Not read, and so
   without the capability: X50 v1.2.66, TITAN v1.2.54 (its settings app), v1.2.99 and v1.3.44.
 - All this was read in files and not tried on a projector: how loud a step is, and that the way back to Auto at the warning temperature works as it reads.
+
+## The Bluetooth 3D glasses (GlassesCap, MT9681 `GlassesFamily`, lumen-rf3d)
+
+Glasses for the 3D Synchronization Profile (sold as Full HD 3D Glasses) take the beat of the screen from a Bluetooth broadcast, to which any number of pairs may listen (one was tried), and glasses for DLP-Link go on beside them.
+The engine is [lumen-rf3d](../../apps/core/lumen-rf3d/README.md). It stands between Android's Bluetooth and the vendor's service, passes everything of Android through, and adds the commands of the
+glasses. `GlassesCap` says who may have them and for how long, `GlassesFamily` brings the two together with the calibration of the model.
+
+- `glasses.set value=ready|on [swap_eyes] [guard_us] [trim_us]`: `ready` takes the place, `on` also broadcasts, and between the two Bluetooth does not start anew. `guard_us` is how long both eyes stay shut at
+  each edge of a picture (500 to 3000, at first 1200). `trim_us` moves the calibration by up to 2000 microseconds to each side. A number that is left out stays as it was for this module. The answer is
+  that of `info`, and it does not wait: the state is mostly `starting`. Refused: `busy`, `value`, and `not_now` while Android sleeps or goes down.
+- `glasses.info`: `state`, `held`, `busy`, and while a module has the glasses what it wants: `value`, `swap_eyes`, `guard_us`, `trim_us`.
+
+| `state` | what it means |
+|---|---|
+| `off` | nobody has them |
+| `starting` | on the way, or back there after the chip, the vendor's service or Bluetooth has started anew |
+| `ready` | taken, and nothing is sent |
+| `on` | the chip broadcasts. Whether a pair listens nobody can tell |
+| `other_firmware` | the chip has a firmware that the program was not made for. Nothing was written and nothing taken |
+| `failed` | `reason` says why. By themselves heal `no_chip` (it is not on the USB bus or does not answer) and `bluetooth` (off, or not back yet; Core never switches on what the user has switched off). The others stay until the module has let go and asks again: `restart` (an earlier program is in the chip, and only a restart of the projector takes it out), `chip` (it did not keep the program, refused a command, or started anew more than three times in ten minutes), `service` (no service of the vendor that Core knows, no certain way back to it, or that service or Android's Bluetooth fell more than three times in ten minutes) |
+
+- **The chip.** The firmware of the MT7920 refuses the commands of the glasses, so a program of ours goes into its memory, over the USB control endpoint and beside the driver of Android's
+  Bluetooth. Before the first word is written the three words that it changes and 54 more, at each place of the firmware that the program calls, have to read as they did in the one firmware that it was made for, and its jumps are set only after all of it was read
+  back. Nothing goes into the flash. The program stays until the chip or the projector starts anew, also after the module is gone, and does nothing without our commands.
+- **The place.** `AppRules` lets one class of the projector app have binders beside `AidlTransport`: `AidlLink` of lumen-rf3d, and only for names that begin with `android.hardware.bluetooth.`. It serves nobody but
+  Android's Bluetooth.
+- **The end of a module** (its row goes off, it is removed, it dies) ends the broadcast at once. The place goes back 5 s later, so that an update or a crash costs the remote once and not twice. `glasses.back`
+  does not wait. A failure is forgotten with it, and a module that is switched on anew is a new try. One that comes back after a sleep is none: a try may take the remote away twice.
+- **A sleep** ends the broadcast before the module hears of it, and the place stays: nothing is taken or goes back while the remote has to wake the projector, and a restart of Bluetooth that is under way comes to its
+  end before the projector sleeps. From the first look after the wake the module has a minute
+  to come back. At a power off and a restart the chip falls silent and the place stays, for the restart gives it back.
+- **A model** takes part with the row `glasses_shift`, the time from the beat of the screen to the first picture of a pair. Every other model has no such capability, and nothing asks its chip.
+- Android does not say which of the two pictures of a pair is the left one, so a broadcast may begin with the eyes swapped. `swap_eyes` is for that. While it runs they stay as they are.
+
+Seen on a G0171: the shutters open in turn and follow our values, and an earlier version of the program in the chip has broadcast for 17.5 hours without refusing a command. Not checked yet: a 3D picture, and so a whole
+film, with this calibration from the projector's own chip (it was measured while another chip sent, with `guard_us` 2000), the picture with a shorter `guard_us`, many hours with this version of the program, Bluetooth sound at
+the same time, the remote during the broadcast, and a sleep and a wake.
 
 ## Frames (MT9681 ModuleCaps)
 

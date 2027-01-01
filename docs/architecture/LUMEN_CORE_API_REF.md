@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 19, oldest level answered 1.
+API level 20, oldest level answered 1.
 
 ## Operations
 
@@ -31,6 +31,7 @@ API level 19, oldest level answered 1.
 | `CAP_EVENTS` | `events` |
 | `CAP_FAN` | `fan` |
 | `CAP_FRAMES` | `frames` |
+| `CAP_GLASSES` | `glasses` |
 | `CAP_HDMI_AUDIO` | `hdmi_audio` |
 | `CAP_HDMI_DV` | `hdmi_dv` |
 | `CAP_HUD` | `hud` |
@@ -50,6 +51,7 @@ API level 19, oldest level answered 1.
 | constant | value |
 |---|---|
 | `EV_FEATURE` | `feature` |
+| `EV_GLASSES` | `glasses` |
 | `EV_HUD` | `hud` |
 | `EV_LIGHT_BACK` | `light_back` |
 | `EV_PICTURE_MODE` | `picture_mode` |
@@ -104,6 +106,7 @@ API level 19, oldest level answered 1.
 | `KEY_FW` | `fw` |
 | `KEY_GAME` | `game` |
 | `KEY_GRID` | `grid` |
+| `KEY_GUARD_US` | `guard_us` |
 | `KEY_HDR_TYPE` | `hdr_type` |
 | `KEY_HEIGHT` | `height` |
 | `KEY_HELD` | `held` |
@@ -193,10 +196,12 @@ API level 19, oldest level answered 1.
 | `KEY_SLOTS` | `slots` |
 | `KEY_SLOT` | `slot` |
 | `KEY_STATES` | `states` |
+| `KEY_STATE` | `state` |
 | `KEY_STEPS` | `steps` |
 | `KEY_STOCK` | `stock` |
 | `KEY_STRUCTURE` | `structure` |
 | `KEY_SUBTITLE` | `subtitle` |
+| `KEY_SWAP_EYES` | `swap_eyes` |
 | `KEY_SWAP_FREE` | `swap_free` |
 | `KEY_SWAP_TOTAL` | `swap_total` |
 | `KEY_SWITCHABLE` | `switchable` |
@@ -208,6 +213,7 @@ API level 19, oldest level answered 1.
 | `KEY_TOKEN` | `token` |
 | `KEY_TOP` | `top` |
 | `KEY_TRANSFER` | `transfer` |
+| `KEY_TRIM_US` | `trim_us` |
 | `KEY_TYPES` | `types` |
 | `KEY_UNIT` | `unit` |
 | `KEY_UNREAD` | `unread` |
@@ -251,7 +257,7 @@ API level 19, oldest level answered 1.
 | capability | verbs | limits |
 |---|---|---|
 | `control` | `key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall, corners, corner_step` | `-` |
-| `events` | `poll` | `keep=64;names=screen,source,feature,picture_mode,signal,light_back,stereo,hud` |
+| `events` | `poll` | `keep=64;names=screen,source,feature,picture_mode,signal,light_back,stereo,hud,glasses` |
 | `light` | `info, user, dim, back, off, on, state` | `ceiling=user;floor=0;full=1000;lease_ms=1500;off_ms=40;write_ms=80` |
 | `rows` | `value, set` | `-` |
 | `session` | `open, close` | `per_module=1;token=binder` |
@@ -281,3 +287,4 @@ works it out of the finished classes.
 | 16 | `control.corners`, `control.corner_step` |
 | 17 | `fan.info`, `fan.set` |
 | 19 | `system.load`, `system.apps`, `colorspace.label` |
+| 20 | `glasses.info`, `glasses.set`, `glasses.back` |

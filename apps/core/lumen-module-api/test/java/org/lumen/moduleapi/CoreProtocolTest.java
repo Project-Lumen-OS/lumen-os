@@ -27,7 +27,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(19);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line, 14: the rates of signal.info, 15: several parameters in one kmod.param, 16: the corners, 17: fan, 18: the light of the MT9681 dims and comes back, and light.state says why it is paused, 19: want and hgig of signal.info, colorspace.label and in_game (9: reserved for a later capability)
+        assertThat(CoreProtocol.API).isEqualTo(20);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line, 14: the rates of signal.info, 15: several parameters in one kmod.param, 16: the corners, 17: fan, 18: the light of the MT9681 dims and comes back, and light.state says why it is paused, 19: want and hgig of signal.info, colorspace.label and in_game, 20: glasses (9: reserved for a later capability)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -110,6 +110,14 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.KEY_PAUSED + " " + CoreProtocol.KEY_REASON).isEqualTo("paused reason");
         assertThat(java.util.Arrays.asList(CoreProtocol.LIGHT_OFF, CoreProtocol.LIGHT_HDR, CoreProtocol.LIGHT_3D, CoreProtocol.LIGHT_GAME, CoreProtocol.LIGHT_BOOST,
                 CoreProtocol.LIGHT_IRIS, CoreProtocol.LIGHT_DBLE, CoreProtocol.LIGHT_UNREAD)).containsExactly("off", "hdr", "3d", "game", "boost", "iris", "dble", "unread").inOrder();
+        // level 20: the module Bluetooth 3D glasses names these
+        assertThat(java.util.Arrays.asList(CoreProtocol.GLASSES_INFO, CoreProtocol.GLASSES_SET, CoreProtocol.GLASSES_BACK)).containsExactly("info", "set", "back").inOrder();
+        assertThat(CoreProtocol.CAP_GLASSES + " " + CoreProtocol.EV_GLASSES).isEqualTo("glasses glasses");
+        assertThat(java.util.Arrays.asList(CoreProtocol.GLASSES_OFF, CoreProtocol.GLASSES_STARTING, CoreProtocol.GLASSES_READY, CoreProtocol.GLASSES_ON,
+                CoreProtocol.GLASSES_OTHER_FIRMWARE, CoreProtocol.GLASSES_FAILED)).containsExactly("off", "starting", "ready", "on", "other_firmware", "failed").inOrder();
+        assertThat(java.util.Arrays.asList(CoreProtocol.GLASSES_NO_CHIP, CoreProtocol.GLASSES_BLUETOOTH, CoreProtocol.GLASSES_RESTART, CoreProtocol.GLASSES_CHIP, CoreProtocol.GLASSES_SERVICE,
+                CoreProtocol.GLASSES_NOT_A_VALUE, CoreProtocol.GLASSES_NOT_NOW)).containsExactly("no_chip", "bluetooth", "restart", "chip", "service", "value", "not_now").inOrder();
+        assertThat(CoreProtocol.KEY_STATE + " " + CoreProtocol.KEY_SWAP_EYES + " " + CoreProtocol.KEY_GUARD_US + " " + CoreProtocol.KEY_TRIM_US).isEqualTo("state swap_eyes guard_us trim_us");
         // level 19: the module Lumen HDR names it
         assertThat(CoreProtocol.KEY_HGIG).isEqualTo("hgig");
     }

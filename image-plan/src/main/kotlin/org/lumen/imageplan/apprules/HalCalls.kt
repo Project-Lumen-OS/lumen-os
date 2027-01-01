@@ -52,6 +52,16 @@ internal class HalCalls(private val trees: List<AppTree>, private val model: (St
         val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST,
             "org/lumen/jmgo/tv/TvBinder" to Kind.OWN_TEST)
 
+        /**
+         * The classes that stand between Android and a service that Android itself asks, and give on what both say, each with the beginning of the names of that one interface. They are no way to the HAL of
+         * the projector: every other name in them is refused, and so is everybody else who does the same.
+         */
+        val relays = mapOf("org/lumen/rf3d/AidlLink" to "android.hardware.bluetooth.")
+
+        /** Whether [text] is the name of an interface or of a service, and not of the one that the relay is there for. */
+        fun strange(text: String, relay: String): Boolean = service.matches(text) && !text.startsWith(relay)
+        private val service = Regex("[a-z][\\w@-]*(?:\\.[\\w@:-]+){2,}(?:/\\w+)?")
+
         fun of(tree: AppTree): Map<String, Kind> = transports.filterKeys { tree.has("src/$it.java") }
     }
 }
@@ -67,9 +77,11 @@ internal class Bypass(private val tree: AppTree, transports: Map<String, HalCall
         for (name in tree.java) {
             val text = tree.text(name)
             val source by lazy(LazyThreadSafetyMode.NONE) { JavaSource(name, text) }
-            if (SEND in text) source.uses(send).let { if (name in sent) sent[name] = it.size else problems += it.map { at -> "$at: it sends a transaction itself. Only ${own.ifEmpty { "an app with a transport" }} does" } }
+            val relay = relays[name]
+            if (SEND in text && relay == null) source.uses(send).let { if (name in sent) sent[name] = it.size else problems += it.map { at -> "$at: it sends a transaction itself. Only ${own.ifEmpty { "an app with a transport" }} does" } }
             if (name in sent) continue
             for ((word, use) in ways) if (word in text && !allowed(word, name)) problems += source.uses(use).map { "$it: $word, which leads around $own" }
+            if (relay != null) problems += source.quotes().filter { HalCalls.strange(it.second, relay) }.map { (at, other) -> "$at: \"$other\", and this class stands before $relay* alone" }
         }
         for ((name, times) in sent) if (times != 1) problems += "$name: it sends at $times places, and it has to be one"
         return problems.map { "${tree.key}: $it" }
@@ -94,14 +106,16 @@ internal class Bypass(private val tree: AppTree, transports: Map<String, HalCall
 
     /** The classes beside the HIDL transport are its callbacks and requests, and the sessions of the modules hold a token of the process. */
     private fun allowed(word: String, name: String): Boolean = when (word) {
-        "Parcel" -> name in clients
+        "Parcel" -> name in clients || name in relays
         "HwBinder", "HwParcel" -> sent.keys.any { it.substringBeforeLast('/') == name.substringBeforeLast('/') }
-        "IBinder" -> name in tokens
+        "IBinder" -> name in tokens || name in relays
+        "ServiceManager" -> name in relays
         else -> false
     }
 
     private companion object {
         const val SEND = "transact"
+        val relays = HalCalls.relays.mapKeys { "src/${it.key}.java" }
         val send = Regex("(?:\\.|::)\\s*transact\\b")
         val hidl = listOf("HwBinder", "HwParcel").associateWith { Regex("\\b$it\\b") }
         val aidl = listOf("IBinder", "Parcel", "BinderProxy", "ServiceManager").associateWith { Regex("\\b$it\\b") } +
