@@ -122,6 +122,18 @@ public final class ModelMenuTest {
         for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.fanSteps(other, "v1.3.38")).isFalse();
     }
 
+    /** To take the glasses costs the remote for some seconds and puts a program into the chip, so a model has them only with its own row. */
+    @Test
+    void theGlassesAreForTheModelThatWasCalibrated() throws IOException {
+        assertThat(ModelMenu.glassesShift("G0001")).isNull();
+        for (int us : new int[] {-5500, 0, 1, 8000, -8000}) {
+            load(ROWS + "G0001\tglasses_shift\t" + us + "\n");
+            assertThat(ModelMenu.glassesShift("G0001")).isEqualTo(us);
+            assertThat(ModelMenu.glassesShift(" G0001\n")).isEqualTo(us);
+            for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.glassesShift(other)).isNull();
+        }
+    }
+
     /** Held against a vendor that switches DBLE off in Dolby Vision, it would be written at every film. */
     @Test
     void dbleIsHeldInEveryFormatOnlyWhereSomebodyHasReadTheVendor() throws IOException {
@@ -164,6 +176,8 @@ public final class ModelMenuTest {
         for (String bad : new String[] {
                 "G0001\tlight", "G0001\tcolour\tred", "G0001\trows\tzoom.nowhere", "G0001\tabsent\t", "G0001\ttraits\timax",
                 "G0001\ttraits\tfan_steps", "G0001\tfan_steps\t1.3.38", "G0001\tfan_steps\tv1.3.x",
+                "G0001\tglasses_shift\t", "G0001\tglasses_shift\t8001", "G0001\tglasses_shift\t-8001", "G0001\tglasses_shift\t-5500 -5000", "G0001\tglasses_shift\t-5.5",
+                "G0001\tglasses_shift\t-0", "G0001\tglasses_shift\t+100", "G0001\tglasses_shift\t-99999999999",
                 "G0001\tpicture.gamut\tp4", "G0001\tpicture.3d\tsbs sbs", "G0001\tlight\tzoom", "G0001\tpicture.iris\tf2",
                 "G0001\tlight\tpicture.iris", "G0001\tlight\tboost", "G0001\tlight\tpicture.black_tuning",
                 "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf9",

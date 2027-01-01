@@ -41,6 +41,8 @@ import java.util.Set;
  *     vendor to stop its parts before a power off and a restart, which somebody has read in the services.jar of this model
  * <li>fan_steps: the XGIMI firmwares of this model whose settings app has Auto and ten fixed steps for the fans, and whose vendor goes back to Auto by itself when a sensor gets too warm.
  *     Somebody has read both in the files of that very firmware: a step is safe only because of the second. On any other firmware no call of the fans goes out
+ * <li>glasses_shift: the 3D glasses with Bluetooth work on this model from its own Bluetooth chip, and the eyes open so many microseconds after the beat of the screen (negative: before it). Somebody
+ *     has looked through a pair on this very model. Without the row nothing is asked of the chip, and no add-on is offered the glasses
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
@@ -72,6 +74,8 @@ public final class ModelMenu {
 
     private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "dble_every_format",
             "halt_stop");
+    /** No calibration is further from the beat than a picture of 120 Hz lasts, in microseconds. */
+    private static final int GLASSES_SHIFT_MAX = 8_000;
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -88,6 +92,7 @@ public final class ModelMenu {
     public final List<String> threeD;
     private final Set<String> traits;
     private final List<String> fanSteps;
+    private final Integer glassesShift;
     public final boolean dolbyModes;
     /** The light rows, null for a model without them. */
     public final StockLight light;
@@ -99,6 +104,7 @@ public final class ModelMenu {
         this.gamuts = this.threeD = Collections.emptyList();
         this.traits = Collections.emptySet();
         this.fanSteps = Collections.emptyList();
+        this.glassesShift = null;
         this.dolbyModes = false;
         this.light = null;
     }
@@ -118,8 +124,17 @@ public final class ModelMenu {
         this.dolbyModes = traits.contains("dolby_modes");
         this.fanSteps = facts.words("fan_steps");
         for (String fw : fanSteps) if (!fw.matches("v[0-9]+(\\.[0-9]+)+")) throw facts.wrong("fan_steps " + fw);
+        this.glassesShift = glassesShift(facts);
         this.light = StockLight.of(facts);
         facts.done();
+    }
+
+    private static Integer glassesShift(Facts facts) {
+        List<String> l = facts.words("glasses_shift");
+        if (l.isEmpty()) return null;
+        int us = l.size() == 1 && l.get(0).matches("0|-?[1-9][0-9]{0,3}") ? Integer.parseInt(l.get(0)) : Integer.MAX_VALUE;
+        if (us < -GLASSES_SHIFT_MAX || us > GLASSES_SHIFT_MAX) throw facts.wrong("glasses_shift " + l);
+        return us;
     }
 
     /** Opens an asset of this app. */
@@ -338,6 +353,12 @@ public final class ModelMenu {
     public static boolean fanSteps(String bootModel, String firmware) {
         ModelMenu m = known(bootModel);
         return m != null && firmware != null && m.fanSteps.contains(firmware.trim());
+    }
+
+    /** The calibration of the Bluetooth 3D glasses on {@code bootModel} in microseconds (modules.GlassesFamily); null: nobody has made one, as for a model that the tables do not name. */
+    public static Integer glassesShift(String bootModel) {
+        ModelMenu m = known(bootModel);
+        return m == null ? null : m.glassesShift;
     }
 
     /**
