@@ -16,6 +16,7 @@ import android.database.ContentObserver;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.net.Uri;
 import android.net.wifi.p2p.WifiP2pConfig;
 import android.net.wifi.p2p.WifiP2pDevice;
@@ -46,6 +47,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -162,6 +164,9 @@ public final class MiracastService extends Service implements P2pController.Call
         f.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(screen, f, Context.RECEIVER_NOT_EXPORTED);
         screenReceiverOn = true;
+        AudioManager audio = getSystemService(AudioManager.class);
+        audio.registerAudioPlaybackCallback(sounds, main);
+        sounds.onPlaybackConfigChanged(audio.getActivePlaybackConfigurations());
         watchDeviceName();
         Log.i(TAG, "receiver started");
     }
@@ -184,6 +189,7 @@ public final class MiracastService extends Service implements P2pController.Call
         if (p2p != null) p2p.stop();
         if (prompt != null) prompt.hide();
         if (screenReceiverOn) unregisterReceiver(screen);
+        getSystemService(AudioManager.class).unregisterAudioPlaybackCallback(sounds);
         main.removeCallbacks(nameChanged);
         if (nameObserver != null) getContentResolver().unregisterContentObserver(nameObserver);
         DIAG.waiting(Diag.Stage.SERVICE, "stopped (switched off or the system ended it)");
@@ -220,6 +226,21 @@ public final class MiracastService extends Service implements P2pController.Call
             if (p2p != null) p2p.sleeps(off);
         }
     };
+
+    /** What plays now. Android tells an app without the right to the sound routes of those alone that can be heard. The sound of a phone that mirrors is ours. */
+    private final AudioManager.AudioPlaybackCallback sounds = new AudioManager.AudioPlaybackCallback() {
+        @Override
+        public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> all) {
+            boolean plays = false;
+            for (AudioPlaybackConfiguration c : all) plays |= c.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA;
+            if (p2p != null) p2p.sound(plays && session == null);
+        }
+    };
+
+    /** No search for phones, because something plays: the status line says so. */
+    boolean quietForFilm() {
+        return p2p != null && p2p.quietForFilm();
+    }
 
     private void watchDeviceName() {
         try {

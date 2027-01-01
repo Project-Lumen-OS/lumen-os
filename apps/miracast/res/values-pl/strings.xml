@@ -4,6 +4,7 @@
     <string name="status_off">Wyłączone. Telefony i komputery nie widzą tego projektora.</string>
     <string name="status_starting">Uruchamianie</string>
     <string name="status_ready">Gotowe. Telefony i komputery widzą ten projektor jako %1$s.</string>
+    <string name="status_quiet">Gdy odtwarzany jest film lub muzyka, telefony i komputery nie znajdują tego projektora. Aby połączyć, wstrzymaj odtwarzanie.</string>
     <string name="status_no_wifi">Wi‑Fi jest wyłączone. Włącz je, aby odbierać ekran.</string>
     <string name="status_unsupported">Wi‑Fi Direct nie jest dostępne w tym projektorze.</string>
     <string name="status_waiting_wifi">Czekam na połączenie Wi‑Fi.</string>

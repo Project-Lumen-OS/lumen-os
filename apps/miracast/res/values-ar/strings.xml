@@ -4,6 +4,7 @@
     <string name="status_off">متوقف. لا ترى الهواتف وأجهزة الكمبيوتر جهاز العرض هذا.</string>
     <string name="status_starting">جارٍ البدء</string>
     <string name="status_ready">جاهز. ترى الهواتف وأجهزة الكمبيوتر جهاز العرض هذا باسم %1$s.</string>
+    <string name="status_quiet">لا تعثر الهواتف وأجهزة الكمبيوتر على جهاز العرض هذا أثناء تشغيل فيلم أو موسيقى. أوقف التشغيل مؤقتًا لتوصيل جهاز.</string>
     <string name="status_no_wifi">شبكة Wi‑Fi متوقفة. شغّلها لاستقبال شاشة.</string>
     <string name="status_unsupported">Wi‑Fi Direct غير متاح على جهاز العرض هذا.</string>
     <string name="status_waiting_wifi">بانتظار اتصال Wi‑Fi.</string>

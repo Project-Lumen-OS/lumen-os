@@ -4,6 +4,7 @@
     <string name="status_off">꺼져 있습니다. 휴대전화와 컴퓨터에서 이 프로젝터가 보이지 않습니다.</string>
     <string name="status_starting">시작 중</string>
     <string name="status_ready">준비되었습니다. 휴대전화와 컴퓨터에 이 프로젝터가 %1$s(으)로 표시됩니다.</string>
+    <string name="status_quiet">영화나 음악이 재생되는 동안에는 휴대전화와 컴퓨터가 이 프로젝터를 찾지 못합니다. 연결하려면 일시중지하세요.</string>
     <string name="status_no_wifi">Wi‑Fi가 꺼져 있습니다. 화면을 받으려면 켜세요.</string>
     <string name="status_unsupported">이 프로젝터에서는 Wi‑Fi Direct를 사용할 수 없습니다.</string>
     <string name="status_waiting_wifi">Wi‑Fi 연결을 기다리는 중입니다.</string>

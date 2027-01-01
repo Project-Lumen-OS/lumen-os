@@ -10,7 +10,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.net.ConnectivityManager;
 import android.net.MacAddress;
+import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
 import android.net.wifi.WpsInfo;
 import android.net.wifi.p2p.WifiP2pConfig;
@@ -40,6 +44,7 @@ import org.lumen.miracast.core.Diag;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.P2pVerdict;
+import org.lumen.miracast.core.ReceiverStatus;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
@@ -49,11 +54,12 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The receiver and Android's Wi-Fi Direct (P2pController): a phone finds the projector, the second phone is asked about like
- * the first, a link that stopped answering is opened again, nobody searches while AirPlay plays or around the sleep, and a
+ * the first, a link that stopped answering is opened again, nobody searches while AirPlay or a film plays or around the sleep, and a
  * projector without Wi-Fi Direct shows no tile. How the real chips behave needs a projector: docs/casting/README.md.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -264,6 +270,63 @@ public final class WifiDirectTest {
         assertThat(count("search")).isEqualTo(before + 1);
     }
 
+    /** The network of the projector goes over this. */
+    private void network(int transport) {
+        ConnectivityManager cm = app.getSystemService(ConnectivityManager.class);
+        NetworkCapabilities n = ShadowNetworkCapabilities.newInstance();
+        shadowOf(n).addTransportType(transport);
+        shadowOf(cm).setNetworkCapabilities(cm.getActiveNetwork(), n);
+    }
+
+    /** A film from the network stutters when the radio goes searching every second. */
+    @Test
+    public void nobodySearchesWhileAFilmPlays() {
+        network(NetworkCapabilities.TRANSPORT_WIFI);
+        on();
+        p2p.sound(true);
+        pass(6);
+        assertThat(count("quiet")).isEqualTo(1);
+        int before = count("search");
+        pass(3600);
+        // the film waits for the network for a moment: its sound stops, and the radio has even less time for a search
+        p2p.sound(false);
+        pass(14);
+        p2p.sound(true);
+        pass(3600);
+        assertThat(count("search")).isEqualTo(before);
+        assertWithMessage("once is enough").that(count("quiet")).isEqualTo(1);
+        p2p.sound(false);
+        pass(16);
+        assertWithMessage("a pause of the film").that(count("search")).isEqualTo(before + 1);
+        assertThat(p2p.quietForFilm()).isFalse();
+    }
+
+    @Test
+    public void aShortSoundIsNoFilm() {
+        network(NetworkCapabilities.TRANSPORT_WIFI);
+        on();
+        for (int i = 0; i < 10; i++) {
+            p2p.sound(true);
+            pass(4);
+            p2p.sound(false);
+            pass(1);
+        }
+        pass(60);
+        assertThat(count("quiet")).isEqualTo(0);
+    }
+
+    /** With a cable the radio belongs to the search alone. */
+    @Test
+    public void withACableTheSearchGoesOnBehindAFilm() {
+        network(NetworkCapabilities.TRANSPORT_ETHERNET);
+        on();
+        int before = count("search");
+        p2p.sound(true);
+        pass(121);
+        assertThat(count("quiet")).isEqualTo(0);
+        assertThat(count("search")).isEqualTo(before + 2);
+    }
+
     /** AirPlay has crashed and says nothing more: the projector can be found again all the same. */
     @Test
     public void theSilenceEndsByItself() {
@@ -385,6 +448,32 @@ public final class WifiDirectTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertThat(tile()).isTrue();
         assertThat(shadowOf(s).isStoppedBySelf()).isFalse();
+        s.onDestroy();
+    }
+
+    private void plays(int... usages) {
+        List<AudioAttributes> all = new ArrayList<>();
+        for (int u : usages) all.add(new AudioAttributes.Builder().setUsage(u).build());
+        shadowOf(app.getSystemService(AudioManager.class)).setActivePlaybackConfigurationsFor(all, true);
+    }
+
+    @Test
+    public void theStatusLineSaysThatAFilmKeepsPhonesAway() {
+        network(NetworkCapabilities.TRANSPORT_WIFI);
+        MiracastService s = Robolectric.buildService(MiracastService.class).create().get();
+        app.sendBroadcast(new Intent(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
+                .putExtra(WifiP2pManager.EXTRA_WIFI_STATE, WifiP2pManager.WIFI_P2P_STATE_ENABLED));
+        shadowOf(Looper.getMainLooper()).idle();
+        plays(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION);
+        pass(30);
+        assertWithMessage("the clicks of the menu").that(s.quietForFilm()).isFalse();
+        plays(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION, AudioAttributes.USAGE_MEDIA);
+        pass(6);
+        assertThat(s.quietForFilm()).isTrue();
+        assertThat(StatusText.of(app, ReceiverStatus.READY)).isEqualTo(app.getString(R.string.status_quiet));
+        plays();
+        pass(16);
+        assertThat(StatusText.of(app, ReceiverStatus.READY)).isEqualTo(app.getString(R.string.status_ready, Prefs.name(app)));
         s.onDestroy();
     }
 

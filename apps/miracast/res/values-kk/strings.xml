@@ -4,6 +4,7 @@
     <string name="status_off">Өшірулі. Телефондар мен компьютерлер проекторды көрмейді.</string>
     <string name="status_starting">Іске қосылуда</string>
     <string name="status_ready">Дайын. Телефондар мен компьютерлер проекторды %1$s деп көреді.</string>
+    <string name="status_quiet">Фильм немесе музыка ойнап тұрғанда телефондар мен компьютерлер бұл проекторды таппайды. Қосу үшін кідіртіңіз.</string>
     <string name="status_no_wifi">Wi‑Fi өшірулі. Экранды қабылдау үшін оны қосыңыз.</string>
     <string name="status_unsupported">Бұл проекторда Wi‑Fi Direct қолжетімсіз.</string>
     <string name="status_waiting_wifi">Wi‑Fi қосылуын күтудеміз.</string>

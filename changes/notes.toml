@@ -308,3 +308,11 @@ en = "The brightness should now have all ten levels, and the level you choose co
 ru = "Яркость теперь должна иметь все десять уровней, а выбранный уровень возвращается после перезапуска. Lumen OS сама следит за температурой лазеров: если они нагреваются, ускоряет вентиляторы, затем снижает яркость, а при перегреве выключает проектор. Если выше 5 не поднимается, откройте диафрагму в настройках JMGO. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло. Защиты глаз по-прежнему нет: не смотрите в объектив."
 short = ["All ten brightness levels, with a guard over the heat. Not tried yet.", "Все десять уровней яркости и защита от перегрева. Ещё не проверено."]
 
+[[note]]
+id = "miracast-quiet"
+day = "2027-01-02"
+for = "all"
+from = "miracast-quiet-0102.md"
+en = "Online video over Wi-Fi should stutter less: while something plays, the projector no longer searches for phones for screen mirroring. Pause the film when you want to connect a phone. Checked by tests, not on a projector yet."
+ru = "Онлайн-видео по Wi-Fi должно реже прерываться: пока что-то играет, проектор больше не ищет телефоны для повтора экрана. Чтобы подключить телефон, поставьте фильм на паузу. Проверено тестами, на проекторе ещё нет."
+short = ["Online video over Wi-Fi should stutter less.", "Онлайн-видео по Wi-Fi должно реже прерываться."]

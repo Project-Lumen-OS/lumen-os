@@ -54,7 +54,7 @@ final class StatusText {
             case IN_USE: return c.getString(R.string.status_in_use, s != null ? s.peerName() : "");
             case UNSUPPORTED: return c.getString(R.string.status_unsupported);
             case NO_WIFI: return c.getString(R.string.status_no_wifi);
-            case READY: return c.getString(R.string.status_ready, Prefs.name(c));
+            case READY: return s != null && s.quietForFilm() ? c.getString(R.string.status_quiet) : c.getString(R.string.status_ready, Prefs.name(c));
             default: {
                 String why = s != null ? detail(c, s.fault()) : null;
                 return why != null ? why : c.getString(st == ReceiverStatus.FAULT ? R.string.status_no_answer : R.string.status_starting);

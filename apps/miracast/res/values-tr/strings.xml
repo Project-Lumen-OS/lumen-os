@@ -4,6 +4,7 @@
     <string name="status_off">Kapalı. Telefonlar ve bilgisayarlar bu projektörü görmez.</string>
     <string name="status_starting">Başlatılıyor</string>
     <string name="status_ready">Hazır. Telefonlar ve bilgisayarlar bu projektörü %1$s olarak görür.</string>
+    <string name="status_quiet">Film veya müzik çalarken telefonlar ve bilgisayarlar bu projektörü bulamaz. Bağlamak için duraklatın.</string>
     <string name="status_no_wifi">Wi‑Fi kapalı. Ekran almak için açın.</string>
     <string name="status_unsupported">Bu projektörde Wi‑Fi Direct kullanılamıyor.</string>
     <string name="status_waiting_wifi">Wi‑Fi bağlantısı bekleniyor.</string>

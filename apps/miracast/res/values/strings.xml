@@ -5,6 +5,7 @@
     <string name="status_off">Off. Phones and computers do not see this projector.</string>
     <string name="status_starting">Starting</string>
     <string name="status_ready">Ready. Phones and computers see this projector as %1$s.</string>
+    <string name="status_quiet">While a film or music plays, phones and computers do not find this projector. Pause it to connect one.</string>
     <string name="status_no_wifi">Wi-Fi is off. Turn it on to receive a screen.</string>
     <string name="status_unsupported">Wi-Fi Direct is not available on this projector.</string>
     <string name="status_waiting_wifi">Waiting for Wi-Fi to connect.</string>
