@@ -2,8 +2,14 @@
 package org.lumen.rf3d;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -12,12 +18,23 @@ import java.util.function.UnaryOperator;
  * answers pass untouched, but for the few that {@link Display} has to have a word in. Plain Java, any thread.
  */
 final class Pipe {
-    /** An answer: {@code sentNs} and {@code gotNs} of the command, and the event as the chip gave it. */
+    /** An answer: {@code sentNs} and {@code gotNs} of the command, and the event as the chip gave it. It is empty when the chip said nothing, or was not asked at all. */
     interface Answer { void got(long sentNs, long gotNs, byte[] event); }
 
+    /** The one thread that the commands go out on. */
+    interface Out {
+        long now();
+
+        void run(Runnable job);
+
+        void later(long ms, Runnable job);
+    }
+
+    static final int RESET = 0x0c03;
     private static final int COMPLETE = 0x0e, STATUS = 0x0f, PACKETS_DONE = 0x0c35;
-    /** A command that nobody answers does not stop the others for ever. */
-    private static final long LOST_NS = 2_000_000_000L;
+    private static final byte[] NOTHING = {};
+    /** A command that nobody answers does not stop the others for ever. One of the glasses gives way long before Android's Bluetooth, which waits for 2 s, gives up. */
+    private static final long LOST_MS = 2_000, OWN_LOST_MS = 500;
 
     private static final class Item {
         final byte[] command;
@@ -32,15 +49,21 @@ final class Pipe {
         int code() { return code16(command, 0); }
     }
 
+    private final Out line;
     private final Consumer<byte[]> chip;
     private final Consumer<byte[]> android;
     private final Deque<Item> waiting = new ArrayDeque<>();
+    /** Commands of the glasses that were given up. If the chip answers one after all, Android must not hear it: it ends itself over an answer that it did not ask for. */
+    private final Set<Integer> lost = new HashSet<>();
     private Item out;
+    /** Android's Bluetooth has reset the chip and is there. Before that and after it the glasses have nothing to say. */
+    private boolean up;
     private UnaryOperator<byte[]> edit = c -> c;
-    private Consumer<Integer> afterAndroid = c -> {};
-    private java.util.function.Predicate<byte[]> ownEvent = e -> false;
+    private IntConsumer afterAndroid = c -> {};
+    private Predicate<byte[]> ownEvent = e -> false;
 
-    Pipe(Consumer<byte[]> chip, Consumer<byte[]> android) {
+    Pipe(Out line, Consumer<byte[]> chip, Consumer<byte[]> android) {
+        this.line = line;
         this.chip = chip;
         this.android = android;
     }
@@ -50,7 +73,7 @@ final class Pipe {
      * @param after    hears the number of each command of Android that was answered, before Android does
      * @param ownEvent true: this event is about the glasses, and Android does not get it
      */
-    void role(UnaryOperator<byte[]> edit, Consumer<Integer> after, java.util.function.Predicate<byte[]> ownEvent) {
+    void role(UnaryOperator<byte[]> edit, IntConsumer after, Predicate<byte[]> ownEvent) {
         this.edit = edit;
         this.afterAndroid = after;
         this.ownEvent = ownEvent;
@@ -60,39 +83,55 @@ final class Pipe {
 
     /** A command of Android. */
     void fromAndroid(byte[] command) {
-        if (command.length >= 2 && code16(command, 0) == PACKETS_DONE) chip.accept(command);    // the one that the chip never answers
-        else put(new Item(edit.apply(command), null), false);
+        if (command.length >= 2 && code16(command, 0) == PACKETS_DONE) line.run(() -> chip.accept(command));     // the one that the chip never answers
+        else {
+            add(new Item(edit.apply(command), null), false);
+            pump();
+        }
     }
 
     /** A command of the glasses. {@code first}: before all that wait. */
-    void own(byte[] command, boolean first, Answer answer) { put(new Item(command, answer == null ? (s, g, e) -> {} : answer), first); }
-
-    private void put(Item i, boolean first) {
+    void own(byte[] command, boolean first, Answer answer) {
+        boolean goes;
         synchronized (this) {
-            if (first) waiting.addFirst(i);
-            else waiting.addLast(i);
+            goes = up;
+            if (goes) add(new Item(command, answer), first);
         }
-        pump();
+        if (goes) pump();
+        else answer.got(0, 0, NOTHING);
+    }
+
+    private synchronized void add(Item i, boolean first) {
+        if (first) waiting.addFirst(i);
+        else waiting.addLast(i);
     }
 
     private void pump() {
-        while (true) {
-            Item next;
-            synchronized (this) {
-                if (out != null && System.nanoTime() - out.sentNs < LOST_NS) return;
-                next = waiting.pollFirst();
-                out = next;
-                if (next == null) return;
-                next.sentNs = System.nanoTime();
-            }
-            chip.accept(next.command);
-            return;
+        Item next;
+        synchronized (this) {
+            if (out != null) return;
+            next = out = waiting.pollFirst();
+            if (next == null) return;
+            next.sentNs = line.now();
         }
+        line.run(() -> chip.accept(next.command));
+        line.later(next.own == null ? LOST_MS : OWN_LOST_MS, () -> late(next));
+    }
+
+    /** The chip has had its time for this one. */
+    private void late(Item i) {
+        synchronized (this) {
+            if (out != i) return;
+            out = null;
+            if (i.own != null) lost.add(i.code());
+        }
+        if (i.own != null) i.own.got(i.sentNs, line.now(), NOTHING);
+        pump();
     }
 
     /** Everything that the chip says. */
     void fromChip(byte[] event) {
-        long now = System.nanoTime();
+        long now = line.now();
         int kind = event.length == 0 ? -1 : event[0] & 0xff;
         int code = kind == COMPLETE && event.length >= 5 ? code16(event, 3) : kind == STATUS && event.length >= 6 ? code16(event, 4) : 0;
         if (code == 0) {
@@ -104,7 +143,8 @@ final class Pipe {
             if (out != null && out.code() == code) {
                 done = out;
                 out = null;
-            }
+            } else if (lost.remove(code)) return;
+            if (code == RESET) up = true;
         }
         if (done != null && done.own != null) done.own.got(done.sentNs, now, event);
         else {
@@ -114,8 +154,20 @@ final class Pipe {
         pump();
     }
 
-    synchronized void clear() {
-        waiting.clear();
-        out = null;
+    /** All that the glasses have asked is answered. */
+    synchronized boolean idle() { return (out == null || out.own == null) && waiting.stream().allMatch(i -> i.own == null); }
+
+    /** Android's Bluetooth has gone. */
+    void clear() {
+        List<Item> gone = new ArrayList<>();
+        synchronized (this) {
+            up = false;
+            if (out != null) gone.add(out);
+            gone.addAll(waiting);
+            waiting.clear();
+            lost.clear();
+            out = null;
+        }
+        for (Item i : gone) if (i.own != null) i.own.got(0, 0, NOTHING);
     }
 }
