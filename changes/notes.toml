@@ -35,7 +35,6 @@ jmgo = "kd11cn"
 n5s-ultra = "kd21cn"
 
 [left_out]
-"rf-glasses-0101.md" = "a module of the Store, its page there tells it"
 
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 
@@ -265,49 +264,6 @@ en = "Phones no longer offer to send a file to the projector over Bluetooth. Suc
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
 [[note]]
-id = "film-size"
-day = "2027-01-01"
-for = "x50 titan rs30 mira aura dangbei"
-from = "film-size-1231.md"
-en = "While an app plays a film, the signal card now shows the size of the film, for example 3840×2160. Before, the only size there was the one of the Android interface, always 1920×1080, so it looked as if 4K files played in Full HD. The film itself was in 4K then too. Checked by tests, not on a projector yet."
-ru = "Когда приложение показывает фильм, карточка сигнала теперь пишет размер самого фильма, например 3840×2160. Раньше на ней был только размер интерфейса Android, всегда 1920×1080, и казалось, что файлы 4K идут в Full HD. Сам фильм и тогда шёл в 4K. Проверено тестами, на проекторе ещё нет."
-short = ["The signal card shows the size of a film. Not tried yet.", "Карточка сигнала показывает размер фильма. Не проверено."]
-
-[[note]]
-id = "card-without-interface"
-day = "2027-01-01"
-for = "z9x rs20 t10 hb z6xpro play6"
-from = "film-size-1231.md"
-en = "While an app is on screen, the small signal card no longer shows the size of the Android interface, always 1920×1080. It looked as if 4K files played in Full HD. Lumen OS cannot read the size of the film itself on this projector yet, so the card does not name it. The details still have the row \"Android screen\". Checked by tests, not on a projector yet."
-ru = "Пока на экране приложение, маленькая карточка сигнала больше не показывает размер интерфейса Android, всегда 1920×1080. Из-за него казалось, что файлы 4K идут в Full HD. Размер самого фильма Lumen OS на этом проекторе пока не читает, поэтому на карточке его нет. В подробностях строка «Экран Android» осталась. Проверено тестами, на проекторе ещё нет."
-
-[[note]]
-id = "hdr-marks"
-day = "2027-01-01"
-for = "all -play6 -jmgo -n5s-ultra"
-from = "hdr-marks-1231.md"
-en = "A film in HDR10 or HLG now shows the mark HDR10 or HLG for three seconds at every start, as Dolby Vision and HDR10+ do. It comes about a second after the start. Before, nothing named these two formats at every start. Checked by tests, not on a projector yet."
-ru = "Когда начинается фильм в HDR10 или HLG, теперь каждый раз на три секунды появляется знак HDR10 или HLG, как у Dolby Vision и HDR10+. Он появляется примерно через секунду после начала. Раньше эти два формата при каждом запуске никак не обозначались. Проверено тестами, на проекторе ещё нет."
-short = ["A mark for HDR10 and HLG. Not tried yet.", "Знак для HDR10 и HLG. Не проверено."]
-
-[[note]]
-id = "dble-formats"
-day = "2027-01-01"
-for = "x50 titan"
-from = "dble-formats-1231.md"
-en = "\"Same contrast & DBLE everywhere\" now keeps DBLE in Dolby Vision, HDR10+ and HLG too. Before, it did so in SDR and HDR10 only, and in the other formats DBLE was off until you turned it on there. If you have the option and DBLE on, dark scenes in these formats will now be dimmed as well. AI, local and dynamic contrast stay the same in SDR and HDR10, as before. Checked by tests, not on a projector yet."
-ru = "«Одинаковый контраст и DBLE везде» теперь сохраняет DBLE и в Dolby Vision, HDR10+ и HLG. Раньше так было только в SDR и HDR10, а в остальных форматах DBLE был выключен, пока его не включишь там отдельно. Если у вас включены и опция, и DBLE, тёмные сцены в этих форматах теперь тоже будут затемняться. AI-контраст, локальный и динамический контраст, как и раньше, одинаковы в SDR и HDR10. Проверено тестами, на проекторе ещё нет."
-short = ["DBLE stays the same in every format. Not tried yet.", "DBLE одинаков во всех форматах. Не проверено."]
-
-[[note]]
-id = "contrast-text"
-day = "2027-01-01"
-for = "all -x50 -titan -jmgo -n5s-ultra"
-from = "dble-formats-1231.md"
-en = "The text under \"Same contrast & DBLE everywhere\" now says that the option works in SDR and HDR10. Before, it promised every kind of HDR. The option itself works as before."
-ru = "В тексте под настройкой «Одинаковый контраст и DBLE везде» теперь сказано, что она работает в SDR и HDR10. Раньше он обещал любой HDR. Сама настройка работает как прежде."
-
-[[note]]
 id = "store-dates"
 day = "2027-01-01"
 for = "all"
@@ -324,24 +280,6 @@ from = "addon-screens-1231.md"
 en = "Back out of the screen of an add-on, such as Lumen HDR or ClipGuard, leads to the page and the row of the menu that you came from. Before, the whole menu was gone. This was checked by tests and not on a projector."
 ru = "«Назад» на экране модуля, например Lumen HDR или ClipGuard, возвращает на ту страницу и строку меню, откуда вы его открыли. Раньше меню закрывалось целиком. Это проверено тестами, но не на проекторе."
 short = ["Back from an add-on leads to the menu. Not tried yet.", "«Назад» из модуля ведёт в меню. Не проверено."]
-
-[[note]]
-id = "lumen-hdr-hgig"
-day = "2027-01-01"
-for = "x50 titan"
-from = "addon-screens-1231.md"
-en = "Lumen OS is ready for the next version of Lumen HDR, 1.4. That one will pause by itself while HGiG is on in the game menu, and come back after it. Game mode alone will not pause it. Lumen HDR 1.3 cannot do this. Version 1.4 comes through Lumen Store, and there is no date yet. This was checked by tests and not on a projector."
-ru = "Lumen OS готова к следующей версии Lumen HDR, 1.4. Она будет сама приостанавливаться, пока в игровом меню включён HGiG, и потом включаться снова. Один игровой режим её не приостановит. Lumen HDR 1.3 этого не умеет. Версия 1.4 появится в Lumen Store, даты пока нет. Это проверено тестами, но не на проекторе."
-short = ["Ready for Lumen HDR 1.4 with a pause for HGiG. Not tried yet.", "Готово к Lumen HDR 1.4 с паузой при HGiG. Не проверено."]
-
-[[note]]
-id = "auto-colorspace-game"
-day = "2027-01-01"
-for = "x50 titan g0155 g0169 g0171"
-from = "auto-colorspace-1231.md"
-en = "Auto color space 1.2 from Lumen Store can now work in game mode too. It also notices when an SDR source changes only its color space, for which {maker} sends no event: about every 10 seconds it looks at what the source says. Checked by tests, not on a projector yet. Please write whether the color space stays in game mode, and whether you feel that look in a game."
-ru = "«Авто: цветовое пространство» 1.2 из Lumen Store теперь может работать и в игровом режиме. Модуль также замечает, когда источник SDR меняет только цветовое пространство, о чём система {maker} не сообщает: примерно раз в 10 секунд он смотрит, что указывает источник. Проверено тестами, на проекторе ещё нет. Напишите, пожалуйста, сохраняется ли цветовое пространство в игровом режиме и заметна ли эта проверка в игре."
-short = ["Auto color space in game mode. Not tried yet.", "Авто цветовое пространство в играх. Не проверено."]
 
 [[note]]
 id = "quick-menu-own-tiles"
@@ -370,28 +308,3 @@ en = "The brightness should now have all ten levels, and the level you choose co
 ru = "Яркость теперь должна иметь все десять уровней, а выбранный уровень возвращается после перезапуска. Lumen OS сама следит за температурой лазеров: если они нагреваются, ускоряет вентиляторы, затем снижает яркость, а при перегреве выключает проектор. Если выше 5 не поднимается, откройте диафрагму в настройках JMGO. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло. Защиты глаз по-прежнему нет: не смотрите в объектив."
 short = ["All ten brightness levels, with a guard over the heat. Not tried yet.", "Все десять уровней яркости и защита от перегрева. Ещё не проверено."]
 
-[[note]]
-id = "z6xpro-no-jack"
-day = "2027-01-01"
-for = "z6xpro"
-from = "z6xpro-no-jack-0101.md"
-en = "Sound output no longer offers headphones: this projector has no 3.5 mm jack. If you had chosen them there, the sound goes by Auto now."
-ru = "В выборе выхода звука больше нет наушников: у этого проектора нет гнезда 3,5 мм. Если они были выбраны, звук теперь идёт по правилу «Авто»."
-
-[[note]]
-id = "iris-format"
-day = "2027-01-01"
-for = "x50 titan rs30 aura dangbei"
-from = "iris-format-0101.md"
-en = "New under the iris: \"Separate iris for SDR and HDR\". It is off until you turn it on. Then the iris you pick belongs to SDR or to HDR, whichever is on screen, and comes back by itself when the format changes. HDR means HDR10, HDR10+, HLG and Dolby Vision; the home screen and the menus count as SDR. After a film in HDR the iris waits 15 seconds, so a short pause between two films does not move it. After a short preview in HDR the next HDR picture has to stay for 30 seconds before the iris moves. In game mode and in 3D it stays where it is. This was checked by tests and not on a projector."
-ru = "Под диафрагмой появилась настройка «Отдельная диафрагма для SDR и HDR». Она выключена, пока вы её не включите. С ней выбранная диафрагма относится к SDR или к HDR, смотря что сейчас на экране, и сама возвращается при смене формата. HDR здесь означает HDR10, HDR10+, HLG и Dolby Vision, а главный экран и меню считаются SDR. После фильма в HDR диафрагма ждёт 15 секунд, поэтому короткая пауза между фильмами её не двигает. После короткого ролика в HDR следующая картинка в HDR должна продержаться 30 секунд, и только тогда диафрагма сдвинется. В игровом режиме и в 3D она остаётся на месте. Это проверено тестами, но не на проекторе."
-short = ["A separate iris for SDR and HDR. Not tried yet.", "Отдельная диафрагма для SDR и HDR. Не проверено."]
-
-[[note]]
-id = "heat-end"
-day = "2027-01-01"
-for = "all -jmgo -n5s-ultra"
-from = "heat-end-0101.md"
-en = "If the projector gets too hot, or a fan has stopped and it warms up, it should now warn you, count down 15 seconds and turn itself off. If its temperature sensors fail, it counts 30. A room far below zero counts as well. The next start says why. A fan that stops while the projector is cool brings no warning. Until now this last step was missing: in the system of {maker} one of its apps does it, and Lumen OS does not have that app. The cooling itself always worked, and the limits are the ones of {maker}. We read this signal in the systems of the X50 Ultra, the Z6X Pro Flagship, the Play 6 and the Dangbei S9 Ultra Max. The other models have the same call and very likely the same signal, but nobody has read it there, so do not rely on it yet. All of it was checked by tests, not on a hot projector. If yours turns itself off, please send a problem report."
-ru = "Если проектор перегреется или если вентилятор остановится и проектор начнёт греться, он теперь должен предупредить, отсчитать 15 секунд и выключиться сам. Если откажут датчики температуры, отсчёт длится 30 секунд. Сильный мороз в помещении тоже считается. При следующем включении он скажет, почему выключился. Если вентилятор остановился, а проектор не нагрелся, предупреждения не будет. До сих пор этого последнего шага не было: в системе {maker} его делает её приложение, а в Lumen OS этого приложения нет. Само охлаждение работало всегда, пороги остались от {maker}. Этот сигнал мы прочитали в системах X50 Ultra, Z6X Pro Flagship, Play 6 и Dangbei S9 Ultra Max. У остальных моделей тот же вызов и, скорее всего, тот же сигнал, но там его никто не читал, поэтому пока на это не полагайтесь. Всё проверено тестами, а не на перегретом проекторе. Если ваш выключился сам, отправьте, пожалуйста, отчёт о проблеме."
-short = ["Should turn itself off when too hot. Checked by tests only.", "Должен сам выключаться при перегреве. Проверено только тестами."]
