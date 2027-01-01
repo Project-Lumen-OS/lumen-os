@@ -67,6 +67,18 @@ public final class GlassesCap implements CoreCalls.Capability {
     static final long GRACE_MS = 5_000L, CLAIM_MS = 60_000L;
 
     private final Unit unit;
+    private final BiConsumer<String, String> events;
+    /** The way back of a place that waits for its module. */
+    private final Debt debt;
+    /** The module that has the glasses, in its life of now; null for none. */
+    private Object holder;
+    /** The package that the place and the numbers of {@link #wish} belong to, null for none. Without a {@link #holder} it waits for its module. */
+    private String pkg;
+    private Wish wish = Wish.NOTHING;
+    /** The place was left at a sleep, and nobody has seen the projector awake since. */
+    private boolean left;
+    /** The last state that an event has told. */
+    private Look told = Look.OFF;
 
     /**
      * @param events hears the name and the value of each event (LumenCore.event)
@@ -74,6 +86,8 @@ public final class GlassesCap implements CoreCalls.Capability {
      */
     public GlassesCap(Unit unit, BiConsumer<String, String> events, Debt.Worker worker) {
         this.unit = unit;
+        this.events = events;
+        debt = new Debt(worker, next -> due());
     }
 
     @Override public String[] verbs() { return new String[] {CoreProtocol.GLASSES_INFO, CoreProtocol.GLASSES_SET, CoreProtocol.GLASSES_BACK}; }
@@ -84,15 +98,116 @@ public final class GlassesCap implements CoreCalls.Capability {
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
         return switch (verb) {
-            case CoreProtocol.GLASSES_INFO, CoreProtocol.GLASSES_BACK -> CorePort.args(CoreProtocol.KEY_STATE, unit.look().state());
-            case CoreProtocol.GLASSES_SET -> CoreCalls.refused(CoreProtocol.GLASSES_NOT_NOW);
+            case CoreProtocol.GLASSES_INFO -> info(client);
+            case CoreProtocol.GLASSES_SET -> set(args, client);
+            case CoreProtocol.GLASSES_BACK -> back(client);
             default -> null;
         };
     }
 
+    private synchronized Map<String, Object> info(Object client) {
+        Look now = unit.look();
+        Map<String, Object> r = CorePort.args(CoreProtocol.KEY_STATE, now.state(), CoreProtocol.KEY_HELD, client.equals(holder), CoreProtocol.KEY_BUSY, busy(client));
+        if (now.reason() != null) r.put(CoreProtocol.KEY_REASON, now.reason());
+        if (holder == null) return r;
+        r.put(CoreProtocol.KEY_VALUE, wish.broadcast() ? CoreProtocol.GLASSES_ON : CoreProtocol.GLASSES_READY);
+        r.put(CoreProtocol.KEY_SWAP_EYES, wish.swap());
+        r.put(CoreProtocol.KEY_GUARD_US, wish.guardUs());
+        r.put(CoreProtocol.KEY_TRIM_US, wish.trimUs());
+        return r;
+    }
+
+    private Map<String, Object> set(Map<String, Object> args, Object client) {
+        String value = CorePort.s(args, CoreProtocol.KEY_VALUE);
+        boolean on = CoreProtocol.GLASSES_ON.equals(value);
+        if (!on && !CoreProtocol.GLASSES_READY.equals(value)) return CoreCalls.refused(CoreProtocol.GLASSES_NOT_A_VALUE);
+        synchronized (this) {
+            // what this module does not name stays as it was for it, and the numbers of another module are not its own
+            Wish before = of(client).equals(pkg) ? wish : Wish.NOTHING;
+            int guard = CorePort.i(args, CoreProtocol.KEY_GUARD_US, before.guardUs()), trim = CorePort.i(args, CoreProtocol.KEY_TRIM_US, before.trimUs());
+            boolean swap = args.get(CoreProtocol.KEY_SWAP_EYES) instanceof Boolean other ? other : before.swap();
+            if (guard < GUARD_MIN_US || guard > GUARD_MAX_US || trim < -TRIM_MAX_US || trim > TRIM_MAX_US) return CoreCalls.refused(CoreProtocol.GLASSES_NOT_A_VALUE);
+            if (!unit.awake() || unit.leaves()) return CoreCalls.refused(CoreProtocol.GLASSES_NOT_NOW);
+            if (busy(client)) return CoreCalls.refused(CoreProtocol.KEY_BUSY);
+            if (!client.equals(holder) && ended()) unit.want(Wish.NOTHING);           // the user has switched the module on anew, so the glasses are tried anew
+            holder = client;
+            pkg = of(client);
+            left = false;
+            debt.paid();
+            want(new Wish(true, on, swap, guard, trim));
+            return info(client);
+        }
+    }
+
+    /** At once, for somebody waits for it: the user, or a module that is about to end. */
+    private synchronized Map<String, Object> back(Object client) {
+        if (holder == null ? of(client).equals(pkg) : CoreCalls.sameApp(holder, client)) letGo();
+        return info(client);
+    }
+
+    /**
+     * The kill switch. The broadcast ends now, and the place waits a moment: a module that was updated or has crashed is back soon, and would take the remote away for some seconds twice.
+     */
+    @Override public synchronized void clientGone(Object client) {
+        if (!client.equals(holder)) return;
+        holder = null;
+        silent();
+        left = !unit.awake();
+        debt.owe(left ? CLAIM_MS : GRACE_MS);
+    }
+
+    /**
+     * The time of the place has come. While Android sleeps nothing goes back: Bluetooth would start anew just when the remote has to wake the projector. From the first look at a projector that is
+     * awake the module has another {@link #CLAIM_MS}.
+     */
+    private synchronized void due() {
+        if (holder != null || pkg == null || unit.leaves()) return;
+        boolean awake = unit.awake();
+        if (awake && !left) {
+            letGo();
+            return;
+        }
+        left = !awake;
+        debt.owe(CLAIM_MS);
+    }
+
     /** The unit has another state. Any thread. */
-    public void changed(Look now) {}
+    public void changed(Look now) {
+        synchronized (this) {
+            if (now.equals(told)) return;
+            told = now;
+        }
+        events.accept(CoreProtocol.EV_GLASSES, now.state());
+    }
 
     /** Android goes to sleep or down: the broadcast ends before the module hears of it. Returns at once. */
-    public void asleep() {}
+    public synchronized void asleep() { silent(); }
+
+    /** All is as before, but nothing is sent. */
+    private void silent() {
+        if (wish.broadcast()) want(new Wish(true, false, wish.swap(), wish.guardUs(), wish.trimUs()));
+    }
+
+    private void letGo() {
+        holder = null;
+        pkg = null;
+        left = false;
+        debt.paid();
+        want(Wish.NOTHING);
+    }
+
+    private void want(Wish now) {
+        wish = now;
+        unit.want(now);
+    }
+
+    /** The unit tries no more by itself, or not soon enough for a user who has just switched the module on. */
+    private boolean ended() {
+        String state = unit.look().state();
+        return CoreProtocol.GLASSES_FAILED.equals(state) || CoreProtocol.GLASSES_OTHER_FIRMWARE.equals(state);
+    }
+
+    private boolean busy(Object client) { return holder != null && !CoreCalls.sameApp(holder, client); }
+
+    private static String of(Object client) { return String.valueOf(CoreCalls.pkg(client)); }
 }
