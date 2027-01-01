@@ -264,31 +264,6 @@ en = "Phones no longer offer to send a file to the projector over Bluetooth. Suc
 ru = "Телефоны больше не предлагают отправить файл на проектор по Bluetooth. Такой файл всё равно не приходил: принять его было нельзя, а на одном Z9X HB из-за него на несколько секунд отключился Bluetooth вместе с пультом. Телефон, который был сопряжён раньше, может по-прежнему показывать проектор в списке, но отправить файл не получится. Если выполнить сопряжение заново, проектор из списка исчезнет. С проектора файлы так тоже больше не отправляются. Наушники, колонки и пульты это не затрагивает. На проекторе это ещё никто не проверял."
 
 [[note]]
-id = "card-without-interface"
-day = "2027-01-01"
-for = "z9x rs20 t10 hb z6xpro play6"
-from = "film-size-1231.md"
-en = "While an app is on screen, the small signal card no longer shows the size of the Android interface, always 1920×1080. It looked as if 4K files played in Full HD. Lumen OS cannot read the size of the film itself on this projector yet, so the card does not name it. The details still have the row \"Android screen\". Checked by tests, not on a projector yet."
-ru = "Пока на экране приложение, маленькая карточка сигнала больше не показывает размер интерфейса Android, всегда 1920×1080. Из-за него казалось, что файлы 4K идут в Full HD. Размер самого фильма Lumen OS на этом проекторе пока не читает, поэтому на карточке его нет. В подробностях строка «Экран Android» осталась. Проверено тестами, на проекторе ещё нет."
-
-[[note]]
-id = "hdr-marks"
-day = "2027-01-01"
-for = "all -play6 -jmgo -n5s-ultra"
-from = "hdr-marks-1231.md"
-en = "A film in HDR10 or HLG now shows the mark HDR10 or HLG for three seconds at every start, as Dolby Vision and HDR10+ do. It comes about a second after the start. Before, nothing named these two formats at every start. Checked by tests, not on a projector yet."
-ru = "Когда начинается фильм в HDR10 или HLG, теперь каждый раз на три секунды появляется знак HDR10 или HLG, как у Dolby Vision и HDR10+. Он появляется примерно через секунду после начала. Раньше эти два формата при каждом запуске никак не обозначались. Проверено тестами, на проекторе ещё нет."
-short = ["A mark for HDR10 and HLG. Not tried yet.", "Знак для HDR10 и HLG. Не проверено."]
-
-[[note]]
-id = "contrast-text"
-day = "2027-01-01"
-for = "all -x50 -titan -jmgo -n5s-ultra"
-from = "dble-formats-1231.md"
-en = "The text under \"Same contrast & DBLE everywhere\" now says that the option works in SDR and HDR10. Before, it promised every kind of HDR. The option itself works as before."
-ru = "В тексте под настройкой «Одинаковый контраст и DBLE везде» теперь сказано, что она работает в SDR и HDR10. Раньше он обещал любой HDR. Сама настройка работает как прежде."
-
-[[note]]
 id = "store-dates"
 day = "2027-01-01"
 for = "all"
@@ -333,11 +308,3 @@ en = "The brightness should now have all ten levels, and the level you choose co
 ru = "Яркость теперь должна иметь все десять уровней, а выбранный уровень возвращается после перезапуска. Lumen OS сама следит за температурой лазеров: если они нагреваются, ускоряет вентиляторы, затем снижает яркость, а при перегреве выключает проектор. Если выше 5 не поднимается, откройте диафрагму в настройках JMGO. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло. Защиты глаз по-прежнему нет: не смотрите в объектив."
 short = ["All ten brightness levels, with a guard over the heat. Not tried yet.", "Все десять уровней яркости и защита от перегрева. Ещё не проверено."]
 
-[[note]]
-id = "heat-end"
-day = "2027-01-01"
-for = "all -jmgo -n5s-ultra"
-from = "heat-end-0101.md"
-en = "If the projector gets too hot, or a fan has stopped and it warms up, it should now warn you, count down 15 seconds and turn itself off. If its temperature sensors fail, it counts 30. A room far below zero counts as well. The next start says why. A fan that stops while the projector is cool brings no warning. Until now this last step was missing: in the system of {maker} one of its apps does it, and Lumen OS does not have that app. The cooling itself always worked, and the limits are the ones of {maker}. We read this signal in the systems of the X50 Ultra, the Z6X Pro Flagship, the Play 6 and the Dangbei S9 Ultra Max. The other models have the same call and very likely the same signal, but nobody has read it there, so do not rely on it yet. All of it was checked by tests, not on a hot projector. If yours turns itself off, please send a problem report."
-ru = "Если проектор перегреется или если вентилятор остановится и проектор начнёт греться, он теперь должен предупредить, отсчитать 15 секунд и выключиться сам. Если откажут датчики температуры, отсчёт длится 30 секунд. Сильный мороз в помещении тоже считается. При следующем включении он скажет, почему выключился. Если вентилятор остановился, а проектор не нагрелся, предупреждения не будет. До сих пор этого последнего шага не было: в системе {maker} его делает её приложение, а в Lumen OS этого приложения нет. Само охлаждение работало всегда, пороги остались от {maker}. Этот сигнал мы прочитали в системах X50 Ultra, Z6X Pro Flagship, Play 6 и Dangbei S9 Ultra Max. У остальных моделей тот же вызов и, скорее всего, тот же сигнал, но там его никто не читал, поэтому пока на это не полагайтесь. Всё проверено тестами, а не на перегретом проекторе. Если ваш выключился сам, отправьте, пожалуйста, отчёт о проблеме."
-short = ["Should turn itself off when too hot. Checked by tests only.", "Должен сам выключаться при перегреве. Проверено только тестами."]
