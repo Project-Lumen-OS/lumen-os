@@ -126,4 +126,5 @@ The protections of the eyes, the light, the motors and against heat ask for no m
 The light that a module of the Store holds has its marks in RAM (`LightGovernor`): the vendor stores nothing of it, so a power cut gives it back. The dynamic black that a module holds off is stored by the vendor as if the
 user had chosen it, for the picture on screen, so what he had is on the disk under that picture and comes back when it is on screen again (`DbleSwitch`, over the debts of `ThreeDBlack`).
 The step of the fans is stored by the vendor, for every system on the projector, so its mark is on the disk (`FanCap`): without it no step is sent. Before another system starts Auto goes back.
+The place of the Bluetooth 3D glasses between Android and the vendor's service is in RAM, and so is its mark (`sys.lumen.rf3d`, lumen-rf3d): a restart takes both away. A projector app that starts again in the same boot finds the mark and gives the place back, or the remote would stay away.
 Every wake lock has a time limit or its own `finally`, whatever fails before it.
