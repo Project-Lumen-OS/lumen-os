@@ -402,19 +402,21 @@ final class P2pController {
         if (plays != film) main.postDelayed(plays ? filmStarts : filmEnds, plays ? FILM_STARTS_MS : FILM_ENDS_MS);
     }
 
-    private final Runnable filmStarts = () -> {
+    private final Runnable filmStarts = this::filmStarted, filmEnds = this::filmEnded;
+
+    private void filmStarted() {
         film = true;
         if (!quietForFilm()) return;
         Log.i(TAG, "no discovery while something plays");
         if (mgr != null && channel != null && !groupFormed) mgr.stopPeerDiscovery(channel, null);
         cb.onStateChanged();
-    };
+    }
 
-    private final Runnable filmEnds = () -> {
+    private void filmEnded() {
         film = false;
         becomeVisible();
         cb.onStateChanged();
-    };
+    }
 
     /** Something plays and the projector has its network over Wi-Fi. With a cable the search disturbs nobody. */
     boolean quietForFilm() {
