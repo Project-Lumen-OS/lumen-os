@@ -4,6 +4,8 @@ package org.lumen.ui.theme;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.PixelFormat;
+import android.view.Surface;
+import android.view.SurfaceControl;
 import android.view.WindowManager;
 
 /**
@@ -57,6 +59,17 @@ public final class Overlays {
         return new WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY,
                 extraFlags | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
+    }
+
+    /**
+     * A translucent layer {@code size} x {@code size} at the corner of the screen, above every window and no window itself: never a key, a touch or the focus, and it asks for no refresh rate. For one that draws with
+     * every frame and shows nothing, so that Android goes on with the real vsyncs of the screen. Only for the system user, and who takes it removes it.
+     */
+    public static SurfaceControl layer(String name, int size) {
+        SurfaceControl layer = new SurfaceControl.Builder().setName(name).setBufferSize(size, size).setFormat(PixelFormat.TRANSLUCENT).build();
+        new SurfaceControl.Transaction().setLayerStack(layer, 0).setLayer(layer, Integer.MAX_VALUE - 1)
+                .setFrameRate(layer, 0, Surface.FRAME_RATE_COMPATIBILITY_NO_VOTE).setVisibility(layer, true).apply();
+        return layer;
     }
 
     /** {@link #passive(boolean, int, int, int)} with the app's own trust. */

@@ -12,6 +12,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Choreographer;
+import android.view.SurfaceControl;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,6 +21,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongConsumer;
+import java.util.function.Supplier;
 
 /** The projector around the engine: init, Android's Bluetooth, the screen. Nothing is asked before somebody wants the glasses. */
 final class AndroidHost implements Host {
@@ -30,7 +32,13 @@ final class AndroidHost implements Host {
 
     private final Context app;
 
-    AndroidHost(Context app) { this.app = app; }
+    /** Makes an empty layer above the screen, for {@link Point}. */
+    private final Supplier<SurfaceControl> layer;
+
+    AndroidHost(Context app, Supplier<SurfaceControl> layer) {
+        this.app = app;
+        this.layer = layer;
+    }
 
     // ------------------------------------------------------------------ init
 
@@ -122,7 +130,7 @@ final class AndroidHost implements Host {
     @Override public Work beat(LongConsumer vsync) {
         HandlerThread t = new HandlerThread("rf3d-beat", Process.THREAD_PRIORITY_URGENT_DISPLAY);
         t.start();
-        Beats beats = new Beats(vsync);
+        Beats beats = new Beats(layer, vsync);
         Handler h = new Handler(t.getLooper());
         h.post(beats);
         return () -> {
@@ -133,14 +141,18 @@ final class AndroidHost implements Host {
 
     /** Hears each vsync of Android, and keeps them those of the screen with its {@link Point}. All of it on one thread. */
     private static final class Beats implements Runnable, Choreographer.FrameCallback {
+        private final Supplier<SurfaceControl> layer;
         private final LongConsumer vsync;
         private Point point;
         private boolean ends;
 
-        Beats(LongConsumer vsync) { this.vsync = vsync; }
+        Beats(Supplier<SurfaceControl> layer, LongConsumer vsync) {
+            this.layer = layer;
+            this.vsync = vsync;
+        }
 
         @Override public void run() {
-            point = Point.orNone();
+            point = Point.on(layer);
             Choreographer.getInstance().postFrameCallback(this);
         }
 

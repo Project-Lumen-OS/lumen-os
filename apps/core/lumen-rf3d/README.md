@@ -13,6 +13,7 @@ shut. Nothing is written into the DLP, and nothing into the flash of the Bluetoo
 | `InitServices` | the name by which init can start the vendor's service again, read on the projector and never guessed |
 | `Chip` | what a chip needs before it can broadcast. `mt7920` has the one for the MediaTek MT7920: `Mt7920` with the rules, `ChipProgram` with the words, `UsbPort` with the way to its memory |
 | `Beat`, `Frames`, `Line` | the beat of the screen out of the vsyncs of Android |
+| `Point` | keeps the vsyncs of Android those of the screen, also on a picture that stands still |
 | `ChipClock` | the clock of the Bluetooth chip against the clock of Android |
 | `Beacon` | the 17 bytes that say when which eye opens |
 | `Broadcast` | asks the chip for its clock all the time and puts a new message into the broadcast four times a second |
@@ -38,9 +39,15 @@ program in the chip until Bluetooth is on again, and until the chip has ended a 
 
 ## Left and right
 
-At 120 Hz each eye has a vsync of its own, and nothing in Android says which one is the left one. A new broadcast begins its count at either of them, and the user can swap the eyes. But they never change sides by
-themselves: when the beat of the screen jumps, as it does when nothing moves on it, `Frames` goes on from the last pair of the beat before. After more than ten seconds without a vsync, or a jump by about half a
-picture, nobody can know it any more. Then the log says that the eyes may have changed sides.
+At 60 Hz a pair of pictures begins with each vsync of Android, so the sides are known: that is how the RS30 Pro Flagship runs in 3D. At 120 Hz each eye has a vsync of its own, and nothing in Android says which
+one is the left one. Then a new broadcast begins its count at either of them, and the user can swap the eyes. But they never change sides by themselves: when the beat of the screen jumps, `Frames` goes on from
+the last pair of the beat before. After more than ten seconds without a vsync, or a jump by about half a picture, nobody can know it any more. Then the log says that the eyes may have changed sides.
+
+## The beat of a screen that stands still
+
+Android asks the screen for its real vsyncs only while something is drawn. Else it counts on by itself, and its count is beside the screen by up to 200 us more with every second: a log that says `noise 0 us` and
+another beat than 60.0000 or 120.0000 Hz shows it. Glasses that went with it lost their time within seconds, and the picture turned red and blue. So `Point` draws an empty layer of two by two pixels with every vsync
+as long as the glasses are told. The layer comes from the one factory of Lumen's windows, and like them it leaves a video on its own plane.
 
 ## What is proven, and what nobody has tried
 
