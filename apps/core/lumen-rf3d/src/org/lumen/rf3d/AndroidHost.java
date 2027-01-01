@@ -12,7 +12,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Choreographer;
-import android.view.SurfaceControl;
+import android.view.WindowManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,7 +21,6 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongConsumer;
-import java.util.function.Supplier;
 
 /** The projector around the engine: init, Android's Bluetooth, the screen. Nothing is asked before somebody wants the glasses. */
 final class AndroidHost implements Host {
@@ -32,12 +31,12 @@ final class AndroidHost implements Host {
 
     private final Context app;
 
-    /** Makes an empty layer above the screen, for {@link Point}. */
-    private final Supplier<SurfaceControl> layer;
+    /** The window of the {@link Point}. */
+    private final WindowManager.LayoutParams window;
 
-    AndroidHost(Context app, Supplier<SurfaceControl> layer) {
+    AndroidHost(Context app, WindowManager.LayoutParams window) {
         this.app = app;
-        this.layer = layer;
+        this.window = window;
     }
 
     // ------------------------------------------------------------------ init
@@ -130,7 +129,7 @@ final class AndroidHost implements Host {
     @Override public Work beat(LongConsumer vsync) {
         HandlerThread t = new HandlerThread("rf3d-beat", Process.THREAD_PRIORITY_URGENT_DISPLAY);
         t.start();
-        Beats beats = new Beats(layer, vsync);
+        Beats beats = new Beats(app, window, vsync);
         Handler h = new Handler(t.getLooper());
         h.post(beats);
         return () -> {
@@ -141,18 +140,20 @@ final class AndroidHost implements Host {
 
     /** Hears each vsync of Android, and keeps them those of the screen with its {@link Point}. All of it on one thread. */
     private static final class Beats implements Runnable, Choreographer.FrameCallback {
-        private final Supplier<SurfaceControl> layer;
+        private final Context app;
+        private final WindowManager.LayoutParams window;
         private final LongConsumer vsync;
         private Point point;
         private boolean ends;
 
-        Beats(Supplier<SurfaceControl> layer, LongConsumer vsync) {
-            this.layer = layer;
+        Beats(Context app, WindowManager.LayoutParams window, LongConsumer vsync) {
+            this.app = app;
+            this.window = window;
             this.vsync = vsync;
         }
 
         @Override public void run() {
-            point = Point.on(layer);
+            point = Point.on(app, window);
             Choreographer.getInstance().postFrameCallback(this);
         }
 
@@ -160,14 +161,7 @@ final class AndroidHost implements Host {
             if (ends) return;
             vsync.accept(ns);
             Choreographer.getInstance().postFrameCallback(this);
-            if (point == null) return;
-            try {
-                point.draw();
-            } catch (RuntimeException e) {                       // the display has gone: without it until the next start
-                Log.w(Link.TAG, "the point on the screen: " + e);
-                point.close();
-                point = null;
-            }
+            if (point != null) point.draw();
         }
 
         void close() {

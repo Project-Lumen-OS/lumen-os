@@ -46,8 +46,8 @@ the last pair of the beat before. After more than ten seconds without a vsync, o
 ## The beat of a screen that stands still
 
 Android asks the screen for its real vsyncs only while something is drawn. Else it counts on by itself, and its count is beside the screen by up to 200 us more with every second: a log that says `noise 0 us` and
-another beat than 60.0000 or 120.0000 Hz shows it. Glasses that went with it lost their time within seconds, and the picture turned red and blue. So `Point` draws an empty layer of two by two pixels with every vsync
-as long as the glasses are told. The layer comes from the one factory of Lumen's windows, and like them it leaves a video on its own plane.
+another beat than 60.0000 or 120.0000 Hz shows it. Glasses that went with it lost their time within seconds, and the picture turned red and blue. So `Point` draws an empty window of two by two pixels with every vsync
+as long as the glasses are told. The window comes from the one factory of Lumen, and like all of them it leaves a video on its own plane.
 
 ## What is proven, and what nobody has tried
 

@@ -46,7 +46,7 @@ public final class GlassesFamily implements GlassesCap.Unit {
     /** Before Lumen Core starts, which binds the module. */
     public static void install(Context app) {
         Integer shift = ModelMenu.glassesShift(Unit.model());
-        if (shift != null) install(app, shift, heard -> GlassesEngine.on(app, () -> Overlays.layer("lumen:rf3d", 2), heard));
+        if (shift != null) install(app, shift, heard -> GlassesEngine.on(app, Overlays.passive(app, 2, 2, 0), heard));
     }
 
     /** {@code engine}: makes the engine, for a listener that hears each of its states. */
