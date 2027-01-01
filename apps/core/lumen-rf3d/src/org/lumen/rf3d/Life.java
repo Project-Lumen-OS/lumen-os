@@ -338,7 +338,7 @@ final class Life implements Glasses {
         say.accept("in the place of the vendor's service");
         if (host.bluetoothWanted()) {                            // one that the user has switched off stays off, and finds us when it comes
             host.restartBluetooth();
-            if (!comes(COMES_MS, l::open)) throw stray("Android's Bluetooth does not come to us");
+            if (!comes(COMES_MS, l::open)) throw away("Android's Bluetooth does not come to us");
         }
         opened = l.open();
         synchronized (lock) { mending = false; }
@@ -346,7 +346,7 @@ final class Life implements Glasses {
     }
 
     /** With the place given back it may work again, and each new try costs the remote once more. */
-    private Stop stray(String why) { return tooOften(strays) ? new Stop(Fault.SERVICE, why) : new Stop(NO_BLUETOOTH, BLUETOOTH_AGAIN_MS, why); }
+    private Stop away(String why) { return tooOften(strays) ? new Stop(Fault.SERVICE, why) : new Stop(NO_BLUETOOTH, BLUETOOTH_AGAIN_MS, why); }
 
     /** What the chip says through {@code l}. A link that has been left says nothing. */
     private Display.Ear ear(Link l) {
@@ -416,7 +416,7 @@ final class Life implements Glasses {
             if (closedAt == 0) closedAt = now;
             if (now - closedAt < AWAY_MS * MS) return STARTING;
             // Android gives up after some tries of its own, and nobody else would switch it on
-            throw stray("Android's Bluetooth does not come back to us");
+            throw away("Android's Bluetooth does not come back to us");
         }
         opened = true;
         closedAt = 0;
