@@ -15,6 +15,7 @@ import android.view.Choreographer;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ final class AndroidHost implements Host {
             File[] rc = new File(folder).listFiles(f -> f.isFile() && f.getName().endsWith(".rc"));
             if (rc != null) for (File f : rc) {
                 try {
-                    files.add(Files.readString(f.toPath()));
+                    files.add(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
                 } catch (IOException | RuntimeException e) {
                     Log.w(Link.TAG, f + ": " + e);
                 }
