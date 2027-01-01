@@ -3,6 +3,7 @@ package org.lumen.core;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
@@ -21,7 +22,7 @@ import org.lumen.moduleapi.CoreProtocol;
 public final class GlassesCap implements CoreCalls.Capability {
     /** The family's side. Nothing in it waits for the chip, the vendor or Bluetooth. */
     public interface Unit {
-        /** From now on this is wanted. The same once more changes nothing. */
+        /** From now on this is wanted. The same once more changes nothing. {@link Wish#NOTHING} forgets a failure, also when another wish follows at once. */
         void want(Wish wish);
 
         Look look();
@@ -67,8 +68,11 @@ public final class GlassesCap implements CoreCalls.Capability {
 
     private final Unit unit;
 
-    /** {@code worker}: where the place goes back later, never the main thread. */
-    public GlassesCap(Unit unit, CoreEvents events, Debt.Worker worker) {
+    /**
+     * @param events hears the name and the value of each event (LumenCore.event)
+     * @param worker where the place goes back later, never the main thread
+     */
+    public GlassesCap(Unit unit, BiConsumer<String, String> events, Debt.Worker worker) {
         this.unit = unit;
     }
 

@@ -65,7 +65,10 @@ public interface Glasses {
         }
     }
 
-    /** From now on this is wanted, and the one before is not. Returns at once. The same wish once more changes nothing. */
+    /**
+     * From now on this is wanted, and the one before is not. Returns at once. The same wish once more changes nothing, so a failure stays one. {@link Wish#NOTHING} forgets it, also when another
+     * wish follows at once: then the engine tries anew, and what it has stays taken meanwhile.
+     */
     void want(Wish wish);
 
     /** What the glasses have now. Returns at once. */
