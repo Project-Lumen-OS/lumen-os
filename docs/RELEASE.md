@@ -66,6 +66,27 @@ If a publication breaks off between the release and its channel, everybody stays
 
 An answer is `right`, `wrong`, or `late`: a stock that came after the release is named by the next one, and the site may take a day.
 
+### The page of a wave
+
+People who look at [the releases](https://github.com/Project-Lumen-OS/lumen-os/releases) find one page for everything that has come out together: the pre-release `wave-<number>`. In Russian and then in English it says what is new for all of its projectors, what only some of them have, which ones have their first beta, and it has a table with the version, the file, its size and the guide of each. It has no files of its own, and no program reads it. The releases of the models stay where they are and as they are.
+
+The button writes it at the end of the stage `live-catalogue`, when everything else is out. Nobody types its number, GitHub knows it:
+
+* A press whose releases are on a page already, such as one that was started again, makes that page again.
+* Else they go on the newest page, if that is younger than three days and has no other version of these models. So several presses fill one page, and a model that is late joins it.
+* Else they begin the next page.
+
+The page is made anew each time, out of what is out and of the notes of the commit that each release was made from. So a text that somebody types into it is lost with the next press. Its last line, which the browser does not show, has the tags of its releases: without that line the page stays as it is, and the next press begins another one. `releaseWithdraw` takes a release off its page, and a page with no other release becomes a draft.
+
+If the page cannot be written, the stage and the report of the run say so, and the run stays green: users have everything by then. A person looks at the page or writes it himself, with the models of the wave:
+
+```sh
+./gradlew wavePage -Pmodels=g0111,g0063                          # shows the page with the newest releases of these models, and the number that it gets. Needs no token
+GH_TOKEN=... ./gradlew wavePage -Pmodels=g0111,g0063 -Preally=wave-12
+```
+
+A press for Lumen Store and a trial have no page.
+
 ### From a beta to a stable
 
 Moving a build from beta to stable is a decision about this model and this build. The files stay where they are, and a beta keeps its name.
