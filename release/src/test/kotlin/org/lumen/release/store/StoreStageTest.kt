@@ -24,6 +24,7 @@ import org.lumen.release.offers.State
 import org.lumen.release.publish.Patience
 import org.lumen.release.publish.Unsigned
 import org.lumen.release.publish.hangOut
+import org.lumen.release.hex
 import org.lumen.release.sha256
 
 /** A press for Lumen Store from what the job has built to the page for the owner, and whatever goes wrong on the way. */
