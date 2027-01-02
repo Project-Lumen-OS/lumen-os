@@ -35,7 +35,7 @@ tree	memc	image_mode_motion_compensation	off low medium high	the values 0 to 3
 tree	zoom	zoom_and_move	digital steps alone	support_optical_zoom=false: the same page as on the G0147
 tree	absent	zoom	support_optical_zoom=false: the row zoom.digital is that node here
 tree	absent	picture.gamut	no picture_gamut node
-tree	absent	lamp	no projector_brightness_title and no brightness_adjustment. The shortcut for the brightness opens that node and finds nothing (OpenPageFactory.openBrightnessMisckey). The vendor has levels all the same: 11 rows in each table of dlp/current.ini, 10 to begin with
+tree	absent	lamp	no projector_brightness_title and no brightness_adjustment. The shortcut for the brightness opens that node and finds nothing (OpenPageFactory.openBrightnessMisckey). The app sets it for others that ask its service (IMuteService.setDlpLumensLevel), and who does is unread. The vendor has levels all the same: 11 rows in each table of dlp/current.ini, 10 to begin with
 tree	hdmi_edid	signal_setting_hdmi_version	1.4 2.0	Lumen's words on this line are compat and enhanced, and go out as 0 and 1
 tree	game_menu	Product_falcon	GAME_MODE PICTURE_MODE PICTURE_ASPECT_RATIO SCREEN_OFFSET WINDOW_FRAME_RATE MENU_THEME	xhplayer gamemenu/config/Product_falcon
 tree	game_speed	image_mode_game_basic image_mode_game_low_latency	0 and 3	newsettings PictureViewModel: 1 and 2 only with support_hfr, which this feature.xml does not have

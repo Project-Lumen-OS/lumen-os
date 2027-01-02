@@ -22,7 +22,7 @@ The hash was read from the files. No running G0113 was asked.
 ## Not as the Z6X Pro Flagship
 | what | G0113 v1.1.1 | what Lumen does |
 |---|---|---|
-| light level | no row for it in the stock settings (`brightness_adjustment`), and no other app of the stock changes it. The vendor has the levels 0 to 10 all the same, one for each picture mode | nobody touches it, see [The light](#the-light) |
+| light level | no row for it in the stock settings (`brightness_adjustment`). The vendor has the levels 0 to 10 all the same, one for each picture mode | nobody touches it, see [The light](#the-light) |
 | light modes | 9 (Soft) and 24 (D65) for the color temperature. The G0147 has 16 and 17, which have no table of currents here | its own numbers in `hal/picture_modes.tsv`, and no others go out |
 | picture modes | value 1 is Standard, and Movie on the G0147. No HDR Vivid. The user modes are made of Standard, Sport and Dynamics | its own rows |
 | color space | no such row | off |
@@ -51,6 +51,8 @@ The CEC settings of its `framework-res.apk` have the values of the G0130, though
 - the menu has no brightness row and no row for the light of the screensaver,
 - a screensaver and the end of the sleep timer leave the light as it is,
 - Lumen Core offers no 3D. The vendor raises the level for 3D and leaves it there, and nobody could give it back. The stock has no 3D either.
+
+The settings app of the stock also sets the level for other apps that ask its service (`IMuteService.setDlpLumensLevel`). Whether one does on this model is unread: SystemUI and the player of the HDMI inputs do not.
 
 What it takes to switch it on: somebody reads in `libxgimi.so`, or sees on a unit, what `setDlpLumensLevel` does to the level of a picture mode, and the owner wants a row that the stock does not have.
 

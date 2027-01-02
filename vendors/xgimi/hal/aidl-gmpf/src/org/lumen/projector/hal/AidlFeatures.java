@@ -140,7 +140,7 @@ public final class AidlFeatures {
         COLOR_TEMP(State.ON, null),
         /**
          * The level of the light as a setting: brightness_adjustment on dapengse, dapengfhm and mengqinpro. The falcon tree (G0113) has no such node. Its vendor has the levels all
-         * the same, one for each picture mode, and no app of its stock lets anybody change one. So nobody does here: not the menu, not the screensaver and not the sleep
+         * the same, one for each picture mode, and what a change does to them is unread. So nobody changes one here: not the menu, not the screensaver and not the sleep
          * timer, and there is no runtime 3D, which leaves a level behind that has to be given back.
          */
         LIGHT_LEVEL(State.ON, null),

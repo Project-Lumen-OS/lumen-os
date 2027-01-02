@@ -35,8 +35,8 @@ import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
- * Who changes the level of the light without a row of the menu: a screensaver, the end of the sleep timer, and 3D, after which the level has to be given back. On a model whose stock lets
- * nobody change it (model_features.tsv LIGHT_LEVEL) none of them does, and the vendor is not even asked for it.
+ * Who changes the level of the light without a row of the menu: a screensaver, the end of the sleep timer, and 3D, after which the level has to be given back. On a model whose stock
+ * settings do not have it (model_features.tsv LIGHT_LEVEL) none of them does, and the vendor is not even asked for it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, FakeServices.class}, instrumentedPackages = AppProcess.OWN_CLASSES)
