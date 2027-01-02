@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">W trybie ogromnego ekranu dostępna jest tylko ręczna korekcja trapezu.</string>
     <string name="lumen_wallcolor_fail_range">Nie udało się. Kolor ściany jest poza zakresem dopasowania.</string>
     <string name="lumen_wallcolor_fail_not_started">Projektor nie rozpoczął dopasowania. Spróbuj ponownie.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Projektor przyjął polecenie, ale potem nie odpowiedział. Spróbuj ponownie. Jeśli to się powtórzy, wyślij zgłoszenie problemu.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Projektor jeszcze ustawia ostrość lub koryguje trapez. Poczekaj chwilę i spróbuj ponownie.</string>
 </resources>

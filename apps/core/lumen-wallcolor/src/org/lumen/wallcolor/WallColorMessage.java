@@ -28,7 +28,7 @@ public enum WallColorMessage {
     OUT_OF_RANGE(-1),
     /** startAutoColor() answered false or failed, or the vendor ended it at once without a reason: no stock text, Lumen names it */
     NOT_STARTED(-2),
-    /** the vendor took the start, and nothing came */
+    /** the vendor took every start and dropped it, for it was busy with the focus, the keystone or the zoom */
     NO_ANSWER(-3);
 
     public final int code;

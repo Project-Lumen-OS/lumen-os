@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">En mode écran géant, seule la correction manuelle du trapèze est disponible.</string>
     <string name="lumen_wallcolor_fail_range">Échec de l\'adaptation. La couleur du mur est hors de la plage réglable.</string>
     <string name="lumen_wallcolor_fail_not_started">Le projecteur n\'a pas démarré l\'adaptation. Réessayez.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Le projecteur a accepté le démarrage, puis n\'a plus répondu. Réessayez. Si cela se reproduit, envoyez un rapport de problème.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Le projecteur fait encore la mise au point ou corrige le trapèze. Patientez un instant et réessayez.</string>
 </resources>

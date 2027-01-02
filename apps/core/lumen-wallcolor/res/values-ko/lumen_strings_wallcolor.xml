@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">대형 화면 모드에서는 수동 사다리꼴 보정만 사용할 수 있습니다.</string>
     <string name="lumen_wallcolor_fail_range">맞춤에 실패했습니다. 벽 색상이 조정 가능한 범위를 벗어났습니다.</string>
     <string name="lumen_wallcolor_fail_not_started">프로젝터가 맞춤을 시작하지 않았습니다. 다시 시도하세요.</string>
-    <string name="lumen_wallcolor_fail_no_answer">프로젝터가 시작을 받아들였지만 그 뒤로 응답이 없습니다. 다시 시도하세요. 다시 발생하면 문제 보고서를 보내 주세요.</string>
+    <string name="lumen_wallcolor_fail_no_answer">프로젝터가 아직 초점을 맞추거나 키스톤을 보정하고 있습니다. 잠시 기다렸다가 다시 시도하세요.</string>
 </resources>
