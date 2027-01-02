@@ -136,7 +136,7 @@ These tables are still written by hand, because they are evidence or a decision 
 | `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves. What the table does not have is `off` in its menu |
 | the line `SET_CUSTOMIZED_3D_LUT` in `vendors/xgimi/hal/mt9681-aidl/calls.tsv` | the path of the model's own colours, `/mnt/vendor/xgimiconfig/<CODE>/HDR/3dlut0.cube`, as the numbers that go to the vendor: its length, then two characters in each number, the first in the low half. Then `./gradlew generateHalCodes`. Without it the row `picture.style_filter` cannot be taken back |
 | `image-plan/published/codes.tsv` | a row with the name of the line, only if a package of this line has another package name than that of the others |
-| `tools/release/wave.tsv` | a row, once it is a part of the betas |
+| `tools/release/wave.tsv` | a row, once it is a part of the betas. Its family and its note in `changes/notes.toml` and its file in `changes` come with the row and not before it: without one the next wave puts them away as told |
 
 ## 4. The first image
 

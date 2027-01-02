@@ -26,7 +26,9 @@ fact	verified_boot	orange	getprop ro.boot.verifiedbootstate. SELinux is permissi
 fact	ab_ota_partitions	armfw,boot,bootdata,dtbo,mboot,optee,product,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	getprop ro.product.ab_ota_partitions
 fact	eye_switch_default	1	xgimiconfig/G0113/env/CustomerEnvTbl.xml HumanDetect_OnOff DEFAULT, FACTORY_RESET and USER_RESET
 fact	wifi_bluetooth	AIC8800D80X2	getprop vendor.mtk.wifi.driver aic8d90 and mstar.wlan.driver AIC8800X2, vendor/etc/wifi/wifi.cfg 368b:8d90 and 368b:8d91 with wlan_fast_connect=1. The USB port that vendors/xgimi/image/aic_sleep.rc names (3-1) is unread here
-fact	light_modes	9 24 12 19 15 18	xgimiconfig/G0113/dlp/current.ini mode_current_look_table_map: the values of setDlpLumensMode with a table of their own. Any other one gets the first table, says a comment there
+fact	light_modes	9 24 12 19 15 18	xgimiconfig/G0113/dlp/current.ini mode_current_look_table_map: the values of setDlpLumensMode with a table of their own. Any other one gets the default standard table, says a comment there. Which one that is: unread
+fact	light_mode_defaults	9 24 15 12	xgimiconfig/G0113/pq/xgimipq.db settings_default, lumens_mode: 9 for the picture modes 1, 4, 9 to 17 and 28 (Standard, Sport, Dynamics and the AI scenes among them), 24 for 26 and 29, 15 for 5 and 6 (5 is Performance), 12 for 25. xgimiconfig/G0113/env/CustomerEnvTbl.xml (sha256 a8b76058, the file of the G0147 byte for byte) has 17 for every mode in dlp_mode_pic_*. Which of the two counts at the first start: unread
+fact	hdmi_receiver	yes	vendor/lib/modules/utpa2k.ko, sha256 50e9a765: it has MODULE_HDMIRX and the lines that lumen_hdmirx.sh keeps (Mstar HDMI IP and port, Signal invalid, Active HDMI Port, the packet bytes, u8FRLRate, PollingInfo, eARC Start and End). Read from the file, no unit was asked
 fact	halt	goToSleep(0, 0) and (0, 1) before a power off, (1, 0) and (1, 1) before a restart	services.jar PowerManagerService, as the G0147. Not sent by Lumen on this line (Family.HALT_STEP)
 tree	picture_modes	image_mode_4_state	ai standard sport bright performance	settings_tree_product_falcon. image_mode_dynamics is bright
 tree	custom_base	image_mode_custom_base_lieying9660	standard sport bright	the values 1, 9 and 28
@@ -34,7 +36,7 @@ tree	color_temp	image_mode_4_color_temp_lieying9660	soft d65	the values 9 and 24
 tree	memc	image_mode_motion_compensation	off low medium high	the values 0 to 3
 tree	zoom	zoom_and_move	digital steps alone	support_optical_zoom=false: the same page as on the G0147
 tree	absent	zoom	support_optical_zoom=false: the row zoom.digital is that node here
-tree	absent	picture.gamut	no picture_gamut node
+tree	absent	picture.gamut	no picture_gamut node, and no COLOR_SPACE in xhplayer gamemenu/config/Product_falcon. The vendor has the call all the same (DispDispatchV4::switchColorSpace in libxgimi.so) and keeps a value (cs) for each picture mode, xgimipq.db settings_field_info 5. A default of it is there for the HDR types 1 to 6 alone (settings_default 29), on the G0147 in SDR too, for the picture modes 1 and 29. What the vendor does with a call in SDR: unread
 tree	absent	lamp	no projector_brightness_title and no brightness_adjustment. The shortcut for the brightness opens that node and finds nothing (OpenPageFactory.openBrightnessMisckey). The app sets it for others that ask its service (IMuteService.setDlpLumensLevel), and who does is unread. The vendor has levels all the same: 11 rows in each table of dlp/current.ini, 10 to begin with
 tree	hdmi_edid	signal_setting_hdmi_version	1.4 2.0	Lumen's words on this line are compat and enhanced, and go out as 0 and 1
 tree	game_menu	Product_falcon	GAME_MODE PICTURE_MODE PICTURE_ASPECT_RATIO SCREEN_OFFSET WINDOW_FRAME_RATE MENU_THEME	xhplayer gamemenu/config/Product_falcon

@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Power saving, which only the Z6X Pro Flagship has of its line. */
+/** Power saving, which only the two Z6X have of their line. Tried here on the Z6X Pro Flagship. */
 @Config(shadows = FakeServices.class)
 public final class AidlEcoTest extends MenuSession {
     private ProjectorFeatures menu;

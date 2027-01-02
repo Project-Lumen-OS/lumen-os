@@ -73,7 +73,7 @@ A changed patch or recipe is in no image before a new base is built with it and 
 
 What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The three recorded bases of 02.01.2027 have all that their recipes have. For `arm64` that is the first one with `sf`, which its projectors should not need (below).
 
-On `arm32` the Z6X Pro Flagship needs the patch for every corner of its interface. The Z9X HB should need it for the moment in which a correction runs: that follows from logs of older versions. No projector has started an image on this base yet. Each image on a 32 bit base is refused without the patch (`check keystone` in `image-plan/layer/parts/arm32_layer.tsv`).
+On `arm32` the Z6X Pro Flagship and the Z6X of the 5th generation need the patch for every corner of their interface. The Z9X HB should need it for the moment in which a correction runs: that follows from logs of older versions. No projector has started an image on this base yet. Each image on a 32 bit base is refused without the patch (`check keystone` in `image-plan/layer/parts/arm32_layer.tsv`).
 
 Whether SurfaceFlinger has to bend is said by two properties of the vendor. With `vendor.mstar.trapezoid.enable` = 1 it draws every picture that it composes with 4 samples, as the stock does for the edges. `vendor.mstar.hwc.glcomposite` = 1 says that the HWC bends, and then the patch does nothing. Read both with `getprop` before a model gets a base with the patch. All that were read have the first one, on the stock:
 

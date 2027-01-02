@@ -82,7 +82,7 @@ Not proven: the video of HDMI, which was black on his unit; whether the two swit
 - `hal/model_features.tsv`: G0147 hides BOOST (feature.xml `support_brightness_boost=0`), ANTI_RBE and DYNAMIC_BLACK (no node), and says what its hardware is
   not: KEYSTONE_4K, OPTICAL_ZOOM, GAME_HFR, GAME_VRR, GAME_FPS.
 - `signal.model.tsv`: two rows of the signal panel less.
-- `menu.json` on the line layer `vendors/xgimi/lines/hb/hb.menu.json`: the mengqinpro tree's rows.
+- `menu.json` on `vendors/xgimi/lines/hb/hb-z6x.menu.json`, which has what the G0113 shows the same way and stands on the layer of the line, `hb.menu.json`: the mengqinpro tree's rows.
 
 ## Shared rows that name G0147
 - Its `[capabilities]` are those of the line, and two shared scripts of the image ask for them:

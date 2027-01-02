@@ -19,7 +19,7 @@
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
 //                    AidlHeatTest (gmpf/test/robolectric HeatSession, gmpf/test/vendor HeatQuestions): what the guard of the vendor over the heat says turns the projector off, and nothing else does, over the start of the app as the family has it
 //                    AidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
-//                    AidlEcoTest: power saving on the Z6X Pro Flagship
+//                    AidlEcoTest: power saving, which the two Z6X have, on the Z6X Pro Flagship
 //                    AidlLightTest: who changes the level of the light beside the menu, and that nobody does where the stock has no such setting
 //                    AidlSensorsTest: the sensors; AidlZoomTest, AidlRotationTest: the calls of the zoom and the rotation
 //                    hal/AidlFeaturesTest: what each model of the line has
