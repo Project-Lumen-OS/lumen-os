@@ -12,6 +12,8 @@ import org.lumen.kt.Words
 /**
  * kt kmod: the offline checks of Lumen kernel modules against the STOCK kernels they load into (no device).
  *
+ *   kt kmod compare --candidate OUT --reference OUT/BUILT.ko KO...
+ *        compare a whole set of unmodified drivers with the final exports of a new kernel build
  *   kt kmod accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--label L] KO...
  *        the insmod model ({@link Accept}) of the modules in load order against one profiled stock build (DIR:
  *        Module.symvers, ref.ko = a stock module, config; the vendor modules already loaded); exit 1 on a refusal
@@ -36,12 +38,12 @@ object Kmod {
     const val USAGE = "usage: kt kmod (accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--label L] KO... | " +
         "record [--root GSI] --vendor V --profile P --stock-root DIR [--cmdline F] [--commit SHA] | " +
         "record-client [--root GSI] --module DIR --stock-root DIR [--cmdline F] [--modsyms F]... [--commit SHA] | " +
-        "symvers --out F KO... | profile --out DIR BOOT... | config BOOT | gate [--root GSI])"
+        "compare --candidate OUT --reference BUILT_KO KO... | symvers --out F KO... | profile --out DIR BOOT... | config BOOT | gate [--root GSI])"
 
-    private val options = setOf("--stock", "--cmdline", "--vendor", "--modsyms", "--label", "--root", "--profile", "--stock-root", "--commit", "--module", "--out")
+    private val options = setOf("--candidate", "--reference", "--stock", "--cmdline", "--vendor", "--modsyms", "--label", "--root", "--profile", "--stock-root", "--commit", "--module", "--out")
 
     /** Each prints what it has to say, and is true if nothing is wrong. */
-    private val commands = mapOf<String, (Words, PrintStream) -> Boolean>("accept" to ::accept, "record" to ::record, "record-client" to ::recordClient, "symvers" to ::symvers, "profile" to ::profile, "config" to ::config, "gate" to ::gate)
+    private val commands = mapOf<String, (Words, PrintStream) -> Boolean>("compare" to ::compare, "accept" to ::accept, "record" to ::record, "record-client" to ::recordClient, "symvers" to ::symvers, "profile" to ::profile, "config" to ::config, "gate" to ::gate)
 
     fun main(args: List<String>, io: Io): Int {
         val run = commands[args.firstOrNull()] ?: throw UsageError(USAGE, "unknown kmod command ${args.firstOrNull() ?: "(none)"}")
@@ -53,6 +55,10 @@ object Kmod {
 
     private fun Words.files(what: String): List<File> = rest.map(::File).ifEmpty { wrong("$what needed") }
     private fun Words.modsyms() = all("--modsyms").map(::File)
+
+    private fun compare(words: Words, out: PrintStream) = KernelCompare.report(
+        File(words.need("--candidate")), File(words.need("--reference")), words.files("the modules are"), out,
+    )
 
     private fun accept(words: Words, out: PrintStream): Boolean {
         val folder = File(words.need("--stock"))
