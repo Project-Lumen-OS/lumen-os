@@ -81,7 +81,9 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     private static final int LAMP_MIN = 1, LAMP_MAX = 10;
     /** getHdmiHwConfig fields; temperature sensor indexes 1..12 (0 is the system slot of 438). */
     private static final int HDMI_HW_FIELDS = 4, SENSOR_MAX = 12;
-    private static final int UCD_MAX = 3, SOURCE_MAX = 3, PICTURE_MODE_MAX = 40;
+    private static final int UCD_MAX = 3, SOURCE_MAX = 3;
+    /** The picture modes of the stock lists end at 40. Those that the user makes get 51..60 from the vendor. */
+    private static final int STOCK_MODE_MAX = 40, PICTURE_MODE_MAX = 60;
     private static final int HEARTBEAT_MIN_MS = 500, HEARTBEAT_MAX_MS = 10_000;
     private static final int DIGITAL_ZOOM_LIMIT = 200;
     private static final int PEQ_FC_MIN = 50, PEQ_FC_MAX = 20_000, PEQ_Q_MIN = 5, PEQ_Q_MAX = 160;
@@ -600,6 +602,10 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
         return wire.i32I32RetBool(key(SET_3DNR), WINDOW_MAIN, n.wire);
     }
 
+    /** The vendor keeps a colour space for this answer of getPictureMode: a mode of the stock, or one of the user where he can make modes. No vendor call. */
+    public boolean keepsColorSpace(int pictureMode) {
+        return pictureMode >= 0 && pictureMode <= (has(SET_CUSTOM_PICTURE_MODE) ? PICTURE_MODE_MAX : STOCK_MODE_MAX);
+    }
     /** getDispColorSpace(source, pictureMode): as stock, source 1 / 2 on HDMI 1 / 2, else 0; the mode is getPictureMode's. */
     public int getColorSpaceRaw(int source, int pictureMode) throws RemoteException {
         gate(GmpfGate.COLOR_SPACE, "getDispColorSpace");

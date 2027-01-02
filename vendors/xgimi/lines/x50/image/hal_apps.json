@@ -175,7 +175,7 @@
       ["DisplayManager", 206, "setRainbowReductionLevel", "0..1"],
       ["DisplayManager", 204, "getRainbowReductionLevel", "-"],
       ["DisplayManager", 102, "switchDispColorSpace", "1..4;7"],
-      ["DisplayManager", 103, "getDispColorSpace", "0..3,0..41"],
+      ["DisplayManager", 103, "getDispColorSpace", "0..3,0..60"],
       ["DisplayManager", 72, "translationKst", "1..4,0..1"],
       ["SystemManager", 122, "pantiltElectricMove", "3..8,f:0"],
       ["GmTvManager", 199, "SetIrisLevel", "0;20;30;35;40;50;55;70"],

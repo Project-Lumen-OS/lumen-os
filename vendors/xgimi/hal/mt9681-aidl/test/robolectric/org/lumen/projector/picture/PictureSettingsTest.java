@@ -31,6 +31,8 @@ public final class PictureSettingsTest extends Mt9681Evening {
             row(FeatureId.PICTURE_NOISE, "auto", "set3DNR 0,4"), row(FeatureId.PICTURE_SUPER_RES, "on", "setAisrType 1"));
     /** These cost time on their way through the picture, so a game closes them. */
     private static final List<FeatureId> SLOW = List.of(FeatureId.PICTURE_MEMC, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES);
+    /** The first picture mode that the user has made; the vendor gives them 51..60. */
+    private static final int OWN = 51;
 
     private static Map.Entry<FeatureId, String[]> row(FeatureId f, String value, String... calls) {
         String[] all = new String[calls.length + 1];
@@ -197,16 +199,35 @@ public final class PictureSettingsTest extends Mt9681Evening {
 
     @Test public void theGamutIsThatOfTheModeOnTheScreen() {
         on("g0111");
-        for (int mode : new int[] {-1, 42, 255}) {
+        for (int mode : new int[] {-1, 61, 255}) {
             pictureMode(mode);
             FakeVendor.asked();
             read();
-            assertWithMessage("no stock mode " + mode).that(sentOf("getDispColorSpace")).isEmpty();
+            assertWithMessage("no picture mode " + mode).that(sentOf("getDispColorSpace")).isEmpty();
         }
-        pictureMode(29);
-        FakeVendor.asked();
-        read();
-        assertThat(sentOf("getDispColorSpace")).containsExactly("getDispColorSpace 0,29");
+        for (int mode : new int[] {29, OWN}) {
+            pictureMode(mode);
+            FakeVendor.asked();
+            read();
+            assertThat(sentOf("getDispColorSpace")).containsExactly("getDispColorSpace 0," + mode);
+        }
+    }
+
+    /** The gamut changed there, and the menu said that it could not do that, because it did not ask the vendor for it. */
+    @Test public void inAModeOfTheUserTheGamutIsShownAndChosenToo() {
+        everyModelWith(FeatureId.PICTURE_GAMUT, m -> {
+            pictureMode(OWN);
+            FakeVendor.answers("getDispColorSpace", 3);
+            assertWithMessage(m).that(shows(FeatureId.PICTURE_GAMUT)).isEqualTo("bt709");
+            sent();
+            Result r = choose(FeatureId.PICTURE_GAMUT, "p3");
+            done(m, r, "switchDispColorSpace 2");
+            assertWithMessage(m).that(r.after.get(FeatureId.PICTURE_GAMUT)).isEqualTo("p3");
+            FakeVendor.stubborn("switchDispColorSpace", true);
+            r = choose(FeatureId.PICTURE_GAMUT, "bt2020");
+            failed(m + ", a vendor that keeps the old one", r, "switchDispColorSpace 1");
+            assertWithMessage(m).that(r.after.get(FeatureId.PICTURE_GAMUT)).isEqualTo("p3");
+        });
     }
 
     @Test public void theOfficeModesKeepTheirColourTemperature() {

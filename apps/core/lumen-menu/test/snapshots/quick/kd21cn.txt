@@ -43,6 +43,7 @@ catalogue
     settings.no_contact toggle small/wide
     settings.licences action wide/small
     settings.system action wide/small
+    settings.support action wide/small
   keystone
     projection.mode choice wide/small
     projection.rear toggle small/wide

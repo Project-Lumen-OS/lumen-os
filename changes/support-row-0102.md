@@ -1,0 +1,1 @@
+- All settings, General, Help has a last row, Support the project. It opens a card with a few words and a QR code of lumen-os.net, where the ways to pay are. Nothing else in Lumen OS shows it, no reminder comes, and everything works the same without it. Every model.

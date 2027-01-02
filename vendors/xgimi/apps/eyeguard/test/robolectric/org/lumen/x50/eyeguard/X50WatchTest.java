@@ -209,16 +209,38 @@ public final class X50WatchTest {
         assertThat(stage.starts).isEqualTo(1);
     }
 
+    /** Each time the picture was there again, so nobody has to restart the projector after the third time either. */
+    @Test
+    public void theThirdRestartInTenMinutesIsOneLikeTheFirst() {
+        runs();
+        for (int n = 1; n <= 3; n++) {
+            detector("50" + n);
+            covered(2_500, texts.get("eye_blanked_restart"));
+            assertThat(stage.until(() -> stage.front() instanceof Stage.TheApp, 16_000)).isTrue();
+            stage.run(5_000);
+            pictureOn();
+            assertThat(stage.starts).isEqualTo(n);
+        }
+    }
+
+    /** It ends every 5 s. The cover stays all the time, and its words ask for a restart when nothing has come back for 42 s. */
     @Test
     public void aDetectorThatKeepsStoppingAsksForARestart() {
         runs();
         detector("501");
         covered(2_500, texts.get("eye_blanked_restart"));
-        stage.run(12_500);
-        detector("502");
-        stage.run(14_000);
-        detector("503");
-        covered(2_500, because("eye_reason_detector_unsteady"));
+        for (int pid = 502; pid <= 508; pid++) {
+            stage.run(5_000);
+            detector(String.valueOf(pid));
+            assertWithMessage("" + pid).that(stage.words()).isEqualTo(texts.get("eye_blanked_restart"));
+        }
+        stage.run(5_000);
+        detector("509");
+        stage.run(5_000);
+        detector("510");
+        covered(50, because("eye_reason_detector_unsteady"));
+        assertThat(stage.until(() -> stage.front() instanceof Stage.TheApp, 16_000)).isTrue();
+        assertThat(stage.starts).isEqualTo(1);
     }
 
     // ------------------------------------------------------------------ the mask

@@ -13,8 +13,8 @@ import org.lumen.hal.GmpfModel;
  * <p>What an app can read without root: init.svc.hd_server2 (running / restarting / stopped), its pid
  * init.svc_debug_pid.hd_server2 and the time of its first start ro.boottime.hd_server2 (the X50 runs permissive, as
  * for init.svc.nativeui). The vendor's own HumDetect log lines and /data/vendor/xlab are not readable for an app, so
- * they are no part of the rule. A {@link Track} remembers since when the same pid has been running, and the newest
- * stops after its first steady run: they tell one vendor restart from a loop ({@link Track#notSteady}).
+ * they are no part of the rule. A {@link Track} remembers since when the same pid has been running, and since when the
+ * detector has not run steadily: that tells one that is coming back from one that does not ({@link Track#notSteady}).
  *
  * <p>Which service it is comes from the model table ({@link #serviceOf}, org.lumen.hal.GmpfModel.detector). The RS30
  * has none: its detection runs inside xgimi_middle (multi-point ToF threads) and its vendor never starts hd_server2, so
@@ -28,16 +28,14 @@ final class Detector {
     static final String SERVICE = "hd_server2";
     /** the armed reason where the model has no detector service */
     static final String IN_VENDOR = "detection runs inside xgimi_middle (no detector service on this model)";
-    /**
-     * One stop of a detector that had run steadily is a single vendor restart: init starts it again within its 5 s
-     * restart period and the cover lifts {@link #STABLE_MS} later. The card says the picture comes back by itself. This many stops within
-     * {@link #REPEAT_WINDOW_MS} are a loop that does not end by itself: the card asks for a restart of the projector.
-     */
+    /** What the log line tells of a detector that does not run steadily: how many of the newest stops, and of how long. They decide nothing. */
     static final int REPEAT_STOPS = 3;
     static final long REPEAT_WINDOW_MS = 600_000L;
     /**
-     * A stopped detector runs steadily again within this (the time a detector gets after the switch is turned on:
-     * {@link #START_MS} to start, {@link #STABLE_MS} to settle); past it the card no longer promises the picture.
+     * A detector that stopped runs steadily again within this (the time it gets after the switch is turned on:
+     * {@link #START_MS} to start, {@link #STABLE_MS} to settle): init starts it again within its 5 s restart period, and
+     * the cover lifts {@link #STABLE_MS} later. The card says so long that the picture comes back by itself, however
+     * often it has stopped, and asks for a restart of the projector after that.
      */
     static final long BACK_MS = START_MS + STABLE_MS;
 
@@ -60,6 +58,13 @@ final class Detector {
         boolean started;
         /** a pid ran for {@link #STABLE_MS}: from then on every lost pid is a stop (early exits in the boot are not) */
         boolean steadySeen;
+        /**
+         * elapsedRealtime since when it has not run steadily: the end of its last steady run, or the first look when it ran already then (this app
+         * was started late). -1: neither, it has not run steadily since the boot. Never the last stop: in a fast loop that is always a moment ago.
+         */
+        private long unsteadySince = -1;
+        /** there was a look before this one, and that one saw a steady run */
+        private boolean looked, steady;
         /** elapsedRealtime of the newest stops, oldest first, at most {@link #REPEAT_STOPS} */
         private final long[] stops = new long[REPEAT_STOPS];
         private int nStops;
@@ -77,7 +82,10 @@ final class Detector {
         void observe(long now, String svc, String pidNow, String bootTime) {
             String p = pidNow == null ? "" : pidNow.trim();
             boolean running = "running".equals(svc == null ? "" : svc.trim()) && p.matches("[1-9][0-9]*");
-            if (steadySeen && since >= 0 && (!running || !p.equals(pid))) stop(now);
+            boolean lost = since >= 0 && (!running || !p.equals(pid));
+            if (steadySeen && lost) stop(now);
+            if (steady && lost || !looked && running) unsteadySince = now;
+            looked = true;
             if (!running) {
                 pid = "";
                 since = -1;
@@ -85,7 +93,8 @@ final class Detector {
                 pid = p;
                 since = now;
             }
-            if (running && now - since >= STABLE_MS) steadySeen = true;
+            steady = running && now - since >= STABLE_MS;
+            if (steady) steadySeen = true;
             if (running || positive(bootTime)) started = true;
         }
 
@@ -109,16 +118,13 @@ final class Detector {
         }
 
         /**
-         * Why a detector that does not run steadily now blanks, counting only stops at or after from (the vendor start,
-         * or the switch turned on): {@link BlankCause#DETECTOR_RESTARTED} after a stop less than {@link #BACK_MS} ago
-         * with fewer than {@link #REPEAT_STOPS} stops in {@link #REPEAT_WINDOW_MS} (init is bringing it back, the
-         * picture returns by itself), else {@link BlankCause#DETECTOR_UNSTEADY} (a loop, or it does not come back).
+         * Why a detector that does not run steadily now blanks: {@link BlankCause#DETECTOR_RESTARTED} for {@link #BACK_MS}
+         * after {@link #unsteadySince} (init is bringing it back, the picture returns by itself), then, and without such a
+         * moment, {@link BlankCause#DETECTOR_UNSTEADY} (a loop, or it does not come back). Only the words of the card
+         * depend on it.
          */
-        BlankCause notSteady(long now, long from) {
-            long last = nStops == 0 ? -1 : stops[nStops - 1];
-            boolean back = last >= from && now - last <= BACK_MS;
-            return back && stopsSince(Math.max(from, now - REPEAT_WINDOW_MS)) < REPEAT_STOPS
-                    ? BlankCause.DETECTOR_RESTARTED : BlankCause.DETECTOR_UNSTEADY;
+        BlankCause notSteady(long now) {
+            return unsteadySince >= 0 && now - unsteadySince <= BACK_MS ? BlankCause.DETECTOR_RESTARTED : BlankCause.DETECTOR_UNSTEADY;
         }
     }
 

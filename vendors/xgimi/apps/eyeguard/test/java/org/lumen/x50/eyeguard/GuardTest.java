@@ -15,6 +15,7 @@ import static org.lumen.x50.eyeguard.Given.pending;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntFunction;
 
 import org.junit.jupiter.api.Test;
 
@@ -174,6 +175,52 @@ final class GuardTest {
         state = blind(BlankCause.LATE);
         until(40);
         happened("30 cover", "30 BLANKED LATE");
+    }
+
+    // ------------------------------------------------------------------ the detector ends and starts again
+    /** Each look sees the process that {@code pid} has in this second, "" for none, until before second {@code to}. */
+    private void detector(Detector.Track seenOfIt, int to, IntFunction<String> pid) {
+        while (now < to) {
+            long ms = now * 1_000L;
+            String p = pid.apply(now);
+            seenOfIt.observe(ms, p.isEmpty() ? "restarting" : "running", p, Given.STARTED);
+            state = Armed.withDetector(Given.handshake(ms), ms, Given.START, -1, seenOfIt);
+            until(now + 1);
+        }
+    }
+
+    private Detector.Track runsSinceTheStart() {
+        Detector.Track d = new Detector.Track("hd_server2");
+        now = 250;
+        detector(d, 400, s -> "100");
+        happened();
+        return d;
+    }
+
+    /** Covered in the second of the stop, and back with the second good look after 12 s of a steady run: every time, however often it stops. */
+    @Test
+    void eachStopCoversAtOnceAndAGoodRunEndsIt() {
+        Detector.Track d = runsSinceTheStart();
+        for (int at = 400; at < 500; at += 30) {
+            int stop = at;
+            detector(d, at + 30, s -> s < stop + 2 ? "" : String.valueOf(stop));
+            happened(at + " cover", at + " BLANKED DETECTOR_RESTARTED", at + 15 + " uncover", at + 15 + " over");
+        }
+    }
+
+    /** The cover stays through the whole loop. Only its words change, once, when nothing has come back for 42 s. */
+    @Test
+    void aLoopStaysCoveredAndThePromiseIsTakenBack() {
+        detector(runsSinceTheStart(), 600, s -> String.valueOf(Math.min(s, 500) / 5));
+        happened("400 cover", "400 BLANKED DETECTOR_RESTARTED", "443 BLANKED DETECTOR_UNSTEADY", "460 cover", "513 uncover", "513 over");
+    }
+
+    /** This app was started again long after the boot, and nobody had to restart the projector for the picture. */
+    @Test
+    void aLateStartOfThisAppPromisesThePicture() {
+        now = 600;
+        detector(new Detector.Track("hd_server2"), 700, s -> "100");
+        happened("600 cover", "610 BLANKED DETECTOR_RESTARTED", "613 uncover", "613 over");
     }
 
     // ------------------------------------------------------------------ and again somebody does

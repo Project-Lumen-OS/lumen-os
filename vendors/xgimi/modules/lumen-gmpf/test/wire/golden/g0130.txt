@@ -1359,10 +1359,10 @@ C getColorSpaceRaw(int,int)(-1,160) s2
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(0,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(0,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(0,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
@@ -1405,28 +1405,30 @@ C getColorSpaceRaw(int,int)(0,13) s2
   = 400
 C getColorSpaceRaw(int,int)(0,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 50
+  = 1
 C getColorSpaceRaw(int,int)(0,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 50
+  = 400
 C getColorSpaceRaw(int,int)(0,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(0,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(0,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(0,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(1,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(1,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(1,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
@@ -1469,28 +1471,30 @@ C getColorSpaceRaw(int,int)(1,13) s2
   = 400
 C getColorSpaceRaw(int,int)(1,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 50
+  = 1
 C getColorSpaceRaw(int,int)(1,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 50
+  = 400
 C getColorSpaceRaw(int,int)(1,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(1,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(1,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(1,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(2,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(2,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(2,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
@@ -1533,22 +1537,24 @@ C getColorSpaceRaw(int,int)(2,13) s2
   = 400
 C getColorSpaceRaw(int,int)(2,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 50
+  = 1
 C getColorSpaceRaw(int,int)(2,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 50
+  = 400
 C getColorSpaceRaw(int,int)(2,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(2,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(2,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(2,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(5,-1) s0
   GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
@@ -3743,6 +3749,86 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C keepsColorSpace(int)(-1) s0
+  = false
+C keepsColorSpace(int)(-1) s2
+  = false
+C keepsColorSpace(int)(0) s0
+  = true
+C keepsColorSpace(int)(0) s2
+  = true
+C keepsColorSpace(int)(1) s0
+  = true
+C keepsColorSpace(int)(1) s2
+  = true
+C keepsColorSpace(int)(2) s0
+  = true
+C keepsColorSpace(int)(2) s2
+  = true
+C keepsColorSpace(int)(3) s0
+  = true
+C keepsColorSpace(int)(3) s2
+  = true
+C keepsColorSpace(int)(5) s0
+  = true
+C keepsColorSpace(int)(5) s2
+  = true
+C keepsColorSpace(int)(6) s0
+  = true
+C keepsColorSpace(int)(6) s2
+  = true
+C keepsColorSpace(int)(10) s0
+  = true
+C keepsColorSpace(int)(10) s2
+  = true
+C keepsColorSpace(int)(12) s0
+  = true
+C keepsColorSpace(int)(12) s2
+  = true
+C keepsColorSpace(int)(13) s0
+  = true
+C keepsColorSpace(int)(13) s2
+  = true
+C keepsColorSpace(int)(17) s0
+  = true
+C keepsColorSpace(int)(17) s2
+  = true
+C keepsColorSpace(int)(44) s0
+  = true
+C keepsColorSpace(int)(44) s2
+  = true
+C keepsColorSpace(int)(50) s0
+  = true
+C keepsColorSpace(int)(50) s2
+  = true
+C keepsColorSpace(int)(100) s0
+  = false
+C keepsColorSpace(int)(100) s2
+  = false
+C keepsColorSpace(int)(101) s0
+  = false
+C keepsColorSpace(int)(101) s2
+  = false
+C keepsColorSpace(int)(106) s0
+  = false
+C keepsColorSpace(int)(106) s2
+  = false
+C keepsColorSpace(int)(160) s0
+  = false
+C keepsColorSpace(int)(160) s2
+  = false
+C keepsColorSpace(int)(192) s0
+  = false
+C keepsColorSpace(int)(192) s2
+  = false
+C keepsColorSpace(int)(500) s0
+  = false
+C keepsColorSpace(int)(500) s2
+  = false
+C keepsColorSpace(int)(20000) s0
+  = false
+C keepsColorSpace(int)(20000) s2
+  = false
 C lightUsageInfo()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
   = gen1
@@ -13960,10 +14046,10 @@ C getColorSpaceRaw(int,int)(-1,160) s2
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(0,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(0,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(0,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
@@ -14006,28 +14092,30 @@ C getColorSpaceRaw(int,int)(0,13) s2
   = 400
 C getColorSpaceRaw(int,int)(0,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 50
+  = 1
 C getColorSpaceRaw(int,int)(0,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 50
+  = 400
 C getColorSpaceRaw(int,int)(0,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(0,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(0,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(0,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(1,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(1,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(1,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
@@ -14070,28 +14158,30 @@ C getColorSpaceRaw(int,int)(1,13) s2
   = 400
 C getColorSpaceRaw(int,int)(1,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 50
+  = 1
 C getColorSpaceRaw(int,int)(1,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 50
+  = 400
 C getColorSpaceRaw(int,int)(1,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(1,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(1,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(1,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(2,-1) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(2,-1) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  ! IllegalArgumentException: picture mode -1 not in 0..60
 C getColorSpaceRaw(int,int)(2,0) s0
   GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
@@ -14134,22 +14224,24 @@ C getColorSpaceRaw(int,int)(2,13) s2
   = 400
 C getColorSpaceRaw(int,int)(2,50) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 50
+  = 1
 C getColorSpaceRaw(int,int)(2,50) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 50
+  = 400
 C getColorSpaceRaw(int,int)(2,100) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(2,100) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  ! IllegalArgumentException: picture mode 100 not in 0..60
 C getColorSpaceRaw(int,int)(2,160) s0
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(2,160) s2
   GATE COLOR_SPACE getDispColorSpace
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  ! IllegalArgumentException: picture mode 160 not in 0..60
 C getColorSpaceRaw(int,int)(5,-1) s0
   GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
@@ -16336,6 +16428,86 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C keepsColorSpace(int)(-1) s0
+  = false
+C keepsColorSpace(int)(-1) s2
+  = false
+C keepsColorSpace(int)(0) s0
+  = true
+C keepsColorSpace(int)(0) s2
+  = true
+C keepsColorSpace(int)(1) s0
+  = true
+C keepsColorSpace(int)(1) s2
+  = true
+C keepsColorSpace(int)(2) s0
+  = true
+C keepsColorSpace(int)(2) s2
+  = true
+C keepsColorSpace(int)(3) s0
+  = true
+C keepsColorSpace(int)(3) s2
+  = true
+C keepsColorSpace(int)(5) s0
+  = true
+C keepsColorSpace(int)(5) s2
+  = true
+C keepsColorSpace(int)(6) s0
+  = true
+C keepsColorSpace(int)(6) s2
+  = true
+C keepsColorSpace(int)(10) s0
+  = true
+C keepsColorSpace(int)(10) s2
+  = true
+C keepsColorSpace(int)(12) s0
+  = true
+C keepsColorSpace(int)(12) s2
+  = true
+C keepsColorSpace(int)(13) s0
+  = true
+C keepsColorSpace(int)(13) s2
+  = true
+C keepsColorSpace(int)(17) s0
+  = true
+C keepsColorSpace(int)(17) s2
+  = true
+C keepsColorSpace(int)(44) s0
+  = true
+C keepsColorSpace(int)(44) s2
+  = true
+C keepsColorSpace(int)(50) s0
+  = true
+C keepsColorSpace(int)(50) s2
+  = true
+C keepsColorSpace(int)(100) s0
+  = false
+C keepsColorSpace(int)(100) s2
+  = false
+C keepsColorSpace(int)(101) s0
+  = false
+C keepsColorSpace(int)(101) s2
+  = false
+C keepsColorSpace(int)(106) s0
+  = false
+C keepsColorSpace(int)(106) s2
+  = false
+C keepsColorSpace(int)(160) s0
+  = false
+C keepsColorSpace(int)(160) s2
+  = false
+C keepsColorSpace(int)(192) s0
+  = false
+C keepsColorSpace(int)(192) s2
+  = false
+C keepsColorSpace(int)(500) s0
+  = false
+C keepsColorSpace(int)(500) s2
+  = false
+C keepsColorSpace(int)(20000) s0
+  = false
+C keepsColorSpace(int)(20000) s2
+  = false
 C lightUsageInfo()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
   = gen1
@@ -28799,6 +28971,86 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C keepsColorSpace(int)(-1) s0
+  = false
+C keepsColorSpace(int)(-1) s2
+  = false
+C keepsColorSpace(int)(0) s0
+  = true
+C keepsColorSpace(int)(0) s2
+  = true
+C keepsColorSpace(int)(1) s0
+  = true
+C keepsColorSpace(int)(1) s2
+  = true
+C keepsColorSpace(int)(2) s0
+  = true
+C keepsColorSpace(int)(2) s2
+  = true
+C keepsColorSpace(int)(3) s0
+  = true
+C keepsColorSpace(int)(3) s2
+  = true
+C keepsColorSpace(int)(5) s0
+  = true
+C keepsColorSpace(int)(5) s2
+  = true
+C keepsColorSpace(int)(6) s0
+  = true
+C keepsColorSpace(int)(6) s2
+  = true
+C keepsColorSpace(int)(10) s0
+  = true
+C keepsColorSpace(int)(10) s2
+  = true
+C keepsColorSpace(int)(12) s0
+  = true
+C keepsColorSpace(int)(12) s2
+  = true
+C keepsColorSpace(int)(13) s0
+  = true
+C keepsColorSpace(int)(13) s2
+  = true
+C keepsColorSpace(int)(17) s0
+  = true
+C keepsColorSpace(int)(17) s2
+  = true
+C keepsColorSpace(int)(44) s0
+  = true
+C keepsColorSpace(int)(44) s2
+  = true
+C keepsColorSpace(int)(50) s0
+  = true
+C keepsColorSpace(int)(50) s2
+  = true
+C keepsColorSpace(int)(100) s0
+  = false
+C keepsColorSpace(int)(100) s2
+  = false
+C keepsColorSpace(int)(101) s0
+  = false
+C keepsColorSpace(int)(101) s2
+  = false
+C keepsColorSpace(int)(106) s0
+  = false
+C keepsColorSpace(int)(106) s2
+  = false
+C keepsColorSpace(int)(160) s0
+  = false
+C keepsColorSpace(int)(160) s2
+  = false
+C keepsColorSpace(int)(192) s0
+  = false
+C keepsColorSpace(int)(192) s2
+  = false
+C keepsColorSpace(int)(500) s0
+  = false
+C keepsColorSpace(int)(500) s2
+  = false
+C keepsColorSpace(int)(20000) s0
+  = false
+C keepsColorSpace(int)(20000) s2
+  = false
 C lightUsageInfo()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
   = gen1

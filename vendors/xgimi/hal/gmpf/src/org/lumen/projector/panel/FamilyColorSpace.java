@@ -27,8 +27,6 @@ import org.lumen.projector.picture.ContrastHold;
  */
 public final class FamilyColorSpace implements ColorSpaceCap.Path {
     static final String TAG = "LumenColorSpace";
-    /** The picture modes the vendor stores a colour space for (0..40). */
-    static final int MODES = 40;
 
     /** A step of the start (GmpfModules), before LumenCore.start. Without it Core looks for the row of the menu, and where that is off too it offers no color space. */
     public static void install() {
@@ -49,7 +47,7 @@ public final class FamilyColorSpace implements ColorSpaceCap.Path {
             int src = g.getCurrentInputSource();
             int pm = g.getPictureModeRaw();
             String mode = "pm" + pm;
-            if (pm < 0 || pm > MODES) return new String[] {null, mode};
+            if (!g.keepsColorSpace(pm)) return new String[] {null, mode};
             return new String[] {GmpfTables.GAMUT.token(g.getColorSpaceRaw(source(src), pm)), mode};
         });
     }

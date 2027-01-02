@@ -238,6 +238,33 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
     }
 
+    /** The vendor keeps a colour space for a mode that the user has made too (51..60). The row was gone there, and Lumen Core heard of none. */
+    @Test public void aModeOfTheUserHasItsColourSpace() throws Exception {
+        professional();
+        Settings.System.putString(app.getContentResolver(), CustomModes.SETTING, "[{\"pictureName\":\"Kino\",\"value\":51}]");
+        Vendor.keeps("Display 102", "Display 103");
+        Vendor.ANSWERS.put(MODE, 51);
+        Vendor.ANSWERS.put("Display 103", 3);
+        Vendor.calls();
+        MenuState now = read();
+        assertThat(now.get(FeatureId.PICTURE_GAMUT)).isEqualTo("bt709");
+        assertThat(now.hidden(FeatureId.PICTURE_GAMUT)).isFalse();
+        assertThat(order()).contains("Display 103(1, 51)");
+        Result r = set(FeatureId.PICTURE_GAMUT, "p3");
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);
+        assertThat(r.after.get(FeatureId.PICTURE_GAMUT)).isEqualTo("p3");
+        assertThat(order()).containsAtLeast("Display 102(2)", "Display 103(1, 51)").inOrder();
+        FamilyColorSpace core = new FamilyColorSpace();
+        assertThat(core(core::state)).isEqualTo(new String[] {"p3", "pm51"});
+        for (int none : new int[] {-1, 61}) {
+            Vendor.ANSWERS.put(MODE, none);
+            Vendor.calls();
+            read();
+            assertThat(core(core::state)).isEqualTo(new String[] {null, "pm" + none});
+            assertWithMessage("" + none).that(order().stream().noneMatch(c -> c.startsWith("Display 103("))).isTrue();
+        }
+    }
+
     /** The G0113 has no such row in its stock. A module that set one over Lumen Core would leave it in the store of the vendor, where the stock menu cannot change it back. */
     @Test public void whereTheStockHasNoColorSpaceTheModulesAreOfferedNone() throws Exception {
         Class<?> offered = Class.forName("org.lumen.core.android.ColorSpaceCaps");

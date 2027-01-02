@@ -56,6 +56,7 @@ final class DetectorTest {
     void theFirstMomentOfTheClockIsATimeToo() {
         runs(0, 12_000, "2949");
         assertThat(d.stableFor(12_000)).isEqualTo(12_000);
+        promises(true, 11_000);
         stops(13_000);
         assertThat(d.stopsSince(0)).isEqualTo(1);
     }
@@ -90,44 +91,74 @@ final class DetectorTest {
         d.observe(59_000, "running", "2093", STARTED);                             // 12 s
         d.observe(60_000, "running", "2200", STARTED);
         assertThat(d.stopsSince(0)).isEqualTo(1);
-        assertThat(d.notSteady(61_000, 0)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
+        assertThat(d.notSteady(61_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
     }
 
-    /** What never ran well promises nothing. */
+    // ------------------------------------------------------------------ whether the picture comes back by itself
+    private void promises(boolean back, long now) {
+        assertWithMessage("at " + now).that(d.notSteady(now)).isEqualTo(back ? BlankCause.DETECTOR_RESTARTED : BlankCause.DETECTOR_UNSTEADY);
+    }
+
+    /** This app has seen it start and end since the boot. Only what ran well once comes back. */
     @Test
-    void withoutAStopNothingComesBackByItself() {
+    void whatNeverRanWellPromisesNothing() {
+        d.observe(10_000, "", "", "");
+        for (long t = 20_000; t < 300_000; t += 5_000) {
+            d.observe(t, "running", String.valueOf(t / 1_000), STARTED);
+            promises(false, t);
+        }
+    }
+
+    /** This app was started again late, and the detector ran all the time: it knows of no stop, and the picture is back 12 s later. */
+    @Test
+    void whatRunsAtTheFirstLookIsComingBack() {
         d.observe(399_000, "running", "812", STARTED);
-        assertThat(d.notSteady(400_000, 4_000)).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
+        assertThat(d.stopsSince(0)).isEqualTo(0);
+        promises(true, 399_000);
+        d.observe(405_000, "running", "813", STARTED);                             // not well, so the time goes on
+        promises(true, 441_000);
+        promises(false, 441_001);
     }
 
+    /** After a good run the picture was there again, so the third stop in ten minutes is one like the first. */
     @Test
-    void theThirdStopWithinTenMinutesIsALoop() {
+    void howOftenItHasStoppedDoesNotMatter() {
         runs(20_000, 60_000, "100");
-        stops(400_000);
-        assertThat(d.notSteady(401_000, 4_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
-        runs(405_000, 409_000, "101");
-        stops(410_000);
-        stops(411_000);                                                            // still the same stop
-        assertThat(d.stopsSince(400_000)).isEqualTo(2);
-        assertThat(d.stopsSince(400_001)).isEqualTo(1);
-        assertThat(d.notSteady(411_000, 4_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
-        runs(415_000, 999_000, "102");
-        d.observe(1_000_000, "running", "103", STARTED);
-        assertThat(d.notSteady(1_000_000, 4_000)).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
-        assertThat(d.notSteady(1_000_001, 4_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);     // the first one is more than ten minutes ago
+        for (int i = 1; i <= 3; i++) {
+            long at = 400_000 + i * 20_000;
+            stops(at);
+            stops(at + 1_000);                                                     // still the same stop
+            assertThat(d.stopsSince(400_000)).isEqualTo(i);
+            assertThat(d.stopsSince(at + 1)).isEqualTo(0);
+            promises(true, at + 1_000);
+            runs(at + 2_000, at + 14_000, "10" + i);
+        }
     }
 
-    /** It keeps the newest three. */
+    /** It ends every 5 s: the last stop is always a moment ago, and the picture never comes back. */
     @Test
-    void aLoopThatEndedLongAgoIsForgotten() {
+    void aFastLoopPromisesNothingForLong() {
+        runs(20_000, 399_000, "100");
+        for (long t = 400_000; t <= 500_000; t += 1_000) {
+            d.observe(t, "running", String.valueOf(1_000 + t / 5_000), STARTED);
+            promises(t <= 442_000, t);
+        }
+        assertThat(d.stopsSince(490_000)).isEqualTo(3);
+        runs(505_000, 520_000, "2000");
+        stops(521_000);                                                            // it ran well again, so its time begins anew
+        promises(true, 563_000);
+        promises(false, 563_001);
+    }
+
+    /** For the log: the newest three. */
+    @Test
+    void itRemembersTheNewestStops() {
         runs(20_000, 60_000, "100");
         for (int i = 1; i <= 3; i++) d.observe(60_000 + i * 10_000, "running", "10" + i, STARTED);
         assertThat(d.stopsSince(70_000)).isEqualTo(3);
         d.observe(100_000, "running", "104", STARTED);
         assertThat(d.stopsSince(0)).isEqualTo(3);
         assertThat(d.stopsSince(80_001)).isEqualTo(2);
-        d.observe(1_200_000, "running", "105", STARTED);
-        assertThat(d.notSteady(1_201_000, 4_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
     }
 
     /** 30 s to start and 12 s to settle: after that the picture does not come back by itself. */
@@ -135,21 +166,7 @@ final class DetectorTest {
     void aStopThatLastsPromisesNothing() {
         runs(20_000, 60_000, "300");
         stops(400_000);
-        assertThat(d.notSteady(442_000, 4_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
-        assertThat(d.notSteady(442_001, 4_000)).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
-    }
-
-    /** Switched off, the vendor stops it itself. */
-    @Test
-    void aStopFromBeforeTheSwitchOnIsNone() {
-        runs(20_000, 60_000, "400");
-        stops(120_000);
-        assertThat(d.notSteady(130_000, 120_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
-        assertThat(d.notSteady(130_000, 120_001)).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
-        runs(210_000, 260_000, "402");
-        d.observe(261_000, "running", "403", STARTED);
-        d.observe(262_000, "running", "404", STARTED);
-        assertThat(d.notSteady(262_000, 4_000)).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
-        assertThat(d.notSteady(262_000, 200_000)).isEqualTo(BlankCause.DETECTOR_RESTARTED);
+        promises(true, 442_000);
+        promises(false, 442_001);
     }
 }

@@ -21,10 +21,10 @@ enum BlankCause {
     /** the model's detector service never started */
     DETECTOR_MISSING,
     /**
-     * the model's detector service stopped once and init is starting it again (Detector.Track#notSteady): the card
-     * says the picture comes back by itself, no restart of the projector
+     * the model's detector service stopped a moment ago and init is starting it again, or it ran already when this app
+     * was started (Detector.Track#notSteady): the card says the picture comes back by itself, no restart of the projector
      */
     DETECTOR_RESTARTED,
-    /** the model's detector service keeps stopping (Detector.REPEAT_STOPS in its window) or does not come back */
+    /** the model's detector service has not run steadily for longer than Detector.BACK_MS: it keeps stopping, or does not come back */
     DETECTOR_UNSTEADY
 }

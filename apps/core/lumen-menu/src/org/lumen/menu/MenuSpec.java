@@ -220,7 +220,7 @@ public final class MenuSpec {
                     group("more", FeatureId.SETTINGS_ADVANCED),
                     group("storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT),
                     group(HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
-                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM)),
+                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_SUPPORT)),
             // the developer tools are one page of their own, the last of All settings (as on Android),
             // never rows of General or a section tile; the Android developer
             // screens are its System group

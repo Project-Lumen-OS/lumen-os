@@ -24,7 +24,8 @@ import org.w3c.dom.NodeList;
  */
 public final class ManifestTest {
     private static final String ANDROID = "http://schemas.android.com/apk/res/android", RETURN = "org.lumen.projector.ui.ScreenReturnActivity",
-            KEYS = "org.lumen.remote.keys.KeyBindActivity", TEXT = "org.lumen.projector.panel.TextEditActivity", P = "org.lumen.projector.action.";
+            KEYS = "org.lumen.remote.keys.KeyBindActivity", TEXT = "org.lumen.projector.panel.TextEditActivity",
+            SUPPORT = "org.lumen.projector.panel.SupportActivity", P = "org.lumen.projector.action.";
     /** The finished manifest of the projector app of each model, as its package gets it. */
     private static final File MANIFESTS = new File(System.getProperty("projector.manifests"));
     private static final String MT9681 = "org.lumen.x50.projector";
@@ -72,6 +73,7 @@ public final class ManifestTest {
             assertWithMessage(m + ": a task of its own").that(of(back, "taskAffinity")).isEqualTo("org.lumen.projector.screenreturn");
             assertWithMessage(m + ": a task of its own, BACK leads to the menu").that(of(activity(m, KEYS), "taskAffinity")).isEqualTo("org.lumen.remote.keybind");
             activity(m, TEXT);
+            activity(m, SUPPORT);
         }
     }
 

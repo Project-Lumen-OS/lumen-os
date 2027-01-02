@@ -19,5 +19,13 @@
             android:taskAffinity="org.lumen.projector.textedit"
             android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- The card of the row "Support the project" (SupportActivity), over the menu like the one above -->
+        <activity
+            android:name="org.lumen.projector.panel.SupportActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="org.lumen.projector.support"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
     </application>
 </manifest>
