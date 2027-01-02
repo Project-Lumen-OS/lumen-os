@@ -9,7 +9,8 @@
 #   bNNNNNN/log.NNNNNN.txt    logcat main, system, events, crash, radio (-D -v threadtime -v uid, the report's format)
 #   bNNNNNN/imp.NNNNNN.txt    the important lines of the same stream (crash buffer, E/F, system tags IMP): small, so
 #                             a report can take them for every start
-#   bNNNNNN/kernel.NNNNNN.txt dmesg -w (the kernel ring from the start of this boot on)
+#   bNNNNNN/kernel.NNNNNN.txt dmesg -w (the kernel ring from the start of this boot on). When a USB controller dies, its lines go to logcat too
+#                             (tag lumen-kernel), and so into imp of every start
 #   bNNNNNN/snap.NNNNNN.txt   dumpsys SNAP_SERVICES and the SNAP_PROCESSES largest processes at SNAP_FIRST_S after boot completed, then every SNAP_S
 #   bNNNNNN/anr.NNNNNN.txt    the stacks of system_server at the moment when an app of the image did not answer (anr_trace)
 #   bNNNNNN/pstore/           pstore / last_kmsg read at the NEXT start (the kernel's own record of a hard stop)
@@ -174,6 +175,14 @@ function frozen(s,   a) {
   if (split(substr(s, index(s, "[")), a, ",") < 3 || (index(a[3], "org.lumen.") != 1 && index(a[3], "com.android.") != 1)) return
   system("sh \047" self "\047 anr \047" dir "\047 > /dev/null 2>&1 &")
 }
+# a USB controller that dies takes the camera, the network and the sticks with it, and the restart hours later can fall on it. A report has only the two ends of
+# a long log of the kernel, so these few lines go where the important ones are kept. index() and no match: the awk of Android grows with each match
+function usb_dies(s) { return index(s, "HC died") || index(s, "host controller not responding") || index(s, "trying to reset") || index(s, "can\047t setup") }
+function to_log(s,   i) {
+  if (++told > 20) return
+  while ((i = index(s, "\047")) > 0) s = substr(s, 1, i - 1) " " substr(s, i + 1)
+  system("log -p e -t lumen-kernel \047" s "\047 2> /dev/null")
+}
 function save(   t, co, ci) {
   co = cur != "" ? 1 : 0; ci = icur != "" ? 1 : 0
   printf "s\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%s\034%s\034%s\n", n, bytes, co, ni, ibytes, ci, win, wins, buf, last, stamp > state
@@ -232,6 +241,7 @@ BEGIN {
   # the head of a line (time, user, numbers, level) has nothing to hide
   line = h > 0 ? substr(line, 1, h) scrub(substr(line, h + 1)) : scrub(line)
   put(line)
+  if (stream == "kernel" && usb_dies(line)) to_log(line)
   if (stream == "log" && (keep || lvl == "E" || lvl == "F")) put_imp(line)
 }
 END { if (!rotated && win >= 0) capped() }'
