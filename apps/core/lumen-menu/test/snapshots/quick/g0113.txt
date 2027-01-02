@@ -1,0 +1,164 @@
+quick menu of g0113 (every runtime check passing)
+catalogue
+  general
+    general pinned round/footer
+    edit pinned round/footer
+    input action wide/small
+    mirroring action wide/small
+    eye choice wide/small
+    lamp.off action wide/small
+    settings.language action wide/small
+    settings.date_time action wide/small
+    voice.language choice wide/small
+    settings.power_key choice wide/small
+    settings.sleep_timer action wide/small
+    lamp.eco toggle small/wide
+    settings.colour_vision choice wide/small
+    theme choice wide/small
+    settings.menu_side choice wide/small
+    settings.menu_density choice wide/small
+    settings.menu_arrows choice wide/small
+    settings.anim_speed choice wide/small
+    settings.screensaver toggle small/wide
+    settings.screensaver_delay choice wide/small
+    settings.screensaver_standby choice wide/small
+    settings.screensaver_show choice wide/small
+    settings.screensaver_photos action wide/small
+    settings.screensaver_now action wide/small
+    settings.remote action wide/small
+    settings.remote_keys action wide/small
+    settings.remote_reminder toggle small/wide
+    settings.gear_key choice wide/small
+    voice.speak toggle small/wide
+    voice.key action wide/small
+    settings.launcher choice wide/small
+    settings.recents action wide/small
+    settings.casting action wide/small
+    settings.parental action wide/small
+    settings.advanced action wide/small
+    settings.power_on_off action wide/small
+    power.on_music toggle small/wide
+    power.on_ac toggle small/wide
+    settings.storage action wide/small
+    settings.update action wide/small
+    settings.about action wide/small
+    settings.report action wide/small
+    settings.stats toggle small/wide
+    settings.no_contact toggle small/wide
+    settings.licences action wide/small
+    settings.system action wide/small
+  keystone
+    keystone section wide/small
+    keystone.ak_now action wide/small
+    zoom.digital action wide/small
+    keystone.manual action wide/small
+    focus.af_now action wide/small
+    focus.manual action wide/small
+    focus.settings action wide/small
+    focus.smart toggle small/wide
+    keystone.realtime toggle small/wide
+    keystone.on_power toggle small/wide
+    keystone.rotation action wide/small
+    keystone.restore action wide/small
+    projection.mode choice wide/small
+    projection.rear toggle small/wide
+  picture
+    picture section wide/small
+    page:picture section wide/small
+    picture.mode choice wide/small
+    picture.custom_new action wide/small
+    picture.custom_base choice wide/small
+    picture.auto_switch toggle small/wide
+    picture.pq.brightness slider slider/wide/small
+    picture.pq.contrast slider slider/wide/small
+    picture.pq.saturation slider slider/wide/small
+    picture.pq.sharpness slider slider/wide/small
+    picture.color_temp choice wide/small
+    picture.memc choice wide/small
+    picture.pro action wide/small
+    picture.wb action wide/small
+    picture.wb2 action wide/small
+    picture.wb2.red_gain slider slider/wide/small
+    picture.wb2.green_gain slider slider/wide/small
+    picture.wb2.blue_gain slider slider/wide/small
+    picture.wb2.red_offset slider slider/wide/small
+    picture.wb2.green_offset slider slider/wide/small
+    picture.wb2.blue_offset slider slider/wide/small
+    picture.wb2.reset action wide/small
+    picture.wb11 action wide/small
+    picture.wb11.level choice wide/small
+    picture.wb11.red slider slider/wide/small
+    picture.wb11.green slider slider/wide/small
+    picture.wb11.blue slider slider/wide/small
+    picture.wb11.reset action wide/small
+    picture.color_opt toggle small/wide
+    picture.cc action wide/small
+    picture.cc.color choice wide/small
+    picture.cc.hue slider slider/wide/small
+    picture.cc.saturation slider slider/wide/small
+    picture.cc.lightness slider slider/wide/small
+    picture.cc.reset action wide/small
+    picture.gamma choice wide/small
+    picture.gamma_index choice wide/small
+    picture.hdr_mapping toggle small/wide
+    picture.local_contrast choice wide/small
+    picture.dynamic_contrast toggle small/wide
+    picture.keep_contrast toggle small/wide
+    picture.noise choice wide/small
+    picture.pro.reset action wide/small
+    picture.reset action wide/small
+    picture.inputs action wide/small
+    picture.inputs.same toggle small/wide
+    picture.inputs.copy action wide/small
+    picture.inputs.undo action wide/small
+    picture.inputs.game action wide/small
+    picture.custom_delete action wide/small
+    picture.reset_all action wide/small
+    hdmi.range choice wide/small
+    hdmi.edid choice wide/small
+    picture.aspect choice wide/small
+  network
+    network action wide/small
+    network.wifi action wide/small
+    network.hotspot toggle small/wide
+    network.hotspot_name action wide/small
+    network.hotspot_password action wide/small
+    network.hotspot_reset action wide/small
+  source
+    source.list action wide/small
+    settings.cec action wide/small
+    settings.hdmi action wide/small
+  bluetooth
+    bluetooth action wide/small
+    bluetooth.add action wide/small
+    bluetooth.abs_volume toggle small/wide
+  sound
+    sound section wide/small
+    sound.volume slider slider/wide/small
+    sound.mode choice wide/small
+    sound.earc toggle small/wide
+    sound.output choice wide/small
+    sound.format choice wide/small
+    sound.key_tone toggle small/wide
+  developer
+    signal.panel action wide/small
+    sensors.panel action wide/small
+    signal.pin toggle small/wide
+    signal.refresh choice wide/small
+    settings.diagnostics action wide/small
+    dev.mirror_diag action wide/small
+    dev.network_adb toggle small/wide
+    dev.android action wide/small
+  focus
+    focus section wide/small
+  projection
+    projection section wide/small
+  game
+    game section wide/small
+default tiles [edit round, general round, keystone.ak_now wide, keystone small, zoom.digital small, picture wide, sound small, focus small, input wide, bluetooth small, network small, game wide, mirroring small, eye small]
+top [edit round, general round]
+148+120 tiles [keystone.ak_now wide, keystone small, zoom.digital small]
+284+120 tiles [picture wide, sound small, focus small]
+420+120 tiles [input wide, bluetooth small, network small]
+556+120 tiles [game wide, mirroring small, eye small]
+height 700
