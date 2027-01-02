@@ -11,6 +11,7 @@ import android.media.AudioManager;
 import android.media.audiopolicy.AudioProductStrategy;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -39,7 +40,9 @@ import java.util.List;
  * choice, and again whenever the vendor resets its output ({@link #resendFormat}). Never chosen = PCM, as stock
  * XgimiAudio.init: a soundbar without DD and DTS still plays such films.
  *
- * Every AudioManager and HdmiControlManager write runs on the thread "lumen-audioout". Log tag LumenAudioOut.
+ * Every AudioManager and HdmiControlManager write runs on the thread "lumen-audioout", and so does every look at the outputs for the main
+ * thread: while a Bluetooth output connects, Android answered one only after 5.4 s, and a menu that waited for it was ended by the system.
+ * Log tag LumenAudioOut.
  */
 public final class SoundOutput {
     private static final String TAG = "LumenAudioOut";
@@ -73,6 +76,7 @@ public final class SoundOutput {
 
     private static SoundOutput sOne;
     private static boolean sBooted;
+    private static volatile Runnable sWatch;
 
     private final Context app;
     private final Adapter unit;
@@ -84,6 +88,10 @@ public final class SoundOutput {
     private volatile long choseAt;
     /** An ARC output or a CEC audio system was there since the start of the process. */
     private volatile boolean soundbarSeen;
+    /** What the last look found, and the state that the main thread got last; null before the first. */
+    private volatile OutputDevice.Scan seen;
+    private volatile OutputState shown;
+    private final Runnable look = this::look;
     /** lumen-audioout: ARC was there at the last look, and the format went to the HAL since it came. */
     private boolean arcSeen, formatSinceArc;
 
@@ -117,11 +125,17 @@ public final class SoundOutput {
 
     private static synchronized SoundOutput one() { return sOne; }
 
-    /** The output now, null before {@link #install}. Framework reads only. It asks HDMI-CEC for the soundbar, so never on the main thread. */
+    /**
+     * The output now, null before {@link #install}. Framework reads only, and they can take seconds. So the main thread gets what the last look
+     * found, null before the first, with the choice of now, and a new look begins: {@link #watch} hears if it finds something else.
+     */
     public static OutputState state() {
         SoundOutput o = one();
-        return o == null ? null : o.read();
+        return o == null ? null : Looper.getMainLooper().isCurrentThread() ? o.known() : o.read();
     }
+
+    /** {@code changed} runs, on any thread, when {@link #state} would tell the main thread something else than it did. One at a time, null ends it. */
+    public static void watch(Runnable changed) { sWatch = changed; }
 
     /** The user chose an output (an {@link OutputDevice} kind). False when it is not offered now: nothing is stored. Any thread. */
     public static boolean choose(String kind) {
@@ -193,7 +207,25 @@ public final class SoundOutput {
         });
     }
 
-    OutputState read() { return read(OutputScan.now(app)); }
+    OutputState read() {
+        OutputDevice.Scan scan = OutputScan.now(app);
+        seen = scan;
+        return read(scan);
+    }
+
+    /** Main thread: nothing here asks Android. */
+    OutputState known() {
+        h.removeCallbacks(look);
+        h.post(look);
+        OutputDevice.Scan scan = seen;
+        return shown = scan == null ? null : read(scan);
+    }
+
+    private void look() {
+        OutputState now = read(), told = shown;
+        Runnable changed = sWatch;
+        if (changed != null && (told == null || !told.toString().equals(now.toString()))) changed.run();
+    }
 
     private OutputState read(OutputDevice.Scan scan) {
         if (scan.soundbar || scan.find(OutputDevice.ARC, null) != null) soundbarSeen = true;
@@ -203,7 +235,8 @@ public final class SoundOutput {
     }
 
     boolean chose(String kind) {
-        OutputDevice row = read(OutputScan.outputs(app)).row(kind);     // a soundbar that was offered is known: soundbarSeen
+        OutputDevice.Scan last = Looper.getMainLooper().isCurrentThread() ? seen : null;
+        OutputDevice row = read(last != null ? last : OutputScan.outputs(app)).row(kind);     // a soundbar that was offered is known: soundbarSeen
         if (row == null) return false;
         prefs().edit().putString(KEY_KIND, kind).putString(KEY_ADDR, row.addr).apply();
         choseAt = SystemClock.uptimeMillis();
@@ -239,6 +272,12 @@ public final class SoundOutput {
 
     // ------------------------------------------------------------------ lumen-audioout
     private void apply(String why) {
+        reroute(why);
+        h.removeCallbacks(look);
+        h.post(look);                                   // what changed the route may have changed the rows
+    }
+
+    private void reroute(String why) {
         try {
             AudioManager am = app.getSystemService(AudioManager.class);
             AudioProductStrategy media = mediaStrategy();

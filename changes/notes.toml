@@ -27,6 +27,8 @@ aura = "g0104"
 hb = "g0130"
 # alone, so that its first beta has a note of its own
 z6xpro = "g0147"
+# alone, so that its first beta has a note of its own
+z6x5 = "g0113"
 z9x = "g0082"
 play6 = "g0058"
 dangbei = "g0153"
@@ -353,3 +355,28 @@ en = "Online video over Wi-Fi should stutter less: while something plays, the pr
 ru = "Онлайн-видео по Wi-Fi должно реже прерываться: пока что-то играет, проектор больше не ищет телефоны для повтора экрана. Чтобы подключить телефон, поставьте фильм на паузу. Проверено тестами, на проекторе ещё нет."
 short = ["Online video over Wi-Fi should stutter less.", "Онлайн-видео по Wi-Fi должно реже прерываться."]
 
+[[note]]
+id = "z6x5-live"
+day = "2027-01-02"
+for = "z6x5"
+from = "z6x-5-live-0102.md"
+en = "The first Lumen OS for the bright Z6X of the 5th generation, as Lumen OS Live only. Nobody has started it on this projector before, so stay beside it at the first start. A restart brings the XGIMI system back."
+ru = "Первая Lumen OS для яркого Z6X пятого поколения, пока только Lumen OS Live. На этом проекторе её ещё никто не запускал, поэтому при первом запуске будьте рядом. Перезагрузка возвращает систему XGIMI."
+
+[[note]]
+id = "wall-colour"
+day = "2027-01-03"
+for = "x50 titan rs20 rs30 mira aura hb z9x"
+from = "wall-colour-0102.md"
+en = "Wall color adaptation no longer throws you to an empty home screen after Start. The projector drops the start while it is still focusing or correcting the keystone, so Lumen now tries again for 15 seconds, and if that does not help you read why. Nobody has tried it on a projector yet, so please write how it went."
+ru = "«Адаптация к цвету стены» больше не выбрасывает на пустой главный экран после «Начать». Проектор отбрасывает запуск, пока наводит резкость или исправляет трапецию, поэтому Lumen теперь повторяет его 15 секунд, а если не помогло, вы прочтёте почему. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["Wall color adaptation tries again while the projector is busy.", "Адаптация к цвету стены повторяет запуск, пока проектор занят."]
+
+[[note]]
+id = "menu-waits"
+day = "2027-01-03"
+for = "all"
+from = "main-thread-0102.md"
+en = "The menu no longer freezes while Bluetooth headphones or a soundbar connect, and the update screen no longer freezes after Restart now. Both came from problem reports, thank you for them."
+ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезапустить». Обе ошибки нашлись в отчётах, спасибо за них."
+short = ["The menu no longer freezes while headphones connect.", "Меню не зависает, пока подключаются наушники."]

@@ -60,6 +60,9 @@ mirror_4k = '0'
 camera = 'CameraType 7, camera/camera.ini; the feature is off on this model'
 
 [release]
-# Never installed for good. starts and candidates come with the word of the owner: without them its image can be built and checked, and no beta and
-# no list of Lumen OS Live has it.
+# Never installed for good.
 decision = 'LIVE_ONLY'
+starts = [
+    'G0113 v1.1.1 owner 02.01.2027, released for Lumen OS Live without an earlier start on a projector',
+]
+candidates = ['1.0.10-beta1 press']

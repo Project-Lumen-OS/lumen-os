@@ -6,8 +6,9 @@ is `../lumen_hdr_main.c` + `../lumen_hdr_curve.c` built by `../tools/build_clien
 (namespace LUMEN_PORT), nothing of a vendor module: what is about the vendor lives in the hub's binding. `lumen_hdr_k192.ko.gate.json`: the insmod
 model against all 17 stock builds of k192 with the tree's hub loaded first, GATE GREEN (`tools/kt/kt kmod gate`).
 
-The binary itself is not part of the public repository (no ELF file is): it ships only inside the Store module's APK,
-and this folder is its complete source.
+The binary itself is not in Git (no ELF file is). It is on the release `build-inputs-1` under the name that `inputs.lock` has
+(`lumen-hdr-k192`), from where the build of the Store module takes it, and this folder is its complete source. A new build of it
+goes there under a new name, with its row and the SHA-256 in `kmod.rows`, before the version of the module goes up.
 
 ## The TITAN
 TITAN overseas v1.3.44 (the build of 2026-12-04 for H0061, H0062 and H0063; official FULL OTA, md5 4da4d1f2..., and the

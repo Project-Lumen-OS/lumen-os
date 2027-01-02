@@ -20,6 +20,9 @@ public final class Reboot {
     /** Restarts, blocks until the system goes down. Needs REBOOT (platform signature). */
     public static void now(Context c, String why) { c.getSystemService(PowerManager.class).reboot(reason(why)); }
 
+    /** {@link #now} for a button: the main thread goes on while the system goes down, which can take longer than Android waits for a window. */
+    public static void pressed(Context c, String why) { new Thread(() -> now(c, why), "lumen-reboot").start(); }
+
     /** {@code why} as this projector needs it. */
     public static String reason(String why) { return front() + why; }
 

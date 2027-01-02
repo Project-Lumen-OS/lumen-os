@@ -91,8 +91,11 @@ public final class GoogleActivity extends Activity {
 
     private PillButton close() { return page.button(R.string.btn_close, false, v -> finish()); }
 
-    /** without a reason, so the boot loader of every projector starts it again */
-    private PillButton restartButton() { return page.button(R.string.btn_restart, true, v -> getSystemService(PowerManager.class).reboot(null)); }
+    /** without a reason, so the boot loader of every projector starts it again. The call comes back when the system is down, so the main thread does not wait for it */
+    private PillButton restartButton() {
+        PowerManager power = getSystemService(PowerManager.class);
+        return page.button(R.string.btn_restart, true, v -> new Thread(() -> power.reboot(null), "restart").start());
+    }
 
     private void askToRemove() {
         Ask card = new Ask(this, LumenTheme.DARK);

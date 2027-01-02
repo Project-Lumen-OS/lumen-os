@@ -1,0 +1,2 @@
+- Menu: it no longer stands still while Bluetooth headphones or a soundbar connect. The sound rows are read beside the screen now, and change when something new was found. On a Z9X HB the menu had waited 5.4 seconds for Android's list of the outputs, and Android ended it. Every model had the same code.
+- Updates: Restart now no longer freezes the screen until the projector goes down. On a Z9X that took more than 5 seconds, and Android reported the updater as dead. The restart itself worked. The same for the restart in Google services of Lumen OS Live.

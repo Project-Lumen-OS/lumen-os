@@ -14,12 +14,23 @@ package org.lumen.wallcolor;
  * colour and close everything;</li>
  * <li>result false: the stock text of the code (code 100 closes everything); true with code 1 or 100: nothing.</li>
  * </ol>
+ * The card of the stock is a dialog over its settings, which are still there when it closes. Lumen closes its menu before the card, so the
+ * flow has the way back to the row: BACK, Reset and a start that came to nothing lead there.
+ *
+ * <p>The vendor answers a start with yes and then drops it without a word while another of its processes runs: autofocus, auto keystone, the
+ * zoom, a person in the beam (libxgimi AC_SwitchColorPoint::startAutoColor, on_ac_notify). One that it does not drop shows the pattern within
+ * milliseconds, before it opens the camera. So a start without the pattern after {@link #SILENCE_MS} is sent again, {@link #STARTS} in all,
+ * which does no harm to one that runs: the vendor refuses the second then, and that refusal says nothing to the user. A note says that the projector works meanwhile, and when nothing came
+ * the user reads that. The stock leaves him with its settings then, and Lumen left him with an empty screen.
  * No other vendor call is ever made (WallColorStep).
  */
 public final class WallColorFlow {
     /** Stock WallColorCore.core close: the pattern waits 100 ms when the result window is already up. */
     public static final long CLOSE_AFTER_RESULT_MS = 100;
-    /** Stock result codes: 0 matched, 1 nothing to adapt, 100 cancelled by a mutex. */
+    /** So long a start may be without the pattern (read on a Z9X: 3 ms), and so many starts are sent. */
+    static final long SILENCE_MS = 3_000;
+    static final int STARTS = 5;
+    /** Stock result codes: 0 matched, 1 nothing to adapt, 100 ended by standby, or in a run together with auto keystone. */
     static final int CODE_MATCHED = 0, CODE_NOT_NEEDED = 1, CODE_MUTEX = 100;
 
     /** Posts work to the main thread later. */
@@ -30,7 +41,11 @@ public final class WallColorFlow {
     private final WallColorHal hal;
     private final WallColorView view;
     private final Delay delay;
-    private boolean intro, pattern, result, saveAsk, screenOn = true;
+    private boolean intro, waiting, pattern, result, saveAsk, screenOn = true;
+    /** The start that the user asked for last, by its number: the silence of an earlier one says nothing. */
+    private int asked;
+    /** The menu with the row that opened the card, null when there is none to go back to. */
+    private Runnable menu;
 
     public WallColorFlow(WallColorHal hal, WallColorView view, Delay delay) {
         this.hal = hal;
@@ -38,8 +53,10 @@ public final class WallColorFlow {
         this.delay = delay;
     }
 
-    /** The menu row: the card with Start and Reset. */
-    public void open() {
+    /** The menu row: the card with Start and Reset. {@code menu} shows that row again. */
+    public void open(Runnable menu) {
+        heard();                                // whoever opens the card again does not wait for the start before
+        this.menu = menu;
         intro = true;
         view.showIntro();
     }
@@ -47,20 +64,58 @@ public final class WallColorFlow {
     /** Start on the card: auto exposure off, then the vendor's start (stock order, the AE answer is not judged). */
     public void start() {
         closeIntro();
-        hal.call(WallColorStep.AE_OFF, aeOk -> hal.call(WallColorStep.START, started -> {
-            if (!started) view.toast(WallColorMessage.NOT_STARTED);
-        }));
+        int mine = ++asked;
+        waiting = true;
+        view.showWaiting();
+        hal.call(WallColorStep.AE_OFF, aeOk -> { });     // the adapters send one call after the other, so nobody waits for this answer
+        send(mine, STARTS);
+    }
+
+    /** One start of the {@code left} that the press number {@code mine} has. */
+    private void send(int mine, int left) {
+        if (!waiting || mine != asked) return;
+        delay.post(() -> {
+            if (!waiting || mine != asked) return;
+            if (left > 1) send(mine, left - 1);
+            else fail(WallColorMessage.NO_ANSWER);
+        }, SILENCE_MS);
+        hal.call(WallColorStep.START, started -> {
+            if (!started && left == STARTS && waiting && mine == asked) fail(WallColorMessage.NOT_STARTED);
+        });
+    }
+
+    /** The start came to nothing: the user reads why, over the row that he came from. */
+    private void fail(WallColorMessage why) {
+        boolean before = waiting;             // once the pattern was there, the menu is long gone, as in the stock
+        heard();
+        if (before) toMenu();
+        view.toast(why);                        // a window too on some projectors: the later one lies above
+    }
+
+    /** The vendor has answered, or nobody waits for it any more. */
+    private void heard() {
+        if (!waiting) return;
+        waiting = false;
+        view.hideWaiting();
+    }
+
+    private void toMenu() {
+        Runnable to = menu;
+        menu = null;
+        if (to != null) to.run();
     }
 
     /** Reset on the card: back to the original colour. */
     public void reset() {
         closeIntro();
         hal.call(WallColorStep.USE_ORIGINAL, ok -> { });
+        toMenu();
     }
 
     /** BACK on the card. */
     public void back() {
         closeIntro();
+        toMenu();
     }
 
     public void onEvent(WallColorEvent e) {
@@ -68,6 +123,7 @@ public final class WallColorFlow {
         switch (e.cmd) {
             case WallColorEvent.SHOW:
             case WallColorEvent.SHOW_DETECT:
+                heard();
                 view.closeSystemDialogs();
                 if (pattern) {
                     view.patternAlpha(e.alpha());
@@ -91,15 +147,23 @@ public final class WallColorFlow {
 
     private void onResult(WallColorEvent e) {
         if (!e.status) {
-            if (e.code == CODE_MUTEX) cancelAll();
-            else view.toast(WallColorMessage.failure(e.code));
+            if (e.code != CODE_MUTEX) {
+                fail(WallColorMessage.failure(e.code));
+                return;
+            }
+            cancelAll();
+            if (waiting) fail(WallColorMessage.NOT_STARTED);
             return;
         }
-        if (e.code == CODE_NOT_NEEDED || e.code == CODE_MUTEX) return;
+        if (e.code == CODE_NOT_NEEDED || e.code == CODE_MUTEX) {
+            if (waiting) fail(WallColorMessage.NOT_STARTED);
+            return;
+        }
         if (e.code != CODE_MATCHED) {
-            view.toast(WallColorMessage.OUT_OF_RANGE);
+            fail(WallColorMessage.OUT_OF_RANGE);
             return;
         }
+        heard();
         view.closeSystemDialogs();
         if (!screenOn || result) return;
         result = true;
@@ -141,8 +205,11 @@ public final class WallColorFlow {
         view.hideSaveAsk();
     }
 
-    /** HOME while the bar or the question is up: the matched colour stays (stock dialogCancel(homekey)). */
+    /** HOME closes the card, and while the bar or the question is up the matched colour stays (stock dialogCancel(homekey)). */
     public void home() {
+        menu = null;
+        heard();                                // no pattern over what the user goes to
+        closeIntro();
         if (!result && !saveAsk) return;
         closeResult();
         hal.call(WallColorStep.USE_MATCHED, ok -> { });
@@ -151,6 +218,8 @@ public final class WallColorFlow {
     /** Screen off (standby): everything closes (stock strScreenOff), the bar never opens while it is off. */
     public void screenOff() {
         screenOn = false;
+        menu = null;
+        heard();
         cancelAll();
     }
 

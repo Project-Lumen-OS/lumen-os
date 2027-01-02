@@ -34,8 +34,11 @@ data class InputFile(
     /** What only LumenSpeech is made of. Its own build brings it in the same way. */
     val forSpeech: Boolean get() = name.startsWith(SPEECH)
 
-    /** Only an app of the Store needs it, so nobody gets it who does not build that app. */
-    val forStore: Boolean get() = forAirPlay || forSpeech
+    /** A kernel module of the add-on Lumen HDR. The build of lumen-modules brings it by its row here, and nothing else needs it. */
+    val forAddOn: Boolean get() = name.startsWith(ADD_ON)
+
+    /** Only an app or an add-on of the Store needs it, so nobody gets it who does not build that one. */
+    val forStore: Boolean get() = forAirPlay || forSpeech || forAddOn
 
     /** What helps somebody who lacks it. */
     val way: String get() = address?.let { "from $it" } ?: if (forRelease) "only a release needs it: docs/RELEASE.md" else InputStore.OWN
@@ -44,6 +47,7 @@ data class InputFile(
         const val RELEASE = "ota-tools"
         const val AIRPLAY = "airplay-"
         const val SPEECH = "speech-"
+        const val ADD_ON = "lumen-hdr-"
     }
 }
 

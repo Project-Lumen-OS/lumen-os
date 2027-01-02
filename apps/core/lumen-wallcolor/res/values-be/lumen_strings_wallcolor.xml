@@ -20,4 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">У рэжыме вялізнага экрана даступная толькі ручная трапецыя.</string>
     <string name="lumen_wallcolor_fail_range">Не атрымалася. Колер сцяны па-за дыяпазонам падладжвання.</string>
     <string name="lumen_wallcolor_fail_not_started">Праектар не пачаў адаптацыю. Паспрабуйце яшчэ раз.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Праектар яшчэ наводзіць рэзкасць або выпраўляе трапецыю. Пачакайце і паспрабуйце яшчэ раз.</string>
 </resources>

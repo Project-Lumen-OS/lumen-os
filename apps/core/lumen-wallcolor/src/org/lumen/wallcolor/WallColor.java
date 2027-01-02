@@ -72,11 +72,11 @@ public final class WallColor {
         return sFlow != null;
     }
 
-    /** The menu row: the card with Start and Reset. */
-    public static boolean open(Context c) {
+    /** The menu row: the card with Start and Reset. {@code menu} shows that row again. */
+    public static boolean open(Context c, Runnable menu) {
         WallColorFlow f = sFlow;
         if (f == null) return false;
-        MAIN.post(f::open);
+        MAIN.post(() -> f.open(menu));
         return true;
     }
 

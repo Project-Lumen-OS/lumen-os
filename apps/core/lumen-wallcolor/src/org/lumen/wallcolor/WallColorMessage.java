@@ -2,8 +2,8 @@
 package org.lumen.wallcolor;
 
 /**
- * What the flow tells the user: the stock toasts of a failed result (stock WallColorCore.core, code to text) and the one
- * case the stock does not show, a start the vendor refused.
+ * What the flow tells the user: the stock toasts of a failed result (stock WallColorCore.core, code to text) and what the
+ * stock does not show, a start that the vendor refused, dropped or never answered.
  */
 public enum WallColorMessage {
     /** code 1, stock camera_initialization_failed */
@@ -26,8 +26,10 @@ public enum WallColorMessage {
     BIG_SCREEN(12),
     /** any other code, stock wall_color_filt_tip */
     OUT_OF_RANGE(-1),
-    /** startAutoColor() answered false or failed: no stock text, Lumen names it */
-    NOT_STARTED(-2);
+    /** startAutoColor() answered false or failed, or the vendor ended it at once without a reason: no stock text, Lumen names it */
+    NOT_STARTED(-2),
+    /** the vendor took every start and dropped it, for it was busy with the focus, the keystone or the zoom */
+    NO_ANSWER(-3);
 
     public final int code;
 

@@ -24,6 +24,7 @@ import org.lumen.release.offers.State
 import org.lumen.release.publish.Patience
 import org.lumen.release.publish.Unsigned
 import org.lumen.release.publish.hangOut
+import org.lumen.release.hex
 import org.lumen.release.sha256
 
 /** A press for Lumen Store from what the job has built to the page for the owner, and whatever goes wrong on the way. */
@@ -159,6 +160,17 @@ class StoreStageTest {
         // The build computer says that something else is live.
         refused("the lists from which this press began have no right signature") { stage(place().also { scene.lay(it, base = StoreSet(scene.live.v3, scene.lab.list(scene.live.v4, 105), scene.live.signatures)) }).take() }
         assertThat(scene.hub.changes).isEmpty()
+    }
+
+    /** Lumen HDR 1.3 and 1.4 went out like that: the build had nobody who brought the file, and every digest was right. */
+    @Test fun `an add-on without the kernel module that its table names`() {
+        val (rows, file) = "assets/lumen_kmod/kmod.rows" to "assets/lumen_kmod/curve_k1.ko"
+        val code = "a curve".encodeToByteArray()
+        val table = "# the curve\nko curve k1 lumen_kmod/curve_k1.ko ${sha256(code).hex()} api=1 params=mode\n".encodeToByteArray()
+        refused("fan-1.apk names the kernel module curve and does not have lumen_kmod/curve_k1.ko") { stage(place().also { scene.lay(it, fan = mapOf(rows to table)) }).take() }
+        refused("fan-1.apk has another lumen_kmod/curve_k1.ko than its table names") { stage(place().also { scene.lay(it, fan = mapOf(rows to table, file to byteArrayOf(1))) }).take() }
+        assertThat(scene.hub.changes).isEmpty()
+        take(place().also { scene.lay(it, fan = mapOf(rows to table, file to code)) })
     }
 
     @Test fun `a wrong answer and a Store that does not read the lists`() {

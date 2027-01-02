@@ -14,6 +14,7 @@ TITAN H0062 / H0063 (all with `support_wall_color_adjust=true`; the Play 6 has n
 | pattern | focus event 11001 `{"cmd":"show",...,"trans":N}`: SystemUI `WallColorCore` shows a black full screen dialog, a disc growing from the centre (500 ms), then the loop (six swatches, four blinking white corner marks of the sampled area, the running pill); `trans` is its opacity; `close` fades it (500 ms) | `PatternView` draws the same geometry and timing (`WallColorPattern`), no XGIMI file shipped |
 | result | `{"cmd":"result","status":true,"code":0}`: OverWindowV2, a bar with Use Matched Color / Use Original Color; focusing one applies it (`setAutoColorCalibration` = select the effect after AC, `setAutoColorDefault` = before AC), OK closes, BACK asks to save, HOME and screen on/off keep the matched colour | `WallColorFlow` + `WallColorWindows.showResult` / `showSaveAsk` |
 | failure | `status:false` codes 1 camera, 2 init, 3 distance or angle, 4 ambient light changed, 5 custom colour mode, 6 performance mode, 7 brightness auto adjustment on, 8 3D, 12 giant screen, other = out of range; 100 closes everything | `WallColorMessage` + 18 locales |
+| after Start | the card is a dialog over the settings, which stand there again. Codes 100 (false), 1 and 100 (true) and a vendor that says nothing are not shown | the menu is closed before the card comes, so nothing would stand there. A note stands there until the pattern. The vendor drops a start without a word while it focuses, corrects the keystone or zooms (`on_ac_notify` in libxgimi), and else shows the pattern within milliseconds. So after 3 s without it the start is sent again, five in all, and then the user reads `NO_ANSWER`; the silent codes say `NOT_STARTED` while the note is up. BACK, Reset and such a start lead back to the row |
 | storage | the vendor keeps the matched colour point itself (libxgimi `ac_current_coordinate`) and re-applies it; Lumen writes nothing | |
 | reset | Restore default on the card = `setAutoColorDefault()` | the card's second button |
 
@@ -37,7 +38,7 @@ Data: the table `[wallcolor]` of `devices/<code>/model.toml`, in the app as `ass
 
     WallColor.install(app, hal);              // App.onCreate, hal = the app's WallColorHal
     WallColor.onFocusEvent(type, value);      // from the app's focus event dispatch (true for 11001)
-    WallColor.open(context);                  // the menu row (lumen-menu FeatureId.KEYSTONE_WALL_COLOR, a module screen)
+    WallColor.open(context, back);            // the menu row (lumen-menu FeatureId.KEYSTONE_WALL_COLOR, a module screen), and the way back to it
 
 Z9X, RS 20 and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf). MT9681 projectors: `Mt9681WallColor`.
 
@@ -45,11 +46,14 @@ Z9X, RS 20 and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf).
 
 Every line of the feature has the tag `LumenWallColor` (`WallColorLog`): each vendor call and its answer (`call START`,
 `startAutoColor() = true`, `START ok=true`, a skipped or failed call with its reason), each vendor message read and as it
-came (`event result status=false code=3 raw={...}`, cut to 200 characters), and what the user was shown (`shown card`,
+came (`event result status=false code=3 raw={...}`, cut to 200 characters), and what the user was shown (`shown card`, `shown waiting`,
 `shown pattern`, `shown result bar`, `shown message DISTANCE (code 3)`). A notice itself logs its way under `LumenToast`
 (lumen-ui: `card long` or `toast long`). Problem reports keep both tags whole: the log keeper of the image never caps a
 `Lumen*` tag and the report takes every line of the org.lumen apps.
 `adb logcat -s LumenWallColor LumenToast NotificationService` reads one run.
+
+How to read a run that came to nothing: `startAutoColor() = true` with no `XLAB_AUTO_COLOR_SWITCH_POINT: prepareAutoColor` of the vendor behind it was dropped, for another process of the vendor ran;
+`this project is not support AC` is switched off in the vendor's configuration; with `event show` the vendor did begin, and the fault is in the windows here.
 
 ## Tests
 

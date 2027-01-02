@@ -179,6 +179,47 @@ public final class SoundOutputTest {
         assertThat(audio.preferred).isNotNull();
     }
 
+    private static List<String> kinds(OutputState s) {
+        List<String> out = new ArrayList<>();
+        for (OutputDevice d : s.rows) out.add(d.kind);
+        return out;
+    }
+
+    /** With the menu open on an HB headphones connected, the main thread waited 5.4 s for the list of the outputs, and Android called the menu dead. */
+    @Test
+    public void theMainThreadGetsTheLastLook_andTheMenuHearsOfNews() {
+        List<String> told = new ArrayList<>();
+        SoundOutput.watch(() -> told.add("news"));
+        try {
+            sound = new SoundOutput(app, unit, new Handler(Looper.getMainLooper()));
+            assertWithMessage("before the first look").that(sound.known()).isNull();
+            settle(0);
+            assertThat(told).containsExactly("news");
+            sound.start();
+            settle(0);
+            told.clear();
+            assertThat(kinds(sound.known())).containsExactly(AUTO, SPEAKER, ARC).inOrder();
+            settle(0);
+            assertWithMessage("nothing new").that(told).isEmpty();
+
+            audio.connect(TYPE_USB_DEVICE, "card=1", "DAC");
+            assertWithMessage("nobody asked Android here").that(kinds(sound.known())).doesNotContain(USB);
+            settle(0);
+            assertThat(told).contains("news");
+            assertThat(kinds(sound.known())).contains(USB);
+            settle(0);
+            told.clear();
+            sound.known();
+            settle(0);
+            assertWithMessage("the menu that reads again hears no more").that(told).isEmpty();
+
+            assertThat(sound.chose(SPEAKER)).isTrue();
+            assertWithMessage("a choice is marked at once").that(sound.known().shown).isEqualTo(SPEAKER);
+        } finally {
+            SoundOutput.watch(null);
+        }
+    }
+
     // ------------------------------------------------------------------ what must not play by itself
     @Test
     public void spdifIsNoMediaOutput_soTheVolumeKeysMoveTheRealOne() {
@@ -303,6 +344,7 @@ public final class SoundOutputTest {
         shadowOf(app).setSystemService(Context.HDMI_CONTROL_SERVICE, null);
         start();
         audio.connect(TYPE_USB_DEVICE, "card=1", "DAC");
+        settle(0);                                                // a menu offers what a look has found
         choose(USB);
         settle(20_000);
         assertThat(audio.route()).containsExactly(TYPE_USB_DEVICE);

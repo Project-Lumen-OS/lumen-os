@@ -29,6 +29,8 @@ final class WallColorTest {
         @Override public void closeSystemDialogs() { log.add("closeDialogs"); }
         @Override public void showIntro() { log.add("intro"); }
         @Override public void hideIntro() { log.add("-intro"); }
+        @Override public void showWaiting() { log.add("waiting"); }
+        @Override public void hideWaiting() { log.add("-waiting"); }
         @Override public void showPattern(float a) { log.add("pattern " + a); }
         @Override public void patternAlpha(float a) { log.add("alpha " + a); }
         @Override public void closePattern(boolean fade) { log.add("-pattern " + (fade ? "fade" : "now")); }
@@ -37,6 +39,8 @@ final class WallColorTest {
         @Override public void showSaveAsk() { log.add("ask"); }
         @Override public void hideSaveAsk() { log.add("-ask"); }
         @Override public void toast(WallColorMessage m) { log.add("toast " + m); }
+        /** The way back into the menu, as the flow gets it. */
+        void menu() { log.add("menu"); }
         String take() { String s = String.join(", ", log); log.clear(); return s; }
     }
 
@@ -72,9 +76,10 @@ final class WallColorTest {
     @Test void theFlowOfTheStock() {
         Rec r = new Rec();
         WallColorFlow f = new WallColorFlow(r, r, r);
-        f.open(); eq("open", "intro", r.take());
-        f.start(); eq("start order", "-intro, hal AE_OFF, hal START", r.take());
-        f.onEvent(ev(SHOW)); eq("show", "closeDialogs, pattern 1.0", r.take());
+        f.open(r::menu); eq("open", "intro", r.take());
+        f.start(); eq("start order", "-intro, waiting, hal AE_OFF, later 3000, hal START", r.take());
+        f.onEvent(ev(SHOW)); eq("show", "-waiting, closeDialogs, pattern 1.0", r.take());
+        r.later.remove(0).run(); eq("the vendor was heard in time", "", r.take());
         f.onEvent(ev(SHOW_HALF)); eq("show again", "closeDialogs, alpha 0.5", r.take());
         f.onEvent(ev(CLOSE)); eq("close", "-pattern fade", r.take());
         f.onEvent(ev(CLOSE)); eq("close twice", "", r.take());
@@ -119,17 +124,89 @@ final class WallColorTest {
         f.onEvent(ev("{\"cmd\":\"result\",\"status\":true,\"code\":7}")); eq("true other", "toast OUT_OF_RANGE", r.take());
     }
 
-    @Test void theCardAndARefusedStart() {
+    @Test void theCardLeadsBackToItsRow() {
         Rec r = new Rec();
         WallColorFlow f = new WallColorFlow(r, r, r);
-        f.open(); f.reset(); eq("reset", "intro, -intro, hal USE_ORIGINAL", r.take());
-        f.open(); f.back(); eq("back on card", "intro, -intro", r.take());
-        r.answers.add(true); r.answers.add(false);
-        f.open(); f.start(); eq("refused start", "intro, -intro, hal AE_OFF, hal START, toast NOT_STARTED", r.take());
-        r.answers.add(false); r.answers.add(true);
-        f.start(); eq("AE answer not judged", "hal AE_OFF, hal START", r.take());
+        f.open(r::menu); f.reset(); eq("reset", "intro, -intro, hal USE_ORIGINAL, menu", r.take());
+        f.open(r::menu); f.back(); eq("back on card", "intro, -intro, menu", r.take());
+        f.open(null); f.back(); eq("from a key of the remote", "intro, -intro", r.take());
+        f.open(r::menu); f.home(); eq("home closes the card and opens nothing", "intro, -intro", r.take());
         // the feature makes exactly the four stock calls
         eq("calls", "[AE_OFF, START, USE_MATCHED, USE_ORIGINAL]", Arrays.toString(WallColorStep.values()));
+    }
+
+    /** A user pressed Start and saw his home screen, and nothing else: the card and the menu were gone, and the vendor had dropped the start without a word. */
+    @Test void aStartThatComesToNothingIsNoEmptyScreen() {
+        String begun = "intro, -intro, waiting, hal AE_OFF, later 3000, hal START";
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        r.answers.add(true); r.answers.add(false);
+        f.open(r::menu); f.start(); eq("refused", begun + ", -waiting, menu, toast NOT_STARTED", r.take());
+        r.later.remove(0).run(); eq("said once", "", r.take());
+        // what the stock swallows too, but over its settings
+        for (String end : new String[] {fail(100), OK1, OK100}) {
+            f.open(r::menu); f.start(); r.take();
+            f.onEvent(ev(end)); eq(end, "-waiting, menu, toast NOT_STARTED", r.take());
+            r.later.remove(0).run(); eq("said once after " + end, "", r.take());
+        }
+        f.open(r::menu); f.start(); r.take();
+        f.onEvent(ev(fail(5))); eq("a reason of the vendor", "-waiting, menu, toast CUSTOM_COLOUR", r.take());
+        r.later.clear();
+        f.open(r::menu); f.start(); r.take();
+        f.screenOff(); eq("asleep", "-waiting", r.take());
+        r.later.forEach(Runnable::run); eq("nobody waits any more", "", r.take());
+    }
+
+    /** The vendor drops a start while it focuses. That ends after some seconds, so the next one is taken. */
+    @Test void aDroppedStartIsSentAgain() {
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        r.answers.add(false);
+        f.open(r::menu); f.start(); eq("the answer for the exposure is not judged", "intro, -intro, waiting, hal AE_OFF, later 3000, hal START", r.take());
+        r.later.remove(0).run(); eq("dropped", "later 3000, hal START", r.take());
+        f.onEvent(ev(SHOW)); eq("taken", "-waiting, closeDialogs, pattern 1.0", r.take());
+        r.later.remove(0).run(); eq("no third one", "", r.take());
+        f.onEvent(ev(CLOSE)); r.take();
+
+        f.open(r::menu); f.start(); r.take();
+        for (int n = 2; n <= WallColorFlow.STARTS; n++) { r.later.remove(0).run(); eq("start " + n, "later 3000, hal START", r.take()); }
+        r.later.remove(0).run(); eq("all of them dropped", "-waiting, menu, toast NO_ANSWER", r.take());
+        eq("and nothing waits", 0, r.later.size());
+
+        // the silence of a press that was over long ago sends nothing for the next one
+        f.open(r::menu); f.start(); f.onEvent(ev(fail(3))); f.open(r::menu); f.start(); r.take();
+        r.later.remove(0).run(); eq("an old wait", "", r.take());
+        f.onEvent(ev(SHOW)); eq("the next one goes on", "-waiting, closeDialogs, pattern 1.0", r.take());
+    }
+
+    /** A start that runs makes the vendor refuse the next one. That is no failure. */
+    @Test void aRefusalOfALaterStartSaysThatTheFirstOneRuns() {
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        r.answers.addAll(Arrays.asList(true, true, false));
+        f.open(r::menu); f.start(); r.take();
+        r.later.remove(0).run(); eq("refused, and nobody hears of it", "later 3000, hal START", r.take());
+        f.onEvent(ev(SHOW)); eq("it ran", "-waiting, closeDialogs, pattern 1.0", r.take());
+        f.screenOff(); f.screenOn(); r.later.clear(); r.take();
+        r.answers.addAll(Arrays.asList(true, true, false, false, false, false));
+        f.open(r::menu); f.start();
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        String all = r.take();
+        eq("one message at the end: " + all, true, all.endsWith("-waiting, menu, toast NO_ANSWER") && !all.contains("NOT_STARTED"));
+    }
+
+    /** Whoever goes away or opens the card again is not followed by the pattern of the start before. */
+    @Test void homeAndANewCardEndTheWait() {
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        f.open(r::menu); f.start(); r.take();
+        f.home(); eq("home", "-waiting", r.take());
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        eq("nothing more is sent or said", "", r.take());
+        f.open(r::menu); f.start(); r.take();
+        f.open(r::menu); eq("the card again", "-waiting, intro", r.take());
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        eq("no start behind it", "", r.take());
     }
 
     @Test void thePattern() {

@@ -221,7 +221,7 @@ public final class UpdaterScreenTest extends OnAProjector {
         assertThat(screen.isFinishing()).isTrue();
         open(UpdateState.READY);
         press("btn_restart_now");
-        assertThat(restarts()).isEqualTo(1);
+        p.until("the restart", () -> restarts() == 1);
     }
 
     /** While an install makes its last check the screen shows the install, not the offer with its buttons. */
