@@ -15,6 +15,7 @@ import org.junit.runner.RunWith;
 import org.lumen.projector.R;
 import org.lumen.qr.QrView;
 import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.page.PillButton;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -22,7 +23,7 @@ import org.robolectric.annotation.Config;
 
 /** The card of "Support the project": a phone gets to the right page, and OK takes the card away. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = NamedResources.class)
+@Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class SupportActivityTest {
     @Before
     public void texts() { NamedResources.use(R.class); }
