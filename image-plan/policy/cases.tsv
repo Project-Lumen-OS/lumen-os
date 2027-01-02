@@ -114,7 +114,7 @@ app that is gone	*	package	system/app/Test/Test.apk	org.lumen.info	foreign-app	/
 app of the Store	*	package	system/app/Test/Test.apk	org.lumen.airplay	store-app	/system/app/Test/Test.apk is org.lumen.airplay
 app of somebody	*	package	system/app/Test/Test.apk	org.example.com.google.test	-	-
 app without a manifest	*	package	system/app/Test/Test.apk	\e	-	-
-vendor file of a list	*	sha256	system/lib/test.so	d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727	device-file	/system/lib/test.so is a file of release/ota/image/blobs_allow.txt
+vendor file of a list	*	sha256	system/lib/test.so	d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727	device-file	/system/lib/test.so is a file of vendors/xgimi/lines/x50/image/x50_blobs_allow.txt
 vendor file that another one is made of	*	sha256	vendor/etc/test.xml	19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe	device-file	-
 vendor file of no list	*	sha256	system/lib/test.so	0df8ceb47a2f5acf7ea1ca823102addb5302f8746e2f6ba50e7ef8d7ee450197	device-file	-
 vendor place	*	is	system/system_ext/lib/libcodec2store.so	\e	device-file	/system/system_ext/lib/libcodec2store.so is the place of the Codec2 store of MediaTek

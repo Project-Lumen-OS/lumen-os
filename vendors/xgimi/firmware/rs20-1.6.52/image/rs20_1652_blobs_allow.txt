@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS on the RS 20 models with the stock v1.6.52 (RS 20 Plus G0063, RS 20 Ultra G0067, RS 20 Pro Master G0077, RS 20 Ultra
+# Master G0078, RS 20 Plus Highlight G0079): the MediaTek / XGIMI files the image needs from the user's own stock system. Hashes
+# only; the files themselves are proprietary and are never in git or in an image. Image path /system/etc/lumen/blobs_allow.txt, read
+# by the install for good out of a trial of Lumen OS Live and by lumen_blobs.sh at every start.
+#   - eight files are the ones of the Z9X, line for line as in release/ota/image/blobs_allow.txt;
+#   - XGIMI changed the audio policy in v1.6.52: the port HDMI ARC has the formats AC3, E_AC3, DTS and DTS_HD itself, the port and the
+#     route HDMI EARC are gone, and so is the include of dusun_audio_policy_configuration.xml, a file that v1.6.52 does not have any
+#     more. So the copy for the image is made of the original of v1.6.52. The same lines go as on the Z9X, word for word: the three
+#     profiles AUDIO_FORMAT_AV3A and the port "XGIMI SUB Out" with its route, whose names the audio policy of AOSP does not know.
+# Line format and options: the header of release/ota/image/blobs_allow.txt.
+set=rs20-v1652-a
+4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so
+4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c system_ext/lib64/libc2plugin_store.so /system_ext/lib64/libc2plugin_store.so
+e8eb86b04fa79f33739df5a417381be8125938b7692ba29270b20c1790fbeaaa system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so /system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so
+f1e325c8955b1af57dafadc77bdd09efc9f8b3cd0119b1846d606abc34385c65 system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so /system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so
+66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83 lib/libcodec2_soft_common.so /system/lib/libcodec2_soft_common.so
+21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645 lib64/libcodec2_soft_common.so /system/lib64/libcodec2_soft_common.so
+d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727 etc/xgimi/libstagefright_foundation.so /apex/com.android.vndk.v34/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib/libstagefright_foundation.so
+8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c etc/xgimi/libstagefright_foundation64.so /apex/com.android.vndk.v34/lib64/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib64/libstagefright_foundation.so
+5e6b3b798d26914f6ea73c326af1560052ca53bc588765f0cf640864cbac2093 etc/xgimi/audio_policy_configuration.xml /vendor/etc/audio_policy_configuration.xml bind=/vendor/etc/audio_policy_configuration.xml from=e038bbf448305c0b9c1225fb705dd7b5de7cc6460c55ea1a7a1e58dbaba1125a:113,115d;182,184d;254,256d;396,399d;472,473d
