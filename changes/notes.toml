@@ -403,7 +403,7 @@ short = ["Color space works in custom picture modes too. Not tried yet.", "Цв�
 [[note]]
 id = "color-space-own-mode-hb"
 day = "2027-01-03"
-for = "hb"
+for = "hb z6xpro"
 from = "color-space-own-mode-0103.md"
 en = "Color space is now in the menu in a custom picture mode too. Before, the row was missing there. Checked by tests, not on a projector yet."
 ru = "«Цветовое пространство» теперь есть в меню и в пользовательском режиме изображения. Раньше этой строки там не было. Проверено тестами, на проекторе ещё нет."
