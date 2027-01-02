@@ -416,6 +416,17 @@ the number is looked for in the header byte again
 
 == apps/core/lumen-report/image/lumen_logkeep.sh
 
+# a USB controller that dies
+nobody hears of it
+-index(s, "HC died") ||
++
+it floods the log
+-if (++told > 20) return
++++told
+its quote ends the word of the shell
+-while ((i = index(s, "\047")) > 0) s
++while (0) s
+
 # how a start ended
 the first plug of a new installation is a fault again
 -grep -q -e '^ramoops' -e '^pstore'

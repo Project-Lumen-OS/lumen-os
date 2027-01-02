@@ -401,6 +401,22 @@ class KeptLogTest {
         assertThat(kept[0][0]).contains("Motion_det_ctl: 400 more lines")   // a minute is counted over all of its writers
     }
 
+    /** The camera, the network and the sticks go with it, and a report has only the two ends of a long log of the kernel. */
+    @Test fun whatTheKernelSaysOfADyingUsbControllerStandsInTheLogToo() {
+        kernel = "[ 3553.100000] usb 1-3: USB disconnect, device number 3\n" +
+            "[ 3553.942263] xhci-mtk 1c7a0000.xhci: xHCI host controller not responding, assume dead\n" +
+            "[ 3553.942300] xhci-mtk 1c7a0000.xhci: HC died; cleaning up\n" +
+            "[ 3555.000000] xhci-mtk 1c7a0000.xhci: can't setup: -110\n" + "[ 3556.000000] xhci-mtk 1c7a0000.xhci: trying to reset..\n".repeat(100)
+        starts("boot", "11-28 14:00:00.000  1000  600  600 I SomeTag: on")
+        unit.until("the kernel's lines are kept") { lines("kernel").size == 104 }
+        unit.pass(2.0)
+        val head = "-p e -t lumen-kernel"
+        assertThat(unit.calls("log").take(4)).containsExactly("$head [ 3553.942263] xhci-mtk 1c7a0000.xhci: xHCI host controller not responding, assume dead",
+            "$head [ 3553.942300] xhci-mtk 1c7a0000.xhci: HC died; cleaning up", "$head [ 3555.000000] xhci-mtk 1c7a0000.xhci: can t setup: -110",
+            "$head [ 3556.000000] xhci-mtk 1c7a0000.xhci: trying to reset..").inOrder()
+        assertThat(unit.calls("log")).hasSize(20)                       // a controller that goes on like that does not flood the log
+    }
+
     // ---- the guard of the memory, with made-up numbers for the real processes
 
     private fun fat(process: Long, parent: Long, kilobytes: Int) = unit.write("/memory/$process/status", "Name:\tawk\nPPid:\t$parent\nVmRSS:\t   $kilobytes kB\n")

@@ -336,6 +336,15 @@ ru = "При сильной трапеции тонкие линии меню д
 short = ["Fewer steps with a strong keystone. Not tried yet.", "Меньше лесенки при сильной трапеции. Не проверено."]
 
 [[note]]
+id = "restart-usb"
+day = "2027-01-02"
+for = "x50 titan dangbei"
+from = "restart-usb-0102.md"
+en = "After hours of use Restart may still leave the projector off now and then. Switch it on with the button then. We have not found the cause yet, but a problem report now has the lines that we need for it. If it happens to you, please send one from All settings, General, Help."
+ru = "После нескольких часов работы «Перезагрузить» изредка всё ещё может оставить проектор выключенным. Тогда включите его кнопкой. Причину мы пока не нашли, но теперь в отчёт попадают нужные для этого строки. Если такое случится, отправьте его: «Все настройки», «Общие», «Помощь»."
+short = ["Restart may still leave the projector off. Please send a report then.", "Перезагрузка ещё может выключить проектор. Тогда пришлите отчёт."]
+
+[[note]]
 id = "miracast-quiet"
 day = "2027-01-02"
 for = "all"
@@ -344,11 +353,3 @@ en = "Online video over Wi-Fi should stutter less: while something plays, the pr
 ru = "Онлайн-видео по Wi-Fi должно реже прерываться: пока что-то играет, проектор больше не ищет телефоны для повтора экрана. Чтобы подключить телефон, поставьте фильм на паузу. Проверено тестами, на проекторе ещё нет."
 short = ["Online video over Wi-Fi should stutter less.", "Онлайн-видео по Wi-Fi должно реже прерываться."]
 
-[[note]]
-id = "rs20-sound"
-day = "2027-01-02"
-for = "g0063 g0067 g0077 g0078 g0079"
-from = "rs20-sound-0102.md"
-en = "Lumen OS can now be installed for good. Until now the check stopped with \"Some sound and video files of this projector were not found\", because XGIMI has changed one sound file in its version 1.6.52. The sound in Lumen OS Live should now come as in the XGIMI system too. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Теперь Lumen OS можно установить насовсем. Раньше проверка останавливалась на словах «Не нашлись некоторые файлы звука и видео этого проектора»: в версии 1.6.52 XGIMI изменила один файл звука. Звук в Lumen OS Live теперь тоже должен идти как в системе XGIMI. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
-short = ["Installing for good should work, and the sound as in XGIMI. Not tried yet.", "Установка насовсем и звук как в XGIMI. Не проверено."]
