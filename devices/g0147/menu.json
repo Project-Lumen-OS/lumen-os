@@ -8,7 +8,7 @@
     "picture.custom_base": {"options": ["sport", "bright", "movie"]},
     "picture.gamut": {"options": ["native", "bt2020", "p3", "bt709"]}
   },
-  "after": {"picture.mode": "settings.screensaver_show", "picture.color_temp": "picture.mode", "picture.custom_base": "picture.color_temp"},
+  "after": {"picture.mode": "game.speed", "picture.color_temp": "picture.mode", "picture.custom_base": "picture.color_temp"},
   "off": {
     "sound.enhancement": "no choice of a sound enhancement in the G0147 stock tree (settings_tree_product_mengqinpro)",
     "boost": "G0147 feature.xml support_brightness_boost=0: no Boost on its stock",

@@ -145,7 +145,7 @@ perm	g0058	org.lumen.permission.MODULE_HOST
 perm	g0058	org.lumen.projector.permission.SETUP_BRIDGE
 perm	g0058	org.lumen.projector.permission.STANDBY_STATE
 perm	g0058	org.lumen.tvinput.permission.HDMI_STATE
-family	g0130	g0130	g0147
+family	g0130	g0113	g0130	g0147
 perm	g0130	android.permission.ACCESS_NETWORK_STATE
 perm	g0130	android.permission.ACCESS_WIFI_STATE
 perm	g0130	android.permission.BLUETOOTH
