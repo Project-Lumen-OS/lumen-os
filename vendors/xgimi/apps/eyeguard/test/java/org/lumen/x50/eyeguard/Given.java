@@ -42,23 +42,19 @@ final class Given {
             case LATE: return Armed.of(WINDOW_END + 1, START, PID, told(-1, -1));
             case RESTARTED: return Armed.of(60_000, START, "999", told(SIGNAL, 2));
             case NOT_CONFIRMED: return Armed.of(60_000, START, PID, told(SIGNAL, 1));
-            case DETECTOR_RESTARTED: return stopped(1);
-            case DETECTOR_UNSTEADY: return stopped(3);
+            case DETECTOR_RESTARTED: return stopped(0);
+            case DETECTOR_UNSTEADY: return stopped(Detector.BACK_MS + 1);
             default: throw new IllegalArgumentException(why.name());
         }
     }
 
-    /** The detector ran well for minutes and has just stopped for the last of so many times. */
-    private static Armed stopped(int times) {
+    /** The detector ran well, and since so many milliseconds it does not. */
+    private static Armed stopped(long ago) {
         Detector.Track d = new Detector.Track("hd_server2");
-        long now = 400_000;
-        for (int i = 0; i < times; i++) {
-            d.observe(now, "running", "81" + i, STARTED);
-            now += Detector.STABLE_MS;
-            d.observe(now, "running", "81" + i, STARTED);
-            now += 1_000;
-            d.observe(now, "restarting", "", STARTED);
-        }
+        d.observe(400_000, "running", "812", STARTED);
+        d.observe(400_000 + Detector.STABLE_MS, "running", "812", STARTED);
+        d.observe(413_000, "restarting", "", STARTED);
+        long now = 413_000 + ago;
         return Armed.withDetector(handshake(now), now, START, -1, d);
     }
 }

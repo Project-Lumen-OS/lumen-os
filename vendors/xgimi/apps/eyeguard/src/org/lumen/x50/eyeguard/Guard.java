@@ -33,8 +33,8 @@ package org.lumen.x50.eyeguard;
  * (and tells again). When it fails, or detection was lost while it ran, the blank check runs at once and the next
  * restore waits {@link #RECHECK_MS}.
  *
- * A shown BLANKED card that promised the picture back by itself ({@link BlankCause#DETECTOR_RESTARTED}: one detector
- * restart) is told again when a later NOT_ARMED tick of the same blank names another reason (the detector kept
+ * A shown BLANKED card that promised the picture back by itself ({@link BlankCause#DETECTOR_RESTARTED}: the detector
+ * is coming back) is told again when a later NOT_ARMED tick of the same blank names another reason (the detector kept
  * stopping or did not come back), so the card never keeps a promise that no longer holds.
  */
 final class Guard {
@@ -207,7 +207,7 @@ final class Guard {
         pendingReason = current;
     }
 
-    /** the card promised the picture back by itself (one detector restart) and the reason changed since: tell again */
+    /** the card promised the picture back by itself (the detector is coming back) and the reason changed since: tell again */
     private void takeBackPromise() {
         if (blanked() && blankTold && pending == null && toldCause == BlankCause.DETECTOR_RESTARTED && cause != toldCause) tell(GuardNotice.BLANKED);
     }
