@@ -49,6 +49,7 @@ catalogue
     settings.no_contact toggle small/wide
     settings.licences action wide/small
     settings.system action wide/small
+    settings.support action wide/small
   keystone
     keystone section wide/small
     keystone.ak_now action wide/small

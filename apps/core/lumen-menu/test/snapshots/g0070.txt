@@ -135,6 +135,7 @@ section general
   toggle settings.no_contact
   screen settings.licences
   screen settings.system
+  screen settings.support
 section developer
   screen signal.panel
   screen sensors.panel
