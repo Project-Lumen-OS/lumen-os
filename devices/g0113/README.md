@@ -3,8 +3,7 @@
 The stock calls it "Z6X 第五代 高亮版", Z6X of the 5th generation, the bright version: product `Product_falcon`, `ro.product.device` goat_elegant, MT9660 (`ro.board.platform` mt5873), 32-bit userspace, Android 13
 vendor, stock v1.1.1, 1.5 GB RAM. Its nearest sister is the Z6X Pro Flagship ([G0147](../g0147/README.md)).
 
-**Nobody has started Lumen OS on it.** Its image can be made and checked. There is no beta and no list of Lumen OS Live has it, before the owner of the project says so. Together with `starts` and `candidates` in `[release]` come its row in `tools/release/wave.tsv`,
-a family of its own and a note for its first beta in `changes/notes.toml`, and the file in `changes`. Before that row they would do harm: the next wave of the other models would put them away as told.
+**Nobody has started Lumen OS on it.** The owner of the project opened it on 2 January 2027 for Lumen OS Live alone, without an earlier start on a projector (`[release]` in `model.toml`). So its first beta goes to people who stay beside the projector, and what they report comes here.
 
 ## Sources
 One full dump of one unit on v1.1.1, read only: the partitions, whose hashes and hash trees match its vbmeta, `getprop`, `dmesg` and the mounts. The facts stand in `stock.tsv` (the hardware) and `stock/v1.1.1.tsv` (this firmware),
