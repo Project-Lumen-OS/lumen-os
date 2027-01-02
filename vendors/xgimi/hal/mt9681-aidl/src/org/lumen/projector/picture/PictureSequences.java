@@ -196,8 +196,8 @@ public final class PictureSequences {
     }
 
     /**
-     * Stock PictureManager.getDispColorSpace: getDispColorSpace(source, getPictureMode()). -1 without 103 when 34 reads
-     * no stock picture mode id.
+     * Stock PictureManager.getDispColorSpace: getDispColorSpace(source, getPictureMode()), in a mode of the user too. -1 without 103
+     * when 34 reads no picture mode id.
      */
     public static int gamutRead(PictureHal h, int hdmiPort) throws Exception {
         int mode = h.pictureMode();

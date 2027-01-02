@@ -188,8 +188,8 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
     @Override public int[] signal() throws RemoteException { return Mt9681GameSteps.signal(hdmi.videoInfo()); }
 
     /**
-     * Stock OtherViewModel.getDisplayColorSpace: 103 of the HDMI port with the picture mode that 34 reads; -1 without 103 when that is
-     * no stock picture mode.
+     * Stock OtherViewModel.getDisplayColorSpace: 103 of the HDMI port with the picture mode that 34 reads, one of the user too; -1 without
+     * 103 when that is no picture mode.
      */
     @Override public int colorSpace(int port) throws RemoteException {
         int mode = pictureMode();

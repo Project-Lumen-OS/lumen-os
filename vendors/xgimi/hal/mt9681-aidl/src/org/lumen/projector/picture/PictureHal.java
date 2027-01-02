@@ -115,11 +115,12 @@ public interface PictureHal extends ElderColorRule.Port {
     int SOURCE_NONE = 0;
     int SOURCE_MAX = 3;
     /**
-     * DisplayManager 103 getDispColorSpace(..., pictureMode): the mode GmTvManager 34 reads, one of the stock picture mode
-     * ids (newsettings v1.1.42 res/raw/picture.json image_mode nodes 0..41, GmDisplayManager EN_PICTURE_MODE 0..31).
+     * DisplayManager 103 getDispColorSpace(..., pictureMode): the mode GmTvManager 34 reads, as the stock passes it on: one of the
+     * stock picture mode ids (newsettings v1.1.42 res/raw/picture.json image_mode nodes 0..41, GmDisplayManager EN_PICTURE_MODE
+     * 0..31) or a mode that the user has made, which gets an id of 51..60 from the vendor (libxgimi, TITAN v1.3.38).
      */
     int PICTURE_MODE_MIN = 0;
-    int PICTURE_MODE_MAX = 41;
+    int PICTURE_MODE_MAX = 60;
 
     /** GmTvManager 32 getMemcLevel(0). */
     int memcLevel() throws Exception;

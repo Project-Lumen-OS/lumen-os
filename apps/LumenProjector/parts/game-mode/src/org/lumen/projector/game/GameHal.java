@@ -110,7 +110,7 @@ public interface GameHal {
 
     default boolean hgigSet(boolean on) throws Exception { throw none("setHGiGMode"); }
 
-    /** getDispColorSpace of the HDMI port with the picture mode on the screen; -1 for a picture mode that no stock list has. */
+    /** getDispColorSpace of the HDMI port with the picture mode on the screen; -1 for an answer that is no picture mode. */
     default int colorSpace(int port) throws Exception { throw none("getDispColorSpace"); }
 
     default int gamutSet(int value) throws Exception { throw none("switchDispColorSpace"); }

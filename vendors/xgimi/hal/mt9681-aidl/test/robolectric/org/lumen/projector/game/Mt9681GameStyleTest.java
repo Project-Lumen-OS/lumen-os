@@ -79,6 +79,23 @@ public final class Mt9681GameStyleTest extends Mt9681Evening {
         });
     }
 
+    /** The vendor keeps the picture mode of the user while a game runs, also one that the user has made (51..60), and the colour space is that of this mode. */
+    @Test public void theColourSpaceOfAModeOfTheUserIsReadInTheGameMenuToo() {
+        everyModelWith(FeatureId.GAME_MODE, m -> {
+            GameWrites w = game(m);
+            pictureMode(51);
+            GameRead[] now = new GameRead[1];
+            w.lane().post("open", 0, h -> now[0] = w.read(h, HDMI_2), () -> { });
+            List<Integer> back = new ArrayList<>();
+            w.item(GameItem.COLOR_SPACE, 2, HDMI_2, (h, raw) -> back.add(raw));
+            pass(1_000);
+            assertWithMessage(m).that(now[0].raw(GameItem.COLOR_SPACE)).isEqualTo(4);
+            assertWithMessage(m).that(back).containsExactly(2);
+            List<String> calls = sentOf("switchDispColorSpace", "getDispColorSpace");
+            assertWithMessage(m).that(calls).containsAtLeast("getDispColorSpace 2,51", "switchDispColorSpace 2", "getDispColorSpace 2,51").inOrder();
+        });
+    }
+
     @Test public void aResetInTheGameGivesTheStyleBack() {
         everyModelWith(FeatureId.PICTURE_RESET, m -> {
             if (!menu.implemented().contains(FeatureId.GAME_MODE)) return;

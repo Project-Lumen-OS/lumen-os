@@ -173,7 +173,7 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, 206, "setRainbowReductionLevel", "0..1", GmpfFirmware.RAINBOW_REDUCTION),
     GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, 204, "getRainbowReductionLevel", "-", GmpfFirmware.RAINBOW_REDUCTION),
     SWITCH_DISP_COLOR_SPACE(GmpfIface.DISPLAY, 102, "switchDispColorSpace", "1..4;7", null),
-    GET_DISP_COLOR_SPACE(GmpfIface.DISPLAY, 103, "getDispColorSpace", "0..3,0..41", null),
+    GET_DISP_COLOR_SPACE(GmpfIface.DISPLAY, 103, "getDispColorSpace", "0..3,0..60", null),
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, 4, "setDlpLumensMode", "0;16..17;24", null),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, 5, "getDlpLumensMode", "-", null),
     SET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, 138, "setDolbyDefaultMode", "0..1", null),
