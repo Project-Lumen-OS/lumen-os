@@ -48,12 +48,12 @@ public final class CastRules {
     }
 
     /**
-     * The text of the screen mirroring card: the sink's cause (detail) while the card is starting or not working and
-     * the sink named one, otherwise how to connect.
+     * The text of the screen mirroring card: the sink's cause (detail) while the card is starting or not working, or what keeps
+     * phones away although it is ready (a film plays), when the sink named one. Otherwise how to connect.
      */
     public static String mirroringBody(CardState st, String detail, String how) {
-        boolean waiting = st == CardState.STARTING || st == CardState.ERROR;
-        return waiting && detail != null && !detail.isEmpty() ? detail : how;
+        boolean told = st == CardState.STARTING || st == CardState.ERROR || st == CardState.READY;
+        return told && detail != null && !detail.isEmpty() ? detail : how;
     }
 
     /**

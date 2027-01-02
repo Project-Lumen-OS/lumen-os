@@ -40,9 +40,10 @@ final class StatusText {
         }
     }
 
-    /** The cause behind a STARTING or FAULT status (the casting screen of Lumen AirPlay shows it on the card), null when none. */
+    /** The cause behind a STARTING or FAULT status, and what keeps phones away while it is READY (the casting screen of Lumen AirPlay shows it on the card), null when none. */
     static String detail(Context c, ReceiverStatus st) {
         MiracastService s = MiracastService.instance();
+        if (s != null && st == ReceiverStatus.READY && s.quietForFilm()) return c.getString(R.string.status_quiet);
         if (s == null || (st != ReceiverStatus.STARTING && st != ReceiverStatus.FAULT)) return null;
         return detail(c, s.fault());
     }

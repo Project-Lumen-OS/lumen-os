@@ -6,11 +6,12 @@ there: from the third repeat on 6 levels a repeat on the X50 Ultra (AudioService
 go one by one, then a step is a twentieth of the scale, 5 levels, about eight times a second, however fast the remote repeats.
 
 Only where Android keeps the level: a soundbar over HDMI-CEC, a volume that is fixed, and headphones that set their level themselves
-get each repeat as before. Every model.
+get each repeat as before. The outputs whose level the chip sets (lumen-chip-volume) are absolute volume devices too, but there
+Android counts and the chip follows, so they are asked whether they handle the key themselves. Every model.
 
 --- a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
 +++ b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
-@@ -3319,6 +3319,36 @@
+@@ -3319,6 +3319,37 @@
      public void removeOnDevicesForAttributesChangedListener(
              IDevicesForAttributesCallback callback) {
          mAudioSystem.removeOnDevicesForAttributesChangedListener(callback);
@@ -34,8 +35,9 @@ get each repeat as before. Every model.
 +     */
 +    private int lumenHeldLevels(VolumeStreamState streamState, int device) {
 +        final int levels = streamState.getMaxIndex() / 10 / LUMEN_HELD_STEPS;
++        final AbsoluteVolumeDeviceInfo info = mAbsoluteVolumeDeviceInfoMap.get(device);
 +        if (levels < 2 || isFullVolumeDevice(device) || isFixedVolumeDevice(device)
-+                || isAbsoluteVolumeDevice(device)
++                || (info != null && info.mHandlesVolumeAdjustment)
 +                || (AudioSystem.DEVICE_OUT_ALL_A2DP_SET.contains(device) && mAvrcpAbsVolSupported)
 +                || AudioSystem.DEVICE_OUT_ALL_BLE_SET.contains(device)) {
 +            return 1;
@@ -47,7 +49,7 @@ get each repeat as before. Every model.
      }
  
      // pre-condition: event.getKeyCode() is one of KeyEvent.KEYCODE_VOLUME_UP,
-@@ -3341,6 +3371,10 @@
+@@ -3341,6 +3372,10 @@
  
          int flags = AudioManager.FLAG_SHOW_UI | AudioManager.FLAG_PLAY_SOUND
                  | AudioManager.FLAG_FROM_KEY;
@@ -58,7 +60,7 @@ get each repeat as before. Every model.
  
          switch (event.getKeyCode()) {
              case KeyEvent.KEYCODE_VOLUME_UP:
-@@ -3590,6 +3624,14 @@
+@@ -3590,6 +3625,14 @@
              return;
          }
  
@@ -73,7 +75,7 @@ get each repeat as before. Every model.
          mSoundDoseHelper.invalidatePendingVolumeCommand();
  
          flags &= ~AudioManager.FLAG_FIXED_VOLUME;
-@@ -3608,7 +3650,7 @@
+@@ -3608,7 +3651,7 @@
              }
          } else {
              // convert one UI step (+/-1) into a number of internal units on the stream alias

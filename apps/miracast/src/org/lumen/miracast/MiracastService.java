@@ -164,9 +164,8 @@ public final class MiracastService extends Service implements P2pController.Call
         f.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(screen, f, Context.RECEIVER_NOT_EXPORTED);
         screenReceiverOn = true;
-        AudioManager audio = getSystemService(AudioManager.class);
-        audio.registerAudioPlaybackCallback(sounds, main);
-        sounds.onPlaybackConfigChanged(audio.getActivePlaybackConfigurations());
+        getSystemService(AudioManager.class).registerAudioPlaybackCallback(sounds, main);
+        listen();
         watchDeviceName();
         Log.i(TAG, "receiver started");
     }
@@ -232,10 +231,19 @@ public final class MiracastService extends Service implements P2pController.Call
         @Override
         public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> all) {
             boolean plays = false;
-            for (AudioPlaybackConfiguration c : all) plays |= c.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA;
+            for (AudioPlaybackConfiguration c : all) {
+                // a player that its app has told nothing about what it plays has no usage
+                int u = c.getAudioAttributes().getUsage();
+                plays |= u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_UNKNOWN;
+            }
             if (p2p != null) p2p.sound(plays && session == null);
         }
     };
+
+    /** Asks what plays now: at the start, and after a phone, while whose connection nobody listened to the other apps. */
+    private void listen() {
+        sounds.onPlaybackConfigChanged(getSystemService(AudioManager.class).getActivePlaybackConfigurations());
+    }
 
     /** No search for phones, because something plays: the status line says so. */
     boolean quietForFilm() {
@@ -453,6 +461,7 @@ public final class MiracastService extends Service implements P2pController.Call
             Log.i(TAG, "session ended: " + reason);
             session = null;
             releaseFocus();
+            listen();
             if (p2p != null) p2p.disconnect();
             if (!reason.startsWith("cancelled") && !reason.equals("stopped") && prompt != null && !prompt.asking()) {
                 TvFocus.toast(this, R.string.ended, true);
@@ -471,6 +480,7 @@ public final class MiracastService extends Service implements P2pController.Call
         session = null;
         s.stop(polite, why);
         releaseFocus();
+        listen();
         updateNotification();
         notifyUi();
     }

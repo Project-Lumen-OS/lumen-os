@@ -42,7 +42,9 @@ public final class CastTest {
         assertWithMessage("mirroring card names the cause while not working")
                 .that("cause".equals(CastRules.mirroringBody(CardState.ERROR, "cause", "how"))).isTrue();
         assertWithMessage("mirroring card says how to connect when ready")
-                .that("how".equals(CastRules.mirroringBody(CardState.READY, "cause", "how"))).isTrue();
+                .that(CastRules.mirroringBody(CardState.READY, "", "how")).isEqualTo("how");
+        assertWithMessage("mirroring card names the film that keeps phones away")
+                .that(CastRules.mirroringBody(CardState.READY, "a film plays", "how")).isEqualTo("a film plays");
         assertWithMessage("mirroring card says how to connect without a cause")
                 .that("how".equals(CastRules.mirroringBody(CardState.STARTING, "", "how"))).isTrue();
         assertWithMessage("an old sink without detail keeps the how text")

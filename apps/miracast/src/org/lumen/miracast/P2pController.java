@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.MacAddress;
+import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
 import android.net.wifi.p2p.WifiP2pConfig;
@@ -107,8 +108,12 @@ final class P2pController {
     private final DiscoveryHold hold = new DiscoveryHold();
     /** From the screen going off until {@link #AFTER_WAKE_MS} after it is on again. */
     private boolean asleep;
-    /** An app plays a film or music. */
-    private boolean film;
+    /** An app can be heard, since when, and for how long it was heard before that without a real pause. */
+    private boolean sounds;
+    private long since, heard;
+    /** That is a film or music, and the network of the projector is Wi-Fi: both together are {@link #quiet}. */
+    private boolean film, overWifi;
+    private volatile boolean quiet;
 
     P2pController(Context ctx, Callback cb, Diag diag) {
         this.ctx = ctx;
@@ -133,7 +138,7 @@ final class P2pController {
     /** One line for dumpsys and the status page. */
     String summary() {
         return "state=" + state + " p2p=" + p2pEnabled + " group=" + groupFormed + " approver=" + approverAttached
-                + " visible=discovery held=" + hold.remaining(now()) + "ms asleep=" + asleep + " film=" + film + " fault=" + health.fault() + " lastError=" + lastError
+                + " visible=discovery held=" + hold.remaining(now()) + "ms asleep=" + asleep + " film=" + film + " overWifi=" + overWifi + " fault=" + health.fault() + " lastError=" + lastError
                 + " wifi=" + wifiOn + " wifiDirect=" + cap.verdict() + " (" + cap.why() + ")";
     }
 
@@ -160,6 +165,7 @@ final class P2pController {
             f.addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION);
             f.addAction(WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION);
             ctx.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
+            ctx.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(network, main);
             receiverOn = true;
         }
         setState(P2pState.STARTING);
@@ -189,6 +195,7 @@ final class P2pController {
         channel = null;
         approverAttached = false;
         if (receiverOn) {
+            ctx.getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
             try {
                 ctx.unregisterReceiver(receiver);
             } catch (IllegalArgumentException ignored) {
@@ -358,7 +365,12 @@ final class P2pController {
 
     /** Discovery alternates search and listen, so phones find the projector while it runs (the stock way). */
     private void becomeVisible() {
-        if (mgr == null || channel == null || groupFormed || !running || asleep || hold.held(now()) || quietForFilm()) return;
+        if (mgr == null || channel == null || groupFormed || !running || asleep || hold.held(now())) return;
+        if (quiet) {
+            // ready, and the status line says what keeps phones away
+            if (p2pEnabled) setState(P2pState.VISIBLE);
+            return;
+        }
         mgr.discoverPeers(channel, stageListener("discoverPeers", Diag.Stage.VISIBLE, "discovery"));
     }
 
@@ -395,35 +407,68 @@ final class P2pController {
      * 200 to 330 ms every 1.2 seconds (measured on an RS30 Pro Flagship: the router answers after 35 to 100 ms with the search
      * and after 3 ms without), and a film from the network stutters. So nobody searches while something plays, and phones find
      * the projector again when it is paused.
+     *
+     * A stream that stutters is silent again and again before it has sounded for {@link #FILM_STARTS_MS} in one piece, so the
+     * pieces are added up until a silence of {@link #FILM_ENDS_MS}.
      */
     void sound(boolean plays) {
+        if (!running || plays == sounds) return;
+        sounds = plays;
         main.removeCallbacks(filmStarts);
         main.removeCallbacks(filmEnds);
-        if (plays != film) main.postDelayed(plays ? filmStarts : filmEnds, plays ? FILM_STARTS_MS : FILM_ENDS_MS);
+        if (plays) {
+            since = now();
+            if (!film) main.postDelayed(filmStarts, Math.max(0, FILM_STARTS_MS - heard));
+        } else {
+            heard += now() - since;
+            main.postDelayed(filmEnds, FILM_ENDS_MS);
+        }
     }
 
-    private final Runnable filmStarts = this::filmStarted, filmEnds = this::filmEnded;
+    private final Runnable filmStarts = () -> film(true), filmEnds = () -> film(false);
 
-    private void filmStarted() {
-        film = true;
-        if (!quietForFilm()) return;
-        Log.i(TAG, "no discovery while something plays");
+    private void film(boolean on) {
+        film = on;
+        if (!on) heard = 0;
+        judge();
+    }
+
+    /** The network of the projector. Behind a film the search matters only to one over Wi-Fi: with a cable it disturbs nobody. */
+    private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
+        @Override
+        public void onCapabilitiesChanged(Network n, NetworkCapabilities c) {
+            overWifi = c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+            judge();
+        }
+
+        @Override
+        public void onLost(Network n) {
+            overWifi = false;
+            judge();
+        }
+    };
+
+    /** The film or the network has changed: no search any more, or a search again. */
+    private void judge() {
+        boolean now = film && overWifi;
+        if (!running || now == quiet) return;
+        quiet = now;
+        if (quiet) {
+            Log.i(TAG, "no discovery while something plays");
+            endSearch();
+        } else {
+            becomeVisible();
+        }
+        cb.onStateChanged();
+    }
+
+    private void endSearch() {
         if (mgr != null && channel != null && !groupFormed) mgr.stopPeerDiscovery(channel, null);
-        cb.onStateChanged();
     }
 
-    private void filmEnded() {
-        film = false;
-        becomeVisible();
-        cb.onStateChanged();
-    }
-
-    /** Something plays and the projector has its network over Wi-Fi. With a cable the search disturbs nobody. */
+    /** Something plays over Wi-Fi, and nobody searches. Any thread. */
     boolean quietForFilm() {
-        if (!film) return false;
-        ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
-        NetworkCapabilities n = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return n != null && n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        return quiet;
     }
 
     /**
@@ -635,7 +680,11 @@ final class P2pController {
 
     private void discoverySaid(int state) {
         if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && running && !groupFormed) visibleIn(DISCOVER_RETRY_MS);
-        else if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) setState(P2pState.VISIBLE);
+        else if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
+            setState(P2pState.VISIBLE);
+            // Android searches by itself after a connection that failed, and goes on with a search that Wi-Fi had put off
+            if (quiet) endSearch();
+        }
     }
 
     private WifiP2pManager.ActionListener listener(String what) { return stageListener(what, null, null); }
