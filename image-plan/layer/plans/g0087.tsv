@@ -5,6 +5,7 @@ base	arm64	4d50882f914ac059f98537472d59a90fbf9ee080ed6b5ce173402271dd125836	5af5
 flag	install
 flag	ota
 flag	xgimi
+word.ALLOWF	release/ota/image/blobs_allow.txt
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 word.MODEL	G0087
 word.MPROPF	devices/g0087/image/g0087_model_prop.txt

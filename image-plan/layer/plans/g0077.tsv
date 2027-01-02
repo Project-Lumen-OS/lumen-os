@@ -5,6 +5,7 @@ base	arm64	4d50882f914ac059f98537472d59a90fbf9ee080ed6b5ce173402271dd125836	5af5
 flag	install
 flag	ota
 flag	xgimi
+word.ALLOWF	vendors/xgimi/firmware/rs20-1.6.52/image/rs20_1652_blobs_allow.txt
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 word.MODEL	G0077
 word.MPROPF	devices/g0077/image/g0077_model_prop.txt
@@ -87,7 +88,7 @@ file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0755	0	0	u:
 file	-	etc/init/lumen_bootinfo.rc	vendors/xgimi/lines/z9x/image/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_bootinfo.sh	vendors/xgimi/lines/z9x/image/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	release/ota/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/blobs_allow.txt	vendors/xgimi/firmware/rs20-1.6.52/image/rs20_1652_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_port_k167.ko	inputs/lumen-port-k167	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
