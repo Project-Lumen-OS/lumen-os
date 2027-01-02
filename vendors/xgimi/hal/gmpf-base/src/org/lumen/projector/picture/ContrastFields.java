@@ -21,7 +21,7 @@ import java.util.List;
  *   AI contrast       getAIContrastStatus / toggleAIContrast (Z9X IGmpf2 287 / 288): 0, 1. Not on the HB or Play 6.
  *   dynamic black     getDynamicBlackType / setDynamicBlackType (Z9X IGmpf2 29 / 31, HB DisplayManager 174 / 172):
  *                     0, 1; on the T10, whose stock has levels, with getDynamicBlackLevel / setDynamicBlackLevel: 1 to 3.
- *                     Not on the Play 6 and the Z6X Pro Flagship.
+ *                     Not on the Play 6 and the two Z6X of the HB line.
  *   local contrast    getUcdLevel / setUcdLevel (IGmpf 651 / 655, HB GmTvManager 49 / 45): 0 off, 1 low, 2 medium,
  *                     3 high.
  *   dynamic contrast  getTvDynamicContrastEnable / setTvDynamicContrastEnable (Z9X IGmpf2 328 / 329, HB GmTvManager

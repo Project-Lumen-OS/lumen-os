@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">ТБ</string>
     <string name="lumen_m_ct_cool">Холодна</string>
     <string name="lumen_m_ct_warm">Тепла</string>
+    <string name="lumen_m_ct_soft">М’яка</string>
     <string name="lumen_m_ct_custom">Користувацька</string>
     <string name="lumen_m_lamp_off">Вимкнути зображення</string>
     <string name="lumen_m_iris">IRIS</string>

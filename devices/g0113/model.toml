@@ -1,0 +1,65 @@
+# XGIMI Z6X 5th Gen Highlight (G0113, Lumen codename g0113; devices/g0113/README.md). A model of the XGIMI HB line
+# (vendors/xgimi/lines/hb): stock DeviceShowName "Z6X 第五代 高亮版" (Z6X, 5th generation, the bright version), product Product_falcon, the HB line
+# stock device, MT9660 (mt5873), 32-bit userspace, Android 13 vendor, 1.5 GB RAM. Read from a full dump of one unit on v1.1.1 (stock.tsv, stock/v1.1.1.tsv).
+# Its gmpf AIDL HAL is the one of the HB v6.17.12 (interface hash 715affd0) and not that of its nearest sister G0147. LUMEN OS LIVE ONLY: back to the
+# stock at the next restart, no install for good, no OTA, no release channel. Nobody has started it on a projector yet.
+extends = 'vendors/xgimi/lines/hb'
+# Lumen OS Live only: no install for good and no updates
+without = 'catalog installer ota'
+
+[facts]
+code = 'G0113'
+name = 'XGIMI Z6X 5th Gen Highlight'
+id = 'z6x5highlight'
+slug = 'z6x5highlight'
+
+[device]
+product = 'Product_falcon'
+vendor_firmware = 'v1.1.1'
+# its projectors have the first one alone. The guard of the app is one for the line and opens for the answers of the others too (GmpfHash.HB_RULE),
+# so every call that the app sends is compared with all of them
+hal_firmwares = 'hb-v1.1.1 hb-v6.16.24 hb-v6.17.12 hb-v6.17.18'
+# the stock phone remote (apk sha256 8107cd71)
+phone_remote = '20500501 v2.5.5.1'
+apps = 'LumenProjector LumenFrameworkOverlay LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+install_flow = 'live'
+ota_engine = 'none'
+channel = 'none'
+# its own platform and OTA keys (tools/sign, only where the keys are)
+keys_dir = '{keys}/{codename}'
+# no fastbootd flow uses it (install_flow live)
+fastboot_product = 'none'
+
+[image]
+uuid = 'lumen-z6x5highlight:{tag}:{base_sha256}'
+'word.LPROPF' = 'devices/g0113/image/z6x5_lumen_prop.txt'
+'word.MODEL_PROPS' = 'devices/g0113/image/lumen_model_prop_falcon.txt'
+'word.PROPF' = 'devices/g0113/image/z6x5_prop.txt'
+# no Google services and no updates, so no lists of them
+'word.GAPPS_ALLOW' = ''
+'word.build_id' = 'lumen-z6x5highlight-{v}-{bid}'
+'word.ota_channel' = 'none'
+'word.tag' = 'z6x5highlight-{v}-release'
+
+[build]
+tag = '{slug}-{v}'
+
+[catalog]
+# Live only: the image carries no installer, and restarting the projector goes back to the XGIMI system
+tag = '{slug}-{version}'
+image = 'system_dsu.img'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
+'note.en' = 'Lumen OS Live only, and nobody has started it on this projector yet. It runs from the projector memory and never replaces the XGIMI system. Stay beside the projector at the first start. Restart the projector to go back to XGIMI.'
+'note.ru' = 'Только Lumen OS Live, и на этом проекторе её ещё никто не запускал. Система запускается из памяти проектора и никогда не заменяет систему XGIMI. При первом запуске будьте рядом с проектором. Чтобы вернуться в XGIMI, перезагрузите проектор.'
+
+[cast]
+# no 4K (HEVC) mirroring offer: the projector shows 1080p
+mirror_4k = '0'
+
+[wallcolor]
+camera = 'CameraType 7, camera/camera.ini; the feature is off on this model'
+
+[release]
+# Never installed for good. starts and candidates come with the word of the owner: without them its image can be built and checked, and no beta and
+# no list of Lumen OS Live has it.
+decision = 'LIVE_ONLY'

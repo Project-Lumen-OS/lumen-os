@@ -25,7 +25,7 @@ public final class ModelPictureModesTest {
     @Test
     void everyModelHasATableWithExactlyTheOptionsOfItsMenu() {
         Map<String, String> models = ModelTables.gmpfModels();
-        assertThat(models.keySet()).containsAtLeast("g0058", "g0063", "g0070", "g0082", "g0130", "g0147");
+        assertThat(models.keySet()).containsAtLeast("g0058", "g0063", "g0070", "g0082", "g0113", "g0130", "g0147");
         for (Map.Entry<String, String> m : models.entrySet()) {
             assertWithMessage(m.getKey() + " ships " + PictureModes.ASSET).that(m.getValue()).isNotNull();
             MenuProfile menu = ModelTables.menu(m.getKey());
@@ -51,6 +51,7 @@ public final class ModelPictureModesTest {
         assertThat(of("g0082").mode(1)).isEqualTo("standard");
         assertThat(of("g0130").mode(1)).isEqualTo("standard");
         assertThat(of("g0147").mode(1)).isEqualTo("movie");
+        assertWithMessage("the sister of the G0147 has Standard there").that(of("g0113").mode(1)).isEqualTo("standard");
         assertThat(of("g0058").mode(1)).isEqualTo("movie");
         for (String rs20 : List.of("g0063", "g0086", "g0070")) {
             assertWithMessage(rs20 + " has no Standard").that(of(rs20).wire(FeatureId.PICTURE_MODE, "standard")).isNull();
@@ -68,5 +69,13 @@ public final class ModelPictureModesTest {
         assertThat(of("g0147").mode(28)).isEqualTo("bright");
         assertThat(of("g0147").wire(FeatureId.PICTURE_COLOR_TEMP, "balanced")).isEqualTo(17);
         assertThat(of("g0147").wire(FeatureId.PICTURE_COLOR_TEMP, "movie")).isEqualTo(16);
+    }
+
+    @Test
+    void theZ6xOfTheFifthGenerationHasTheLightModesOfItsOwnTree() {
+        assertThat(of("g0113").wires(FeatureId.PICTURE_COLOR_TEMP)).asList().containsExactly(9, 24);
+        assertThat(of("g0113").wire(FeatureId.PICTURE_COLOR_TEMP, "soft")).isEqualTo(9);
+        assertThat(of("g0113").wire(FeatureId.PICTURE_COLOR_TEMP, "d65")).isEqualTo(24);
+        assertWithMessage("HDR Vivid is not in its tree").that(of("g0113").mode(26)).isNull();
     }
 }

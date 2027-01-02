@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">TV</string>
     <string name="lumen_m_ct_cool">Soğuk</string>
     <string name="lumen_m_ct_warm">Sıcak</string>
+    <string name="lumen_m_ct_soft">Yumuşak</string>
     <string name="lumen_m_ct_custom">Özel</string>
     <string name="lumen_m_lamp_off">Görüntüyü kapat</string>
     <string name="lumen_m_iris">IRIS</string>

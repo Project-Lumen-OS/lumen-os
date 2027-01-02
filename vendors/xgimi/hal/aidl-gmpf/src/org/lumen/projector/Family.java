@@ -163,6 +163,9 @@ public final class Family extends FamilyBase {
     /** panel.GmpfSignalReader: the picture mode, as the menu names it. */
     public static GmpfSignalReader.Picture picture(Context app) { return g -> AidlRows.pictureNow(app, g.getPictureModeRaw()); }
 
+    /** panel.FamilyColorSpace: the stock of this unit has the color space as a setting. Without it Lumen Core offers the modules none. */
+    public static boolean colorSpace() { return AidlFeatures.on(AidlFeatures.F.COLOR_SPACE); }
+
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
      * stock refusal's reason: the user's own Boost keeps its colour space, only where the model has the Boost step

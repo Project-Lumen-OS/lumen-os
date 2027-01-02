@@ -96,8 +96,8 @@ public final class AidlSessionTest extends GmpfSession {
 
     @Test public void nothingIsSentToAnInterfaceThatIsNotTheOneOfItsFirmware() {
         assertThat(asked(GmpfHash.HB, "v6.18.3")).isNotEmpty();
-        for (String firmware : new String[] {"v6.17.12", "v6.17.18"}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isNotEmpty();
-        for (String firmware : new String[] {"v6.16.24", "v6.17.17", "v6.17.19", "v6.18.3", "V6.17.12", ""}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isEmpty();
+        for (String firmware : new String[] {"v6.17.12", "v6.17.18", "v1.1.1"}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isNotEmpty();
+        for (String firmware : new String[] {"v6.16.24", "v6.17.17", "v6.17.19", "v6.18.3", "V6.17.12", "v1.1.2", "v1.1.10", "v3.2.1", ""}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isEmpty();
         for (String other : new String[] {"", "notfrozen", GmpfHash.RS30, GmpfHash.HB.substring(1)}) {
             for (String firmware : new String[] {"v6.17.12", "v6.17.18"}) {
                 assertThat(asked(other, firmware)).isEmpty();

@@ -29,6 +29,7 @@ final class Models {
             case "G0109": return "g0109";
             case "G0110": return "g0110";
             case "G0111": return "g0111";
+            case "G0113": return "g0113";
             case "G0114": return "g0114";
             case "G0115": return "g0115";
             case "G0118": return "goat_elegant";

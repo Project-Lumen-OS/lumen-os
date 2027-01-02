@@ -46,8 +46,8 @@ import org.robolectric.RobolectricTestRunner;
 @RunWith(RobolectricTestRunner.class)
 public final class AidlFeaturesTest {
     private static final Path TREE = Path.of(System.getProperty("lumen.root")), LISTS = TREE.resolve("vendors/xgimi/hal/aidl-gmpf/test/features");
-    /** The models of the line, in the tables of the Z9X HB and of the Z6X Pro. */
-    private static final List<String> MODELS = List.of("G0118", "G0130", "G0147", "G0148");
+    /** The models of the line, in the tables of the Z9X HB and of the two Z6X. */
+    private static final List<String> MODELS = List.of("G0113", "G0118", "G0130", "G0147", "G0148");
 
     private String g0130, g0148;
 
@@ -55,7 +55,7 @@ public final class AidlFeaturesTest {
         g0130 = Files.readString(LISTS.resolve("feature_g0130.xml"));
         g0148 = Files.readString(LISTS.resolve("feature_g0148.xml"));
         StringBuilder rows = new StringBuilder();
-        for (String m : new String[] {"g0130", "g0147"}) rows.append(Files.readString(TREE.resolve("devices/" + m + "/hal/model_features.tsv"))).append('\n');
+        for (String m : new String[] {"g0113", "g0130", "g0147"}) rows.append(Files.readString(TREE.resolve("devices/" + m + "/hal/model_features.tsv"))).append('\n');
         AidlFeatures.rows(rows.toString());
         fresh();
     }
@@ -96,14 +96,21 @@ public final class AidlFeaturesTest {
         assertThat(AidlFeatures.modelOff("G0118")).isEqualTo(AidlFeatures.modelOff("G0148"));
         for (String m : MODELS) assertWithMessage(m).that(AidlFeatures.modelOff(m)).isNotSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
         assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS);
+        assertThat(AidlFeatures.modelOff("G0113")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_DARK_BOOST, F.LIGHT_LEVEL, F.COLOR_SPACE);
         assertThat(AidlFeatures.modelOff("G0119")).isSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
     }
 
     /** An app that does not know the answer of a firmware sends it nothing, and its eye protection keeps the picture off. */
-    @Test public void theInterfaceOfTheZ6xProIsOneThatTheAppTakes() throws Exception {
-        String hash = Files.readAllLines(TREE.resolve("devices/g0147/stock/v3.2.1.tsv")).stream().map(l -> l.split("\t")).filter(c -> c.length > 2 && c[1].equals("interface_hash"))
-                .findFirst().orElseThrow()[2];
-        assertThat(GmpfHash.HB_RULE.accepted(hash, "v3.2.1")).isTrue();
+    @Test public void theInterfaceOfEachZ6xIsOneThatTheAppTakesOnItsOwnFirmware() throws Exception {
+        assertThat(GmpfHash.HB_RULE.accepted(answer("g0147/stock/v3.2.1.tsv"), "v3.2.1")).isTrue();
+        String g0113 = answer("g0113/stock/v1.1.1.tsv");
+        assertThat(GmpfHash.HB_RULE.accepted(g0113, "v1.1.1")).isTrue();
+        assertWithMessage("a firmware that nobody has read").that(GmpfHash.HB_RULE.accepted(g0113, "v1.1.2")).isFalse();
+    }
+
+    /** What the vendor of a model answers for its interface, by the facts of its stock. */
+    private static String answer(String facts) throws Exception {
+        return Files.readAllLines(TREE.resolve("devices/" + facts)).stream().map(l -> l.split("\t")).filter(c -> c.length > 2 && c[1].equals("interface_hash")).findFirst().orElseThrow()[2];
     }
 
     @Test public void theZ9xHbHasWhatItsListSays() {
@@ -190,8 +197,8 @@ public final class AidlFeaturesTest {
     }
 
     /** The keystone of the Z6X Pro was once out of everything because its base did not bend the picture. */
-    @Test public void theFirstSetupTheVoiceAndTheRemoteHaveTheKeystoneOnBothModels() {
-        for (String model : new String[] {"G0147", "G0130"}) {
+    @Test public void theFirstSetupTheVoiceAndTheRemoteHaveTheKeystoneOnEveryModel() {
+        for (String model : new String[] {"G0147", "G0130", "G0113"}) {
             unit(model, g0130);
             for (String what : new String[] {"kst_auto", "kst_manual", "MOVE_AK"}) assertWithMessage(model + " " + what).that(Family.setupHas(what)).isTrue();
         }

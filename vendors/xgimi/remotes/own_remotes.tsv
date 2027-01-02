@@ -23,6 +23,7 @@ H0062	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer
 H0063	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-MXYJYJ)
 G0130	B940D_CY06_CY_V1.0.3	getprop of the stock (a tester's Z9X HB on stock; G0148 and G0118 share the HB profile and its picture)
 G0147	B940D_CY06_CY_V1.0.3	Lumen Installer report LR-UEB53Z (a G0147 on stock v3.2.1) getprop persist.xgimi.rc.version, the remote of the HB line
+G0113	B940D_CY06_CY_V1.0.3	getprop persist.xgimi.rc.version of a unit on its stock v1.1.1
 G0082	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0082.props)
 G0058	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0058.props)
 G0070	B970C_CY03B_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-SV830P, stock v1.6.3)

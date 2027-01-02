@@ -1,20 +1,15 @@
 {
-  "include": "vendors/xgimi/lines/hb/hb.menu.json",
+  "include": "vendors/xgimi/lines/hb/hb-z6x.menu.json",
   "note": "Z6X Pro Flagship G0147 (goat_elegant, the HB line): rows of the stock G0147 tree settings_tree_product_mengqinpro (official v3.2.1 FULL package, newsettings 6.03.02.32), the HB line's HAL rows (vendors/xgimi/hal/aidl-gmpf/calls.tsv: the same gmpf interface 908de964). Picture modes, user mode bases and colour temperatures are this tree's own values (devices/g0147/hal/picture_modes.tsv): ai, sport, dynamics (bright), movie v3, HDR Vivid, performance; Movie 16 / Balance 17. Off against the G0130 profile: no Boost (feature.xml support_brightness_boost=0), no rainbow reduction, and the keystone rows the mengqinpro tree lacks (displacement_autoKeystone_v5, projection_area_self_adapt, curtain_projection_self_adapt, wall_color_calibration; feature.xml support_Adaptived_AK=0, support_wall_color_adjust=false) and senior colour (no more_elderly_color_enhancement node, no support_elder_color key). Lumen has no row for its camera curtain alignment. No zoom motor, so the zoom is digital alone. Its panel has 1920 x 1080 at 60 Hz: the stock sends the speeds 0 and 3 of the game mode, never 1 and 2 with the high frame rate, and its game menu (xhplayer Product_mengqinpro, getMengQinhiConfigList) has no VRR, no high frame rate and no frame counter.",
   "features": {
     "picture.mode": {"options": ["ai", "sport", "bright", "movie", "hdr_vivid", "performance"], "support": {"hdr_vivid": ["hdr_vivid"]}},
     "picture.color_temp": {"options": ["movie", "balanced"]},
-    "sound.output": {"options": ["auto", "speaker", "arc", "bt", "usb"]},
     "network.hotspot": {"name": "Lumen Z6X Pro", "iface": "ap0"},
     "picture.custom_base": {"options": ["sport", "bright", "movie"]},
-    "picture.gamut": {"options": ["native", "bt2020", "p3", "bt709"]},
-    "zoom.digital": {},
-    "game.speed": {"options": ["basic", "top_speed"], "ordered": true},
-    "lamp.eco": {}
+    "picture.gamut": {"options": ["native", "bt2020", "p3", "bt709"]}
   },
+  "after": {"picture.mode": "game.speed", "picture.color_temp": "picture.mode", "picture.custom_base": "picture.color_temp"},
   "off": {
-    "zoom": "its lens has no zoom motor (system.ini ZOOMMotorType 2, feature.xml support_optical_zoom=false): the row zoom.digital",
-    "game.hfr_consoles": "its stock has no high frame rate (no support_hfr in feature.xml, and the panel runs at 60 Hz)",
     "sound.enhancement": "no choice of a sound enhancement in the G0147 stock tree (settings_tree_product_mengqinpro)",
     "boost": "G0147 feature.xml support_brightness_boost=0: no Boost on its stock",
     "keystone.fit_now": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no projection_area_self_adapt; feature.xml support_Adaptived_AK=0",
@@ -28,13 +23,7 @@
   "game_menu": {"items": ["lat", "pic", "dark", "ar", "aim"]},
   "sections": {
     "keystone": {
-      "stock": "settings_tree_product_mengqinpro projection_screen (G0147 v3.2.1), test/stock/projection_screen.json",
-      "groups": [
-        {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}]},
-        {"header": "auto_correction", "rows": ["keystone.realtime", "keystone.on_power"]},
-        {"header": "size_position", "rows": ["zoom.digital", "keystone.rotation"]},
-        {"header": "more", "rows": ["keystone.restore", "projection.mode", "projection.rear"]}
-      ]
+      "stock": "settings_tree_product_mengqinpro projection_screen (G0147 v3.2.1), test/stock/projection_screen.json"
     }
   },
   "pending": ["hint.keystone.ak_now", "game.color_space", "game.hdr"]

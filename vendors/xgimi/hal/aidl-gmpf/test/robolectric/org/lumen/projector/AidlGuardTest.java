@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.hal.AidlTransport;
 import org.lumen.projector.hal.AidlFeatures;
+import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.GmpfClient;
@@ -119,6 +120,22 @@ public final class AidlGuardTest {
         guard.sends("correctKeystoneReset(0); getCurrentKeystoneMode()", v -> g.resetKeystoneStock());
         guard.sends("setAccTriggerAK(0)", v -> g.setMoveAk(false));
         guard.sends("savePowerOnAKFlag(0)", v -> g.setPowerOnAk(false));
+    }
+
+    /** The bright Z6X of the 5th generation: the two light modes and the picture modes of its own tree, no lens, no high frame rate, and nobody touches the level of the light and the color space. */
+    @Test public void theZ6xOfTheFifthGenerationGetsTheNumbersOfItsOwnTree() throws Exception {
+        on("G0113");
+        guard.only("setDlpLumensMode(#)", of(9, 24), g::setColorTemp);
+        guard.only("setPictureMode(0, #)", of(10, 1, 9, 28, 5), g::setPictureMode);
+        guard.only("setGameModeOption(#)", of(0, 3), v -> g.setGameModeOption(GameModeOption.fromWire(v)));
+        guard.never("the lens", v -> g.zoomHome());
+        guard.never("the lens", v -> g.setOpticalZoomStep(1));
+        guard.never("the Boost", v -> g2.setBoost(true));
+        guard.never("the level of the light", g::setLampLevel);
+        guard.never("the level of the light", v -> g.getLampLevel());
+        for (ColorSpace space : ColorSpace.values()) guard.never("the color space", v -> g.setColorSpace(space));
+        guard.never("the color space", v -> g.getColorSpaceRaw(0, 1));
+        assertThat(KstPoint.fullFrame().toString()).endsWith("{TL 0,0 TR 1919,0 BR 1919,1079 BL 0,1079}");
     }
 
     /** Off in the table is off for everybody: the menu, a module, the network, a key. */

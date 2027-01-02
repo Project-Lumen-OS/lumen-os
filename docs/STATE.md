@@ -63,10 +63,11 @@ temperature, reads nothing and sends the vendor nothing. It is told a fault (`He
 | Z9X, RS 20, T10, Play 6 | the vendor's service (`libxgimi.so`), under Lumen as in the stock, with its own limits (`tempctrl_pid.json`) | SystemUI of XGIMI, by the event of the vendor | `HeatEvents`, on IGmpf 432 and 440 (`GmpfHeat`) |
 | Z9X HB, Z6X Pro | the same | the same | `HeatEvents`, on TemperatureManager 1 (`GmpfHeat`) |
 | X50, TITAN, RS 30, MIRA, AURA, Dangbei S9 Ultra Max | the same | the same, in the SystemUI of XGIMI that the Dangbei has too | `HeatEvents`, on TemperatureManager 1 (`VendorEvents`) |
+| Z6X 5th generation | the vendor's service too, with another guard in it: `Msrv_Temperature_Control_V4`, its limits in `tempctrl.xml` | SystemUI of XGIMI, by the event of the vendor | `HeatEvents`, on TemperatureManager 1 (`GmpfHeat`) |
 | JMGO N5S Ultra and Ultra Max | `HeatGuard` in the projector app, with the numbers of the stock | hippo, which is the guard too and does not run under Lumen | `JmgoGuard`, which counts by itself, because its guard looks once more before the end, and has the light off first |
 
-The vendor of the first three rows says its word several times a second, from the moment at which it has found the fault until the projector sleeps or is off. Which words end the projector, and after how many seconds, is data
-(`vendors/xgimi/heat_events.tsv`). If nobody turns it off, that service puts the light out by itself after some minutes, though not for a fan alone, and the rest runs on: a second net that was read in four of its libraries and tried on no projector.
+The vendor of the first three rows says its word several times a second, that of the Z6X 5th generation once a second, from the moment at which it has found the fault until the projector sleeps or is off. Which words end the projector, and after how many seconds, is data
+(`vendors/xgimi/heat_events.tsv`). If nobody turns it off, that service puts the light out by itself after some minutes, on the Z6X 5th generation after less than two, though not for a fan alone, and the rest runs on: a second net that was read in five of its libraries and tried on no projector.
 
 The window of `HeatEnd` is only for somebody who can see it. While Lumen has the light off (`SleepPath.dark`: a standby, "Turn off screen", a page without light) a window may light the lamp, and over the eye protection it would take the keys that give the picture back, so there is
 none, and the projector turns off at the same second. The same question keeps the light off when the power off itself begins (`CurtainSleep.darken`).

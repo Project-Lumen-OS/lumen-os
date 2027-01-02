@@ -171,6 +171,8 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `devices/g0104/stock/`
   - `devices/g0109/stock/`
   - `devices/g0110/stock/`
+  - `devices/g0113/`
+  - `devices/g0113/stock/`
   - `devices/g0114/stock/`
   - `devices/g0115/stock/`
   - `devices/g0124/stock/`

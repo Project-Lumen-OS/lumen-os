@@ -1,0 +1,7 @@
+# The stock model property file of the G0113 image (LayerModelProps.kt in image-plan makes lumen_model_props.rc of it): one row per model code and
+# vendor firmware whose file the stock dump has (DUMP = the full dump of a unit on v1.1.1). Every line of the model rule (lines = rule).
+## The Z6X 5th Gen Highlight image serves only G0113 on v1.1.1, the one firmware that anybody has read. Among the lines: vendor.mstar.hwc.framebuffer.format
+## (vendor hwcomposer), ro.xgimi.mem.policy=1P5G (vendor init.fusion.rc memory watermark of a 1.5 GB unit), persist.vendor.xgimi.hd_server (the human
+## detection server of the eye protection), ro.xgimi.default.aipq (the default AI scene).
+# model	firmware	prop file	stock sha256	dump	lines
+G0113	v1.1.1	lumen_model_prop_falcon.txt	4bae16cb29d53b2691220cc8d245657d501484a10fe4e306cffa59c85cd38375	DUMP	rule

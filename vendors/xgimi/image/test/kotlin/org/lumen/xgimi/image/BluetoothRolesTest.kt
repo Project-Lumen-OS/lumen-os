@@ -50,7 +50,7 @@ class BluetoothRolesTest {
         assertThat(rc.actions.flatMap { it.commands }.map { it.split(' ').take(2) }.toSet()).isEqualTo(phone.keys.map { listOf("setprop", it) }.toSet())
     }
 
-    @Test fun bothImagesOfTheLineHaveIt() {
+    @Test fun everyImageOfTheLineHasIt() {
         for (model in MODELS) {
             val rows = plan(model).filter { it.getOrNull(2) == "etc/init/lumen_bt.rc" }.map { it[0] to it[3] }
             assertWithMessage(model).that(rows).containsExactly("file" to VOLUME, "append" to ROLES).inOrder()
@@ -91,6 +91,6 @@ class BluetoothRolesTest {
         const val PLAY6 = "devices/g0058/image/lumen_bt_roles.rc"
         const val VENDOR = "persist.vendor.bluetooth.a2dp_src_sink_both_enable"
         const val SWITCH = "persist.lumen.bt_both_roles"
-        val MODELS = listOf("g0130", "g0147")
+        val MODELS = listOf("g0130", "g0147", "g0113")
     }
 }

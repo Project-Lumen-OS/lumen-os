@@ -1,0 +1,3 @@
+# The signal rows of the Z6X 5th Gen Highlight over those of its line (vendors/xgimi/lines/hb/signal.tsv, where the columns are).
+-vrr	-	the game menu of its stock has no VRR (xhplayer Product_falcon), and feature.xml no support_vrr_only_at_top_speed (stock/v1.1.1.tsv)
+-freesync	-	stock feature.xml has no support_amd_free_sync_premium

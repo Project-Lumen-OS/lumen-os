@@ -40,7 +40,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * The picture mode and the colour temperature of the AIDL gmpf projectors: what the menu says for an answer of the vendor,
- * and what the vendor is sent for a choice. Two models with two stock trees: the G0130 and the G0147. And the professional
+ * and what the vendor is sent for a choice. Three models with three stock trees: the G0130, the G0147 and the G0113. And the professional
  * settings: what a step of a slider costs, and when the colour space is refused.
  */
 @Config(shadows = FakeServices.class)
@@ -116,6 +116,12 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(shown(FeatureId.PICTURE_MODE, MODE, 28)).isEqualTo("bright");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 17)).isEqualTo("balanced");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 0)).isNull();
+        on("G0113");
+        assertThat(shown(FeatureId.PICTURE_MODE, MODE, 1)).isEqualTo("standard");
+        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 9)).isEqualTo("soft");
+        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 24)).isEqualTo("d65");
+        // 15 is what the picture database of its vendor has for Performance, 17 what the settings file that it shares with the G0147 has for every mode: no choices of its tree
+        for (int other : new int[] {15, 17}) assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, other)).isNull();
     }
 
     @Test public void dynamicsAndBalanceReachTheVendorAsThemselves() throws Exception {
@@ -229,6 +235,25 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(core(() -> core.write("p3"))).isEqualTo("rules_ai_mode");
         assertThat(read().hidden(FeatureId.PICTURE_GAMUT)).isTrue();
         assertThat(set(FeatureId.PICTURE_GAMUT, "p3").kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
+    }
+
+    /** The G0113 has no such row in its stock. A module that set one over Lumen Core would leave it in the store of the vendor, where the stock menu cannot change it back. */
+    @Test public void whereTheStockHasNoColorSpaceTheModulesAreOfferedNone() throws Exception {
+        Class<?> offered = Class.forName("org.lumen.core.android.ColorSpaceCaps");
+        for (String model : new String[] {"G0130", "G0147", "G0113"}) {
+            on(model);
+            ReflectionHelpers.setStaticField(offered, "sFamily", null);
+            FamilyColorSpace.install();
+            assertWithMessage(model).that(ReflectionHelpers.<Object>getStaticField(offered, "sFamily") != null).isEqualTo(!model.equals("G0113"));
+        }
+        ReflectionHelpers.setStaticField(offered, "sFamily", null);
+        Vendor.otherwise = 1;
+        Vendor.ANSWERS.put(MODE, 1);
+        Vendor.calls();
+        assertThat(read().get(FeatureId.PICTURE_GAMUT)).isNull();
+        assertThat(order().stream().noneMatch(c -> c.startsWith("Display 103("))).isTrue();
+        set(FeatureId.PICTURE_GAMUT, "p3");
         assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
     }
 

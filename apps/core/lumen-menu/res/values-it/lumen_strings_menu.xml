@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">TV</string>
     <string name="lumen_m_ct_cool">Fredda</string>
     <string name="lumen_m_ct_warm">Calda</string>
+    <string name="lumen_m_ct_soft">Morbida</string>
     <string name="lumen_m_ct_custom">Personalizzata</string>
     <string name="lumen_m_lamp_off">Spegni l\'immagine</string>
     <string name="lumen_m_iris">Apertura</string>

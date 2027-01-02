@@ -29,7 +29,8 @@ import java.util.stream.IntStream;
 /** The options of the gmpf menus: the finished menu of every model against the tables, and the values that the vendor gets. */
 public final class GmpfTablesTest {
     private static final Map<String, GmpfStock> MODELS = Map.of("g0082", HidlStock.STOCK, "g0063", HidlStock.STOCK, "g0070", HidlStock.STOCK,
-            "g0130", new AidlStock(f -> true), "g0147", new AidlStock(f -> !off("g0147").contains(f)));
+            "g0130", new AidlStock(f -> true), "g0147", new AidlStock(f -> !off("g0147").contains(f)),
+            "g0113", new AidlStock(f -> !off("g0113").contains(f)));
     /** Lists of the model's own file (ModelPictureModesTest) and of Android's sound output. */
     private static final List<FeatureId> ELSEWHERE = List.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_CUSTOM_BASE,
             FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.EYE);
@@ -105,7 +106,7 @@ public final class GmpfTablesTest {
         assertThat(GmpfTables.colorSpace("srgb")).isNull();
         assertThat(HidlStock.STOCK.speeds().wires).containsExactly("basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
         assertThat(new AidlStock(f -> true).speeds().wires).containsExactly("basic_hfr", 1, "top_speed_hfr", 2);
-        assertThat(MODELS.get("g0147").speeds().wires).containsExactly("basic", 0, "top_speed", 3);
+        for (String z6x : List.of("g0147", "g0113")) assertThat(MODELS.get(z6x).speeds().wires).containsExactly("basic", 0, "top_speed", 3);
         for (GmpfTables.Table t : GmpfTables.ALL) t.wires.forEach((token, wire) -> assertThat(t.token(wire)).isEqualTo(token));
         assertThat(GmpfTables.MEMC.token(4)).isNull();
         assertThat(GmpfTables.MEMC.token(null)).isNull();

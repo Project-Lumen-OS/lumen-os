@@ -1304,358 +1304,520 @@ C getColorOptimization()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
 C getColorSpaceRaw(int,int)(-1,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(0,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(0,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(0,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
   = 1
 C getColorSpaceRaw(int,int)(0,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
   = 400
 C getColorSpaceRaw(int,int)(0,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
   = 1
 C getColorSpaceRaw(int,int)(0,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
   = 400
 C getColorSpaceRaw(int,int)(0,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
   = 1
 C getColorSpaceRaw(int,int)(0,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
   = 400
 C getColorSpaceRaw(int,int)(0,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
   = 1
 C getColorSpaceRaw(int,int)(0,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
   = 400
 C getColorSpaceRaw(int,int)(0,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
   = 1
 C getColorSpaceRaw(int,int)(0,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
   = 400
 C getColorSpaceRaw(int,int)(0,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(0,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(0,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(0,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(0,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(0,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(1,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(1,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(1,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
   = 1
 C getColorSpaceRaw(int,int)(1,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
   = 400
 C getColorSpaceRaw(int,int)(1,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
   = 1
 C getColorSpaceRaw(int,int)(1,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
   = 400
 C getColorSpaceRaw(int,int)(1,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
   = 1
 C getColorSpaceRaw(int,int)(1,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
   = 400
 C getColorSpaceRaw(int,int)(1,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
   = 1
 C getColorSpaceRaw(int,int)(1,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
   = 400
 C getColorSpaceRaw(int,int)(1,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
   = 1
 C getColorSpaceRaw(int,int)(1,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
   = 400
 C getColorSpaceRaw(int,int)(1,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(1,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(1,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(1,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(1,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(1,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(2,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(2,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(2,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
   = 1
 C getColorSpaceRaw(int,int)(2,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
   = 400
 C getColorSpaceRaw(int,int)(2,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
   = 1
 C getColorSpaceRaw(int,int)(2,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
   = 400
 C getColorSpaceRaw(int,int)(2,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
   = 1
 C getColorSpaceRaw(int,int)(2,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
   = 400
 C getColorSpaceRaw(int,int)(2,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
   = 1
 C getColorSpaceRaw(int,int)(2,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
   = 400
 C getColorSpaceRaw(int,int)(2,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
   = 1
 C getColorSpaceRaw(int,int)(2,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
   = 400
 C getColorSpaceRaw(int,int)(2,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(2,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(2,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(2,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(2,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(2,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(5,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(13,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(50,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(100,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(160,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getCurrent3DFormat()() s0
   = 1
@@ -2516,15 +2678,19 @@ C getKeystonePoints()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
   ! ReplyException: reply of getCorrectKeystoneFullPiont: java.lang.IllegalStateException: parcelable too small (2)
 C getLampLevel()() s0
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 1
 C getLampLevel()() s1
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 0
 C getLampLevel()() s2
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 144
 C getLampLevel()() s3
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 5
 C getLocalContrast()() s0
@@ -4694,38 +4860,50 @@ C setColorOptimization(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 1
   = true
 C setColorSpace(ColorSpace)(NATIVE) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
   = 1
 C setColorSpace(ColorSpace)(NATIVE) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
   = 400
 C setColorSpace(ColorSpace)(BT2020) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
   = 1
 C setColorSpace(ColorSpace)(BT2020) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
   = 400
 C setColorSpace(ColorSpace)(ADOBE_RGB) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
   = 1
 C setColorSpace(ColorSpace)(ADOBE_RGB) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
   = 400
 C setColorSpace(ColorSpace)(DCI_P3) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
   = 1
 C setColorSpace(ColorSpace)(DCI_P3) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
   = 400
 C setColorSpace(ColorSpace)(REC709) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 1
 C setColorSpace(ColorSpace)(REC709) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 400
 C setColorSpace(ColorSpace)(null) s0
+  GATE COLOR_SPACE switchDispColorSpace
   ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
+  GATE COLOR_SPACE switchDispColorSpace
   ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
@@ -7320,96 +7498,136 @@ C setKstPrepareForZoom(boolean)(true) s2
   TX xgimi.hardware.gmpf.IDisplayManager 185 f0 1 2
   = true
 C setLampLevel(int)(-1) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level -1 not in 1..10
 C setLampLevel(int)(-1) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level -1 not in 1..10
 C setLampLevel(int)(0) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 0 not in 1..10
 C setLampLevel(int)(0) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 0 not in 1..10
 C setLampLevel(int)(1) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
   = null
 C setLampLevel(int)(1) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
   = null
 C setLampLevel(int)(2) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
   = null
 C setLampLevel(int)(2) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
   = null
 C setLampLevel(int)(3) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
   = null
 C setLampLevel(int)(3) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
   = null
 C setLampLevel(int)(5) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
   = null
 C setLampLevel(int)(5) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
   = null
 C setLampLevel(int)(6) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
   = null
 C setLampLevel(int)(6) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
   = null
 C setLampLevel(int)(10) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
   = null
 C setLampLevel(int)(10) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
   = null
 C setLampLevel(int)(12) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 12 not in 1..10
 C setLampLevel(int)(12) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 12 not in 1..10
 C setLampLevel(int)(13) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 13 not in 1..10
 C setLampLevel(int)(13) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 13 not in 1..10
 C setLampLevel(int)(17) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 17 not in 1..10
 C setLampLevel(int)(17) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 17 not in 1..10
 C setLampLevel(int)(44) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 44 not in 1..10
 C setLampLevel(int)(44) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 44 not in 1..10
 C setLampLevel(int)(50) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 50 not in 1..10
 C setLampLevel(int)(50) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 50 not in 1..10
 C setLampLevel(int)(100) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 100 not in 1..10
 C setLampLevel(int)(100) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 100 not in 1..10
 C setLampLevel(int)(101) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 101 not in 1..10
 C setLampLevel(int)(101) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 101 not in 1..10
 C setLampLevel(int)(106) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 106 not in 1..10
 C setLampLevel(int)(106) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 106 not in 1..10
 C setLampLevel(int)(160) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 160 not in 1..10
 C setLampLevel(int)(160) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 160 not in 1..10
 C setLampLevel(int)(192) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 192 not in 1..10
 C setLampLevel(int)(192) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 192 not in 1..10
 C setLampLevel(int)(500) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 500 not in 1..10
 C setLampLevel(int)(500) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 500 not in 1..10
 C setLampLevel(int)(20000) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 20000 not in 1..10
 C setLampLevel(int)(20000) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 20000 not in 1..10
 C setLocalContrast(int)(-1) s0
   ! IllegalArgumentException: ucd level -1 not in 0..3
@@ -13687,358 +13905,520 @@ C getColorOptimization()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
 C getColorSpaceRaw(int,int)(-1,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(-1,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source -1 not in 0..3
 C getColorSpaceRaw(int,int)(0,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(0,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(0,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
   = 1
 C getColorSpaceRaw(int,int)(0,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
   = 400
 C getColorSpaceRaw(int,int)(0,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
   = 1
 C getColorSpaceRaw(int,int)(0,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
   = 400
 C getColorSpaceRaw(int,int)(0,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
   = 1
 C getColorSpaceRaw(int,int)(0,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
   = 400
 C getColorSpaceRaw(int,int)(0,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
   = 1
 C getColorSpaceRaw(int,int)(0,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
   = 400
 C getColorSpaceRaw(int,int)(0,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
   = 1
 C getColorSpaceRaw(int,int)(0,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
   = 400
 C getColorSpaceRaw(int,int)(0,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(0,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(0,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(0,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(0,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(0,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(1,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(1,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(1,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
   = 1
 C getColorSpaceRaw(int,int)(1,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
   = 400
 C getColorSpaceRaw(int,int)(1,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
   = 1
 C getColorSpaceRaw(int,int)(1,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
   = 400
 C getColorSpaceRaw(int,int)(1,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
   = 1
 C getColorSpaceRaw(int,int)(1,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
   = 400
 C getColorSpaceRaw(int,int)(1,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
   = 1
 C getColorSpaceRaw(int,int)(1,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
   = 400
 C getColorSpaceRaw(int,int)(1,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
   = 1
 C getColorSpaceRaw(int,int)(1,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
   = 400
 C getColorSpaceRaw(int,int)(1,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(1,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(1,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(1,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(1,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(1,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(2,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(2,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode -1 not in 0..40
 C getColorSpaceRaw(int,int)(2,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
   = 1
 C getColorSpaceRaw(int,int)(2,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
   = 400
 C getColorSpaceRaw(int,int)(2,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
   = 1
 C getColorSpaceRaw(int,int)(2,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
   = 400
 C getColorSpaceRaw(int,int)(2,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
   = 1
 C getColorSpaceRaw(int,int)(2,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
   = 400
 C getColorSpaceRaw(int,int)(2,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
   = 1
 C getColorSpaceRaw(int,int)(2,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
   = 400
 C getColorSpaceRaw(int,int)(2,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
   = 1
 C getColorSpaceRaw(int,int)(2,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
   = 400
 C getColorSpaceRaw(int,int)(2,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(2,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 50 not in 0..40
 C getColorSpaceRaw(int,int)(2,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(2,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 100 not in 0..40
 C getColorSpaceRaw(int,int)(2,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(2,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: picture mode 160 not in 0..40
 C getColorSpaceRaw(int,int)(5,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(5,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 5 not in 0..3
 C getColorSpaceRaw(int,int)(13,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(13,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 13 not in 0..3
 C getColorSpaceRaw(int,int)(50,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(50,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 50 not in 0..3
 C getColorSpaceRaw(int,int)(100,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(100,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 100 not in 0..3
 C getColorSpaceRaw(int,int)(160,-1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,-1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,0) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,0) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,1) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,1) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,2) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,2) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,5) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,5) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,13) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,13) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,50) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,50) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,100) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,100) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,160) s0
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getColorSpaceRaw(int,int)(160,160) s2
+  GATE COLOR_SPACE getDispColorSpace
   ! IllegalArgumentException: source 160 not in 0..3
 C getCurrent3DFormat()() s0
   = 1
@@ -14899,15 +15279,19 @@ C getKeystonePoints()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
   ! ReplyException: reply of getCorrectKeystoneFullPiont: java.lang.IllegalStateException: parcelable too small (2)
 C getLampLevel()() s0
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 1
 C getLampLevel()() s1
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 0
 C getLampLevel()() s2
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 144
 C getLampLevel()() s3
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   = 5
 C getLocalContrast()() s0
@@ -17073,38 +17457,50 @@ C setColorOptimization(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 1
   = true
 C setColorSpace(ColorSpace)(NATIVE) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
   = 1
 C setColorSpace(ColorSpace)(NATIVE) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
   = 400
 C setColorSpace(ColorSpace)(BT2020) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
   = 1
 C setColorSpace(ColorSpace)(BT2020) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
   = 400
 C setColorSpace(ColorSpace)(ADOBE_RGB) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
   = 1
 C setColorSpace(ColorSpace)(ADOBE_RGB) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
   = 400
 C setColorSpace(ColorSpace)(DCI_P3) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
   = 1
 C setColorSpace(ColorSpace)(DCI_P3) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
   = 400
 C setColorSpace(ColorSpace)(REC709) s0
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 1
 C setColorSpace(ColorSpace)(REC709) s2
+  GATE COLOR_SPACE switchDispColorSpace
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 400
 C setColorSpace(ColorSpace)(null) s0
+  GATE COLOR_SPACE switchDispColorSpace
   ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
+  GATE COLOR_SPACE switchDispColorSpace
   ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
@@ -19703,96 +20099,136 @@ C setKstPrepareForZoom(boolean)(true) s2
   TX xgimi.hardware.gmpf.IDisplayManager 185 f0 1 2
   = true
 C setLampLevel(int)(-1) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level -1 not in 1..10
 C setLampLevel(int)(-1) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level -1 not in 1..10
 C setLampLevel(int)(0) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 0 not in 1..10
 C setLampLevel(int)(0) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 0 not in 1..10
 C setLampLevel(int)(1) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
   = null
 C setLampLevel(int)(1) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
   = null
 C setLampLevel(int)(2) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
   = null
 C setLampLevel(int)(2) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
   = null
 C setLampLevel(int)(3) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
   = null
 C setLampLevel(int)(3) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
   = null
 C setLampLevel(int)(5) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
   = null
 C setLampLevel(int)(5) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
   = null
 C setLampLevel(int)(6) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
   = null
 C setLampLevel(int)(6) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
   = null
 C setLampLevel(int)(10) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
   = null
 C setLampLevel(int)(10) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
   = null
 C setLampLevel(int)(12) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 12 not in 1..10
 C setLampLevel(int)(12) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 12 not in 1..10
 C setLampLevel(int)(13) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 13 not in 1..10
 C setLampLevel(int)(13) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 13 not in 1..10
 C setLampLevel(int)(17) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 17 not in 1..10
 C setLampLevel(int)(17) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 17 not in 1..10
 C setLampLevel(int)(44) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 44 not in 1..10
 C setLampLevel(int)(44) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 44 not in 1..10
 C setLampLevel(int)(50) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 50 not in 1..10
 C setLampLevel(int)(50) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 50 not in 1..10
 C setLampLevel(int)(100) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 100 not in 1..10
 C setLampLevel(int)(100) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 100 not in 1..10
 C setLampLevel(int)(101) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 101 not in 1..10
 C setLampLevel(int)(101) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 101 not in 1..10
 C setLampLevel(int)(106) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 106 not in 1..10
 C setLampLevel(int)(106) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 106 not in 1..10
 C setLampLevel(int)(160) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 160 not in 1..10
 C setLampLevel(int)(160) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 160 not in 1..10
 C setLampLevel(int)(192) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 192 not in 1..10
 C setLampLevel(int)(192) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 192 not in 1..10
 C setLampLevel(int)(500) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 500 not in 1..10
 C setLampLevel(int)(500) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 500 not in 1..10
 C setLampLevel(int)(20000) s0
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 20000 not in 1..10
 C setLampLevel(int)(20000) s2
+  GATE LIGHT_LEVEL setDlpLumensLevel
   ! IllegalArgumentException: lamp level 20000 not in 1..10
 C setLocalContrast(int)(-1) s0
   ! IllegalArgumentException: ucd level -1 not in 0..3
@@ -25994,359 +26430,491 @@ C getColorOptimization()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
 C getColorSpaceRaw(int,int)(-1,-1) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,-1) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,0) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,0) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,1) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,1) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,2) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,2) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,5) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,5) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,13) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,13) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,50) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,50) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,100) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,100) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,160) s0
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(-1,160) s2
-  ! IllegalArgumentException: source -1 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,-1) s0
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,-1) s2
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,0) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,0) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 0
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,1) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,1) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 1
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,2) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,2) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 2
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,5) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,5) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 5
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,13) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,13) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 0 13
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,50) s0
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,50) s2
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,100) s0
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,100) s2
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,160) s0
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(0,160) s2
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,-1) s0
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,-1) s2
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,0) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,0) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 0
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,1) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,1) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 1
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,2) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,2) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 2
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,5) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,5) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 5
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,13) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,13) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 1 13
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,50) s0
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,50) s2
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,100) s0
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,100) s2
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,160) s0
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(1,160) s2
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,-1) s0
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,-1) s2
-  ! IllegalArgumentException: picture mode -1 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,0) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,0) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 0
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,1) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,1) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 1
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,2) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,2) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 2
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,5) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,5) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 5
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,13) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
-  = 1
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,13) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 103 f0 2 13
-  = 400
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,50) s0
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,50) s2
-  ! IllegalArgumentException: picture mode 50 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,100) s0
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,100) s2
-  ! IllegalArgumentException: picture mode 100 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,160) s0
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(2,160) s2
-  ! IllegalArgumentException: picture mode 160 not in 0..40
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,-1) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,-1) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,0) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,0) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,1) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,1) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,2) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,2) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,5) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,5) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,13) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,13) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,50) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,50) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,100) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,100) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,160) s0
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(5,160) s2
-  ! IllegalArgumentException: source 5 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,-1) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,-1) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,0) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,0) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,1) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,1) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,2) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,2) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,5) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,5) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,13) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,13) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,50) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,50) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,100) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,100) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,160) s0
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(13,160) s2
-  ! IllegalArgumentException: source 13 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,-1) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,-1) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,0) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,0) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,1) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,1) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,2) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,2) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,5) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,5) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,13) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,13) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,50) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,50) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,100) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,100) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,160) s0
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(50,160) s2
-  ! IllegalArgumentException: source 50 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,-1) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,-1) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,0) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,0) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,1) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,1) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,2) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,2) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,5) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,5) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,13) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,13) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,50) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,50) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,100) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,100) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,160) s0
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(100,160) s2
-  ! IllegalArgumentException: source 100 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,-1) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,-1) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,0) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,0) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,1) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,1) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,2) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,2) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,5) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,5) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,13) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,13) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,50) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,50) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,100) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,100) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,160) s0
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getColorSpaceRaw(int,int)(160,160) s2
-  ! IllegalArgumentException: source 160 not in 0..3
+  GATE COLOR_SPACE getDispColorSpace
+  ! NotOnHbException: getDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C getCurrent3DFormat()() s0
   = 1
 C getCurrent3DFormat()() s1
@@ -27206,17 +27774,17 @@ C getKeystonePoints()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
   ! ReplyException: reply of getCorrectKeystoneFullPiont: java.lang.IllegalStateException: parcelable too small (2)
 C getLampLevel()() s0
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 1
+  GATE LIGHT_LEVEL getDlpLumensLevel
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s1
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 0
+  GATE LIGHT_LEVEL getDlpLumensLevel
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s2
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 144
+  GATE LIGHT_LEVEL getDlpLumensLevel
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s3
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 5
+  GATE LIGHT_LEVEL getDlpLumensLevel
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLocalContrast()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 49 f0 0
   = 1
@@ -29326,39 +29894,41 @@ C setColorOptimization(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 1
   = true
 C setColorSpace(ColorSpace)(NATIVE) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
-  = 1
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(NATIVE) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 4
-  = 400
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(BT2020) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
-  = 1
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(BT2020) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 1
-  = 400
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(ADOBE_RGB) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
-  = 1
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(ADOBE_RGB) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 7
-  = 400
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(DCI_P3) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
-  = 1
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(DCI_P3) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 2
-  = 400
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(REC709) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
-  = 1
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(REC709) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
-  = 400
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "cs" is null
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "cs" is null
+  GATE COLOR_SPACE switchDispColorSpace
+  ! NotOnHbException: switchDispColorSpace (COLOR_SPACE is OFF): not on the Z9X HB, nothing sent
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
@@ -31902,97 +32472,125 @@ C setKstPrepareForZoom(boolean)(true) s2
   GATE DIGITAL_ZOOM setKstPrepare(true, 2)
   ! NotOnHbException: setKstPrepare(true, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(-1) s0
-  ! IllegalArgumentException: lamp level -1 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(-1) s2
-  ! IllegalArgumentException: lamp level -1 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(0) s0
-  ! IllegalArgumentException: lamp level 0 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(0) s2
-  ! IllegalArgumentException: lamp level 0 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(1) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(1) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(2) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(2) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(3) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(3) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(5) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(5) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(6) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(6) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(10) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(10) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
-  = null
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(12) s0
-  ! IllegalArgumentException: lamp level 12 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(12) s2
-  ! IllegalArgumentException: lamp level 12 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(13) s0
-  ! IllegalArgumentException: lamp level 13 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(13) s2
-  ! IllegalArgumentException: lamp level 13 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(17) s0
-  ! IllegalArgumentException: lamp level 17 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(17) s2
-  ! IllegalArgumentException: lamp level 17 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(44) s0
-  ! IllegalArgumentException: lamp level 44 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(44) s2
-  ! IllegalArgumentException: lamp level 44 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(50) s0
-  ! IllegalArgumentException: lamp level 50 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(50) s2
-  ! IllegalArgumentException: lamp level 50 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(100) s0
-  ! IllegalArgumentException: lamp level 100 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(100) s2
-  ! IllegalArgumentException: lamp level 100 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(101) s0
-  ! IllegalArgumentException: lamp level 101 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(101) s2
-  ! IllegalArgumentException: lamp level 101 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(106) s0
-  ! IllegalArgumentException: lamp level 106 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(106) s2
-  ! IllegalArgumentException: lamp level 106 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(160) s0
-  ! IllegalArgumentException: lamp level 160 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(160) s2
-  ! IllegalArgumentException: lamp level 160 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(192) s0
-  ! IllegalArgumentException: lamp level 192 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(192) s2
-  ! IllegalArgumentException: lamp level 192 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(500) s0
-  ! IllegalArgumentException: lamp level 500 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(500) s2
-  ! IllegalArgumentException: lamp level 500 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(20000) s0
-  ! IllegalArgumentException: lamp level 20000 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(20000) s2
-  ! IllegalArgumentException: lamp level 20000 not in 1..10
+  GATE LIGHT_LEVEL setDlpLumensLevel
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLocalContrast(int)(-1) s0
   ! IllegalArgumentException: ucd level -1 not in 0..3
 C setLocalContrast(int)(-1) s2
@@ -37317,6 +37915,7 @@ C struct getKeystonePoints()
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
   = KstPoint{TL 0,0 TR 400,0 BR 400,200 BL 0,200}
 C error getLampLevel()
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   ! RemoteException: transport failure
 C error isBoost()
@@ -37332,6 +37931,7 @@ C error isBoost()
   TX xgimi.hardware.gmpf.IDisplayManager 152 f0 
   = true
 C error getLampLevel()
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   ! ReplyException: getDlpLumensLevel unimplemented
 C callback connectFocusManager()

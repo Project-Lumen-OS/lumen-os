@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">ТВ</string>
     <string name="lumen_m_ct_cool">Холодная</string>
     <string name="lumen_m_ct_warm">Тёплая</string>
+    <string name="lumen_m_ct_soft">Мягкая</string>
     <string name="lumen_m_ct_custom">Пользовательская</string>
     <string name="lumen_m_lamp_off">Отключить изображение</string>
     <string name="lumen_m_iris">Диафрагма</string>

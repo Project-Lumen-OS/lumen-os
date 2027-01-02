@@ -19,7 +19,7 @@ run-name: release ${{ inputs.kind == 'store' && format('store {0} for {1}, versi
         description: One model, a family, a brand or all supported models. Leave it on choose when you fill in the next field
         required: true
         type: choice
-        options: [choose, all, brand-dangbei, brand-jmgo, brand-xgimi, family-hb, family-mira, family-n5s, family-rs20, family-rs30, family-rs30-flagship, family-rs30-v1, family-titan, family-x50-ultra, family-z9x, g0058, g0063, g0067, g0070, g0077, g0078, g0079, g0082, g0086, g0087, g0088, g0089, g0100, g0104, g0109, g0110, g0111, g0114, g0115, g0124, g0125, g0130, g0147, g0153, g0155, g0168, g0169, g0170, g0171, h0061, h0062, h0063, kd11cn, kd21cn]
+        options: [choose, all, brand-dangbei, brand-jmgo, brand-xgimi, family-hb, family-mira, family-n5s, family-rs20, family-rs30, family-rs30-flagship, family-rs30-v1, family-titan, family-x50-ultra, family-z9x, g0058, g0063, g0067, g0070, g0077, g0078, g0079, g0082, g0086, g0087, g0088, g0089, g0100, g0104, g0109, g0110, g0111, g0113, g0114, g0115, g0124, g0125, g0130, g0147, g0153, g0155, g0168, g0169, g0170, g0171, h0061, h0062, h0063, kd11cn, kd21cn]
         default: choose
       models:
         description: Or several of them, such as g0111 g0063 family-titan

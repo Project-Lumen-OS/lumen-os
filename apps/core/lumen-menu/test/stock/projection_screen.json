@@ -92,6 +92,24 @@
       {"projection_settings": ["setting_common_back", "projection_settings.autoVerticalTurn_v5", "projection_settings.dress", "projection_settings.hoist", "projection_settings.rearProject"]}
     ]
   },
+  "falcon": {
+    "source": "G0113 v1.1.1 release_838_newsettings.apk (newsettings 6.03.02.32, sha256 e0a7174ea101df30..., the file of the G0147 v3.2.1) raw/settings_tree_product_falcon",
+    "projection_screen": [
+      "small_title_focus",
+      {"focus_tab": ["setting_common_back", "auto_focus", "manual_focus", "smart_auto_focus", "remote_focus_img_guide"]},
+      "small_title_keystone",
+      "auto_keystone_ak3",
+      "camera_curtain_alignment",
+      "manual_keystone",
+      {"correcting_setting_v5": ["setting_common_back", "keystone_non_inductive_real_time", "boot_autoKeystone_v5"]},
+      "title_size_and_location",
+      "zoom_and_move",
+      "picture_screen_rotation",
+      "brightness_more_title",
+      "reset_keystone",
+      {"projection_settings": ["setting_common_back", "projection_settings.autoVerticalTurn_v5", "projection_settings.dress", "projection_settings.hoist", "projection_settings.rearProject"]}
+    ]
+  },
   "dayao": {
     "source": "G0058 V1.7.116 release_838_newsettings.apk (sha256 15a871680fef952e...) raw/settings_tree_product_dayao",
     "projection_screen": [

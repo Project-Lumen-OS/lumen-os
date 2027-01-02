@@ -173,6 +173,7 @@ final class SoundOutputsTest {
         }
         assertWithMessage("Play 6 has no jack (stock dayao tree)").that(Model.of("g0058").menu.options(FeatureId.SOUND_OUTPUT).contains("wired")).isFalse();
         assertWithMessage("Z6X Pro has no jack (an owner of one; its stock does not say so)").that(Model.of("g0147").menu.options(FeatureId.SOUND_OUTPUT).contains("wired")).isFalse();
+        assertWithMessage("the Z6X of the 5th generation has no jack (support_wired_headphone=false)").that(Model.of("g0113").menu.options(FeatureId.SOUND_OUTPUT).contains("wired")).isFalse();
         assertWithMessage("Z9X lists ARC, headphones, Bluetooth, USB (stock voice_output)")
                 .that(Model.of("g0082").menu.options(FeatureId.SOUND_OUTPUT)).isEqualTo(ALL);
     }

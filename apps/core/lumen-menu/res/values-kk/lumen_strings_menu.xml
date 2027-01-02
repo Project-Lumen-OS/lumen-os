@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">ТВ</string>
     <string name="lumen_m_ct_cool">Суық</string>
     <string name="lumen_m_ct_warm">Жылы</string>
+    <string name="lumen_m_ct_soft">Жұмсақ</string>
     <string name="lumen_m_ct_custom">Пайдаланушы</string>
     <string name="lumen_m_lamp_off">Кескінді өшіру</string>
     <string name="lumen_m_iris">IRIS</string>

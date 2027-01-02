@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">テレビ</string>
     <string name="lumen_m_ct_cool">寒色</string>
     <string name="lumen_m_ct_warm">暖色</string>
+    <string name="lumen_m_ct_soft">ソフト</string>
     <string name="lumen_m_ct_custom">カスタム</string>
     <string name="lumen_m_lamp_off">画面をオフ</string>
     <string name="lumen_m_iris">絞り調整</string>

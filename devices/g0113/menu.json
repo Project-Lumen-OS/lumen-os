@@ -1,0 +1,28 @@
+{
+  "include": "vendors/xgimi/lines/hb/hb-z6x.menu.json",
+  "note": "Z6X 5th Gen Highlight G0113 (goat_elegant, the HB line): rows of its own stock tree settings_tree_product_falcon (dump of a unit on v1.1.1, newsettings 6.03.02.32, the app of the G0147). Against mengqinpro of the G0147 only the picture page differs: Standard in place of Movie and no HDR Vivid, its own user mode bases (Standard, Sport, Dynamics as bright) and color temperatures (Soft 9, D65 24), no color space, and no row for the light level at all (devices/g0113/hal/picture_modes.tsv, model_features.tsv LIGHT_LEVEL). Its game menu (xhplayer Product_falcon) has the frame counter, and no dark enhancement, crosshair, color space or HDR page. Lumen has no row for its camera curtain alignment.",
+  "features": {
+    "picture.mode": {"options": ["ai", "standard", "sport", "bright", "performance"]},
+    "picture.color_temp": {"options": ["soft", "d65"]},
+    "network.hotspot": {"name": "Lumen Z6X 5", "iface": "ap0"},
+    "picture.custom_base": {"options": ["standard", "sport", "bright"]}
+  },
+  "off": {
+    "lamp settings.screensaver_light": "no light level in the G0113 stock settings (settings_tree_product_falcon): no projector_brightness_title and no brightness_adjustment. Its vendor keeps a level for each picture mode, and nobody has read what a change of it does there (model_features.tsv LIGHT_LEVEL)",
+    "boost": "G0113 feature.xml support_brightness_boost=0: no Boost on its stock",
+    "picture.gamut": "no color space in the G0113 stock settings (settings_tree_product_falcon): no picture_gamut node, and none in its game menu (xhplayer Product_falcon; model_features.tsv COLOR_SPACE)",
+    "picture.dynamic_black": "no image_dynamic_black_bit_enhancement in the G0113 stock settings (settings_tree_product_falcon; model_features.tsv DYNAMIC_BLACK)",
+    "picture.anti_rbe": "no picture_anti_rbe in the G0113 stock settings (settings_tree_product_falcon), no supported_rainbow_reduction key in feature.xml (model_features.tsv ANTI_RBE)",
+    "sound.enhancement": "no choice of a sound enhancement in the G0113 stock settings (settings_tree_product_falcon)",
+    "keystone.fit_now keystone.obstacle keystone.curtain": "no projection_area_self_adapt, picture_adjustment_enhancement_title or curtain_projection_self_adapt in the G0113 stock settings (settings_tree_product_falcon); feature.xml support_Adaptived_AK=0",
+    "keystone.wall_color": "no wall_color_calibration in the G0113 stock settings (settings_tree_product_falcon); feature.xml support_wall_color_adjust=false",
+    "eye.elder_color": "no more_elderly_color_enhancement in the G0113 stock settings (settings_tree_product_falcon), no support_elder_color key in feature.xml"
+  },
+  "game_menu": {"items": ["lat", "pic", "ar", "fps"]},
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_falcon projection_screen (G0113 v1.1.1), test/stock/projection_screen.json"
+    }
+  },
+  "pending": ["hint.keystone.ak_now"]
+}

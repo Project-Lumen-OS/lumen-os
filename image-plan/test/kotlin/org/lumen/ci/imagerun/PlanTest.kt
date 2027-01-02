@@ -61,6 +61,8 @@ internal class PlanTest : Ground() {
         // Buildable is not publishable. A check says both and publishes nothing.
         for (model in listOf("g0153", "kd11cn", "g0147")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
         same(row("g0058").beta, "yes")
+        // The Z6X of the 5th generation waits for the word of the owner: its image can be made, and there is no beta of it.
+        check(row("g0113").beta.startsWith("no: "))
         same(row("g0111").run { beta to stable }, "yes" to "no: no published beta that a Stable could follow")
         check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
         // A beta of all is every model but those outside of the betas, those that are never published and those without a way of delivery.

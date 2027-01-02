@@ -133,7 +133,7 @@ class StockFactsTest {
         assertThat(facts.getValue("persist_owner")).endsWith("0644")
         assertThat(aicSleep.services).isEmpty()
         assertThat(aicSleep.actions.flatMap { it.commands }.map { it.substringBefore(' ') }.toSet()).containsExactly("write", "copy")
-        for (model in listOf("g0130", "g0147")) {
+        for (model in listOf("g0130", "g0147", "g0113")) {
             assertThat(placed(model, "lumen_aic_sleep.rc")).containsExactly(listOf("vendors/xgimi/image/aic_sleep.rc", "0644"))
             assertThat(placed(model, "vendor_fast_connect.rc")).isEmpty()
         }

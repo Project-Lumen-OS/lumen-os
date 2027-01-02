@@ -191,6 +191,7 @@
     <string name="lumen_m_pm_custom">@string/lumen_custom</string>
     <string name="lumen_m_ct_cool">Cool</string>
     <string name="lumen_m_ct_warm">Warm</string>
+    <string name="lumen_m_ct_soft">Soft</string>
     <string name="lumen_m_zs_title">@string/lumen_zoom_and_shift</string>
     <string name="lumen_m_eco">@string/lumen_power_saving</string>
     <string name="lumen_m_ambient_speaker">@string/lumen_ambient_speaker</string>
