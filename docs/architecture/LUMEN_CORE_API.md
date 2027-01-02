@@ -729,7 +729,7 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   colour space control (`LumenCore.colorSpace`, `ColorSpaceCap.Path`: GMPF 111 / 112 of the row with its stock refusals,
   but also in the AI picture modes of the Z9X, where the stock closes the page of the row) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, of the signal state's
   receiver report for the input and the picture size on screen now; no answer = no label). Elsewhere `caps`
-  lists no `colorspace`.
+  lists no `colorspace`, and neither on the G0113, whose stock has no such setting (`model_features.tsv` COLOR_SPACE).
 - `colorspace.info` (`on` = true also reads the row's value and the picture mode): `port` (the HDMI input on screen,
   0 = the internal player or the home screen, never read), `present`, `hdr_type`, `label` (1 BT.2020, 2 DCI-P3, 3
   BT.709, -1 none or not mapped), `game`, `options` (the row's stock tokens), `value`, `mode`, and with the value

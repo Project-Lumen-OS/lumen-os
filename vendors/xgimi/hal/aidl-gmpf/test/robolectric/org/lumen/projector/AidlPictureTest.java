@@ -120,8 +120,8 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(shown(FeatureId.PICTURE_MODE, MODE, 1)).isEqualTo("standard");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 9)).isEqualTo("soft");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 24)).isEqualTo("d65");
-        // what its vendor comes with, and no choice of its tree
-        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 17)).isNull();
+        // 15 is what the picture database of its vendor has for Performance, 17 what the settings file that it shares with the G0147 has for every mode: no choices of its tree
+        for (int other : new int[] {15, 17}) assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, other)).isNull();
     }
 
     @Test public void dynamicsAndBalanceReachTheVendorAsThemselves() throws Exception {
@@ -235,6 +235,25 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(core(() -> core.write("p3"))).isEqualTo("rules_ai_mode");
         assertThat(read().hidden(FeatureId.PICTURE_GAMUT)).isTrue();
         assertThat(set(FeatureId.PICTURE_GAMUT, "p3").kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
+    }
+
+    /** The G0113 has no such row in its stock. A module that set one over Lumen Core would leave it in the store of the vendor, where the stock menu cannot change it back. */
+    @Test public void whereTheStockHasNoColorSpaceTheModulesAreOfferedNone() throws Exception {
+        Class<?> offered = Class.forName("org.lumen.core.android.ColorSpaceCaps");
+        for (String model : new String[] {"G0130", "G0147", "G0113"}) {
+            on(model);
+            ReflectionHelpers.setStaticField(offered, "sFamily", null);
+            FamilyColorSpace.install();
+            assertWithMessage(model).that(ReflectionHelpers.<Object>getStaticField(offered, "sFamily") != null).isEqualTo(!model.equals("G0113"));
+        }
+        ReflectionHelpers.setStaticField(offered, "sFamily", null);
+        Vendor.otherwise = 1;
+        Vendor.ANSWERS.put(MODE, 1);
+        Vendor.calls();
+        assertThat(read().get(FeatureId.PICTURE_GAMUT)).isNull();
+        assertThat(order().stream().noneMatch(c -> c.startsWith("Display 103("))).isTrue();
+        set(FeatureId.PICTURE_GAMUT, "p3");
         assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
     }
 

@@ -96,7 +96,7 @@ public final class AidlFeaturesTest {
         assertThat(AidlFeatures.modelOff("G0118")).isEqualTo(AidlFeatures.modelOff("G0148"));
         for (String m : MODELS) assertWithMessage(m).that(AidlFeatures.modelOff(m)).isNotSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
         assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS);
-        assertThat(AidlFeatures.modelOff("G0113")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_DARK_BOOST, F.LIGHT_LEVEL);
+        assertThat(AidlFeatures.modelOff("G0113")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_DARK_BOOST, F.LIGHT_LEVEL, F.COLOR_SPACE);
         assertThat(AidlFeatures.modelOff("G0119")).isSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
     }
 

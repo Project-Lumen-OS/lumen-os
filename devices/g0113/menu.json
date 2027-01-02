@@ -10,7 +10,7 @@
   "off": {
     "lamp settings.screensaver_light": "no light level in the G0113 stock settings (settings_tree_product_falcon): no projector_brightness_title and no brightness_adjustment. Its vendor keeps a level for each picture mode, and nobody has read what a change of it does there (model_features.tsv LIGHT_LEVEL)",
     "boost": "G0113 feature.xml support_brightness_boost=0: no Boost on its stock",
-    "picture.gamut": "no color space in the G0113 stock settings (settings_tree_product_falcon): no picture_gamut node, and none in its game menu (xhplayer Product_falcon)",
+    "picture.gamut": "no color space in the G0113 stock settings (settings_tree_product_falcon): no picture_gamut node, and none in its game menu (xhplayer Product_falcon; model_features.tsv COLOR_SPACE)",
     "picture.dynamic_black": "no image_dynamic_black_bit_enhancement in the G0113 stock settings (settings_tree_product_falcon; model_features.tsv DYNAMIC_BLACK)",
     "picture.anti_rbe": "no picture_anti_rbe in the G0113 stock settings (settings_tree_product_falcon), no supported_rainbow_reduction key in feature.xml (model_features.tsv ANTI_RBE)",
     "sound.enhancement": "no choice of a sound enhancement in the G0113 stock settings (settings_tree_product_falcon)",

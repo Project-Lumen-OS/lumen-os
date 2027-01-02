@@ -149,6 +149,9 @@ public final class Family extends FamilyBase {
     /** panel.GmpfSignalReader: the picture mode, as the menu names it. */
     public static GmpfSignalReader.Picture picture(Context app) { return HidlRows.picture(app); }
 
+    /** panel.FamilyColorSpace: Lumen Core offers the modules the color space on every model of this family. */
+    public static boolean colorSpace() { return true; }
+
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
      * stock refusal's reason: the Office mode, then the shared Boost mutex.

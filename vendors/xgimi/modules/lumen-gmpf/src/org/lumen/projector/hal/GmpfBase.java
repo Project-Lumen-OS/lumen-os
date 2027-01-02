@@ -602,11 +602,15 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
 
     /** getDispColorSpace(source, pictureMode): as stock, source 1 / 2 on HDMI 1 / 2, else 0; the mode is getPictureMode's. */
     public int getColorSpaceRaw(int source, int pictureMode) throws RemoteException {
+        gate(GmpfGate.COLOR_SPACE, "getDispColorSpace");
         return wire.i32I32RetI32(key(GET_DISP_COLOR_SPACE), checkRange("source", source, 0, SOURCE_MAX),
                 checkRange("picture mode", pictureMode, 0, PICTURE_MODE_MAX));
     }
     /** switchDispColorSpace(cs) (stock ignores the result and re-reads). */
-    public int setColorSpace(ColorSpace cs) throws RemoteException { return wire.i32RetI32(key(SWITCH_DISP_COLOR_SPACE), cs.wire); }
+    public int setColorSpace(ColorSpace cs) throws RemoteException {
+        gate(GmpfGate.COLOR_SPACE, "switchDispColorSpace");
+        return wire.i32RetI32(key(SWITCH_DISP_COLOR_SPACE), cs.wire);
+    }
 
     public int getHdrType() throws RemoteException { return wire.retI32(key(GET_HDR_TYPE)); }
 

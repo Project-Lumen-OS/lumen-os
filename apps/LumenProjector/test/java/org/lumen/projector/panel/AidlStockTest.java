@@ -63,6 +63,7 @@ public final class AidlStockTest {
     @Test
     void aUnitLosesWhatItsStockDoesNotHave() {
         assertThat(gone("LIGHT_LEVEL")).containsExactly(FeatureId.LAMP);
+        assertThat(gone("COLOR_SPACE")).containsExactly(FeatureId.PICTURE_GAMUT);
         assertThat(gone("BOOST", "COLOR_TEMP")).containsExactly(FeatureId.BOOST, FeatureId.PICTURE_COLOR_TEMP);
         assertThat(gone("OPTICAL_ZOOM")).containsExactly(FeatureId.ZOOM);
         assertThat(gone("DIGITAL_ZOOM")).isEmpty();
@@ -73,7 +74,7 @@ public final class AidlStockTest {
         assertThat(gone("HDMI")).containsExactly(FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.SOUND_EARC);
         assertThat(gone("GAME_MODE")).containsExactly(FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM);
         assertThat(gone("PICTURE")).containsAtLeast(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_PRO,
-                FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL);
+                FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL);
         for (Object[] g : AidlStock.GATES) assertThat(new AidlStock(f -> false).features().contains(g[0])).isEqualTo(g[1] == null);
     }
 

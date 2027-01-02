@@ -9,5 +9,7 @@ public enum GmpfGate {
     /** The speeds of a game that let the input bring a high frame rate. */
     GAME_HFR,
     /** The level of the light as a setting. Without it nobody reads or writes it: no row, no screensaver, no sleep timer. */
-    LIGHT_LEVEL
+    LIGHT_LEVEL,
+    /** The color space of the picture as a setting. Without it nobody reads or writes it: no row, and nothing for the modules. */
+    COLOR_SPACE
 }

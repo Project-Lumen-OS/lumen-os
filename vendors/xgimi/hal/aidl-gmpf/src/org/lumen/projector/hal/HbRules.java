@@ -59,6 +59,7 @@ final class HbRules implements GmpfRules {
             case ROTATION: return AidlFeatures.F.ROTATION;
             case DYNAMIC_BLACK: return AidlFeatures.F.DYNAMIC_BLACK;
             case LIGHT_LEVEL: return AidlFeatures.F.LIGHT_LEVEL;
+            case COLOR_SPACE: return AidlFeatures.F.COLOR_SPACE;
             default: throw new IllegalArgumentException("no HB feature for " + gate);
         }
     }

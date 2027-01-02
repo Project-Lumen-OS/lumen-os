@@ -65,7 +65,7 @@ final class AidlStock implements GmpfStock {
             {FeatureId.PICTURE_WB11_GREEN, "PICTURE"},
             {FeatureId.PICTURE_WB11_BLUE, "PICTURE"},
             {FeatureId.PICTURE_WB11_RESET, "PICTURE"},
-            {FeatureId.PICTURE_GAMUT, "PICTURE"},
+            {FeatureId.PICTURE_GAMUT, "COLOR_SPACE"},
             {FeatureId.PICTURE_COLOR_OPT, "PICTURE"},
             {FeatureId.PICTURE_CC, "PICTURE"},
             {FeatureId.PICTURE_CC_COLOR, "PICTURE"},

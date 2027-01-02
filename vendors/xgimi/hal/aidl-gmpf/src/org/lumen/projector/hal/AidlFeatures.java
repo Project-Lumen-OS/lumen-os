@@ -128,7 +128,7 @@ public final class AidlFeatures {
         KEYSTONE_RESET(State.ON, null),
         /** Manual focus: the stock HB sends 17 / 0 / 1 / 2 as the Z9X (15 is the Hall calibration). */
         MANUAL_FOCUS(State.ON, null),
-        /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, gamut, dynamic contrast, local
+        /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, dynamic contrast, local
          *  contrast, noise reduction, HDR tone mapping, reset: tree image_*. */
         PICTURE(State.ON, null),
         /** Dynamic black: image_dynamic_black_bit_enhancement on dapengse, dapenghm and dapengfhm; mengqinpro (G0147) and falcon (G0113) have no such node. */
@@ -144,6 +144,12 @@ public final class AidlFeatures {
          * timer, and there is no runtime 3D, which leaves a level behind that has to be given back.
          */
         LIGHT_LEVEL(State.ON, null),
+        /**
+         * The color space as a setting (DISPLAY 102 / 103): picture_gamut_athenaultra on dapengse, dapenghm and dapengfhm, picture_gamut_diana on mengqinpro. The falcon tree (G0113) has no
+         * such node. Its vendor keeps one for each picture mode all the same, in the store that it shares with the stock, whose menu could not take a change back. So
+         * nobody changes it here: not the menu, and no module over Lumen Core.
+         */
+        COLOR_SPACE(State.ON, null),
         /** Brightness levels and Boost: support_brightness_boost=2 (G0130). G0148 has 0: no Boost on its stock. */
         BOOST(State.ON, "support_brightness_boost", "0"),
         /**
@@ -240,7 +246,7 @@ public final class AidlFeatures {
      * What a row may switch off besides: the hardware of a model, which its own row alone says. A model without a row and a list that
      * cannot be read keep the table here, because without these there is no safe answer to fall back to: they say how a call has to be sent.
      */
-    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.GAME_DARK_BOOST, F.LIGHT_LEVEL};
+    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.GAME_DARK_BOOST, F.LIGHT_LEVEL, F.COLOR_SPACE};
 
     private static volatile Map<String, F[]> sRows = Map.of();
 

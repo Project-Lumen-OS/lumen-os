@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * What only the AIDL gmpf projectors (Z9X HB, Z6X Pro Flagship) have in the menu: the user's own picture modes, the colours for
+ * What only the AIDL gmpf projectors (Z9X HB and the two Z6X) have in the menu: the user's own picture modes, the colours for
  * older eyes, the rainbow reduction, power saving and the resets of the white balance and the colour correction; and their stock's own calls
  * around the light, Boost, a picture mode, the colour space and the restore of the picture. Boost counts by what the vendor reads afterwards ({@link BoostRules}), never by its answer.
  */
