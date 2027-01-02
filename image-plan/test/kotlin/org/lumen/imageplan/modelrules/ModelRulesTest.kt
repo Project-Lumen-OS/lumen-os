@@ -204,6 +204,26 @@ class ModelRulesTest {
         named(change = list + with(profile, "30000000", "23040258"))
     }
 
+    /** A firmware with another original than the list knows: the image finds no such file on the projector, and nobody can install it for good. */
+    @Test fun originalsOfTheStock() {
+        val (taken, made, original, other) = listOf("a", "b", "c", "d").map { it.repeat(64) }
+        val end = "\t-\t0\t0\t-\n"
+        val row = "directory\t-\tetc/empty_dir\t-\t-"
+        val (conf, list) = "$ONE/image/blobs.conf" to "$ONE/image/list.txt"
+        val image = with(PLAN, row, "$row${end}file\t-\tetc/lumen/blobs.conf\t$conf\t-${end}file\t-\tetc/lumen/own_allow.txt\t$list\t-") + (conf to "# settings\ntag=x\nallow=own_allow.txt\n") +
+            (list to "# not $other\nset=own-a\n$taken lib/a.so /system/lib/a.so alt=v1.0.2:$original\n$made etc/p.xml /vendor/etc/p.xml bind=/vendor/etc/p.xml from=$original:1,2d;5d\n")
+        fun read(what: String, value: String) = image + with(FACTS, "tree\tabsent", "fact\t$what\t$value\tx\ntree\tabsent")
+        fun later(what: String, value: String) = image + ("$ONE/stock/v1.0.2.tsv" to sound.getValue("$ONE/stock/v1.0.2.tsv") + "fact\t$what\t$value\tx\n")
+        for (good in listOf(image, read("blobs", "own-a"), read("blob_a", taken), read("blob_policy", original), later("blob_a", original))) named(change = good)
+        named("o0001: $list does not know blobs of the stock v1.0.1, own-b", change = read("blobs", "own-b"))
+        named("o0001: $list does not know blob_policy of the stock v1.0.1, $other", change = read("blob_policy", other))
+        named("o0001: $list does not know blob_policy of the stock v1.0.2, $other", change = later("blob_policy", other))
+        // The copy of another firmware counts on that one alone.
+        val alone = image + (list to "set=own-a\n$taken lib/a.so /system/lib/a.so alt=v1.0.2:$original\n")
+        named(change = later("blob_a", original) + alone)
+        named("o0001: $list does not know blob_a of the stock v1.0.1, $original", change = read("blob_a", original) + alone)
+    }
+
     @Test fun propertiesOfTheStockModel() {
         named("a_model_props.rc: not the one that a_model_props.tsv makes", change = with("$ONE/image/a_model_prop_one.txt", "a.b=1", "a.b=2"))
         named("$ONE/image/a_model_props.tsv has no row for O0001 on v1.0.2", change = with("$ONE/model.toml", "refuse nobody has it", "live"))

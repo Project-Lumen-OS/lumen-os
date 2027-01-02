@@ -33,6 +33,7 @@ Then find its nearest family in `vendors/<maker>/lines`: the same chip, the same
 
 Write each answer into `devices/<code>/stock.tsv` as you get it, one line with tabs: `fact`, a name, the value, where it was read. A fact with the name of a word about the hardware (`platform`, `hardware`, `abi`, `vendor_sdk`, `kernel`, `image_fs`, `slots`,
 `hal_transport`, `hal_family`, `uffd`) is held against that word, so `modelTables` finds one that the family has and the projector has not: `devices/<code>/stock.tsv: platform is mt5877, and [device] platform is mt5999 (<the file that says it>)`.
+The SHA-256 of a file that the image takes from the stock is a fact `blob_<name>`, above all `blob_audio_policy` for `vendor/etc/audio_policy_configuration.xml`, which XGIMI changed in v1.6.52 of the RS 20. `modelRules` holds it against the list of the model (`word.ALLOWF`): `<list> does not know blob_audio_policy of the stock v1.6.52, <SHA-256>`. Without the fact the first to find out is an owner who cannot install Lumen OS for good.
 
 ## A model in preparation
 
@@ -326,7 +327,7 @@ say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may
 |---|---|---|---|
 | `x50` | `lines/titan` | none | `<code>_model_prop.txt`. The property edits are the one text of the line |
 | `x50`, its rows for `jmgo` | `vendors/jmgo/lines/n5s` | `word.ALLOWF` if its stock has other codec files | `<code>_model_prop.txt`, and `<code>_blobs_allow.txt` with that word. The property edits and the list are those of the line |
-| `rs20` | `lines/rs20`, by the stock version | none | `<code>_model_prop.txt` |
+| `rs20` | `lines/rs20`, by the stock version | none. The file of a stock version has `word.ALLOWF` if its codec and sound files are others | `<code>_model_prop.txt` |
 | `rs30` | `lines/rs30` or one of its lines | `budget` if it is another one, `word.ALLOWF` if another model has the same list | `<code>_model_prop.txt`, and `<code>_blobs_allow.txt` if no other model has it |
 | `rs30` without updates | `lines/mira` | the same. A model of another line takes the words about updates away as `devices/g0153` does | the same |
 | `hb` without updates | `lines/hb` | `uuid` `word.MODEL_PROPS` `word.PROPF` `word.LPROPF` `word.build_id` `word.ota_channel` `word.tag`, as `devices/g0147` | the property files of `PROPF` and `LPROPF`, `lumen_model_props.tsv` with every file that it names, and `lumen_model_props.rc`, which `modelTables` writes |
