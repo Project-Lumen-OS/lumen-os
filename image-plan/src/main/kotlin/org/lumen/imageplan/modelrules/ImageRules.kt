@@ -24,12 +24,14 @@ import org.lumen.models.Verdict
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
  * 7. The largest image that the build lets through, `budget` in `[image]`, can be installed from Lumen OS Live: beside the system of the projector, which stays, it has the space
  *    `super_room` in `[installer]`, and the files of the stock and the Google services go there too. An image that grows over its budget stops its own build.
+ * 8. The list of the files that the image takes from the stock knows every original that somebody has read there. XGIMI changed one with v1.6.52 of the RS 20, and its owners were the
+ *    first to find out: the installation for good refused them.
  */
 internal class ImageRules(private val files: RuleFiles) {
     /** Operation, by, path and source of each row. */
     private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] != "include" }.map { it.subList(1, 5) }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no row") } }
 
-    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(model, plan) + compiled(plan) + room(model, plan)).map { "${plan.model}: $it" } + properties(model, plan)
+    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(model, plan) + compiled(plan) + room(model, plan) + originals(model, plan)).map { "${plan.model}: $it" } + properties(model, plan)
 
     private fun paths(plan: PlanFile): List<String> {
         val made = plan.rows.filter { it.operation in makers }.map { it.path }.toSet()
@@ -86,6 +88,16 @@ internal class ImageRules(private val files: RuleFiles) {
         return if (need <= room) emptyList() else listOf("an image of its budget needs $need bytes of super for the install from Lumen OS Live, and beside its stock there are $room")
     }
 
+    /** In `stock.tsv` the fact `blobs` is the name of a list with which every file was compared, and `blob_<name>` the SHA-256 of one original. */
+    private fun originals(model: Model, plan: PlanFile): List<String> {
+        val list = plan.files[READER]?.let(files::need)?.lines()?.firstOrNull { it.startsWith("allow=") }?.let { plan.files["etc/lumen/${it.substringAfter('=')}"] } ?: return emptyList()
+        val said = files.need(list).lines().filterNot { it.startsWith("#") }.flatMap { it.split(' ') }.map { if (it.startsWith("from=")) it.substringBefore(':') else it }.toSet()
+        return StockFacts(files, model).firmware.flatMap { (stock, facts) ->
+            fun known(what: String, value: String) = if (what == "blobs") "set=$value" in said else listOf(value, "from=$value", "alt=$stock:$value").any { it in said }
+            facts.filter { (what, value) -> (what == "blobs" || what.startsWith("blob_")) && !known(what, value) }.map { (what, value) -> "$list does not know $what of the stock $stock, $value" }
+        }
+    }
+
     /** The files of the largest package in the list of the add-on, in whole blocks, and their folders. On the data they take nothing of super. */
     private fun google(plan: PlanFile): Long {
         val list = plan.files[ADD_ON]?.takeUnless { isOnData(plan) }?.let(files::need) ?: return 0
@@ -102,6 +114,8 @@ internal class ImageRules(private val files: RuleFiles) {
         /** The partition with the codec and sound files of the stock, at its largest (Profile.java). */
         const val STOCK_FILES = 16 * MIB
         const val ADD_ON = "etc/lumen/gapps_allow.txt"
+        /** The settings of lumen_blobs.sh, which name the list. */
+        const val READER = "etc/lumen/blobs.conf"
         val COMMON = listOf("every_image", "every_image_end")
         const val INSTALL = "etc/lumen/lumen_dsu_install.sh"
         const val SKIPPED = "system_ext/etc/init/config/skip_mount.cfg"

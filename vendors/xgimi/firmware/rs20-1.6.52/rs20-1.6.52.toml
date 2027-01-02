@@ -10,3 +10,5 @@ hal_firmwares = 'rs20-v1.6.52'
 [image]
 # the package of the projector app with the numbers of that library, whose IGmpf2 has 312 methods
 projector = 'rs20-312'
+# its audio policy is another file than that of v1.6.50 and of the Z9X
+'word.ALLOWF' = 'vendors/xgimi/firmware/rs20-1.6.52/image/rs20_1652_blobs_allow.txt'

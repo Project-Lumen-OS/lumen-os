@@ -275,7 +275,7 @@ class ImagePolicyTest {
         refuse("$exceptions line 4: not the cells", edit(exceptions, "\tsystem/etc/init/lumen_adb_net.rc\t", "\t-\t"))
         refuse("$exceptions line 5: is there twice") { name, text -> if (name == exceptions) text.lines().let { all -> (all.take(4) + all[3] + all.drop(4)).joinToString("\n") } else text }
         refuse("names no package", edit("packages.tsv", table("packages.tsv").lines().drop(2).joinToString("\n"), ""))
-        refuse("device_files.tsv line 3: devices/_image/bare_apps.tsv has no digest", edit("device_files.tsv", "release/ota/image/blobs_allow.txt", "devices/_image/bare_apps.tsv"))
+        refuse("device_files.tsv line 3: devices/_image/bare_apps.tsv has no digest", edit("device_files.tsv", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "devices/_image/bare_apps.tsv"))
         refuse("no kind lists", edit("device_files.tsv", "list\t", "lists\t"))
         // Two answers for one image, a scope that no model has, and a row that no image needs.
         val twice = policy(edit(exceptions, "adb-off\trecipe:rs30\t-\t-\tmtp", "adb-off\tflag:xgimi\t-\t-\tptp\ttest\nadb-off\trecipe:rs30\t-\t-\tmtp"))

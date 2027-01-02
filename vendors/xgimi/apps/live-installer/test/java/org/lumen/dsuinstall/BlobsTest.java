@@ -92,6 +92,25 @@ final class BlobsTest {
         } catch (IOException ok) { }
     }
 
+    /** the RS 20 models on v1.6.52, where XGIMI changed the audio policy: that file has its own original, and everything else is as on the Z9X */
+    @Test
+    void theListOfTheRs20OnItsNewerStock() throws Exception {
+        File g = new File(System.getProperty("lumen.root"));
+        Blobs.Allow z9x = Blobs.parse(Files.readString(new File(g, "release/ota/image/blobs_allow.txt").toPath()));
+        Blobs.Allow rs20 = Blobs.parse(Files.readString(new File(g, "vendors/xgimi/firmware/rs20-1.6.52/image/rs20_1652_blobs_allow.txt").toPath()));
+        assertWithMessage("set").that(rs20.set).isEqualTo("rs20-v1652-a");
+        assertWithMessage("lines").that(rs20.lines.size()).isEqualTo(z9x.lines.size());
+        for (int i = 0; i < z9x.lines.size(); i++) {
+            Blobs.Line a = z9x.lines.get(i), b = rs20.lines.get(i);
+            assertWithMessage("place of " + a.rel).that(b.rel + " " + b.src).isEqualTo(a.rel + " " + a.src);
+            if (!a.rel.equals("etc/xgimi/audio_policy_configuration.xml")) { assertWithMessage(a.rel).that(b.sha256).isEqualTo(a.sha256); continue; }
+            assertWithMessage("the two results").that(b.sha256).isNotEqualTo(a.sha256);
+            assertWithMessage("one original").that(b.froms.size()).isEqualTo(1);
+            assertWithMessage("v1.6.50 and the Z9X").that(deletes(a, "19b9d27d")).isEqualTo("113,115d;182,184d;254,256d;386,389d;464,465d");
+            assertWithMessage("v1.6.52").that(deletes(b, "e038bbf4")).isEqualTo("113,115d;182,184d;254,256d;396,399d;472,473d");
+        }
+    }
+
     /** several from= sources: each stock original gives the file, another original is refused */
     @Test
     void onlyAListedOriginalGivesTheFile() throws Exception {

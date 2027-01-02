@@ -64,6 +64,10 @@ not load (**no sound**), so an install without `lumen_blobs` has no sound and no
 audio policy is XGIMI's stock file without the subwoofer port and AV3A profiles, derived
 from the stock original by deleting lines (`from=<sha256>:<sed 'N,Md'>`). Set id `z9x-v61558-b` (9 files).
 
+Which list an image has says `word.ALLOWF` of its model. The RS 20 models on the stock v1.6.52 have their own one
+(`vendors/xgimi/firmware/rs20-1.6.52/image/rs20_1652_blobs_allow.txt`, set id `rs20-v1652-a`): XGIMI changed the audio policy in that
+version, so their copy is made of another original. The other eight files are the same.
+
 `lumen_blobs.sh` works in its own tmpfs `/mnt/lumen_blobs` (required: `/mnt` is noexec and a bind keeps the
 flags of its source mount), refuses a partition with an absolute or `..` member name (`bad:path`) or with
 a link / device / fifo member or any entry that is not a directory or a regular file of at most 4 MiB

@@ -6,6 +6,7 @@ flag	install
 flag	ota
 flag	xgimi
 word.AB_OTA	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
+word.ALLOWF	release/ota/image/blobs_allow.txt
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 word.INCREMENTAL	eng.root.20261226.154046.lumen10
 word.MANIFEST	{MANIFEST_BASE}/update-public-nogms.json

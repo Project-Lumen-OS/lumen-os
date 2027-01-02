@@ -23,6 +23,10 @@ fastboot_product = 'mt5877'
 hal_tables = 'vendors/xgimi/hal-tables/gmpf-hidl'
 hal_firmwares = 'z9x-v6.15.62'
 
+[image]
+# the files that the image takes from the stock system of its projector, with their SHA-256. A firmware with another original has a list of its own (vendors/xgimi/firmware/rs20-1.6.52)
+'word.ALLOWF' = 'release/ota/image/blobs_allow.txt'
+
 [capabilities]
 # none until somebody has read what the detector of a model asks for (stock.tsv, eye_detector)
 eye_card = 'none'
