@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">Im Riesenbildmodus ist nur die manuelle Trapezkorrektur verfügbar.</string>
     <string name="lumen_wallcolor_fail_range">Anpassung fehlgeschlagen. Die Wandfarbe liegt außerhalb des anpassbaren Bereichs.</string>
     <string name="lumen_wallcolor_fail_not_started">Der Projektor hat die Anpassung nicht gestartet. Bitte erneut versuchen.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Der Projektor hat den Start angenommen und dann nicht mehr geantwortet. Bitte erneut versuchen. Passiert das wieder, senden Sie einen Problembericht.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Der Projektor hat nicht begonnen: Vielleicht stellt er noch scharf oder korrigiert das Trapez. Warten Sie, bis das Bild stillsteht, und versuchen Sie es erneut. Passiert das wieder, senden Sie einen Problembericht.</string>
 </resources>

@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">Үлкен экран режимінде тек қолмен трапеция түзету бар.</string>
     <string name="lumen_wallcolor_fail_range">Болмады. Қабырға түсі бейімдеу ауқымынан тыс.</string>
     <string name="lumen_wallcolor_fail_not_started">Проектор бейімдеуді бастамады. Қайталап көріңіз.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Проектор бейімдеуді қабылдады, бірақ кейін жауап бермеді. Қайталап көріңіз. Қайталанса, ақау туралы есеп жіберіңіз.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Проектор бастамады: ол әлі фокусты реттеп немесе трапецияны түзетіп жатқан болуы мүмкін. Кескін тоқтағанша күтіп, қайталап көріңіз. Қайталанса, ақау туралы есеп жіберіңіз.</string>
 </resources>

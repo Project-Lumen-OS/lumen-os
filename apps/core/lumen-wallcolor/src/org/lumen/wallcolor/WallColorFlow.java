@@ -15,17 +15,22 @@ package org.lumen.wallcolor;
  * <li>result false: the stock text of the code (code 100 closes everything); true with code 1 or 100: nothing.</li>
  * </ol>
  * The card of the stock is a dialog over its settings, which are still there when it closes. Lumen closes its menu before the card, so the
- * flow has the way back to the row: BACK, Reset and a start that came to nothing lead there. Between Start and the pattern a note says that
- * the projector works, and a vendor that took the start and says nothing for {@link #SILENCE_MS}, or ends it without a word of its own, has
- * failed: the user reads that. The stock leaves him with its settings then, and Lumen left him with an empty screen.
+ * flow has the way back to the row: BACK, Reset and a start that came to nothing lead there.
+ *
+ * <p>The vendor answers a start with yes and then drops it without a word while another of its processes runs: autofocus, auto keystone, the
+ * zoom, a person in the beam (libxgimi AC_SwitchColorPoint::startAutoColor, on_ac_notify). One that it does not drop shows the pattern within
+ * milliseconds, before it opens the camera. So a start without the pattern after {@link #SILENCE_MS} is sent again, {@link #STARTS} in all,
+ * which does no harm to one that runs: the vendor refuses the second then. A note says that the projector works meanwhile, and when nothing came
+ * the user reads that. The stock leaves him with its settings then, and Lumen left him with an empty screen.
  * No other vendor call is ever made (WallColorStep).
  */
 public final class WallColorFlow {
     /** Stock WallColorCore.core close: the pattern waits 100 ms when the result window is already up. */
     public static final long CLOSE_AFTER_RESULT_MS = 100;
-    /** From Start to the first word of the vendor: it has to open its camera and start its server first. */
-    static final long SILENCE_MS = 20_000;
-    /** Stock result codes: 0 matched, 1 nothing to adapt, 100 cancelled by a mutex. */
+    /** So long a start may be without the pattern (read on a Z9X: 3 ms), and so many starts are sent. */
+    static final long SILENCE_MS = 3_000;
+    static final int STARTS = 5;
+    /** Stock result codes: 0 matched, 1 nothing to adapt, 100 ended by standby, or in a run together with auto keystone. */
     static final int CODE_MATCHED = 0, CODE_NOT_NEEDED = 1, CODE_MUTEX = 100;
 
     /** Posts work to the main thread later. */
@@ -61,12 +66,20 @@ public final class WallColorFlow {
         int mine = ++asked;
         waiting = true;
         view.showWaiting();
+        hal.call(WallColorStep.AE_OFF, aeOk -> send(mine, STARTS));
+    }
+
+    /** One start of the {@code left} that the press number {@code mine} has. */
+    private void send(int mine, int left) {
+        if (!waiting || mine != asked) return;
         delay.post(() -> {
-            if (waiting && mine == asked) fail(WallColorMessage.NO_ANSWER);
+            if (!waiting || mine != asked) return;
+            if (left > 1) send(mine, left - 1);
+            else fail(WallColorMessage.NO_ANSWER);
         }, SILENCE_MS);
-        hal.call(WallColorStep.AE_OFF, aeOk -> hal.call(WallColorStep.START, started -> {
-            if (!started && mine == asked) fail(WallColorMessage.NOT_STARTED);
-        }));
+        hal.call(WallColorStep.START, started -> {
+            if (!started && waiting && mine == asked) fail(WallColorMessage.NOT_STARTED);
+        });
     }
 
     /** The start came to nothing: the user reads why, over the row that he came from. */

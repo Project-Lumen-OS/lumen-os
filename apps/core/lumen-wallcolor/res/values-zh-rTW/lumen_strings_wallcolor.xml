@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">巨幕模式下僅支援手動梯形校正。</string>
     <string name="lumen_wallcolor_fail_range">適配失敗，牆面顏色超出校準範圍。</string>
     <string name="lumen_wallcolor_fail_not_started">投影機未開始適配，請重試。</string>
-    <string name="lumen_wallcolor_fail_no_answer">投影機已接受適配，但之後沒有回應。請重試。如再次出現，請傳送問題報告。</string>
+    <string name="lumen_wallcolor_fail_no_answer">投影機未開始適配：可能仍在對焦或進行梯形校正。請等待畫面穩定後重試。如再次出現，請傳送問題報告。</string>
 </resources>

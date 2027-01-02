@@ -368,9 +368,9 @@ id = "wall-colour"
 day = "2027-01-03"
 for = "x50 titan rs20 rs30 mira aura hb z9x"
 from = "wall-colour-0102.md"
-en = "Wall color adaptation no longer leaves you on an empty home screen after Start. You see that the projector works, and if it does not answer within 20 seconds, you read that and are back in the menu. We have not found out yet why some projectors stay silent, so please send a problem report then, from All settings, General, Help."
-ru = "«Адаптация к цвету стены» больше не оставляет вас на пустом главном экране после «Начать». Видно, что проектор работает, а если он не ответил за 20 секунд, вы об этом прочтёте и вернётесь в меню. Почему некоторые проекторы молчат, мы пока не выяснили, поэтому в таком случае отправьте отчёт: «Все настройки», «Общие», «Помощь»."
-short = ["Wall color adaptation says when the projector does not answer.", "Адаптация к цвету стены сообщает, если проектор не ответил."]
+en = "Wall color adaptation no longer throws you to an empty home screen after Start. The projector drops the start while it is still focusing or correcting the keystone, so Lumen now tries again for 15 seconds, and if that does not help you read why. Nobody has tried it on a projector yet, so please write how it went."
+ru = "«Адаптация к цвету стены» больше не выбрасывает на пустой главный экран после «Начать». Проектор отбрасывает запуск, пока наводит резкость или исправляет трапецию, поэтому Lumen теперь повторяет его 15 секунд, а если не помогло, вы прочтёте почему. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["Wall color adaptation tries again while the projector is busy.", "Адаптация к цвету стены повторяет запуск, пока проектор занят."]
 
 [[note]]
 id = "menu-waits"

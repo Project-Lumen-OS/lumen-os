@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">巨大スクリーンモードでは手動の台形補正のみ使用できます。</string>
     <string name="lumen_wallcolor_fail_range">調整できませんでした。壁の色が調整できる範囲外です。</string>
     <string name="lumen_wallcolor_fail_not_started">プロジェクターが調整を開始しませんでした。もう一度お試しください。</string>
-    <string name="lumen_wallcolor_fail_no_answer">プロジェクターは開始を受け付けましたが、その後応答がありません。もう一度お試しください。繰り返す場合は問題レポートを送信してください。</string>
+    <string name="lumen_wallcolor_fail_no_answer">プロジェクターが開始しませんでした。まだピント合わせまたは台形補正の途中かもしれません。映像が止まるまで待ってから、もう一度お試しください。繰り返す場合は問題レポートを送信してください。</string>
 </resources>
