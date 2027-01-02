@@ -111,11 +111,16 @@ internal class BaseBuild(val root: Path, product: String) {
     /**
      * The list and the image are of one run, the list first, and both files are still the ones of their rows. The list of the root
      * may be of an earlier run of the same directory: ninja makes it again only if something below root changed.
+     *
+     * A list and a copy are ready when their command ends, so their rows tell the moment of their run. The command that packs works on
+     * after its last byte, 11 seconds on a disk that was almost full. So the image has to be written while that command ran in the
+     * run of the list, and the orders, which the same command writes first, say that it was this run and not one shortly before.
      */
     fun requireOneRun() {
         val (list, top, first, copy) = rows
-        for ((row, name) in listOf(first to "the image", copy to "the copy of the image"))
-            demand(Math.abs(row.run - list.run) <= SAME_RUN, LOG_RUN, "installed-files.json and $name are of different runs")
+        val packing = list.run + TimeUnit.MILLISECONDS.toNanos(first.start) - SAME_RUN..list.run + TimeUnit.MILLISECONDS.toNanos(first.end) + SAME_RUN
+        demand(first.time in packing, LOG_RUN, "installed-files.json and the image are of different runs")
+        demand(Math.abs(copy.run - list.run) <= SAME_RUN, LOG_RUN, "installed-files.json and the copy of the image are of different runs")
         demand(list.end <= first.start && first.end <= copy.start, LOG_ORDER, "the list, the image and its copy do not follow each other")
         demand(top.time <= first.time, LOG_ORDER, "installed-files-root.json is newer than the image")
         demand(newest(systemList) == list.time, LOG_TIME, "installed-files.json is not the file of its row")
@@ -123,7 +128,7 @@ internal class BaseBuild(val root: Path, product: String) {
         demand(time(packed) == first.time, LOG_TIME, "the image is not the file of its row")
         demand(time(image) == copy.time, LOG_TIME, "the copy of the image is not the file of its row")
         // The packer's orders have no row: they are written by the command that makes the image, before it packs.
-        demand(time(info) in first.run + TimeUnit.MILLISECONDS.toNanos(first.start) - SAME_RUN..first.time, INFO_TIME, "system_image_info.txt was not written while the image was made")
+        demand(time(info) in packing.first..first.time, INFO_TIME, "system_image_info.txt was not written while the image was made")
         demand(time(contexts) <= first.time, CONTEXTS_NEWER, "the labels are newer than the image")
         // Builds that share one OUT_DIR replace each other's tools.
         for ((name, tool) in tools) demand(time(tool) <= first.time, TOOL_NEWER, "$name is newer than the image")
