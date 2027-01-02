@@ -95,8 +95,8 @@ internal class StoreScene(val dir: Path, bits: Int = 2048, more: (Path) -> Unit 
     }
 
     /** An unsigned package that says who it is. */
-    fun packed(name: String, code: Int): ByteArray = SignLab.zip(listOf(SignItem("AndroidManifest.xml", manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, name), LayerWord("versionCode", 0x0101021b, 0x10, null, code)), LayerTag("uses-sdk", listOf(LayerWord("minSdkVersion", 0x0101020c, 0x10, null, 34))))), stored = false),
-        SignItem("classes.dex", "$name $code".repeat(400).encodeToByteArray(), stored = false)))
+    fun packed(name: String, code: Int, more: Map<String, ByteArray> = emptyMap()): ByteArray = SignLab.zip(listOf(SignItem("AndroidManifest.xml", manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, name), LayerWord("versionCode", 0x0101021b, 0x10, null, code)), LayerTag("uses-sdk", listOf(LayerWord("minSdkVersion", 0x0101020c, 0x10, null, 34))))), stored = false),
+        SignItem("classes.dex", "$name $code".repeat(400).encodeToByteArray(), stored = false)) + more.map { (file, bytes) -> SignItem(file, bytes, stored = false) })
 
     /** Lays the lists of a press on the release, as [serial], with nothing beside them. */
     fun release(serial: Long, set: StoreSet) = (hub.releases.singleOrNull { it.tag == "store" } ?: hub.release("store")).let { entry ->
@@ -104,9 +104,9 @@ internal class StoreScene(val dir: Path, bits: Int = 2048, more: (Path) -> Unit 
     }
 
     /** Lays down in [place] what the jobs `core` and `store` would have made for the first press, [edit] may spoil the lists. */
-    fun lay(place: Path, words: List<String> = listOf("fan", "core"), base: StoreSet = live, back: Boolean = false, serial: Long = 110, draft: StoreSet? = null, core: (String) -> ByteArray = { packed("org.lumen.x50.projector", 6) }, edit: (com.google.gson.JsonObject) -> Unit = {}): StoreFiles {
+    fun lay(place: Path, words: List<String> = listOf("fan", "core"), base: StoreSet = live, back: Boolean = false, serial: Long = 110, draft: StoreSet? = null, core: (String) -> ByteArray = { packed("org.lumen.x50.projector", 6) }, fan: Map<String, ByteArray> = emptyMap(), edit: (com.google.gson.JsonObject) -> Unit = {}): StoreFiles {
         val files = StoreFiles(Files.createDirectories(place.resolve("files")))
-        val apks = if (back) emptyMap() else mapOf("fan-1.apk" to packed("org.lumen.module.fan", 1)) + StoreLab.MODELS.associate { "core-host-6-$it.apk" to core(it) }
+        val apks = if (back) emptyMap() else mapOf("fan-1.apk" to packed("org.lumen.module.fan", 1, fan)) + StoreLab.MODELS.associate { "core-host-6-$it.apk" to core(it) }
         for ((name, bytes) in apks) Files.write(Files.createDirectories(files.apk).resolve(name), bytes)
         val next = draft ?: own(lab.next(serial) { said ->
             for ((id, model) in StoreLab.MODELS.map { "core-host" to it } + ("fan" to "g0111")) said.build(id, model).let { build -> apks.getValue(StoreSeal.name(build)).let { build.addProperty("sha256", sha256(it).hex()); build.addProperty("size", it.size) } }

@@ -161,6 +161,17 @@ class StoreStageTest {
         assertThat(scene.hub.changes).isEmpty()
     }
 
+    /** Lumen HDR 1.3 and 1.4 went out like that: the build had nobody who brought the file, and every digest was right. */
+    @Test fun `an add-on without the kernel module that its table names`() {
+        val (rows, file) = "assets/lumen_kmod/kmod.rows" to "assets/lumen_kmod/curve_k1.ko"
+        val code = "a curve".encodeToByteArray()
+        val table = "# the curve\nko curve k1 lumen_kmod/curve_k1.ko ${sha256(code).hex()} api=1 params=mode\n".encodeToByteArray()
+        refused("fan-1.apk names the kernel module curve and does not have lumen_kmod/curve_k1.ko") { stage(place().also { scene.lay(it, fan = mapOf(rows to table)) }).take() }
+        refused("fan-1.apk has another lumen_kmod/curve_k1.ko than its table names") { stage(place().also { scene.lay(it, fan = mapOf(rows to table, file to byteArrayOf(1))) }).take() }
+        assertThat(scene.hub.changes).isEmpty()
+        take(place().also { scene.lay(it, fan = mapOf(rows to table, file to code)) })
+    }
+
     @Test fun `a wrong answer and a Store that does not read the lists`() {
         val place = place().also { scene.lay(it) }
         assertThrows<Unsigned> { stage(place).take() }

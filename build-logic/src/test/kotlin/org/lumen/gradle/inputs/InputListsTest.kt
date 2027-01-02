@@ -153,6 +153,11 @@ class InputListsTest {
         assertTrue("airplay" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
         assertEquals(listOf(SpeechLibrary.INPUT), lock.files.filter { it.forSpeech }.map { it.name })
         assertTrue("speech" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
+        // The kernel modules of the add-ons: lumen-modules finds each of them here by the name and the SHA-256 that the table of the add-on has.
+        val modules = File(repository, "vendors").walk().filter { it.path.endsWith("assets/lumen_kmod/kmod.rows") }.flatMap { it.readLines() }.filter { it.startsWith("ko ") }.map { it.split(' ') }
+            .associate { it[3].substringAfterLast('/') to it[4] }
+        assertEquals(modules, lock.files.filter { it.forAddOn }.associate { it.file to it.used.sha256 })
+        assertTrue(modules.isNotEmpty() && lock.files.filter { it.forAddOn }.all { it.forStore && it.address != null })
         Doctor.airPlay(lock, InputStore(File(dir, "store"))).run { assertTrue(health == Health.OK && "come with the first build" in what, "$this") }
     }
 

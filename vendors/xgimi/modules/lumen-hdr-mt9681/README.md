@@ -6,7 +6,7 @@ The vendor side of the Lumen Store module Lumen HDR (`lumen-hdr` of [lumen-modul
 |---|---|
 | `assets/lumen_hdr/support.rows` | where the kernel module may load: the property of the model code and one row per kernel + vendor display driver set it was proven on live (grammar: `Support.java` of the Store module) |
 | `assets/lumen_kmod/kmod.rows` | the kernel modules Lumen Core loads (grammar: lumen-core `KmodRows`): one row per kernel profile with its file, sha256, the hub API major, the parameters the Store module asks Core to set (`KmodLoader`, same order, enable last) and its hub stage |
-| `assets/lumen_kmod/lumen_hdr_k192.ko` | the hub client built from `kernel/` (`kernel/tools/build_client.sh`) for kernel profile k192: imports only the kernel and the hub's `lumen_port_v1_*`; gate record `kernel/prebuilt/lumen_hdr_k192.ko.gate.json` against every stock build of k192 with the tree's hub loaded first; not in the public repository (no ELF file is), only inside the module's APK |
+| `assets/lumen_kmod/lumen_hdr_k192.ko` | the hub client built from `kernel/` (`kernel/tools/build_client.sh`) for kernel profile k192: imports only the kernel and the hub's `lumen_port_v1_*`; gate record `kernel/prebuilt/lumen_hdr_k192.ko.gate.json` against every stock build of k192 with the tree's hub loaded first; not in Git (no ELF file is): the build of the Store module brings it by its row `lumen-hdr-k192` of `inputs.lock`, and makes no package without it |
 | `kernel/` | the kernel module's source, build kit, offline load gate and host tests (GNU GPL v2, `kernel/LICENSE`) |
 | `test/` | the curve and the client of the hub, on a computer. The table against real unit readings and kmod.rows against `KmodLoader` are tested with the Store module |
 

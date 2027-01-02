@@ -4,6 +4,7 @@ package org.lumen.release.store
 import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.zip.ZipFile
 import org.lumen.imageplan.line
 import org.lumen.imageplan.number
 import org.lumen.imageplan.storelist.StoreList
@@ -14,6 +15,8 @@ import org.lumen.release.sha256
 
 /** What the signature changes in the lists: the digest and the size of each package, and not a sign more. So nobody has to make the lists again behind it, and no program of lumen-modules runs where something goes out. */
 internal object StoreSeal {
+    /** Where an add-on has its kernel modules and the table of them. */
+    private const val KERNEL = "assets/lumen_kmod"
     fun name(of: JsonObject) = of.text("url").substringAfterLast('/')
     private fun builds(list: StoreList) = list.entries.values.flatMap(StoreList::builds)
     /** The builds of the draft that neither the lists before it have nor any of the [older] ones. */
@@ -43,7 +46,20 @@ internal object StoreSeal {
         }
         // A picture that the Store has already keeps its address, and does not come again.
         val old = files.base().let { base -> listOf(base.v3, base.v4) }.flatMap(::builds).mapNotNull { (it["art"] as? JsonObject)?.line() }.toSet()
-        return (ask(there(files.apk), fresh) + ask(there(files.art), pictures.filter { it.line() !in old })).distinct()
+        return (ask(there(files.apk), fresh) + ask(there(files.art), pictures.filter { it.line() !in old })).distinct().ifEmpty { there(files.apk).toSortedMap().values.flatMap(::lacks) }
+    }
+
+    /**
+     * The kernel modules that the table of [apk] names and that are not in it with that digest. No Git holds such a file, so a build where it was missing has made a whole package without it, and Lumen Core
+     * calls that one damaged on the projector.
+     */
+    private fun lacks(apk: Path): List<String> = ZipFile(apk.toFile()).use { zip ->
+        fun bytes(name: String) = zip.getEntry(name)?.let { zip.getInputStream(it).readBytes() }
+        val rows = bytes("$KERNEL/kmod.rows")?.decodeToString()?.lines().orEmpty().map { it.substringBefore('#').trim().split(Regex("\\s+")) }.filter { it.size >= 5 && it[0] == "ko" }
+        rows.mapNotNull { (_, name, _, asset, digest) ->
+            val there = bytes("assets/$asset")
+            if (there == null) "${apk.fileName} names the kernel module $name and does not have $asset" else if (sha256(there).hex() != digest) "${apk.fileName} has another $asset than its table names" else null
+        }
     }
 
     /** The [list] with the digest and the size of each [signed] package in the place of those that it has as a file of [unsigned]. Both are folders with the same names. */
