@@ -39,7 +39,7 @@ final class WallColorWindows implements WallColorView {
     private final WallColorModel model;
     private final WindowManager wm;
     private WallColorFlow flow;
-    private View intro, result, ask;
+    private View intro, waiting, result, ask;
     private PatternView pattern;
 
     WallColorWindows(Context c, WallColorModel model) {
@@ -105,6 +105,21 @@ final class WallColorWindows implements WallColorView {
         intro = remove(intro);
     }
 
+    @Override public void showWaiting() {
+        if (waiting != null) return;
+        Log.i(WallColor.TAG, WallColorLog.shown("waiting"));
+        Palette p = LumenTheme.palette(c);
+        TextView t = text(R.string.lumen_wallcolor_running, Theme.Text.BODY, p.ptext1);
+        t.setPadding(px(Theme.Space.CARD_PAD_H_WALL_RESULT), px(Theme.Space.CARD_PAD_V_WALL_RESULT), px(Theme.Space.CARD_PAD_H_WALL_RESULT), px(Theme.Space.CARD_PAD_V_WALL_RESULT));
+        t.setBackground(bar(p));
+        waiting = t;
+        add(t, false, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, px(32));
+    }
+
+    @Override public void hideWaiting() {
+        waiting = remove(waiting);
+    }
+
     @Override public void showPattern(float alpha) {
         if (pattern != null) remove(pattern);
         Log.i(WallColor.TAG, WallColorLog.shown("pattern alpha=" + alpha));
@@ -145,11 +160,7 @@ final class WallColorWindows implements WallColorView {
         LinearLayout bar = keys(new LinearLayout(c), () -> flow.backOnResult());
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setPadding(px(Theme.Space.CARD_PAD_H_WALL_RESULT), px(Theme.Space.CARD_PAD_V_WALL_RESULT), px(Theme.Space.CARD_PAD_H_WALL_RESULT), px(Theme.Space.CARD_PAD_V_WALL_RESULT));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Palette.alpha(p.panel, Theme.Alpha.MENU_CARD));
-        bg.setCornerRadius(px(Theme.Radius.PANEL_WALL));
-        bg.setStroke(1, p.panelLine);
-        bar.setBackground(bg);
+        bar.setBackground(bar(p));
         Button matched = choice(R.string.lumen_wallcolor_matched, p, () -> flow.focusMatched());
         Button original = choice(R.string.lumen_wallcolor_original, p, () -> flow.focusOriginal());
         bar.addView(matched, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(76)));
@@ -217,6 +228,7 @@ final class WallColorWindows implements WallColorView {
             case MODE_3D: return R.string.lumen_wallcolor_fail_3d;
             case BIG_SCREEN: return R.string.lumen_wallcolor_fail_big_screen;
             case NOT_STARTED: return R.string.lumen_wallcolor_fail_not_started;
+            case NO_ANSWER: return R.string.lumen_wallcolor_fail_no_answer;
             default: return R.string.lumen_wallcolor_fail_range;
         }
     }
@@ -225,6 +237,15 @@ final class WallColorWindows implements WallColorView {
 
     private int px(float design) {
         return Math.round(design * c.getResources().getDisplayMetrics().widthPixels / WallColorPattern.W);
+    }
+
+    /** The ground of what stands at the bottom. */
+    private GradientDrawable bar(Palette p) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Palette.alpha(p.panel, Theme.Alpha.MENU_CARD));
+        bg.setCornerRadius(px(Theme.Radius.PANEL_WALL));
+        bg.setStroke(1, p.panelLine);
+        return bg;
     }
 
     private LinearLayout column(Palette p) {

@@ -93,7 +93,7 @@ final class ModuleScreens implements ValueSource {
 
     static {
         // the picture and the lens
-        row(FeatureId.KEYSTONE_WALL_COLOR).when(c -> WallColorEntry.available()).opens(WallColorEntry::open);
+        row(FeatureId.KEYSTONE_WALL_COLOR).when(c -> WallColorEntry.available()).leaves(WallColorEntry::open);
         row(FeatureId.FOCUS_SETTINGS);
         row(FeatureId.FOCUS_GUIDE);
         row(FeatureId.PICTURE_INPUTS);

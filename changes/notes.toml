@@ -362,3 +362,12 @@ for = "z6x5"
 from = "z6x-5-live-0102.md"
 en = "The first Lumen OS for the bright Z6X of the 5th generation, as Lumen OS Live only. Nobody has started it on this projector before, so stay beside it at the first start. A restart brings the XGIMI system back."
 ru = "Первая Lumen OS для яркого Z6X пятого поколения, пока только Lumen OS Live. На этом проекторе её ещё никто не запускал, поэтому при первом запуске будьте рядом. Перезагрузка возвращает систему XGIMI."
+
+[[note]]
+id = "wall-colour"
+day = "2027-01-03"
+for = "x50 titan rs20 rs30 mira aura hb z9x"
+from = "wall-colour-0102.md"
+en = "Wall color adaptation no longer leaves you on an empty home screen after Start. You see that the projector works, and if it does not answer within 20 seconds, you read that and are back in the menu. We have not found out yet why some projectors stay silent, so please send a problem report then, from All settings, General, Help."
+ru = "«Адаптация к цвету стены» больше не оставляет вас на пустом главном экране после «Начать». Видно, что проектор работает, а если он не ответил за 20 секунд, вы об этом прочтёте и вернётесь в меню. Почему некоторые проекторы молчат, мы пока не выяснили, поэтому в таком случае отправьте отчёт: «Все настройки», «Общие», «Помощь»."
+short = ["Wall color adaptation says when the projector does not answer.", "Адаптация к цвету стены сообщает, если проектор не ответил."]

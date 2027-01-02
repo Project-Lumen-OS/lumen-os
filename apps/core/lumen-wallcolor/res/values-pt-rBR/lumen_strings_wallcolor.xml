@@ -20,4 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">No modo tela gigante só a correção trapezoidal manual está disponível.</string>
     <string name="lumen_wallcolor_fail_range">A adaptação falhou. A cor da parede está fora da faixa ajustável.</string>
     <string name="lumen_wallcolor_fail_not_started">O projetor não iniciou a adaptação. Tente de novo.</string>
+    <string name="lumen_wallcolor_fail_no_answer">O projetor aceitou o início e depois não respondeu. Tente de novo. Se acontecer de novo, envie um relatório de problema.</string>
 </resources>

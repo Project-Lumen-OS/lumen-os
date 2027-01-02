@@ -62,6 +62,20 @@ public final class ModuleRowsTest {
         assertThat(rows.features()).isEqualTo(own);
     }
 
+    /** The card of the wall colour stands over nothing once the menu is closed: it has to know the row that it came from. */
+    @Test
+    public void theCardOfTheWallColourGetsTheWayBackToItsRow() {
+        Runnable row = () -> { };
+        List<Runnable> given = new ArrayList<>();
+        WallColorEntry.enter((c, back) -> given.add(back));
+        try {
+            assertThat(rows.open(FeatureId.KEYSTONE_WALL_COLOR, row)).isTrue();
+            assertThat(given).containsExactly(row);
+        } finally {
+            WallColorEntry.enter(null);
+        }
+    }
+
     /** The row of the power-on sound had no rule once and was hidden on every model for a week. */
     @Test
     public void everySettingOfTheAppHasARowAndAValue() {

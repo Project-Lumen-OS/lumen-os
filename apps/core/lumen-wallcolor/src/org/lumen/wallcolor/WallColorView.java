@@ -14,6 +14,11 @@ public interface WallColorView {
 
     void hideIntro();
 
+    /** A note at the bottom that the projector works, without the keys, until the pattern or an answer comes. */
+    void showWaiting();
+
+    void hideWaiting();
+
     /** The full screen pattern: the grey disc grows from the centre, then the measured pattern loops at {@code alpha}. */
     void showPattern(float alpha);
 

@@ -14,11 +14,17 @@ package org.lumen.wallcolor;
  * colour and close everything;</li>
  * <li>result false: the stock text of the code (code 100 closes everything); true with code 1 or 100: nothing.</li>
  * </ol>
+ * The card of the stock is a dialog over its settings, which are still there when it closes. Lumen closes its menu before the card, so the
+ * flow has the way back to the row: BACK, Reset and a start that came to nothing lead there. Between Start and the pattern a note says that
+ * the projector works, and a vendor that took the start and says nothing for {@link #SILENCE_MS}, or ends it without a word of its own, has
+ * failed: the user reads that. The stock leaves him with its settings then, and Lumen left him with an empty screen.
  * No other vendor call is ever made (WallColorStep).
  */
 public final class WallColorFlow {
     /** Stock WallColorCore.core close: the pattern waits 100 ms when the result window is already up. */
     public static final long CLOSE_AFTER_RESULT_MS = 100;
+    /** From Start to the first word of the vendor: it has to open its camera and start its server first. */
+    static final long SILENCE_MS = 20_000;
     /** Stock result codes: 0 matched, 1 nothing to adapt, 100 cancelled by a mutex. */
     static final int CODE_MATCHED = 0, CODE_NOT_NEEDED = 1, CODE_MUTEX = 100;
 
@@ -30,7 +36,11 @@ public final class WallColorFlow {
     private final WallColorHal hal;
     private final WallColorView view;
     private final Delay delay;
-    private boolean intro, pattern, result, saveAsk, screenOn = true;
+    private boolean intro, waiting, pattern, result, saveAsk, screenOn = true;
+    /** The start that the user asked for last, by its number: the silence of an earlier one says nothing. */
+    private int asked;
+    /** The menu with the row that opened the card, null when there is none to go back to. */
+    private Runnable menu;
 
     public WallColorFlow(WallColorHal hal, WallColorView view, Delay delay) {
         this.hal = hal;
@@ -38,8 +48,9 @@ public final class WallColorFlow {
         this.delay = delay;
     }
 
-    /** The menu row: the card with Start and Reset. */
-    public void open() {
+    /** The menu row: the card with Start and Reset. {@code menu} shows that row again. */
+    public void open(Runnable menu) {
+        this.menu = menu;
         intro = true;
         view.showIntro();
     }
@@ -47,20 +58,49 @@ public final class WallColorFlow {
     /** Start on the card: auto exposure off, then the vendor's start (stock order, the AE answer is not judged). */
     public void start() {
         closeIntro();
+        int mine = ++asked;
+        waiting = true;
+        view.showWaiting();
+        delay.post(() -> {
+            if (waiting && mine == asked) fail(WallColorMessage.NO_ANSWER);
+        }, SILENCE_MS);
         hal.call(WallColorStep.AE_OFF, aeOk -> hal.call(WallColorStep.START, started -> {
-            if (!started) view.toast(WallColorMessage.NOT_STARTED);
+            if (!started && mine == asked) fail(WallColorMessage.NOT_STARTED);
         }));
+    }
+
+    /** The start came to nothing: the user reads why, over the row that he came from. */
+    private void fail(WallColorMessage why) {
+        boolean before = waiting;             // once the pattern was there, the menu is long gone, as in the stock
+        heard();
+        view.toast(why);
+        if (before) toMenu();
+    }
+
+    /** The vendor has answered, or nobody waits for it any more. */
+    private void heard() {
+        if (!waiting) return;
+        waiting = false;
+        view.hideWaiting();
+    }
+
+    private void toMenu() {
+        Runnable to = menu;
+        menu = null;
+        if (to != null) to.run();
     }
 
     /** Reset on the card: back to the original colour. */
     public void reset() {
         closeIntro();
         hal.call(WallColorStep.USE_ORIGINAL, ok -> { });
+        toMenu();
     }
 
     /** BACK on the card. */
     public void back() {
         closeIntro();
+        toMenu();
     }
 
     public void onEvent(WallColorEvent e) {
@@ -68,6 +108,7 @@ public final class WallColorFlow {
         switch (e.cmd) {
             case WallColorEvent.SHOW:
             case WallColorEvent.SHOW_DETECT:
+                heard();
                 view.closeSystemDialogs();
                 if (pattern) {
                     view.patternAlpha(e.alpha());
@@ -91,15 +132,23 @@ public final class WallColorFlow {
 
     private void onResult(WallColorEvent e) {
         if (!e.status) {
-            if (e.code == CODE_MUTEX) cancelAll();
-            else view.toast(WallColorMessage.failure(e.code));
+            if (e.code != CODE_MUTEX) {
+                fail(WallColorMessage.failure(e.code));
+                return;
+            }
+            cancelAll();
+            if (waiting) fail(WallColorMessage.NOT_STARTED);
             return;
         }
-        if (e.code == CODE_NOT_NEEDED || e.code == CODE_MUTEX) return;
+        if (e.code == CODE_NOT_NEEDED || e.code == CODE_MUTEX) {
+            if (waiting) fail(WallColorMessage.NOT_STARTED);
+            return;
+        }
         if (e.code != CODE_MATCHED) {
-            view.toast(WallColorMessage.OUT_OF_RANGE);
+            fail(WallColorMessage.OUT_OF_RANGE);
             return;
         }
+        heard();
         view.closeSystemDialogs();
         if (!screenOn || result) return;
         result = true;
@@ -141,8 +190,10 @@ public final class WallColorFlow {
         view.hideSaveAsk();
     }
 
-    /** HOME while the bar or the question is up: the matched colour stays (stock dialogCancel(homekey)). */
+    /** HOME closes the card, and while the bar or the question is up the matched colour stays (stock dialogCancel(homekey)). */
     public void home() {
+        menu = null;
+        closeIntro();
         if (!result && !saveAsk) return;
         closeResult();
         hal.call(WallColorStep.USE_MATCHED, ok -> { });
@@ -151,6 +202,8 @@ public final class WallColorFlow {
     /** Screen off (standby): everything closes (stock strScreenOff), the bar never opens while it is off. */
     public void screenOff() {
         screenOn = false;
+        menu = null;
+        heard();
         cancelAll();
     }
 

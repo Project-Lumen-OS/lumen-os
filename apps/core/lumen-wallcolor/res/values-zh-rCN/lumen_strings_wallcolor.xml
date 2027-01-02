@@ -20,4 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">巨幕模式下仅支持手动梯形校正。</string>
     <string name="lumen_wallcolor_fail_range">适配失败，墙面颜色超出校准范围。</string>
     <string name="lumen_wallcolor_fail_not_started">投影仪未开始适配，请重试。</string>
+    <string name="lumen_wallcolor_fail_no_answer">投影仪已接受适配，但之后没有响应。请重试。如再次出现，请发送问题报告。</string>
 </resources>

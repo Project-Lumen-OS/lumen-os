@@ -23,4 +23,5 @@
     <string name="lumen_wallcolor_fail_big_screen">In giant screen mode only manual keystone is available.</string>
     <string name="lumen_wallcolor_fail_range">Adaptation failed. The wall color is outside the range that can be matched.</string>
     <string name="lumen_wallcolor_fail_not_started">The projector did not start the adaptation. Try again.</string>
+    <string name="lumen_wallcolor_fail_no_answer">The projector took the start and then said nothing. Try again. If this happens again, send a problem report.</string>
 </resources>
