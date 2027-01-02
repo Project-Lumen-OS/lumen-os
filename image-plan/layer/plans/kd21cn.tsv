@@ -1,7 +1,7 @@
 layer-plan	2
 model	kd21cn
 recipe	x50
-base	arm64	770a1ff4f03c46318e263a1781db749fe419b9627d4b59e81b228c06a286e113	8aa4ae3e96cfd712412e98147d92680044c6c6f1a10674fdecc1ee7a5f45d5a5
+base	arm64	4d50882f914ac059f98537472d59a90fbf9ee080ed6b5ce173402271dd125836	5af52ac59e579d0cd5f3ae9e5f4a226d4a25ca4fc01516a487b70d40aa3a117a
 flag	jmgo
 flag	liveonly
 word.ALLOWF	vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt
