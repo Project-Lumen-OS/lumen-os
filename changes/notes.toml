@@ -371,3 +371,12 @@ from = "wall-colour-0102.md"
 en = "Wall color adaptation no longer leaves you on an empty home screen after Start. You see that the projector works, and if it does not answer within 20 seconds, you read that and are back in the menu. We have not found out yet why some projectors stay silent, so please send a problem report then, from All settings, General, Help."
 ru = "«Адаптация к цвету стены» больше не оставляет вас на пустом главном экране после «Начать». Видно, что проектор работает, а если он не ответил за 20 секунд, вы об этом прочтёте и вернётесь в меню. Почему некоторые проекторы молчат, мы пока не выяснили, поэтому в таком случае отправьте отчёт: «Все настройки», «Общие», «Помощь»."
 short = ["Wall color adaptation says when the projector does not answer.", "Адаптация к цвету стены сообщает, если проектор не ответил."]
+
+[[note]]
+id = "menu-waits"
+day = "2027-01-03"
+for = "all"
+from = "main-thread-0102.md"
+en = "The menu no longer freezes while Bluetooth headphones or a soundbar connect, and the update screen no longer freezes after Restart now. Both came from problem reports, thank you for them."
+ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезагрузить». Обе ошибки нашлись в отчётах, спасибо за них."
+short = ["The menu no longer freezes while headphones connect.", "Меню не зависает, пока подключаются наушники."]

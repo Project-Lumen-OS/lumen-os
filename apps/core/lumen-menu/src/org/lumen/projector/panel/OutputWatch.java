@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.media.AudioManager;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.sound.OutputRefresh;
 import org.lumen.projector.Ui;
@@ -19,7 +20,8 @@ import java.util.function.BooleanSupplier;
  * and the Bluetooth stack's own broadcasts: the HDMI audio plug (sent for HDMI, ARC and eARC alike), the headset plug,
  * the devices of a stream changing (the media route: ARC joins every route, USB, the jack), Bluetooth A2DP connection
  * and active device. No AudioDeviceCallback here: device callbacks go through the app's AudioPorts only (no
- * port list loop while the audio policy is down). A change of eARC or of the output reads the rows again over the time
+ * port list loop while the audio policy is down). The rows show what SoundOutput knew when they were read; when its look then finds something
+ * else, they are read once more. A change of eARC or of the output reads the rows again over the time
  * the link needs. Stops by itself once the menu is closed. Main thread.
  */
 final class OutputWatch {
@@ -43,6 +45,7 @@ final class OutputWatch {
     /** Starts the watch (no-op while it runs). */
     void start() {
         if (plugs != null) return;
+        SoundOutput.watch(() -> again(0));
         plugs = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 if (isInitialStickyBroadcast()) return;           // the last plug state, not a change
@@ -67,6 +70,7 @@ final class OutputWatch {
 
     /** Ends the watch (the menu closed). */
     void stop() {
+        SoundOutput.watch(null);
         Ui.main().removeCallbacks(fire);
         try {
             if (plugs != null) app.unregisterReceiver(plugs);
@@ -84,8 +88,12 @@ final class OutputWatch {
     private void changed(String why) {
         if (!open.getAsBoolean()) { stop(); return; }
         Log.i(MenuController.TAG, "output watch: " + why);
+        again(OutputRefresh.CALM_MS);
+    }
+
+    private void again(long ms) {
         Ui.main().removeCallbacks(fire);
-        Ui.main().postDelayed(fire, OutputRefresh.CALM_MS);
+        Ui.main().postDelayed(fire, ms);
     }
 
     private void fire() {

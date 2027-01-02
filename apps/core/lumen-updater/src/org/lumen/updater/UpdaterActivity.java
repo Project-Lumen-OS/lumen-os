@@ -275,9 +275,7 @@ public final class UpdaterActivity extends Activity {
         check();
     }
 
-    private void reboot() {
-        Reboot.now(this, Ota.REBOOT_REASON);
-    }
+    private void reboot() { Reboot.pressed(this, Ota.REBOOT_REASON); }
 
     /** "Restart and reinstall with VERSION" (LiveNext): the request for the stock system, then the restart only after
      *  the gate's ok; otherwise the screen says it failed and the way by hand stays */
