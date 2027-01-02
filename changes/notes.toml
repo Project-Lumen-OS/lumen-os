@@ -381,3 +381,30 @@ from = "main-thread-0102.md"
 en = "The menu no longer freezes while Bluetooth headphones or a soundbar connect, and the update screen no longer freezes after Restart now. Both came from problem reports, thank you for them."
 ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезапустить». Обе ошибки нашлись в отчётах, спасибо за них."
 short = ["The menu no longer freezes while headphones connect.", "Меню не зависает, пока подключаются наушники."]
+
+[[note]]
+id = "eye-card-words"
+day = "2027-01-03"
+for = "x50 titan"
+from = "eye-card-words-0103.md"
+en = "When the program that looks for people in front of the lens restarts, the picture still turns off to protect your eyes, as before. But the message no longer asks you to restart the projector while the picture is coming back by itself. It asks only when nothing has come back for 42 seconds. Why that program restarts is not clear yet. Nobody has tried the new words on a projector yet."
+ru = "Когда программа распознавания человека перезапускается, изображение, как и раньше, выключается для защиты глаз. Но сообщение больше не просит перезапустить проектор, пока изображение возвращается само. Оно просит об этом, только если за 42 секунды ничего не вернулось. Почему эта программа перезапускается, пока неясно. На проекторе новые сообщения ещё никто не проверял."
+short = ["Eye protection asks for a restart only when one is needed.", "Защита глаз просит перезапуск, только если он нужен."]
+
+[[note]]
+id = "color-space-own-mode"
+day = "2027-01-03"
+for = "x50 titan rs30 mira aura dangbei"
+from = "color-space-own-mode-0103.md"
+en = "Color space in a custom picture mode: the menu no longer says \"Could not do that\" although the color space has changed, and the row shows the one that is set. The same in the game menu. Checked by tests, not on a projector yet."
+ru = "«Цветовое пространство» в пользовательском режиме изображения: меню больше не пишет «Не удалось выполнить», хотя пространство сменилось, и показывает то, которое стоит. В игровом меню тоже. Проверено тестами, на проекторе ещё нет."
+short = ["Color space works in custom picture modes too. Not tried yet.", "Цветовое пространство и в своих режимах изображения. Не проверено."]
+
+[[note]]
+id = "color-space-own-mode-hb"
+day = "2027-01-03"
+for = "hb"
+from = "color-space-own-mode-0103.md"
+en = "Color space is now in the menu in a custom picture mode too. Before, the row was missing there. Checked by tests, not on a projector yet."
+ru = "«Цветовое пространство» теперь есть в меню и в пользовательском режиме изображения. Раньше этой строки там не было. Проверено тестами, на проекторе ещё нет."
+short = ["Color space in custom picture modes too. Not tried yet.", "Цветовое пространство и в своих режимах изображения. Не проверено."]
