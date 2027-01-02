@@ -39,6 +39,13 @@ class RetentionTest {
         assertThat(kept(verdicts)).containsExactly("alpha", "alpha-1.0.9", "alpha-1.0.10", "alpha-1.1.0-beta2", "alpha-1.1.0-beta10", "beta-1.0.10-beta7", "beta-1.0.10-beta9", "gamma-1.0.10", "play-beta1")
     }
 
+    /** It has no files and a number in its tag, and it is no old build: nobody would find what came out together. */
+    @Test fun `the pages of the waves stay, and are the versions of nothing`() {
+        val pages = listOf(release("wave-9", files = emptyArray()), release("wave-10", files = emptyArray()))
+        assertThat(retention.decide(shelf, pages + release("x50-1.0.10", beta = false), "x50-1.0.10", emptyMap()).filter { it.keep && it.why == "not a version tag" }.map { it.release }).isEqualTo(pages)
+        for (page in pages) assertThat(ReleaseTags(Checkout.models.all).of(page.tag)).isNull()
+    }
+
     @Test fun `the versions of the app are one line`() {
         val app = listOf("index", "v1.0", "v1.0.12", "v1.0.13", "v1.0.14").map { release(it, beta = false) }
         assertThat(kept(retention.decide(Shelf("lumen-installer", 2, 2), app, "v1.0.14", emptyMap()))).containsExactly("index", "v1.0.13", "v1.0.14")

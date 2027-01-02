@@ -67,11 +67,11 @@ class GitHub(val repository: String, private val token: String? = null, private 
     /**
      * Every release. The list of GitHub can leave one out for days that everybody sees and downloads, as it did with a beta of 25 December 2026. Nothing in the list says so, and
      * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself, first for its sums, because GitHub counts the questions to its
-     * API and not those for files. Most of these tags are of releases that were taken away.
+     * API and not those for files. Most of these tags are of releases that were taken away. The page of a wave has no files, so it is asked for at once.
      */
     fun releases(): List<HubRelease> = every("releases").map(::releaseOf).let { listed ->
         val there = listed.mapTo(HashSet()) { it.tag }
-        listed + tags().filter { it !in there && file(it, SUMS) != null }.mapNotNull(::release)
+        listed + tags().filter { it !in there && (Waves.number(it) != null || file(it, SUMS) != null) }.mapNotNull(::release)
     }
     fun tags(): List<String> = every("tags").map { it.text("name") }
     /** The commit of every tag, asked in a few questions for all of them. */

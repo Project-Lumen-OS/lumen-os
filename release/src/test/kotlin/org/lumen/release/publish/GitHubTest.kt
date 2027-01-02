@@ -51,6 +51,10 @@ class GitHubTest {
         played.tags["bare"] = "c"
         assertThat(hub.releases().map { it.tag }).containsExactly("one", "three", "two")
         assertThat(played.asked.filter { "releases/tags" in it }).containsExactly("GET releases/tags/two")
+        // The page of a wave has no file by which it could be found.
+        played.release("wave-7").text = "words"
+        played.unlisted += "wave-7"
+        assertThat(hub.releases().single { it.tag == "wave-7" }.text).isEqualTo("words")
     }
 
     @Test fun `everybody reads, and a draft is seen by those who may write`() {

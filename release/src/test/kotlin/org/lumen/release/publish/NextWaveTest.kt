@@ -22,6 +22,7 @@ class NextWaveTest {
         assertThat(moved(row, release("x50-1.0.10-beta35", "2026-12-19"), release("x50-1.0.10-beta36"))).isEqualTo("g0111 1.0.10-beta36 2026-12-25 1.0.10-beta37 ota 1 press")
         assertThat(moved(row, release("x50-1.0.10-beta35", "2026-12-19"))).isEqualTo(row)
         assertThat(moved(row)).isEqualTo(row)
+        assertThat(moved(row, release("wave-36"), tags = listOf("wave-36", "wave-37"))).isEqualTo(row)
         // Whoever holds a model back does not lose his word when its version has gone out in another way.
         assertThat(moved(row.replace(" yes", " open"), release("x50-1.0.10-beta36"))).isEqualTo("g0111 1.0.10-beta36 2026-12-25 1.0.10-beta37 ota 1 open")
         // The first beta of a model, the last one that a version has room for, and a stable.

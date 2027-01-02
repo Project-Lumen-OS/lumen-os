@@ -12,7 +12,8 @@ class KnownTest {
         played.release("x50-1.0.10-beta4", draft = true)
         played.release("x50")
         played.release("z9x-1.0.10", beta = false)
-        for (tag in listOf("x50-1.0.10-beta3", "gradle-final", "v1.0.3")) played.tags[tag] = "c"
+        played.release("wave-3")
+        for (tag in listOf("x50-1.0.10-beta3", "gradle-final", "v1.0.3", "wave-2")) played.tags[tag] = "c"
         assertThat(knownReleases(played.hub(null), ReleaseTags(Checkout.models.all))).isEqualTo("tag\tmodel\tversion\tstate\n" +
             "x50-1.0.10-beta3\tg0111\t1.0.10-beta3\tgone\nx50-1.0.10-beta4\tg0111\t1.0.10-beta4\tgone\nx50-1.0.10-beta5\tg0111\t1.0.10-beta5\tout\nz9x-1.0.10\tg0082\t1.0.10\tout\n")
     }
