@@ -1,7 +1,7 @@
 layer-plan	2
 model	g0058
 recipe	play6
-base	arm32-legacy	f3e840d6de9ae31dabb5301ab32e751be11bd142cfa82e2a5275c6fce032b256	e459912299c30f67116c581c29dd2b4a4c9a1ab559c3e94ff023a4636120013e
+base	arm32-legacy	bb3622417f67841bcf2fca3f8406fd7e2b105e791093bfc2308f5e2dfefdee30	9e44f7bb6b5c26aef471e447c81132b158b2d0878d1663e72f5eb6fa37312b2c
 flag	install
 flag	ota
 flag	xgimi

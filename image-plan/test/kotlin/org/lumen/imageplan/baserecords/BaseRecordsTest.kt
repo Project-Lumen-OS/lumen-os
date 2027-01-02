@@ -304,6 +304,9 @@ class BaseRecordsTest {
             refuse(LOG_RUN, "and the image are of different runs", change = { packed.run += apart })
             refuse(LOG_RUN, "the copy of the image are of different runs", change = { copy.run += apart })
         }
+        // The command that packs works on for three seconds after its last byte. The same numbers with orders of three seconds before are an image of an earlier run.
+        run(write { packed.run -= 3_000 * MILLI })
+        refuse(INFO_TIME, "system_image_info.txt", change = { packed.run -= 3_000 * MILLI; infoTime -= 3_000 * MILLI })
         refuse(LOG_ORDER, "do not follow", change = { list.end = 2001 })
         refuse(LOG_ORDER, "installed-files-root.json is newer", change = { top.run = RUN + HOUR })
         for ((name, where) in listOf("$PLACE/installed-files.txt" to "installed-files.json", "$PLACE/installed-files-root.txt" to "installed-files-root.json", "$PACKAGING/system.img" to "the image is", "$PLACE/system.img" to "the copy of the image is"))

@@ -12,6 +12,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Choreographer;
+import android.view.WindowManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,7 +31,13 @@ final class AndroidHost implements Host {
 
     private final Context app;
 
-    AndroidHost(Context app) { this.app = app; }
+    /** The window of the {@link Point}. */
+    private final WindowManager.LayoutParams window;
+
+    AndroidHost(Context app, WindowManager.LayoutParams window) {
+        this.app = app;
+        this.window = window;
+    }
 
     // ------------------------------------------------------------------ init
 
@@ -122,16 +129,46 @@ final class AndroidHost implements Host {
     @Override public Work beat(LongConsumer vsync) {
         HandlerThread t = new HandlerThread("rf3d-beat", Process.THREAD_PRIORITY_URGENT_DISPLAY);
         t.start();
-        new Handler(t.getLooper()).post(() -> {
-            Choreographer c = Choreographer.getInstance();
-            c.postFrameCallback(new Choreographer.FrameCallback() {
-                @Override public void doFrame(long ns) {
-                    vsync.accept(ns);
-                    c.postFrameCallback(this);
-                }
-            });
-        });
-        return t::quit;
+        Beats beats = new Beats(app, window, vsync);
+        Handler h = new Handler(t.getLooper());
+        h.post(beats);
+        return () -> {
+            h.post(beats::close);
+            t.quitSafely();
+        };
+    }
+
+    /** Hears each vsync of Android, and keeps them those of the screen with its {@link Point}. All of it on one thread. */
+    private static final class Beats implements Runnable, Choreographer.FrameCallback {
+        private final Context app;
+        private final WindowManager.LayoutParams window;
+        private final LongConsumer vsync;
+        private Point point;
+        private boolean ends;
+
+        Beats(Context app, WindowManager.LayoutParams window, LongConsumer vsync) {
+            this.app = app;
+            this.window = window;
+            this.vsync = vsync;
+        }
+
+        @Override public void run() {
+            point = Point.on(app, window);
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+
+        @Override public void doFrame(long ns) {
+            if (ends) return;
+            vsync.accept(ns);
+            Choreographer.getInstance().postFrameCallback(this);
+            if (point != null) point.draw();
+        }
+
+        void close() {
+            ends = true;
+            if (point != null) point.close();
+            point = null;
+        }
     }
 
     @Override public Work every(String thread, long ms, Runnable step) {

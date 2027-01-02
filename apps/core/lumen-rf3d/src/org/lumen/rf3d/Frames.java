@@ -4,8 +4,9 @@ package org.lumen.rf3d;
 import java.util.function.Consumer;
 
 /**
- * The beat of the screen out of the times of its vsyncs: when one was, and how long it is to the next. At 120 Hz each eye has a vsync of its own, and nothing in Android says which of two is the
- * left one. So the count that begins is taken for right, and when the beat jumps, the next count goes on from the last pair of the one before: the eyes do not change sides. Plain Java.
+ * The beat of the screen out of the times of its vsyncs: when one was, and how long it is to the next. At 60 Hz a pair begins with each vsync, so the sides are known. At 120 Hz each eye has a vsync of
+ * its own, and nothing in Android says which of two is the left one. So the count that begins is taken for right, and when the beat jumps, the next count goes on from the last pair of the one before: the
+ * eyes do not change sides. Plain Java.
  */
 final class Frames implements Beat {
     /** Some seconds. Glasses listen every half a second and go by the period in between, and a hundredth of a per cent of it lets the flash of DLP-Link in. */
@@ -29,7 +30,7 @@ final class Frames implements Beat {
     private final Line line = new Line(SAMPLES);
     private Former former;
     private int strange;
-    /** A pair does not begin with the vsync number 0 but half a pair later: at the next one where a pair has two, and between two where it has one. */
+    /** At 120 Hz: a pair does not begin with the vsync number 0 but with the next one. */
     private boolean second;
     private double lastUs, period;
     private long lastNo;
@@ -73,18 +74,19 @@ final class Frames implements Beat {
         line.add(0, us);
     }
 
-    /** The new beat is known. Of the two halves of a pair the one is the first that lies nearer to where the former pairs would begin now. */
+    /** The new beat is known. Of two vsyncs for one pair the first is the one that lies nearer to where the former pairs would begin now. */
     private void goOn() {
         Former f = former;
         former = null;
         double pair = each() * period, at = line.at(0), gap = at - f.lastUs;
         double beside = Math.IEEEremainder(at - f.startUs, f.pairUs);           // from the nearest pair of the former beat to our number 0
-        if (Math.abs(beside) > f.pairUs / 4) {
+        boolean one = each() == 1;
+        if (!one && Math.abs(beside) > f.pairUs / 4) {
             second = true;
             beside -= Math.copySign(f.pairUs / 2, beside);
         }
         double drift = gap * Math.abs(pair - f.pairUs) / f.pairUs;
-        boolean sure = Math.abs(beside) < pair / 8 && drift < pair / 8 && gap <= HOLDS_US;
+        boolean sure = one || Math.abs(beside) < pair / 8 && drift < pair / 8 && gap <= HOLDS_US;
         say.accept(String.format("the screen has another beat, %.4f Hz, %.0f us beside the former one after %.1f s%s", 1e6 / period, beside, gap / 1e6, sure ? "" : ": the eyes may have changed sides"));
     }
 
@@ -101,7 +103,7 @@ final class Frames implements Beat {
 
     /** Of two vsyncs for one pair it is always the same one, or the eyes would change with every beacon. */
     private double start(double us) {
-        double later = second ? each() * period / 2 : 0;
+        double later = second ? period : 0;
         long no = lastNo + (long) Math.floor((us - later - line.at(lastNo)) / period);
         return line.at(no - Math.floorMod(no, (long) each())) + later;
     }

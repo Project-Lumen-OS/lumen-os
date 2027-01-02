@@ -8,7 +8,8 @@
 #                     Nothing changes for a supplicant of version 1 and for a HIDL one
 #   activitymanager   a provider that an app may not have for all users is left out and does not stop the system
 #   storage           the nightly care for the storage asks vold on another thread, so a slow stick does not hold up the system
-#   audio             two changes of the volume behavior of an output at once follow one another
+#   audio             two changes of the volume behavior of an output at once follow one another, and a volume key that is held
+#                     goes by larger steps, as in the stock system
 #   bt                a hardware error of the controller restarts Bluetooth, its start waits for the HAL and the controller,
 #                     a device without a name can be paired, and the remote control of headphones works while a phone may play to
 #                     the projector too (vendors/xgimi/image/bt_roles.rc)

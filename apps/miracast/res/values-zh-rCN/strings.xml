@@ -4,6 +4,7 @@
     <string name="status_off">已关闭。手机和电脑看不到这台投影仪。</string>
     <string name="status_starting">正在启动</string>
     <string name="status_ready">已就绪。手机和电脑会看到这台投影仪，名称为 %1$s。</string>
+    <string name="status_quiet">播放影片或音乐时，手机和电脑找不到此投影仪。要连接，请先暂停播放。</string>
     <string name="status_no_wifi">Wi‑Fi 已关闭。请打开 Wi‑Fi 以接收投屏。</string>
     <string name="status_unsupported">这台投影仪不支持 Wi‑Fi Direct。</string>
     <string name="status_waiting_wifi">正在等待 Wi‑Fi 连接。</string>

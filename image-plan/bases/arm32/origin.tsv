@@ -1,11 +1,11 @@
 name	sha256	proves
 BUILD_STAGE	-	-
-build-list	87635663242c931eb48b3a215d556d5246a84625c422b6971d863835429a3468	installed-files.json: size and SHA-256 of every file and the target of every link below the system directory, written by the build before it packed the image
+build-list	f7ce0be5bff932296409af0c577f80e726b3b7a3b245499579efd762dec01eb4	installed-files.json: size and SHA-256 of every file and the target of every link below the system directory, written by the build before it packed the image
 build/installed-files-root.json	b7850fcc4c49653b920d41e0d76e1e031477bf6930c23e4ad5fc6785439a71f5	the same for the files and links beside the system directory
-build/ninja-rows.tsv	0efd033597f78c3fe1a9274bd6a1a033a9fa940924ccf35f86201d8daa97c0ef	rows of .ninja_log: the list and the image come from one run, the list first
-build/second-packing	b0854c0fd5e1a7d6d9a21d3f1f0a1c0b34c58ffba23afc126aa9d7b03552bc89	modes, owners, labels and capabilities of all nodes: the staged tree packed again with the tools of the same build, different only in times
-build/system_image_info.txt	7a25b183b9b0bcf756dc5fcd3152143f3388efbb1669af1879294ff7902ddd62	what the packer was told
-derived/provenance.tsv	e7b7705566c1dded23351783aa37fd8f4359c05ab2df55d9e7bcfaa7002cd19b	which record stands behind which column
+build/ninja-rows.tsv	2d7c2df4d24bd515cf3b0b35f92f0f113cfa6badff8404d3b1edeaa45da051b3	rows of .ninja_log: the list and the image come from one run, the list first
+build/second-packing	dbbeda4a3812a33a12bec89536224b72ff7b25e0fb7b91fc76c83d52eec810c2	modes, owners, labels and capabilities of all nodes: the staged tree packed again with the tools of the same build, different only in times
+build/system_image_info.txt	4011892ccac94e6e1ac0b03b16f1d0a336fde60b4d25dcf743b916bc687fda26	what the packer was told
+derived/provenance.tsv	591803bac019668e359598f2259310949805426ca8c06c69435ddd0bfa2b0caa	which record stands behind which column
 file/init.environ.rc	79278514acf84322062369aad0272b4e64063b29bd8a9c2367354eb9cedff1e3	a file beside the system directory, as installed-files-root.json has it
-inventory	157783ab4473767974d16f4cabd818c5051e28171b19f746c1e64769499c92b0	inventory.tsv, whose columns were compared with the records below
-sources	772a967d6b75bfb8596b2cb19398c736923786be971a27bd7633e7660b658945	the 28 source parts of the build
+inventory	dcddde5a07388aaa46ed5bc3d10b9256a2985e4f34a9267a4b161a4c7737a635	inventory.tsv, whose columns were compared with the records below
+sources	5b91070a5e0a25aa9e2ebf40c1b7a0bf951c0f5efeccb9f4e5d8e12f41125581	the 31 source parts of the build

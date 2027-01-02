@@ -44,7 +44,7 @@ You need Docker, 250 GB of free disk, 32 GB of memory and some hours. The source
 * The sources are only read. A patched file is a copy in `overrides` of the build and is mounted over the original, so one tree of sources serves all bases. A patch has to fit exactly, line by line.
 * The Android build runs in the container of `lineage/Dockerfile`, where every version is fixed.
 * Sources that are copied from another computer need `.repo` too. The object store in it may be left out but for the commit that each project stands at: the build asks `repo` for them and writes them into `etc/build-manifest.xml` of the image.
-* Keep the directory of the build. The next build of the same base then makes only what has changed.
+* Keep the directory of the build. The next build of the same base then makes only what has changed. On another day it also reads every `Android.bp` again, because LineageOS puts the day into one of its variables (`aapt_version_code`), and that step takes 20 GB of memory and more.
 
 Where Gradle itself runs in a container without docker, `basePatches` and `basePlan` do their part there. The last lines of the plan are the order for docker and the source key.
 
@@ -71,7 +71,7 @@ It lands in `build/gradle/framework-headers`. You need your own only if you chan
 
 A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet. Where the rows of a menu hang on a patch, `./gradlew :image-plan:modelRules` holds them against `sources.tsv` of the recorded base: the keystone of a projector that leaves the picture to SurfaceFlinger is off without `sf` and has to come back with it.
 
-What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The recorded `arm32-legacy` of 31.12.2026 has all that its recipe has. The other two lack `bt/0006`, which nobody misses as long as Bluetooth audio runs in one direction alone (`vendors/xgimi/image/bt_roles.rc`), and `storage`: until their next build the check of a slow USB stick can hold up the whole system for some seconds. The recorded `arm32` of 29.12.2026 has `sf`, the keystone in SurfaceFlinger, as it was before the second sample a pixel: a strong correction of the Z6X Pro Flagship goes in steps as on the stock. The recorded `arm64` has no part of `sf`, and its projectors should not need it (below).
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The three recorded bases of 02.01.2027 have all that their recipes have. For `arm64` that is the first one with `sf`, which its projectors should not need (below).
 
 On `arm32` the Z6X Pro Flagship needs the patch for every corner of its interface. The Z9X HB should need it for the moment in which a correction runs: that follows from logs of older versions. No projector has started an image on this base yet. Each image on a 32 bit base is refused without the patch (`check keystone` in `image-plan/layer/parts/arm32_layer.tsv`).
 

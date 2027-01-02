@@ -1,0 +1,86 @@
+Lumen OS: a volume key that is held goes by larger steps.
+
+In AOSP each repeat of the key is one level, and the projectors have 100 of them. The systems of XGIMI and JMGO take larger steps
+there: from the third repeat on 6 levels a repeat on the X50 Ultra (AudioService.handleVolumeKey of 1.2.54), 12 on the Z6X Pro Flagship
+(3.2.1, sys.repeated_key_vol_steps=20 of its vendor), which jumps right after the first moment. Here the first press and the next 0.8 s
+go one by one, then a step is a twentieth of the scale, 5 levels, about eight times a second, however fast the remote repeats.
+
+Only where Android keeps the level: a soundbar over HDMI-CEC, a volume that is fixed, and headphones that set their level themselves
+get each repeat as before. The outputs whose level the chip sets (lumen-chip-volume) are absolute volume devices too, but there
+Android counts and the chip follows, so they are asked whether they handle the key themselves. Every model.
+
+--- a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
++++ b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+@@ -3319,6 +3319,37 @@
+     public void removeOnDevicesForAttributesChangedListener(
+             IDevicesForAttributesCallback callback) {
+         mAudioSystem.removeOnDevicesForAttributesChangedListener(callback);
++    }
++
++    /**
++     * Lumen OS: a volume key that is held goes by larger steps, as in the system of the projector. The first press and the
++     * first moments go one by one.
++     */
++    private static final int LUMEN_FLAG_HELD = 1 << 27;
++    private static final long LUMEN_HELD_AFTER_MS = 800;
++    /** One larger step in this time, however fast the key repeats. */
++    private static final long LUMEN_HELD_EVERY_MS = 120;
++    /** So many larger steps from silence to the loudest. A volume with fewer levels than that has none. */
++    private static final int LUMEN_HELD_STEPS = 20;
++    private volatile long mLumenHeldAt;
++
++    /**
++     * How many levels a held key goes now: 1 as before, 0 for a repeat that comes too early. Only where the level is kept
++     * here: a soundbar over HDMI-CEC and headphones that set their level themselves hear each repeat of the key.
++     */
++    private int lumenHeldLevels(VolumeStreamState streamState, int device) {
++        final int levels = streamState.getMaxIndex() / 10 / LUMEN_HELD_STEPS;
++        final AbsoluteVolumeDeviceInfo info = mAbsoluteVolumeDeviceInfoMap.get(device);
++        if (levels < 2 || isFullVolumeDevice(device) || isFixedVolumeDevice(device)
++                || (info != null && info.mHandlesVolumeAdjustment)
++                || (AudioSystem.DEVICE_OUT_ALL_A2DP_SET.contains(device) && mAvrcpAbsVolSupported)
++                || AudioSystem.DEVICE_OUT_ALL_BLE_SET.contains(device)) {
++            return 1;
++        }
++        final long now = SystemClock.uptimeMillis();
++        if (now - mLumenHeldAt < LUMEN_HELD_EVERY_MS) return 0;
++        mLumenHeldAt = now;
++        return levels;
+     }
+ 
+     // pre-condition: event.getKeyCode() is one of KeyEvent.KEYCODE_VOLUME_UP,
+@@ -3341,6 +3372,10 @@
+ 
+         int flags = AudioManager.FLAG_SHOW_UI | AudioManager.FLAG_PLAY_SOUND
+                 | AudioManager.FLAG_FROM_KEY;
++        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0
++                && event.getEventTime() - event.getDownTime() >= LUMEN_HELD_AFTER_MS) {
++            flags |= LUMEN_FLAG_HELD;
++        }
+ 
+         switch (event.getKeyCode()) {
+             case KeyEvent.KEYCODE_VOLUME_UP:
+@@ -3590,6 +3625,14 @@
+             return;
+         }
+ 
++        // Lumen OS: the word that the key is held stays in here, nobody who hears of the change knows it
++        final int heldLevels = (flags & LUMEN_FLAG_HELD) != 0 && !isMuteAdjust
++                ? lumenHeldLevels(streamState, device) : 1;
++        flags &= ~LUMEN_FLAG_HELD;
++        if (heldLevels == 0) {
++            return;
++        }
++
+         mSoundDoseHelper.invalidatePendingVolumeCommand();
+ 
+         flags &= ~AudioManager.FLAG_FIXED_VOLUME;
+@@ -3608,7 +3651,7 @@
+             }
+         } else {
+             // convert one UI step (+/-1) into a number of internal units on the stream alias
+-            step = rescaleStep(10, streamType, streamTypeAlias);
++            step = rescaleStep(10 * heldLevels, streamType, streamTypeAlias);
+         }
+ 
+         // If either the client forces allowing ringer modes for this adjustment,

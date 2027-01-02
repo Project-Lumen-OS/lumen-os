@@ -4,6 +4,7 @@
     <string name="status_off">Выключана. Тэлефоны і камп\'ютары не бачаць праектар.</string>
     <string name="status_starting">Запуск</string>
     <string name="status_ready">Гатова. Тэлефоны і камп\'ютары бачаць праектар як %1$s.</string>
+    <string name="status_quiet">Пакуль іграе фільм або музыка, тэлефоны і камп\'ютары не знаходзяць гэты праектар. Каб падключыцца, пастаўце на паўзу.</string>
     <string name="status_no_wifi">Wi‑Fi выключаны. Уключыце яго, каб прымаць экран.</string>
     <string name="status_unsupported">Wi‑Fi Direct на гэтым праектары недаступны.</string>
     <string name="status_waiting_wifi">Чакаем падключэння Wi‑Fi.</string>

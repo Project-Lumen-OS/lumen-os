@@ -16,6 +16,7 @@ import android.database.ContentObserver;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.net.Uri;
 import android.net.wifi.p2p.WifiP2pConfig;
 import android.net.wifi.p2p.WifiP2pDevice;
@@ -46,6 +47,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -162,6 +164,8 @@ public final class MiracastService extends Service implements P2pController.Call
         f.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(screen, f, Context.RECEIVER_NOT_EXPORTED);
         screenReceiverOn = true;
+        getSystemService(AudioManager.class).registerAudioPlaybackCallback(sounds, main);
+        listen();
         watchDeviceName();
         Log.i(TAG, "receiver started");
     }
@@ -184,6 +188,7 @@ public final class MiracastService extends Service implements P2pController.Call
         if (p2p != null) p2p.stop();
         if (prompt != null) prompt.hide();
         if (screenReceiverOn) unregisterReceiver(screen);
+        getSystemService(AudioManager.class).unregisterAudioPlaybackCallback(sounds);
         main.removeCallbacks(nameChanged);
         if (nameObserver != null) getContentResolver().unregisterContentObserver(nameObserver);
         DIAG.waiting(Diag.Stage.SERVICE, "stopped (switched off or the system ended it)");
@@ -220,6 +225,30 @@ public final class MiracastService extends Service implements P2pController.Call
             if (p2p != null) p2p.sleeps(off);
         }
     };
+
+    /** What plays now. Android tells an app without the right to the sound routes of those alone that can be heard. The sound of a phone that mirrors is ours. */
+    private final AudioManager.AudioPlaybackCallback sounds = new AudioManager.AudioPlaybackCallback() {
+        @Override
+        public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> all) {
+            boolean plays = false;
+            for (AudioPlaybackConfiguration c : all) {
+                // a player that its app has told nothing about what it plays has no usage
+                int u = c.getAudioAttributes().getUsage();
+                plays |= u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_UNKNOWN;
+            }
+            if (p2p != null) p2p.sound(plays && session == null);
+        }
+    };
+
+    /** Asks what plays now: at the start, and after a phone, while whose connection nobody listened to the other apps. */
+    private void listen() {
+        sounds.onPlaybackConfigChanged(getSystemService(AudioManager.class).getActivePlaybackConfigurations());
+    }
+
+    /** No search for phones, because something plays: the status line says so. */
+    boolean quietForFilm() {
+        return p2p != null && p2p.quietForFilm();
+    }
 
     private void watchDeviceName() {
         try {
@@ -432,6 +461,7 @@ public final class MiracastService extends Service implements P2pController.Call
             Log.i(TAG, "session ended: " + reason);
             session = null;
             releaseFocus();
+            listen();
             if (p2p != null) p2p.disconnect();
             if (!reason.startsWith("cancelled") && !reason.equals("stopped") && prompt != null && !prompt.asking()) {
                 TvFocus.toast(this, R.string.ended, true);
@@ -450,6 +480,7 @@ public final class MiracastService extends Service implements P2pController.Call
         session = null;
         s.stop(polite, why);
         releaseFocus();
+        listen();
         updateNotification();
         notifyUi();
     }

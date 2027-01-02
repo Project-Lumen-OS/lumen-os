@@ -23,7 +23,7 @@ import org.lumen.system.CallProvider;
  *                                    it, then the state: the AirPlay app holds it during its sessions
  * State keys: enabled, ask (boolean), name (what phones and computers list), status (the status line in the
  * user's language), quality (the picture quality in the user's language), code (ReceiverStatus name), detail (the cause behind STARTING or FAULT in the user's language,
- * empty when there is none), mirroring (boolean). A bad method or value changes nothing and
+ * or what keeps phones away while it is READY, empty when there is none), mirroring (boolean). A bad method or value changes nothing and
  * returns null. The quick menu and the casting screen of Lumen AirPlay show and change these; the page of the receiver
  * itself is SettingsActivity.
  */

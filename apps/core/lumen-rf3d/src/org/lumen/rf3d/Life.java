@@ -281,6 +281,7 @@ final class Life implements Glasses {
 
     /** Up to the program in the chip nothing of the projector has changed. False: the screen has gone dark, and it waits for the wake. */
     private boolean take() throws Exception {
+        show(look());                                            // want() may have set it since this turn has begun
         // after an earlier Core that died Android's Bluetooth is still on its way, and our own restart does for both
         if (!(mending() ? host.bluetoothWanted() : host.bluetoothOn())) throw new Stop(NO_BLUETOOTH, WATCH_MS, "Bluetooth is off");
         Chip.Program p = chip.look();

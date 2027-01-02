@@ -308,3 +308,38 @@ en = "The brightness should now have all ten levels, and the level you choose co
 ru = "Яркость теперь должна иметь все десять уровней, а выбранный уровень возвращается после перезапуска. Lumen OS сама следит за температурой лазеров: если они нагреваются, ускоряет вентиляторы, затем снижает яркость, а при перегреве выключает проектор. Если выше 5 не поднимается, откройте диафрагму в настройках JMGO. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло. Защиты глаз по-прежнему нет: не смотрите в объектив."
 short = ["All ten brightness levels, with a guard over the heat. Not tried yet.", "Все десять уровней яркости и защита от перегрева. Ещё не проверено."]
 
+[[note]]
+id = "held-volume"
+day = "2027-01-02"
+for = "all"
+from = "held-volume-0102.md"
+en = "Hold a volume key and the volume now moves faster: one by one in the first second, then by 5. A soundbar over HDMI and Bluetooth headphones with a level of their own go as before. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Если держать кнопку громкости, звук теперь меняется быстрее: первую секунду по одному, потом по 5. Саундбар по HDMI и Bluetooth-наушники со своей громкостью работают как раньше. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["A held volume key goes faster. Not tried yet.", "Удержание громкости меняет звук быстрее. Не проверено."]
+
+[[note]]
+id = "slow-stick"
+day = "2027-01-02"
+for = "all -play6"
+from = "held-volume-0102.md"
+en = "A slow USB stick should no longer hold up the whole projector for some seconds while it is checked. Nobody has tried it on a projector yet."
+ru = "Медленная флешка больше не должна подвешивать весь проектор на несколько секунд, пока её проверяют. На проекторе это ещё не проверяли."
+short = ["A slow USB stick should not hold up the projector.", "Медленная флешка не должна подвешивать проектор."]
+
+[[note]]
+id = "z6xpro-steps"
+day = "2027-01-02"
+for = "z6xpro"
+from = "held-volume-0102.md"
+en = "With a strong keystone the thin lines of the menus should go in fewer steps. Nobody has tried it on a projector yet, so please write how it looks."
+ru = "При сильной трапеции тонкие линии меню должны идти с меньшей лесенкой. На проекторе это ещё никто не проверял, поэтому напишите, как выглядит."
+short = ["Fewer steps with a strong keystone. Not tried yet.", "Меньше лесенки при сильной трапеции. Не проверено."]
+
+[[note]]
+id = "miracast-quiet"
+day = "2027-01-02"
+for = "all"
+from = "miracast-quiet-0102.md"
+en = "Online video over Wi-Fi should stutter less: while something plays, the projector no longer searches for phones for screen mirroring. Pause the film when you want to connect a phone. Checked by tests, not on a projector yet."
+ru = "Онлайн-видео по Wi-Fi должно реже прерываться: пока что-то играет, проектор больше не ищет телефоны для повтора экрана. Чтобы подключить телефон, поставьте фильм на паузу. Проверено тестами, на проекторе ещё нет."
+short = ["Online video over Wi-Fi should stutter less.", "Онлайн-видео по Wi-Fi должно реже прерываться."]

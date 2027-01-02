@@ -16,6 +16,7 @@ import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.rf3d.Glasses;
 import org.lumen.rf3d.GlassesEngine;
+import org.lumen.ui.theme.Overlays;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -45,7 +46,7 @@ public final class GlassesFamily implements GlassesCap.Unit {
     /** Before Lumen Core starts, which binds the module. */
     public static void install(Context app) {
         Integer shift = ModelMenu.glassesShift(Unit.model());
-        if (shift != null) install(app, shift, heard -> GlassesEngine.on(app, heard));
+        if (shift != null) install(app, shift, heard -> GlassesEngine.on(app, Overlays.passive(app, 2, 2, 0), heard));
     }
 
     /** {@code engine}: makes the engine, for a listener that hears each of its states. */

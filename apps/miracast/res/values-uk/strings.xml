@@ -4,6 +4,7 @@
     <string name="status_off">Вимкнено. Телефони й комп\'ютери не бачать проектор.</string>
     <string name="status_starting">Запуск</string>
     <string name="status_ready">Готово. Телефони й комп\'ютери бачать проектор як %1$s.</string>
+    <string name="status_quiet">Поки грає фільм або музика, телефони й комп\'ютери не знаходять проектор. Щоб підключитися, поставте на паузу.</string>
     <string name="status_no_wifi">Wi‑Fi вимкнено. Увімкніть його, щоб приймати екран.</string>
     <string name="status_unsupported">Wi‑Fi Direct на цьому проекторі недоступний.</string>
     <string name="status_waiting_wifi">Чекаємо підключення Wi‑Fi.</string>
