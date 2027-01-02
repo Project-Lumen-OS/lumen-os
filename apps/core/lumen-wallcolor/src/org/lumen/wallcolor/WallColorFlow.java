@@ -66,7 +66,8 @@ public final class WallColorFlow {
         int mine = ++asked;
         waiting = true;
         view.showWaiting();
-        hal.call(WallColorStep.AE_OFF, aeOk -> send(mine, STARTS));
+        hal.call(WallColorStep.AE_OFF, aeOk -> { });     // the adapters send one call after the other, so nobody waits for this answer
+        send(mine, STARTS);
     }
 
     /** One start of the {@code left} that the press number {@code mine} has. */
