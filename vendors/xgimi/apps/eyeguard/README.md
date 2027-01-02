@@ -76,11 +76,13 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   `BlankCause` -> `Notice.causeRes`: the projector did not answer (a firmware whose vendor interface this Lumen OS does not
   know has a card of its own, `eye_firmware`: a restart into Lumen OS would not help there), took too long to start, its control program
   restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
-  One restart of the detection program (`hd_server2` lost its pid after a steady run, init brings it back) is not
-  "keeps stopping": its own card says the program restarted and the picture comes back by itself in a few seconds,
-  no restart of the projector. The restart card comes only for 3 stops within 10 min, or when the
-  program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
-  told again with the new reason (`Detector.Track.notSteady`, `Guard`).
+  A detection program that is coming back (`hd_server2` lost its pid after a steady run and init starts it again, or it
+  ran already when this app was started) is not "keeps stopping": its own card says the program restarted and the
+  picture comes back by itself in a few seconds, no restart of the projector. It does not matter how often that has
+  happened. The restart card comes when the program has not run steadily for 42 s (30 s start + 12 s steady), counted from the end of
+  its last steady run or from the first look of this app, and not from its last stop, which in a fast loop is always a moment ago. It
+  comes at once for one that has never run steadily since the boot. A calm card already shown is told again with the new reason
+  (`Detector.Track.notSteady`, `Guard`). Only the words depend on this, never the cover.
   The cover has no button. The gear key over it opens the eye card of LumenProjector (`EyeCardActivity`:
   the switch with the stock question, on the X50 and TITAN the modes too); its rule `EyeCover` keeps everything else shut.
 - The blank ends when detection is ARMED with the drawer OK, or protection is switched off, on 2 consecutive checks

@@ -358,7 +358,7 @@ final class VendorDoors {
         flag("setRainbowReductionStatus", "#", "picture.anti_rbe", (a, v) -> a.vendor.picture.antiRbeSet(on(v)));
         door("getRainbowReductionLevel", "", "picture.anti_rbe_mode", (a, v) -> a.vendor.picture.antiRbeMode());
         door("setRainbowReductionLevel", "#", "picture.anti_rbe_mode", (a, v) -> a.vendor.picture.antiRbeModeSet(v[0]), to(0, 1));
-        door("getDispColorSpace", "#,#", "picture.gamut", (a, v) -> a.vendor.picture.gamut(v[0], v[1]), to(0, 3), to(0, 41));
+        door("getDispColorSpace", "#,#", "picture.gamut", (a, v) -> a.vendor.picture.gamut(v[0], v[1]), to(0, 3), to(0, 60));
         door("switchDispColorSpace", "#", "picture.gamut", (a, v) -> a.vendor.picture.gamutSet(v[0]), or(1, 2, 3, 4, 7));
         door("getDlpLumensMode", "", "picture.color_temp", (a, v) -> a.vendor.picture.lightMode());
         door("setDlpLumensMode", "#", "picture.color_temp", (a, v) -> { a.vendor.picture.lightModeSet(v[0]); return 0; }, or(0, 16, 17, 24));

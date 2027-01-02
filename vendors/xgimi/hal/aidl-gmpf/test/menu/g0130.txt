@@ -89,7 +89,7 @@ set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) REA
 set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ
 set picture.mode=office: FAILED | 
 set picture.mode=performance: DONE | GmTv 34(0) GmTv 33(0, 5) GmTv 78() GmTv 34(0) READ
-set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=game: FAILED | 
 set picture.color_temp=d65: FAILED | 
 set picture.color_temp=color_temp_1: FAILED | 
@@ -102,7 +102,7 @@ set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() READ
 set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() READ
 set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() READ
 set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() READ
-set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.custom_base=standard: FAILED | GmTv 34(0) READ
 set picture.custom_base=sport: FAILED | GmTv 34(0) READ
 set picture.custom_delete: FAILED | GmTv 34(0) READ
@@ -705,19 +705,14 @@ set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 value picture.color_temp: -
 ==== a picture mode of the user
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() GmTv 198(51) Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value picture.custom_base: 'standard'
 value picture.mode: 'custom_51'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
-set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) GmTv 33(0, 16) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
-set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
-set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
-set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
 set picture.mode=custom_51: DONE | GmTv 34(0) READ
 set picture.custom_base=standard: DONE | GmTv 34(0) GmTv 197(51, 1) GmTv 198(51) Display 148() READ
 set picture.custom_base=sport: DONE | GmTv 34(0) GmTv 197(51, 9) GmTv 198(51) Display 148() READ
 set picture.custom_delete: DONE | GmTv 34(0) GmTv 196(51) GmTv 34(0) READ
-value picture.gamut: -
 ==== HDMI, the game mode waits
 a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'auto'
@@ -727,6 +722,8 @@ value picture.aspect: 'auto'
 hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -787,6 +784,7 @@ set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() REA
 set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
 set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
 set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -890,6 +888,7 @@ set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() REA
 set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
 set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
 set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -955,6 +954,8 @@ value picture.aspect: 'auto'
 hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -988,6 +989,8 @@ input of the white balance: HDMI 1  lumen_m_fmt_other
 curves: [st2084, manual]
 set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ

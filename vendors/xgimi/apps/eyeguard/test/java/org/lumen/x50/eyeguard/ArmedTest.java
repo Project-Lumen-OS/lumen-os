@@ -161,10 +161,19 @@ final class ArmedTest {
     }
 
     @Test
-    void oneStopOfADetectorThatRanWellIsSaidDifferently() {
+    void aDetectorThatIsComingBackIsSaidDifferently() {
         no(Given.blind(BlankCause.DETECTOR_RESTARTED), BlankCause.DETECTOR_RESTARTED,
                 "human detection server not running steadily: hd_server2 not running, 1 stop(s) in 10 min (restarting, back once it runs steadily)");
-        no(Given.blind(BlankCause.DETECTOR_UNSTEADY), BlankCause.DETECTOR_UNSTEADY, "human detection server not running steadily: hd_server2 not running, 3 stop(s) in 10 min");
+        no(Given.blind(BlankCause.DETECTOR_UNSTEADY), BlankCause.DETECTOR_UNSTEADY, "human detection server not running steadily: hd_server2 not running, 1 stop(s) in 10 min");
+    }
+
+    /** They do not change what the user is told, but a problem report shows a loop by them. */
+    @Test
+    void theLogCountsTheStops() {
+        Detector.Track d = steady(380_000, 399_000);
+        for (long t = 400_000; t <= 450_000; t += 5_000) d.observe(t, "running", String.valueOf(t / 1_000), STARTED);
+        assertThat(with(d, 440_000).why).contains(" 3 stop(s) in 10 min (restarting");
+        assertThat(with(d, 450_000).why).endsWith(" 3 stop(s) in 10 min");
     }
 
     /** Old stops count neither for the reason nor in the log. */
@@ -213,6 +222,16 @@ final class ArmedTest {
                 "human detection server not running steadily: hd_server2 not running, 0 stop(s) in 10 min");
         back.observe(on + 29_000, "running", "9001", STARTED);
         yes(Armed.withDetector(handshake(on), on + 41_000, START, on, back), "boot signal 20 s after the vendor start, 33 -> 2, hd_server2 pid 9001 up 12 s");
+    }
+
+    /** Switched off, the vendor stops its detector itself: that is no stop from which it comes back. */
+    @Test
+    void aStopFromBeforeTheSwitchOnPromisesNothing() {
+        long on = 600_000;
+        Detector.Track off = steady(20_000, 599_000);
+        off.observe(on - 1, "stopped", "", STARTED);
+        wait(Armed.withDetector(handshake(on), on + 42_000, START, on, off), "hd_server2 not running");
+        assertThat(Armed.withDetector(handshake(on), on + 42_001, START, on, off).cause).isEqualTo(BlankCause.DETECTOR_UNSTEADY);
     }
 
     @Test

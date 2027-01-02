@@ -17,8 +17,8 @@ import org.lumen.ui.TvFocus;
  * up) is a dialog, {@link NoticeActivity}: in the image the app is a persistent system app, which Android lets start an
  * activity from the background. Anywhere else (a test install in /data) background activity
  * starts are blocked, so the text goes into a long toast. The text says what happened and never that the person is
- * protected. BLANKED names why detection is not armed ({@link BlankCause}, {@link #causeRes}); one restart of the
- * detection program (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked. A
+ * protected. BLANKED names why detection is not armed ({@link BlankCause}, {@link #causeRes}); a
+ * detection program that is coming back (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked. A
  * firmware that this Lumen OS does not know (FIRMWARE) has its own too: another restart into Lumen OS would not help.
  */
 final class Notice {

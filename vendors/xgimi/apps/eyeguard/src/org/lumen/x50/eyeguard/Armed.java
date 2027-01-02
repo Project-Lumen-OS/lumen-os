@@ -84,9 +84,9 @@ final class Armed {
      * the handshake is ARMED AND hd_server2 runs with the same pid for at least {@link Detector#STABLE_MS}. NOT_ARMED
      * (fail closed) when hd_server2 never started {@link Detector#START_MS} after xgimi_middle, or is not running
      * steadily once the {@link #WINDOW_MS} window has passed (also later: a detector that died or restarted blanks
-     * until it runs steadily again, then the Guard restores; the cause tells one restart, DETECTOR_RESTARTED, from a
-     * loop or a detector that does not come back, DETECTOR_UNSTEADY: Detector.Track#notSteady). PENDING inside those
-     * windows. A model without a
+     * until it runs steadily again, then the Guard restores; the cause tells a detector that is coming back,
+     * DETECTOR_RESTARTED, from a loop or one that does not come back, DETECTOR_UNSTEADY: Detector.Track#notSteady).
+     * PENDING inside those windows. A model without a
      * detector service (det.inVendor(), the RS30) has nothing more to prove: h as it is, the reason noted when ARMED.
      *
      * A switch turned on after the boot: onAt = elapsedRealtime when 62 was seen going from off to on
@@ -112,7 +112,7 @@ final class Armed {
         if (stable < Detector.STABLE_MS) {
             String w = stable < 0 ? svc + " not running" : svc + " pid " + det.pid + " up for " + stable / 1000 + " s only";
             if (now <= start + WINDOW_MS || now <= from + Detector.START_MS + Detector.STABLE_MS) return pending(w);
-            BlankCause c = det.notSteady(now, from);
+            BlankCause c = det.notSteady(now);
             int stops = det.stopsSince(Math.max(from, now - Detector.REPEAT_WINDOW_MS));
             return not(c, "human detection server not running steadily: " + w + ", " + stops
                     + " stop(s) in " + Detector.REPEAT_WINDOW_MS / 60_000 + " min"
