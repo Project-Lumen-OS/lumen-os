@@ -12,16 +12,20 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.ci.imagerun.StoreMade
 import org.lumen.imageplan.storelist.StoreLab
 import org.lumen.imageplan.storelist.StoreLab.Companion.build
 import org.lumen.imageplan.storelist.StoreLab.Companion.entry
 import org.lumen.imageplan.storelist.StoreList
 import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.imageplan.text
+import org.lumen.release.Checkout
 import org.lumen.release.Refused
 import org.lumen.release.Web
 import org.lumen.release.offers.State
+import org.lumen.release.publish.Given
 import org.lumen.release.publish.Patience
+import org.lumen.release.publish.Release
 import org.lumen.release.publish.Unsigned
 import org.lumen.release.publish.hangOut
 import org.lumen.release.hex
@@ -76,6 +80,15 @@ class StoreStageTest {
         stage(place).release()
         assertThat(up()).isEqualTo(before)
         offers(place)
+    }
+
+    /** That page is about images, and its stage is one that a press for the Store does not have. */
+    @Test fun `no page of a wave`() {
+        scene.lay(dir.resolve("9.x/${StoreMade.PLACE}"))
+        val given = listOf("stage" to "live-catalogue", "releases" to dir, "images" to "9.x", "handover" to handover, "commit" to "c", "report" to dir.resolve("report")).map { "${it.first}=${it.second}" }
+        val token = Files.writeString(dir.resolve("token"), "t")
+        refused("a press for the Store has no stage live-catalogue") { Release(Checkout.root, Given("releaseStage", given), mapOf("LUMEN_PUBLISH_TOKEN_FILE" to "$token"), {}, github = { _, _, _ -> scene.hub.hub() }).run("releaseStage") }
+        assertThat(scene.hub.changes).isEmpty()
     }
 
     @Test fun `a stage waits for what its press has asked and not for what comes behind that`() {
