@@ -28,7 +28,7 @@ final class GmpfProRows extends GmpfRows {
         super(menu);
         reads((in, g, g2) -> {
             in.professional = true;
-            if (in.source == null || in.pictureMode == null || in.pictureMode < 0 || in.pictureMode > FamilyColorSpace.MODES) return;
+            if (in.source == null || in.pictureMode == null || !g.keepsColorSpace(in.pictureMode)) return;
             in.put(FeatureId.PICTURE_GAMUT, g.getColorSpaceRaw(FamilyColorSpace.source(in.source), in.pictureMode));
         });
         row(FeatureId.PICTURE_GAMUT, GmpfTables::colorSpace).writes((to, g, g2) -> own.colorSpace(to, g, g2));

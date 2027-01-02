@@ -121,7 +121,7 @@ final class SetterGuard {
         only("SetPEQ(1, 0, #, 10)", to(50, 20_000), v -> g.setPeqBand(1, 0, v, 10));
         only("SetPEQ(1, 0, 1000, #)", to(5, 160), v -> g.setPeqBand(1, 0, 1000, v));
         only("getDispColorSpace(#, 1)", to(0, 3), v -> g.getColorSpaceRaw(v, 1));
-        only("getDispColorSpace(1, #)", to(0, 40), v -> g.getColorSpaceRaw(1, v));
+        only("getDispColorSpace(1, #)", to(0, 60), v -> g.getColorSpaceRaw(1, v));
         only("setTvGammaLevel(0, #)", IntStream.concat(IntStream.rangeClosed(0, 8), IntStream.rangeClosed(10, 17)).toArray(), g2::setGamma);
         only("setOneOfMultiPointWB(#, *", of(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100), v -> g2.setMultiPointWb(v, 50, 50, 50));
         only("setOneOfMultiPointWB(50, *", PERCENT, v -> g2.setMultiPointWb(50, v, 50, 50));
