@@ -67,8 +67,8 @@ public final class SupportActivity extends ToolActivity {
         bg.setColor(pal.panel);
         bg.setCornerRadius(px(Theme.Radius.PANEL));
         card.setBackground(bg);
-        int side = px(Theme.Space.CARD_PAD_H_WALL_INTRO), top = px(Theme.Space.CARD_PAD_H_WALL_INTRO);
-        card.setPadding(side, top, side, top);
+        int side = px(Theme.Space.CARD_PAD_H_WALL_INTRO);
+        card.setPadding(side, side, side, side);
         card.addView(words(), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         LinearLayout.LayoutParams code = new LinearLayout.LayoutParams(px(CODE), ViewGroup.LayoutParams.WRAP_CONTENT);
         code.setMarginStart(side);
@@ -78,7 +78,7 @@ public final class SupportActivity extends ToolActivity {
 
     private View words() {
         LinearLayout l = column(Gravity.START);
-        line(l, Theme.Text.TITLE, pal.ptext1, R.string.lumen_m_support, 0);
+        line(l, Theme.Text.TITLE_WALL, pal.ptext1, R.string.lumen_m_support, 0);
         line(l, Theme.Text.BODY, pal.ptext2, R.string.lumen_support_free, Theme.Space.TITLE_GAP);
         line(l, Theme.Text.BODY, pal.ptext2, R.string.lumen_support_coffee, Theme.Space.TEXT_GAP);
         line(l, Theme.Text.CAPTION, pal.ptext3, R.string.lumen_support_same, Theme.Space.TEXT_GAP);
