@@ -12,11 +12,11 @@
 #             same word stands in `candidates` of devices/<model>/model.toml. releaseAfter writes both behind a wave (releaseCheck prints
 #             what is missing there). open: a person holds the model back, and the button leaves it out until another word stands here
 # model	last	day	next	way	group	decision
-g0111	1.0.10-beta40	2027-01-01	1.0.10-beta41	ota	1	press
-g0100	1.0.10-beta40	2027-01-01	1.0.10-beta41	ota	2	press
-h0061	1.0.10-beta32	2027-01-01	1.0.10-beta33	ota	2	press
-h0062	1.0.10-beta32	2027-01-01	1.0.10-beta33	ota	2	press
-h0063	1.0.10-beta32	2027-01-01	1.0.10-beta33	ota	2	press
+g0111	1.0.10-beta41	2027-01-02	1.0.10-beta42	ota	1	press
+g0100	1.0.10-beta41	2027-01-02	1.0.10-beta42	ota	2	press
+h0061	1.0.10-beta33	2027-01-02	1.0.10-beta34	ota	2	press
+h0062	1.0.10-beta33	2027-01-02	1.0.10-beta34	ota	2	press
+h0063	1.0.10-beta33	2027-01-02	1.0.10-beta34	ota	2	press
 g0087	1.0.10-beta20	2027-01-01	1.0.10-beta21	ota	3	press
 g0063	1.0.10-beta21	2027-01-02	1.0.10-beta22	ota	3	press
 g0067	1.0.10-beta21	2027-01-02	1.0.10-beta22	ota	3	press
@@ -27,8 +27,8 @@ g0086	1.0.10-beta20	2027-01-01	1.0.10-beta21	ota	3	press
 g0088	1.0.10-beta20	2027-01-01	1.0.10-beta21	ota	3	press
 g0089	1.0.10-beta20	2027-01-01	1.0.10-beta21	ota	3	press
 g0070	1.0.10-beta5	2027-01-01	1.0.10-beta6	ota	3	press
-g0130	1.0.10-beta46	2027-01-01	1.0.10-beta47	ota	4	press
-g0082	1.1.0-beta23	2027-01-01	1.1.0-beta24	ota	4	press
+g0130	1.0.10-beta47	2027-01-02	1.0.10-beta48	ota	4	press
+g0082	1.1.0-beta24	2027-01-02	1.1.0-beta25	ota	4	press
 g0104	1.0.10-beta15	2027-01-01	1.0.10-beta16	live	6	press
 g0109	1.0.10-beta21	2027-01-01	1.0.10-beta22	live	6	press
 g0110	1.0.10-beta21	2027-01-01	1.0.10-beta22	live	6	press

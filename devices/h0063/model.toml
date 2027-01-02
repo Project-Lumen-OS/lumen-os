@@ -43,4 +43,4 @@ starts = [
     'H0063 v1.3.38 catalog 1797691916, 1.0.10-beta26',
     'H0063 v1.3.44 catalog 1797691916, 1.0.10-beta26',
 ]
-candidates = ['1.0.10-beta33 press']
+candidates = ['1.0.10-beta34 press']

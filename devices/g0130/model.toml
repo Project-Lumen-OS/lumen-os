@@ -114,4 +114,4 @@ starts = [
     'G0118 v6.17.12 catalog 1797691916, 1.0.10-beta40',
     'G0118 v6.17.18 owner 26.12.2026, devices/g0130/model.toml',
 ]
-candidates = ['1.0.10-beta47 press']
+candidates = ['1.0.10-beta48 press']
