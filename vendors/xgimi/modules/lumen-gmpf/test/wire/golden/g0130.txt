@@ -27295,20 +27295,16 @@ C getKeystonePoints()() s3
   ! ReplyException: reply of getCorrectKeystoneFullPiont: java.lang.IllegalStateException: parcelable too small (2)
 C getLampLevel()() s0
   GATE LIGHT_LEVEL getDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 1
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s1
   GATE LIGHT_LEVEL getDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 0
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s2
   GATE LIGHT_LEVEL getDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 144
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLampLevel()() s3
   GATE LIGHT_LEVEL getDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
-  = 5
+  ! NotOnHbException: getDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C getLocalContrast()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 49 f0 0
   = 1
@@ -31995,136 +31991,124 @@ C setKstPrepareForZoom(boolean)(true) s2
   ! NotOnHbException: setKstPrepare(true, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(-1) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level -1 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(-1) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level -1 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(0) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 0 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(0) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 0 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(1) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(1) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 1
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(2) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(2) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 2
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(3) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(3) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 3
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(5) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(5) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 5
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(6) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(6) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 6
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(10) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(10) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  TX xgimi.hardware.gmpf.IDisplayManager 6 f0 10
-  = null
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(12) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 12 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(12) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 12 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(13) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 13 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(13) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 13 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(17) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 17 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(17) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 17 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(44) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 44 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(44) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 44 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(50) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 50 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(50) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 50 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(100) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 100 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(100) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 100 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(101) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 101 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(101) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 101 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(106) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 106 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(106) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 106 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(160) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 160 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(160) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 160 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(192) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 192 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(192) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 192 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(500) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 500 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(500) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 500 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(20000) s0
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 20000 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(20000) s2
   GATE LIGHT_LEVEL setDlpLumensLevel
-  ! IllegalArgumentException: lamp level 20000 not in 1..10
+  ! NotOnHbException: setDlpLumensLevel (LIGHT_LEVEL is OFF): not on the Z9X HB, nothing sent
 C setLocalContrast(int)(-1) s0
   ! IllegalArgumentException: ucd level -1 not in 0..3
 C setLocalContrast(int)(-1) s2
@@ -37449,6 +37433,7 @@ C struct getKeystonePoints()
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
   = KstPoint{TL 0,0 TR 400,0 BR 400,200 BL 0,200}
 C error getLampLevel()
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   ! RemoteException: transport failure
 C error isBoost()
@@ -37464,6 +37449,7 @@ C error isBoost()
   TX xgimi.hardware.gmpf.IDisplayManager 152 f0 
   = true
 C error getLampLevel()
+  GATE LIGHT_LEVEL getDlpLumensLevel
   TX xgimi.hardware.gmpf.IDisplayManager 7 f0 
   ! ReplyException: getDlpLumensLevel unimplemented
 C callback connectFocusManager()
