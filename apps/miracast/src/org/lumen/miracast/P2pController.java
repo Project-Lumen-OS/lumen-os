@@ -6,7 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
 import android.net.MacAddress;
+import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
 import android.net.wifi.p2p.WifiP2pConfig;
 import android.net.wifi.p2p.WifiP2pDevice;
@@ -80,6 +82,10 @@ final class P2pController {
     private static final long ACCEPT_PROBE_MS = 4_000;
     /** After a wake the radio first finds the Wi-Fi network again; the search for phones would take it away from that. */
     private static final long AFTER_WAKE_MS = 15_000;
+    /** So long something has to play before the search stops for it: a click or a short preview is no film. */
+    private static final long FILM_STARTS_MS = 5_000;
+    /** And so long it has to be quiet before the search goes on. A stream that waits for the network is silent too, and then needs the radio most. */
+    private static final long FILM_ENDS_MS = 15_000;
 
     private final Context ctx;
     private final Callback cb;
@@ -101,6 +107,8 @@ final class P2pController {
     private final DiscoveryHold hold = new DiscoveryHold();
     /** From the screen going off until {@link #AFTER_WAKE_MS} after it is on again. */
     private boolean asleep;
+    /** An app plays a film or music. */
+    private boolean film;
 
     P2pController(Context ctx, Callback cb, Diag diag) {
         this.ctx = ctx;
@@ -125,7 +133,7 @@ final class P2pController {
     /** One line for dumpsys and the status page. */
     String summary() {
         return "state=" + state + " p2p=" + p2pEnabled + " group=" + groupFormed + " approver=" + approverAttached
-                + " visible=discovery held=" + hold.remaining(now()) + "ms asleep=" + asleep + " fault=" + health.fault() + " lastError=" + lastError
+                + " visible=discovery held=" + hold.remaining(now()) + "ms asleep=" + asleep + " film=" + film + " fault=" + health.fault() + " lastError=" + lastError
                 + " wifi=" + wifiOn + " wifiDirect=" + cap.verdict() + " (" + cap.why() + ")";
     }
 
@@ -350,7 +358,7 @@ final class P2pController {
 
     /** Discovery alternates search and listen, so phones find the projector while it runs (the stock way). */
     private void becomeVisible() {
-        if (mgr == null || channel == null || groupFormed || !running || asleep || hold.held(now())) return;
+        if (mgr == null || channel == null || groupFormed || !running || asleep || hold.held(now()) || quietForFilm()) return;
         mgr.discoverPeers(channel, stageListener("discoverPeers", Diag.Stage.VISIBLE, "discovery"));
     }
 
@@ -380,6 +388,42 @@ final class P2pController {
             Log.i(TAG, "discovery hold ended");
             becomeVisible();
         }
+    }
+
+    /**
+     * An app began or stopped to play sound. The search takes the one radio off the channel of the network, in two pauses of
+     * 200 to 330 ms every 1.2 seconds (measured on an RS30 Pro Flagship: the router answers after 35 to 100 ms with the search
+     * and after 3 ms without), and a film from the network stutters. So nobody searches while something plays, and phones find
+     * the projector again when it is paused.
+     */
+    void sound(boolean plays) {
+        main.removeCallbacks(filmStarts);
+        main.removeCallbacks(filmEnds);
+        if (plays != film) main.postDelayed(plays ? filmStarts : filmEnds, plays ? FILM_STARTS_MS : FILM_ENDS_MS);
+    }
+
+    private final Runnable filmStarts = this::filmStarted, filmEnds = this::filmEnded;
+
+    private void filmStarted() {
+        film = true;
+        if (!quietForFilm()) return;
+        Log.i(TAG, "no discovery while something plays");
+        if (mgr != null && channel != null && !groupFormed) mgr.stopPeerDiscovery(channel, null);
+        cb.onStateChanged();
+    }
+
+    private void filmEnded() {
+        film = false;
+        becomeVisible();
+        cb.onStateChanged();
+    }
+
+    /** Something plays and the projector has its network over Wi-Fi. With a cable the search disturbs nobody. */
+    boolean quietForFilm() {
+        if (!film) return false;
+        ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
+        NetworkCapabilities n = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+        return n != null && n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
     }
 
     /**

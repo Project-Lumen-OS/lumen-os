@@ -4,6 +4,7 @@
     <string name="status_off">Desativado. Celulares e computadores não veem este projetor.</string>
     <string name="status_starting">Iniciando</string>
     <string name="status_ready">Pronto. Celulares e computadores veem este projetor como %1$s.</string>
+    <string name="status_quiet">Enquanto um filme ou música está tocando, celulares e computadores não encontram este projetor. Pause para conectar um.</string>
     <string name="status_no_wifi">O Wi‑Fi está desativado. Ative-o para receber uma tela.</string>
     <string name="status_unsupported">O Wi‑Fi Direct não está disponível neste projetor.</string>
     <string name="status_waiting_wifi">A aguardar a ligação Wi‑Fi.</string>

@@ -15,6 +15,7 @@ its own: Lumen Home, the quick menu and Lumen AirPlay show it.
 
 While AirPlay plays it holds the search for other devices back (`core/DiscoveryHold`), because the search takes the Wi-Fi away for moments.
 It does not search while the screen is off either, nor in the first 15 seconds after it is on again: the radio finds the network first.
+Nor does it while an app plays a film or music and the projector has its network over Wi-Fi: from 5 seconds of sound on until 15 seconds after it. The status line says it.
 What a projector and its Wi-Fi must have for it is in `docs/casting/README.md`.
 
 `./gradlew :miracast:check` has the protocol against a scripted sender, and the service, its pages and its provider.

@@ -4,6 +4,7 @@
     <string name="status_off">Disattivato. Telefoni e computer non vedono questo proiettore.</string>
     <string name="status_starting">Avvio</string>
     <string name="status_ready">Pronto. Telefoni e computer vedono questo proiettore come %1$s.</string>
+    <string name="status_quiet">Durante la riproduzione di un film o di musica, telefoni e computer non trovano questo proiettore. Metti in pausa per collegarne uno.</string>
     <string name="status_no_wifi">Il Wi‑Fi è disattivato. Attivalo per ricevere uno schermo.</string>
     <string name="status_unsupported">Wi‑Fi Direct non è disponibile su questo proiettore.</string>
     <string name="status_waiting_wifi">In attesa della connessione Wi‑Fi.</string>

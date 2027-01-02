@@ -4,6 +4,7 @@
     <string name="status_off">Aus. Telefone und Computer sehen diesen Projektor nicht.</string>
     <string name="status_starting">Wird gestartet</string>
     <string name="status_ready">Bereit. Telefone und Computer sehen diesen Projektor als %1$s.</string>
+    <string name="status_quiet">Solange ein Film oder Musik läuft, finden Telefone und Computer diesen Projektor nicht. Zum Verbinden bitte anhalten.</string>
     <string name="status_no_wifi">WLAN ist aus. Schalten Sie es ein, um einen Bildschirm zu empfangen.</string>
     <string name="status_unsupported">Wi‑Fi Direct ist auf diesem Projektor nicht verfügbar.</string>
     <string name="status_waiting_wifi">Wartet auf die WLAN-Verbindung.</string>

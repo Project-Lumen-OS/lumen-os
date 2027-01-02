@@ -4,6 +4,7 @@
     <string name="status_off">オフです。スマートフォンやパソコンからこのプロジェクターは見えません。</string>
     <string name="status_starting">起動中</string>
     <string name="status_ready">準備完了。スマートフォンやパソコンにはこのプロジェクターが %1$s として表示されます。</string>
+    <string name="status_quiet">映画や音楽の再生中は、スマートフォンやパソコンからこのプロジェクターは見つかりません。接続するには一時停止してください。</string>
     <string name="status_no_wifi">Wi‑Fi がオフです。画面を受信するにはオンにしてください。</string>
     <string name="status_unsupported">このプロジェクターでは Wi‑Fi Direct を利用できません。</string>
     <string name="status_waiting_wifi">Wi‑Fi の接続を待っています。</string>

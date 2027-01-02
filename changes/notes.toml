@@ -334,3 +334,12 @@ from = "held-volume-0102.md"
 en = "With a strong keystone the thin lines of the menus should go in fewer steps. Nobody has tried it on a projector yet, so please write how it looks."
 ru = "При сильной трапеции тонкие линии меню должны идти с меньшей лесенкой. На проекторе это ещё никто не проверял, поэтому напишите, как выглядит."
 short = ["Fewer steps with a strong keystone. Not tried yet.", "Меньше лесенки при сильной трапеции. Не проверено."]
+
+[[note]]
+id = "miracast-quiet"
+day = "2027-01-02"
+for = "all"
+from = "miracast-quiet-0102.md"
+en = "Online video over Wi-Fi should stutter less: while something plays, the projector no longer searches for phones for screen mirroring. Pause the film when you want to connect a phone. Checked by tests, not on a projector yet."
+ru = "Онлайн-видео по Wi-Fi должно реже прерываться: пока что-то играет, проектор больше не ищет телефоны для повтора экрана. Чтобы подключить телефон, поставьте фильм на паузу. Проверено тестами, на проекторе ещё нет."
+short = ["Online video over Wi-Fi should stutter less.", "Онлайн-видео по Wi-Fi должно реже прерываться."]
