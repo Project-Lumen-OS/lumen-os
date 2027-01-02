@@ -34,8 +34,8 @@ import org.lumen.release.Web
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
 
-/** A release as GitHub knows it. A draft is seen by those alone who may write, and was not [published]. */
-class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null) {
+/** A release as GitHub knows it, with the [text] of its page. A draft is seen by those alone who may write, and was not [published]. */
+class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null, val text: String = "") {
     fun file(name: String): HubFile? = files.singleOrNull { it.name == name }
 }
 
@@ -163,6 +163,9 @@ class GitHub(val repository: String, private val token: String? = null, private 
     /** A pre-release becomes a normal one, and never the one marked Latest. */
     fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", jsonObject("prerelease" to false, "make_latest" to "false")) }
 
+    /** Another text for the page of a pre-release. It stays one, and never becomes the one marked Latest. */
+    fun rewrite(release: HubRelease, notes: String) { write("PATCH", "releases/${release.id}", jsonObject("body" to notes, "prerelease" to true, "make_latest" to "false")) }
+
     /** Its links answer with 404 from now on, and its files stay. */
     fun makeDraft(release: HubRelease) {
         val now = write("PATCH", "releases/${release.id}", jsonObject("draft" to true)) as JsonObject
@@ -205,7 +208,7 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     private fun releaseOf(said: JsonObject) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.tables("assets").map { file ->
         HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", file["digest"].textOrNull()?.removePrefix("sha256:"), file.text("browser_download_url"))
-    }, said["published_at"].textOrNull()?.let(Instant::parse))
+    }, said["published_at"].textOrNull()?.let(Instant::parse), said["body"].textOrNull().orEmpty())
 
     private companion object {
         const val TRIES = 4

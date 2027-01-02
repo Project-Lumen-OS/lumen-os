@@ -75,6 +75,13 @@ class GitHubTest {
         assertThat(Files.readString(dir.resolve("back"))).isEqualTo("after")
     }
 
+    @Test fun `other words for a page leave it a pre-release that is never the latest`() {
+        played.release("one", "x" to "y", beta = false).text = "before"
+        hub.rewrite(hub.release("one")!!, "after")
+        assertThat(played.changes).containsExactly("""change one body prerelease=true make_latest="false"""")
+        hub.release("one")!!.let { assertThat(listOf(it.text, it.beta, it.files.size)).containsExactly("after", true, 1).inOrder() }
+    }
+
     @Test fun `a commit of main and any other one`() {
         played.main += "c1"
         assertThat(hub.mainHas("c1")).isTrue()
