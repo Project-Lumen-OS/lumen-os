@@ -344,6 +344,7 @@ public final class SoundOutputTest {
         shadowOf(app).setSystemService(Context.HDMI_CONTROL_SERVICE, null);
         start();
         audio.connect(TYPE_USB_DEVICE, "card=1", "DAC");
+        settle(0);                                                // a menu offers what a look has found
         choose(USB);
         settle(20_000);
         assertThat(audio.route()).containsExactly(TYPE_USB_DEVICE);

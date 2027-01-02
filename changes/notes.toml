@@ -378,5 +378,5 @@ day = "2027-01-03"
 for = "all"
 from = "main-thread-0102.md"
 en = "The menu no longer freezes while Bluetooth headphones or a soundbar connect, and the update screen no longer freezes after Restart now. Both came from problem reports, thank you for them."
-ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезагрузить». Обе ошибки нашлись в отчётах, спасибо за них."
+ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезапустить». Обе ошибки нашлись в отчётах, спасибо за них."
 short = ["The menu no longer freezes while headphones connect.", "Меню не зависает, пока подключаются наушники."]
