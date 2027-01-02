@@ -149,6 +149,12 @@ class PrivacyTest {
     }
 
     @Test
+    void theSiteSpeaksRussianToItsReadersAndEnglishToTheRest() {
+        for (String l : new String[] {"ru", "uk", "be", "kk"}) assertWithMessage(l).that(LumenServers.site(l, "restore/")).isEqualTo("https://lumen-os.net/restore/");
+        for (String l : new String[] {"en", "de", "zh", ""}) assertWithMessage(l).that(LumenServers.site(l, "#donate")).isEqualTo("https://lumen-os.net/en/#donate");
+    }
+
+    @Test
     void noContactCutsOnlyLumenServers() {
         assertThat(LumenServers.allowed("https://stats.lumen-os.net/lumen/v1/ping", true)).isFalse();
         assertThat(LumenServers.allowed("https://stats.lumen-os.net/lumen/v1/ping", false)).isTrue();
