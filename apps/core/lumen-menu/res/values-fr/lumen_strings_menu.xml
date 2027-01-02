@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">TV</string>
     <string name="lumen_m_ct_cool">Froide</string>
     <string name="lumen_m_ct_warm">Chaude</string>
+    <string name="lumen_m_ct_soft">Douce</string>
     <string name="lumen_m_ct_custom">Personnalisée</string>
     <string name="lumen_m_lamp_off">Éteindre l\'image</string>
     <string name="lumen_m_iris">Ouverture</string>

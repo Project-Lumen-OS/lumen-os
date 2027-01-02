@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">电视</string>
     <string name="lumen_m_ct_cool">冷色</string>
     <string name="lumen_m_ct_warm">暖色</string>
+    <string name="lumen_m_ct_soft">柔和</string>
     <string name="lumen_m_ct_custom">自定义</string>
     <string name="lumen_m_lamp_off">关屏</string>
     <string name="lumen_m_iris">光圈调节</string>

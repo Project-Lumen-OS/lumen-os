@@ -46,9 +46,9 @@ public enum Choices implements Fact {
             option("office", R.string.lumen_m_panel_pm_office), option("custom", R.string.lumen_m_pm_custom)),
     STYLE_FILTERS(option("original", R.string.lumen_m_original), option("custom", R.string.lumen_m_filter_custom)),
     COLOR_TEMPS(option("standard", R.string.lumen_m_ct_standard), option("balanced", R.string.lumen_m_ct_balanced), option("cool", R.string.lumen_m_ct_cool),
-            option("fresh", R.string.lumen_m_ct_fresh), option("warm", R.string.lumen_m_ct_warm), option("movie", R.string.lumen_m_ct_movie),
-            option("color_temp_1", R.string.lumen_m_panel_ct_1), option("color_temp_2", R.string.lumen_m_panel_ct_2), option("d65", R.string.lumen_m_panel_ct_d65),
-            option("custom", R.string.lumen_m_ct_custom)),
+            option("fresh", R.string.lumen_m_ct_fresh), option("warm", R.string.lumen_m_ct_warm), option("soft", R.string.lumen_m_ct_soft),
+            option("movie", R.string.lumen_m_ct_movie), option("color_temp_1", R.string.lumen_m_panel_ct_1), option("color_temp_2", R.string.lumen_m_panel_ct_2),
+            option("d65", R.string.lumen_m_panel_ct_d65), option("custom", R.string.lumen_m_ct_custom)),
     /** "auto" is a value of the vendor that no model offers. */
     GAMUTS(option("native", R.string.lumen_m_gamut_native), option("bt2020", R.string.lumen_m_gamut_bt2020), option("p3", R.string.lumen_m_gamut_p3),
             option("bt709", R.string.lumen_m_gamut_bt709), option("srgb", R.string.lumen_m_gamut_srgb), option("adobe", R.string.lumen_m_gamut_adobe),

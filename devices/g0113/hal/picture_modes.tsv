@@ -1,0 +1,15 @@
+# The picture tables of the stock settings tree of the G0113 (the columns and the reader: devices/g0130/hal/picture_modes.tsv).
+# Source: newsettings 6.03.02.32 of v1.1.1, settings_tree_product_falcon and res/raw/picture.json: the field "other" of a picture mode, the keys of "map" of
+# image_mode_custom_base_lieying9660 {1 standard, 9 sport, 28 dynamics} and of image_mode_4_color_temp_lieying9660 {9 led_soft_mode, 24 D65}.
+# The vendor has light for the modes 9, 24, 12, 19, 15 and 18 alone (xgimiconfig/G0113/dlp/current.ini mode_current_look_table_map): 16 and 17 of the
+# G0147 are not among them and never go out here. Value 1 is Standard, and Movie on the G0147. dynamics is the menu token bright.
+picture.mode	ai	10	image_mode_ai
+picture.mode	standard	1	image_mode_standard
+picture.mode	sport	9	image_mode_sport
+picture.mode	bright	28	image_mode_dynamics
+picture.mode	performance	5	image_mode_performance
+picture.custom_base	standard	1	image_mode_custom_base_lieying9660
+picture.custom_base	sport	9	image_mode_custom_base_lieying9660
+picture.custom_base	bright	28	image_mode_custom_base_lieying9660
+picture.color_temp	soft	9	image_mode_4_color_temp_lieying9660
+picture.color_temp	d65	24	image_mode_4_color_temp_lieying9660

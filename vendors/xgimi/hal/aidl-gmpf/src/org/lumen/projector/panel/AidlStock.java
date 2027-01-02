@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * The stock of the AIDL gmpf projectors (Z9X HB, Z6X Pro Flagship) in the common menu: which rows and items of the game menu a
+ * The stock of the AIDL gmpf projectors (Z9X HB, Z6X Pro Flagship, Z6X 5th generation) in the common menu: which rows and items of the game menu a
  * unit has by the feature table of its stock (hal/AidlFeatures), and its refusals and questions. Plain Java.
  */
 final class AidlStock implements GmpfStock {
@@ -40,7 +40,7 @@ final class AidlStock implements GmpfStock {
             {FeatureId.FOCUS_AF_NOW, null},
             {FeatureId.FOCUS_MANUAL, "MANUAL_FOCUS"},
             {FeatureId.FOCUS_SMART, null},
-            {FeatureId.LAMP, null},
+            {FeatureId.LAMP, "LIGHT_LEVEL"},
             {FeatureId.LAMP_ECO, null},
             {FeatureId.BOOST, "BOOST"},
             {FeatureId.LAMP_OFF, null},

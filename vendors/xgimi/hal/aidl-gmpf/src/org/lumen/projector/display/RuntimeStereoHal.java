@@ -9,6 +9,7 @@ import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.Marks;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
 
@@ -38,6 +39,10 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
 
     /** A step of the start: the family's 3D for Lumen Core, before LumenCore.start. */
     public static void install(Context app) {
+        if (!AidlFeatures.on(AidlFeatures.F.LIGHT_LEVEL)) {
+            Log.i(TAG, "no 3D for Lumen Core: the vendor raises the light for it, and here nobody may give the level back");
+            return;
+        }
         final RuntimeStereo s = new RuntimeStereo(new RuntimeStereoHal(app));
         org.lumen.core.android.LumenCore.stereo(s);
         Hal.runDelayed((g, g2) -> s.sync(), StereoRun.WATCH_MS);

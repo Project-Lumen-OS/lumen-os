@@ -49,6 +49,8 @@ hub	k189	1	lumen_port_k189.ko	d36b12d3b90556504edf12c4c733aba9006f42b48dc846afee
 kernel	k189	Linux version 5.15.189-android13-8-g1fd17f3f89af-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Apr 7 12:32:18 CST 2026
 # Z9X HB v6.16.24
 kernel	k189	Linux version 5.15.189-android13-8-g3ee37286e47d-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Thu Mar 26 20:36:18 CST 2026
+# Z6X 5th generation (G0113) v1.1.1: the same config and export CRCs, another build
+kernel	k189	Linux version 5.15.189-android13-8-g7c47212136de-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Wed Aug 12 19:42:36 CST 2026
 
 # MT5889 (Play 6)
 profile	k419	arm32	512	e22991c4

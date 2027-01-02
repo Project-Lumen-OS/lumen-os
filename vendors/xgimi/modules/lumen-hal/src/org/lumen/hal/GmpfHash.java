@@ -27,11 +27,11 @@ public final class GmpfHash {
     public static final String MIRA = "20a6fcc512dc6f26121c70204d9f90ea90988680";
     /** The Z9X HB line, v6.16.24. */
     public static final String HB = "908de964b7da427ad21df846e629b80ffdc183ab";
-    /** v6.17.12 and v6.17.18: XGIMI changed the frozen interface into that of the X50 v1.2.64. */
+    /** v6.17.12 and v6.17.18, and v1.1.1 of the G0113: XGIMI changed the frozen interface into that of the X50 v1.2.64. */
     public static final String HB_V61712 = "715affd032170b4d256c28c9bbc3c6cbaf5de492";
 
     /** The one rule that the transport of the HB line names itself. */
-    public static final HashRule HB_RULE = new HashRule(HB, "v6.17.12", HB_V61712, "v6.17.18", HB_V61712);
+    public static final HashRule HB_RULE = new HashRule(HB, "v6.17.12", HB_V61712, "v6.17.18", HB_V61712, "v1.1.1", HB_V61712);
 
     private GmpfHash() {}
 }

@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">TV</string>
     <string name="lumen_m_ct_cool">Zimna</string>
     <string name="lumen_m_ct_warm">Ciepła</string>
+    <string name="lumen_m_ct_soft">Miękka</string>
     <string name="lumen_m_ct_custom">Własna</string>
     <string name="lumen_m_lamp_off">Wyłącz obraz</string>
     <string name="lumen_m_iris">Przysłona</string>

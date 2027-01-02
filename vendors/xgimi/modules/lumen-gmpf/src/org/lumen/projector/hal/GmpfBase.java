@@ -398,8 +398,12 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
 
     // ------------------------------------------------------------------ lamp / screen
     /** getDlpLumensLevel() -> 1..10. */
-    public int getLampLevel() throws RemoteException { return wire.retU8(key(GET_DLP_LUMENS_LEVEL)); }
+    public int getLampLevel() throws RemoteException {
+        gate(GmpfGate.LIGHT_LEVEL, "getDlpLumensLevel");
+        return wire.retU8(key(GET_DLP_LUMENS_LEVEL));
+    }
     public void setLampLevel(int level) throws RemoteException {
+        gate(GmpfGate.LIGHT_LEVEL, "setDlpLumensLevel");
         wire.u8(key(SET_DLP_LUMENS_LEVEL), checkRange("lamp level", level, LAMP_MIN, LAMP_MAX));
     }
 

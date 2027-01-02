@@ -97,13 +97,13 @@ public final class AidlFeatures {
         MANUAL_KEYSTONE(State.ON, null),
         /**
          * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: SurfaceFlinger bends the
-         * picture (KstAdjustDeviceType 0, G0147), and the corners are pixels of the interface, 1920 x 1080: stock GmTrapzoidUtils over GmDisplayManager.isSoftKeyStone.
+         * picture (KstAdjustDeviceType 0, G0147 and G0113), and the corners are pixels of the interface, 1920 x 1080: stock GmTrapzoidUtils over GmDisplayManager.isSoftKeyStone.
          */
         KEYSTONE_4K(State.ON, null),
         /**
-         * The steps behind the last one of the lens, DISPLAY 96 over the digital range of 97: zoom_and_move in the trees of the G0130 and the G0147, stock
+         * The steps behind the last one of the lens, DISPLAY 96 over the digital range of 97: zoom_and_move in the trees of the G0130, the G0147 and the G0113, stock
          * newsettings ZoomStateView and KeyStoneManager.setScreenResolutions (from the step just read, one up or down), inside the
-         * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves. The G0147 has no zoom motor (support_optical_zoom=false): there
+         * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves. The G0147 and the G0113 have no zoom motor (support_optical_zoom=false): there
          * the whole dial is digital, in the same session.
          */
         DIGITAL_ZOOM(State.ON, "support_screen_zoom", "1"),
@@ -131,13 +131,19 @@ public final class AidlFeatures {
         /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, gamut, dynamic contrast, local
          *  contrast, noise reduction, HDR tone mapping, reset: tree image_*. */
         PICTURE(State.ON, null),
-        /** Dynamic black: image_dynamic_black_bit_enhancement on dapengse, dapenghm and dapengfhm; mengqinpro (G0147) has no such node. */
+        /** Dynamic black: image_dynamic_black_bit_enhancement on dapengse, dapenghm and dapengfhm; mengqinpro (G0147) and falcon (G0113) have no such node. */
         DYNAMIC_BLACK(State.ON, null),
         /**
          * Colour temperature: image_mode_4_color_temp_dapengse, lumens mode 0 Standard / 16 Movie (picture.json map;
          * BrightnessViewModel.java:1655-1660, BrightnessRepository.choiceLedMode).
          */
         COLOR_TEMP(State.ON, null),
+        /**
+         * The level of the light as a setting: brightness_adjustment on dapengse, dapengfhm and mengqinpro. The falcon tree (G0113) has no such node. Its vendor has the levels all
+         * the same, one for each picture mode, and no app of its stock lets anybody change one. So nobody does here: not the menu, not the screensaver and not the sleep
+         * timer, and there is no runtime 3D, which leaves a level behind that has to be given back.
+         */
+        LIGHT_LEVEL(State.ON, null),
         /** Brightness levels and Boost: support_brightness_boost=2 (G0130). G0148 has 0: no Boost on its stock. */
         BOOST(State.ON, "support_brightness_boost", "0"),
         /**
@@ -183,14 +189,14 @@ public final class AidlFeatures {
         GAME_BAR(State.ON, "display_gamemode_version", "0"),
         /**
          * The speeds 1 and 2, which let the input bring a high frame rate: support_hfr=true (G0130). Without the key the stock sends 0 and 3 alone
-         * (PictureViewModel.switchGameModeSpeed), so on the G0147, whose panel has 60 Hz.
+         * (PictureViewModel.switchGameModeSpeed), so on the G0147 and the G0113, whose panels have 60 Hz.
          */
         GAME_HFR(State.ON, "support_hfr", "false"),
         /** VRR (TV 145 / 146 per input), on only in top speed (support_vrr_only_at_top_speed=true) and 16:9. */
         GAME_VRR(State.ON, null),
         /** Game picture (TV 147 / 148): Standard, FPS, RPG, RTS, Sports. */
         GAME_PICTURE(State.ON, null),
-        /** Dark enhance (TV 149 / 150, per game picture and input). */
+        /** Dark enhance (TV 149 / 150, per game picture and input): not in the game menu of falcon (G0113). */
         GAME_DARK_BOOST(State.ON, null),
         /** HDR settings (TV 174 / 175 tone mapping, 191 / 192 HGiG), only while HDR10 plays. hgig_mode=1. */
         GAME_HDR(State.ON, "hgig_mode", "0"),
@@ -234,7 +240,7 @@ public final class AidlFeatures {
      * What a row may switch off besides: the hardware of a model, which its own row alone says. A model without a row and a list that
      * cannot be read keep the table here, because without these there is no safe answer to fall back to: they say how a call has to be sent.
      */
-    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS};
+    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.GAME_DARK_BOOST, F.LIGHT_LEVEL};
 
     private static volatile Map<String, F[]> sRows = Map.of();
 

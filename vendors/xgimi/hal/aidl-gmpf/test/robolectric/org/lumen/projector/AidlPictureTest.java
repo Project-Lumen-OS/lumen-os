@@ -40,7 +40,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * The picture mode and the colour temperature of the AIDL gmpf projectors: what the menu says for an answer of the vendor,
- * and what the vendor is sent for a choice. Two models with two stock trees: the G0130 and the G0147. And the professional
+ * and what the vendor is sent for a choice. Three models with three stock trees: the G0130, the G0147 and the G0113. And the professional
  * settings: what a step of a slider costs, and when the colour space is refused.
  */
 @Config(shadows = FakeServices.class)
@@ -116,6 +116,12 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(shown(FeatureId.PICTURE_MODE, MODE, 28)).isEqualTo("bright");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 17)).isEqualTo("balanced");
         assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 0)).isNull();
+        on("G0113");
+        assertThat(shown(FeatureId.PICTURE_MODE, MODE, 1)).isEqualTo("standard");
+        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 9)).isEqualTo("soft");
+        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 24)).isEqualTo("d65");
+        // what its vendor comes with, and no choice of its tree
+        assertThat(shown(FeatureId.PICTURE_COLOR_TEMP, LUMENS_MODE, 17)).isNull();
     }
 
     @Test public void dynamicsAndBalanceReachTheVendorAsThemselves() throws Exception {

@@ -1,0 +1,12 @@
+# Lumen OS on the XGIMI Z6X 5th Gen Highlight (goat_elegant, G0113): the second block of vendors/xgimi/lines/hb/image/props.tsv, for Lumen OS Live only
+# (no ro.lumen.dsu_install). What each line is for stands in devices/g0147/image/z6xpro_lumen_prop.txt. Comment lines are dropped when appended.
+ro.product.model=XGIMI Z6X 5th Gen Highlight
+bluetooth.device.default_name=XGIMI Z6X 5th Gen Highlight
+bluetooth.device.class_of_device=44,4,60
+# this stock sleeps to RAM too (ro.vendor.mstar.str.enable=user_mode)
+persist.lumen.allow_str=1
+persist.lumen.bootdark=0
+vendor.xgimi.system.audio.digital_output_format=pcm
+bluetooth.core.gap.le.privacy.enabled=false
+ro.lumen.gms=0
+ro.lumen.tvinput.back_hint=true

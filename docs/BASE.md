@@ -8,7 +8,7 @@ Every image stands on a system image of LineageOS 21 (Android 14) with a few pat
 | recipe | for | models |
 |---|---|---|
 | `arm64` | 64 bit, userfaultfd | Z9X, RS 20, X50, TITAN, JMGO N5S Ultra Max |
-| `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro |
+| `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro, Z6X 5th generation |
 | `arm32-legacy` | 32 bit, a kernel without userfaultfd | Play 6 |
 
 A recorded base has the name of its recipe. `base` and `uffd` in the table `[image]` of a `model.toml` or of its family say which one a model has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `tools/kt/kt kmod config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
@@ -82,5 +82,5 @@ Whether SurfaceFlinger has to bend is said by two properties of the vendor. With
 | 1 | `arm32` | RS 30: G0114, G0115, G0124, G0125, G0168, G0169, G0170, G0171. MIRA: G0110. Dangbei S9 Ultra Max: G0153 |
 | 1 | `arm32`, by the file of a sister | G0104 and G0109, whose firmware is one file with that of the G0110. G0155 on v1.1.66, v1.1.78 and v1.2.28, one file with that of the G0171 |
 | 1 | `arm64` | G0063, G0070, G0078, G0082, G0088, G0100, G0111, H0061, H0062, H0063, KD11CN, KD21CN, and by the file of a sister G0067, G0077, G0079, G0086, G0089 |
-| none | `arm32` | G0147, whose SurfaceFlinger bends everything. G0130, where it bends only while something moves and so pays with the 4 samples all the time, as far as the properties say. Nobody has measured what that costs |
+| none | `arm32` | G0147 and G0113, whose SurfaceFlinger bends everything. G0130, where it bends only while something moves and so pays with the 4 samples all the time, as far as the properties say. Nobody has measured what that costs |
 | not read | both | G0155 on its first firmware v1.1.42, G0087 |

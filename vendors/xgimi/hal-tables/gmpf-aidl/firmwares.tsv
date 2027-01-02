@@ -14,4 +14,5 @@ mira-v1.3.1	mira-v1.3.1	20a6fcc512dc6f26121c70204d9f90ea90988680	G0109, G0110 an
 hb-v6.16.24	hb-v6.16.24	908de964b7da427ad21df846e629b80ffdc183ab	G0130: stock v6.16.24
 hb-v6.17.12	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0130 and G0148: stock v6.17.12, whose interface is that of the X50 v1.2.64, call by call
 hb-v6.17.18	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0148: a projector on v6.17.18 answers with this hash
+hb-v1.1.1	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0113: dump of a projector, library sha256 b008632e, com.xgimi.middle.jar sha256 ad771022, call by call the interface of the X50 v1.2.64
 dangbei-v6.9.26	dangbei-v6.9.26	65c79e5ebae59914709428f41095202c27f40fef	G0153: dump of a projector, library sha256 bbc8d598, com.xgimi.middle.jar sha256 93de9d0e

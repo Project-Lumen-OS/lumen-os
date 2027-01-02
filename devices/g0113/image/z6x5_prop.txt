@@ -1,0 +1,7 @@
+# Lumen OS on the XGIMI Z6X 5th Gen Highlight (goat_elegant, G0113: the HB line recipe), the first block of vendors/xgimi/lines/hb/image/props.tsv.
+# What each line is for stands in devices/g0147/image/z6xpro_prop.txt. Comment lines are dropped when appended.
+ro.lumen.device=goat_elegant
+ro.lumen.models=G0113
+# vendor/lib/egl has libGLES_mali.so alone, and the vendor sets no ro.hardware.egl
+ro.hardware.egl=mali
+ro.build.characteristics=tv

@@ -115,7 +115,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     /** DISPLAY 189 SetOpticalZoomLimitStep(step), guarded as on the Z9X IGmpf2 14 (ZoomGuard.checkLimitStep). */
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
 
-    // ------------------------------------------------------------------ power saving (Z6X Pro Flagship)
+    // ------------------------------------------------------------------ power saving (the two Z6X)
     /** SYSTEM 100 getEcoState: power saving is on. */
     public boolean getEcoState() throws RemoteException { return wire.retBool(GmpfCall.GET_ECO_STATE); }
 

@@ -27,6 +27,7 @@ aura = "g0104"
 hb = "g0130"
 # alone, so that its first beta has a note of its own
 z6xpro = "g0147"
+z6x5 = "g0113"
 z9x = "g0082"
 play6 = "g0058"
 dangbei = "g0153"
@@ -39,6 +40,14 @@ n5s-ultra = "kd21cn"
 # ---------------------------------------------------------------- the Play 6 after 1.0.10
 
 # ---------------------------------------------------------------- since the betas of 25 December
+
+[[note]]
+id = "z6x5-live"
+day = "2027-01-02"
+for = "z6x5"
+from = "z6x-5-live-0102.md"
+en = "The first Lumen OS for the bright Z6X of the 5th generation, as Lumen OS Live only. Nobody has started it on this projector before, so stay beside it at the first start. A restart brings the XGIMI system back."
+ru = "Первая Lumen OS для яркого Z6X пятого поколения, пока только Lumen OS Live. На этом проекторе её ещё никто не запускал, поэтому при первом запуске будьте рядом. Перезагрузка возвращает систему XGIMI."
 
 # ---------------------------------------------------------------- since the betas of 19 December
 

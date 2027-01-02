@@ -9,7 +9,7 @@ auto_keystone	row	keystone.ak_now
 auto_keystone_ak3	row	keystone.ak_now
 auto_keystone_ak3_diana	row	keystone.ak_now
 auxiliary_curtain_alignment	elsewhere	no Lumen row: the MIRA line's auxiliary curtain alignment (open)
-camera_curtain_alignment	elsewhere	no Lumen row: the mengqinpro tree's curtain alignment by the camera (open)
+camera_curtain_alignment	elsewhere	no Lumen row: the curtain alignment by the camera of the trees mengqinpro and falcon (open)
 flat_wall_adapt	elsewhere	no Lumen row: the MIRA line's flat wall adaptation (open)
 boot_autoKeystone_v5	row	keystone.on_power
 displacement_autoKeystone_v5	row	keystone.on_move

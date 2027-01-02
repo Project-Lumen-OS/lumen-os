@@ -1,0 +1,66 @@
+# The stock facts of the Z6X 5th Gen Highlight (G0113) on v1.1.1, the one firmware that anybody has read on it, from a full dump of a unit (README.md).
+# Columns (tab separated): kind, key, value, evidence. A path without a word before it is one of the dump, getprop is that of the unit on its stock.
+fact	fingerprint	XGIMI/Product_falcon/goat_elegant:13/TP1A.220624.021.A1/v1.1.1:user/dev-keys	getprop ro.build.fingerprint
+fact	build_utc	1796045447	vendor/build.prop, security patch 2026-04-05
+fact	branch	[origin/MTK9660AOSP_TAG132_MP_Release_20260622]	vendor/build.prop ro.vendor.xgimi.buildbrach
+fact	kernel_banner	5.15.189-android13-8-g7c47212136de-dirty #1 SMP PREEMPT Wed Aug 12 19:42:36 CST 2026	/proc/version and boot.img, sha256 f506c114
+fact	vendor_partition_sha256	682ae65b6f904a7a5b55f1af877cae11644e218b38beb8ea7d8fcc062475c0ce	the partition vendor_b. Its hash tree matches vbmeta
+fact	system_partition_sha256	460680ab3184ec3e09a47c3dde9279692989a0373fbc93d0eda46be184734450	the partition system_b. Its hash tree matches vbmeta_system
+fact	interface_hash	715affd032170b4d256c28c9bbc3c6cbaf5de492	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so, sha256 b008632e: the answer of the HB v6.17.12. The app of the line takes it on v1.1.1 by a pair of its own (GmpfHash.HB_RULE). Read from the file, no running service was asked
+fact	libxgimi_sha256	915c43f4ee72966cc952193c8fdd5196642a8902fffc50b7f998e0cdb6c19293	vendor/lib/libxgimi.so
+fact	framework_res_sha256	d752fb2bba696d8811baf8dab1633511577c1865440e2a4aee9d316c14112fc8	system/framework/framework-res.apk (vendors/xgimi/stock-settings/cec.tsv G0113-v1.1.1)
+fact	services_sha256	8e6d6bd3ffb2b83e25fa14a19ba3ee0a46a84b028a5d73957a85df4a884a6628	system/framework/services.jar
+fact	newsettings	6.03.02.32 e0a7174ea101df30b5f7bd5e838ab211b1c76690241299fb00d7f06c7c0fd9cd	system/priv-app/release_838_newsettings, the file of the G0147 v3.2.1 (settings_tree_product_falcon, sha256 491607d8)
+fact	xhplayer	60.00.03.63 7f0787b4a51a0d15ce76fb952716bcb84adc66aa3907e52fb9b78450ab6f2bc4	vendor/priv-app/release_838_xhplayer: the player of the HDMI inputs, with the game menu, the file of the G0147 v3.2.1
+fact	vcontrol	v2.5.5.1 20500501	vendor/priv-app/vcontrol_release838, sha256 8107cd71
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt, sha256 36f52f69: the voice remotes
+fact	remote_firmware	B940D_CY06_CY_V1.0.3	getprop persist.xgimi.rc.version
+fact	power_hal	ffdb44b8	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix. After a sleep it presses the key 116 on the infrared receiver, which the shared key layout has as WAKEUP
+fact	first_stage_writer	d57af229	vendor/bin/postinst_mtk sha256 prefix
+fact	model_prop_sha256	4bae16cb29d53b2691220cc8d245657d501484a10fe4e306cffa59c85cd38375	vendor/etc/xgimimodelname/G0113/build.prop (image/lumen_model_prop_falcon.txt has its lines)
+fact	feature_sha256	e2ac74415a7807a793f6d1771dd137145601aea49897b6750bb002dd90c97412	xgimiconfig/G0113/feature/feature.xml
+fact	pq_db_sha256	fd7c12ce3d98adfc6ce7c172d2c88a139ede73b008c9d9e274590a59ac3c5ed9	xgimiconfig/G0113/pq/xgimipq.db
+fact	blob_audio_policy	93a253257aed0189039c339136a5a75aabe1e560f4a3a07aa8177c669f836142	vendor/etc/audio_policy_configuration.xml, which vendors/xgimi/lines/hb/image/blobs_allow.txt knows
+fact	slot	_b	getprop ro.boot.slot_suffix
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate. SELinux is permissive by the kernel command line. One unit was read, another one can be locked
+fact	ab_ota_partitions	armfw,boot,bootdata,dtbo,mboot,optee,product,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	getprop ro.product.ab_ota_partitions
+fact	eye_switch_default	1	xgimiconfig/G0113/env/CustomerEnvTbl.xml HumanDetect_OnOff DEFAULT, FACTORY_RESET and USER_RESET
+fact	wifi_bluetooth	AIC8800D80X2	getprop vendor.mtk.wifi.driver aic8d90 and mstar.wlan.driver AIC8800X2, vendor/etc/wifi/wifi.cfg 368b:8d90 and 368b:8d91 with wlan_fast_connect=1. The USB port that vendors/xgimi/image/aic_sleep.rc names (3-1) is unread here
+fact	light_modes	9 24 12 19 15 18	xgimiconfig/G0113/dlp/current.ini mode_current_look_table_map: the values of setDlpLumensMode with a table of their own. Any other one gets the first table, says a comment there
+fact	halt	goToSleep(0, 0) and (0, 1) before a power off, (1, 0) and (1, 1) before a restart	services.jar PowerManagerService, as the G0147. Not sent by Lumen on this line (Family.HALT_STEP)
+tree	picture_modes	image_mode_4_state	ai standard sport bright performance	settings_tree_product_falcon. image_mode_dynamics is bright
+tree	custom_base	image_mode_custom_base_lieying9660	standard sport bright	the values 1, 9 and 28
+tree	color_temp	image_mode_4_color_temp_lieying9660	soft d65	the values 9 and 24
+tree	memc	image_mode_motion_compensation	off low medium high	the values 0 to 3
+tree	zoom	zoom_and_move	digital steps alone	support_optical_zoom=false: the same page as on the G0147
+tree	absent	zoom	support_optical_zoom=false: the row zoom.digital is that node here
+tree	absent	picture.gamut	no picture_gamut node
+tree	absent	lamp	no projector_brightness_title and no brightness_adjustment. The shortcut for the brightness opens that node and finds nothing (OpenPageFactory.openBrightnessMisckey). The vendor has levels all the same: 11 rows in each table of dlp/current.ini, 10 to begin with
+tree	hdmi_edid	signal_setting_hdmi_version	1.4 2.0	Lumen's words on this line are compat and enhanced, and go out as 0 and 1
+tree	game_menu	Product_falcon	GAME_MODE PICTURE_MODE PICTURE_ASPECT_RATIO SCREEN_OFFSET WINDOW_FRAME_RATE MENU_THEME	xhplayer gamemenu/config/Product_falcon
+tree	game_speed	image_mode_game_basic image_mode_game_low_latency	0 and 3	newsettings PictureViewModel: 1 and 2 only with support_hfr, which this feature.xml does not have
+gap	camera_curtain_alignment	not shown	the alignment to a screen by a camera that is connected: Lumen has no row for it
+gap	sound_atmos	not shown	the levels of the voice enhancer, on the trees of the whole line: Lumen has no row for it
+gap	sound_dts_drc	not shown	on the trees of the whole line: Lumen has no row for it
+feature	support_kst_adjust_type	2	feature.xml of xgimiconfig/G0113
+feature	support_optical_zoom	false	feature.xml of xgimiconfig/G0113
+feature	support_screen_zoom	0	feature.xml of xgimiconfig/G0113
+feature	support_Adaptived_AK	0	feature.xml of xgimiconfig/G0113
+feature	support_wall_color_adjust	false	feature.xml of xgimiconfig/G0113
+feature	support_wall_color_adjust_type	3	feature.xml of xgimiconfig/G0113
+feature	support_ambient_light	false	feature.xml of xgimiconfig/G0113
+feature	support_brightness_boost	0	feature.xml of xgimiconfig/G0113
+feature	support_hdr_vivid	false	feature.xml of xgimiconfig/G0113
+feature	support_imax	false	feature.xml of xgimiconfig/G0113
+feature	support_filmmaker	false	feature.xml of xgimiconfig/G0113
+feature	hgig_mode	1	feature.xml of xgimiconfig/G0113
+feature	display_picture_mode_version	3	feature.xml of xgimiconfig/G0113
+feature	display_gamemode_version	3	feature.xml of xgimiconfig/G0113
+feature	support_eye_protect_brightness_mode	true	feature.xml of xgimiconfig/G0113
+feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0113
+feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0113
+feature	support_dts_effect	false	feature.xml of xgimiconfig/G0113
+feature	support_dts_vx_effect	false	feature.xml of xgimiconfig/G0113
+feature	support_Trapezoid_3D	0	feature.xml of xgimiconfig/G0113
+feature	support_wired_headphone	false	feature.xml of xgimiconfig/G0113
+feature	unsupported_inversion_functions	1_1_1_0_1_1	feature.xml of xgimiconfig/G0113

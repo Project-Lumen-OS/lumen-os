@@ -2,7 +2,7 @@
 # reports of Lumen OS (facts only, no vendor file). Every stock here runs Bluetooth audio in both directions: its system has
 # bluetooth.profile.a2dp.sink.enabled, a2dp.source.enabled and avrcp.controller.enabled on, its vendor
 # persist.vendor.bluetooth.a2dp_src_sink_both_enable. Lumen OS runs the source alone on all of them, so by the source a phone finds no speaker on
-# any of them. The first four have bt_roles.rc in their image. The others lack the file too, and every image needs
+# any of them. The first five have bt_roles.rc in their image. The others lack the file too, and every image needs
 # a base with the repair first. Models that are not here were not read, and neither was the stock v6.17.18 of the HB.
 # tried: whether somebody has played headphones and a phone side by side on it under Lumen OS, on a base with lineage/patches/bt/0006, and the keys
 # of the headphones worked. One chip says nothing about another one. A chip that nobody has looked up is -.
@@ -11,6 +11,7 @@ G0130	v6.16.24 v6.17.12	MediaTek MT7961	no	the properties of its stock system on
 G0148	v6.17.12	AIC8800D80X2	no	the properties of its stock system, chip: the kernel logs of 37 reports, all alike
 G0118	v6.17.12	AIC8800D80X2	no	the vendor is the build of the G0148 (ro.vendor.build.date.utc 1785241353 on both and on the G0130), chip: a kernel log
 G0147	v3.2.1	MediaTek MT7663	no	system and vendor build.prop, chip: kernel logs
+G0113	v1.1.1	AIC8800D80X2	no	system and vendor build.prop, chip: getprop vendor.mtk.wifi.driver and wifi.cfg of a unit
 G0082	v6.15.58 v6.15.62	-	no	the properties of its stock system
 G0070	v1.6.3	-	no	system and vendor build.prop
 G0100	v1.3.38	-	no	the properties of its stock system

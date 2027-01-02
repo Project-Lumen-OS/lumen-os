@@ -1,0 +1,25 @@
+{
+  "include": "vendors/xgimi/lines/hb/hb.menu.json",
+  "note": "The Z6X projectors of the line, the G0147 (tree mengqinpro) and the G0113 (tree falcon): what both trees and both feature.xml say the same way and the Z9X HB has otherwise. A lens without a zoom motor, so the zoom is digital alone. A panel of 1920 x 1080 at 60 Hz: the stock sends the speeds 0 and 3 of the game mode, never 1 and 2 with the high frame rate. No 3.5 mm jack (an owner of a G0147; support_wired_headphone=false on the G0113). The switch eco_mode_switch on the general page. Their keystone pages are equal node for node.",
+  "features": {
+    "sound.output": {"options": ["auto", "speaker", "arc", "bt", "usb"]},
+    "zoom.digital": {},
+    "game.speed": {"options": ["basic", "top_speed"], "ordered": true},
+    "lamp.eco": {}
+  },
+  "off": {
+    "zoom": "its lens has no zoom motor (system.ini ZOOMMotorType 2, feature.xml support_optical_zoom=false): the row zoom.digital",
+    "game.hfr_consoles": "its stock has no high frame rate (no support_hfr in feature.xml, and the panel runs at 60 Hz)"
+  },
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_mengqinpro = settings_tree_product_falcon projection_screen, test/stock/projection_screen.json",
+      "groups": [
+        {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}]},
+        {"header": "auto_correction", "rows": ["keystone.realtime", "keystone.on_power"]},
+        {"header": "size_position", "rows": ["zoom.digital", "keystone.rotation"]},
+        {"header": "more", "rows": ["keystone.restore", "projection.mode", "projection.rear"]}
+      ]
+    }
+  }
+}

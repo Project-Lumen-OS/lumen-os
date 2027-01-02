@@ -1,0 +1,29 @@
+# The stock facts of the XGIMI Z6X 5th Gen Highlight (G0113) about its hardware, read from a full dump of one unit on v1.1.1 (README.md).
+# What this one firmware says is in stock/v1.1.1.tsv. ./gradlew :image-plan:modelRules holds the model against these lines. Columns (tab separated): kind, key, value, evidence.
+fact	code	G0113	xgimiconfig/G0113/system.ini, vendor/etc/xgimimodelname/G0113/build.prop and getprop ro.boot.xgimi.modelname
+fact	platform	mt5873	getprop ro.board.platform
+fact	hardware	mt9660	getprop ro.boot.hardware. vendor/etc/fstab.mt9660 (sha256 0e7b074c) names the three GSI keys of Android; the ramdisk in boot.img has none of them, so a start of Lumen OS Live needs an unlocked boot loader
+fact	abi	arm32	getprop ro.product.cpu.abi armeabi-v7a, ro.zygote zygote32, and vendor/lib64 has two audio libraries alone
+fact	vendor_sdk	33	vendor/build.prop ro.vndk.version, selinux/plat_sepolicy_vers.txt 33.0
+fact	kernel	k189	boot.img: the configuration (sha256 54ebb415) and the export table (sha256 562b71dd) are those of vendors/xgimi/kernel/lumen_port/stock_inputs.sha256, struct module 576, module_layout b3701bc2. Its banner has a row of its own in vendors/xgimi/image/kprofiles.tsv
+fact	uffd	yes	the kernel configuration in boot.img: CONFIG_USERFAULTFD=y
+fact	image_fs	erofs	/proc/mounts of the unit: system, vendor, product and system_ext
+fact	slots	ab-virtual	getprop ro.virtual_ab.enabled true, ro.virtual_ab.compression.enabled false, ro.boot.slot_suffix _b
+fact	hal_transport	aidl	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so
+fact	hal_family	aidl-gmpf	the same library: all 190 calls of vendors/xgimi/hal/aidl-gmpf/calls.tsv have the same number, by kt hal-codes and by the constants in com.xgimi.middle.jar
+fact	product	Product_falcon	xgimiconfig/G0113/system.ini ProductName, getprop ro.xgimi.product.name
+fact	show_name	Z6X 第五代 高亮版	xgimiconfig/G0113/system.ini DeviceShowName and BluetoothDeviceName: Z6X, 5th generation, the bright version
+fact	update_bin	XGIMI_GOATELEGANT_WK03C.bin	xgimiconfig/G0113/system.ini UpdateBinName: the file name that its recovery takes from a USB stick. No address of such a file is known
+fact	memory	1.5G	xgimiconfig/G0113/system.ini DeviceMemorySize 1.5GB and ro.xgimi.mem.policy=1P5G. MemTotal of a unit: unread
+fact	eye_detector	source mode 4: the area distance sensor (Tof.ini TofType 12) alone, no camera. While the card is up the vendor turns the light down to CURRENT_LEVEL 2 (5 on the G0147). Its second guard, which lowers the light when something is as near as TRIGGER_DISTANCE 200, is off here by the file of XGIMI (LOW_BRIGHTNESS_ENABLE 0, 1 on the G0147)	xgimiconfig/G0113/xlab/HumanDetect.ini, sha256 fcc5fba1. Who reads CURRENT_LEVEL: HumDet_Process::setHumanDetectScreenOnOffMultTof in vendor/lib/libxgimi.so, disassembled
+fact	heat_guard	Msrv_Temperature_Control_V4	xgimiconfig/G0113/system.ini TempControlType 2. Every other model of the line has 1, the PID guard. Its limits are in tempCtrlCfg/tempctrl.xml (sha256 dac2375d), and the tempctrl_pid.json beside it counts for nothing
+hw	panel	1920x1080 60 Hz	xgimiconfig/G0113/panel/xgimi_1080p_lvds.ini m_wPanelWidth, m_wPanelHeight, osdWidth 1920, osdHeight 1080
+hw	keystone	SurfaceFlinger	xgimiconfig/G0113/kstAdjust/kstAdjust.ini KstAdjustDeviceType 0 (EN_SW_KEYSTONE), Kst2dPanelType 1 (FHD), the file of the G0147 byte for byte (sha256 25b2e5a1). getprop of the unit: vendor.mstar.trapezoid.enable 1, vendor.mstar.trapezoidCorrect.type 1, no vendor.mstar.hwc.glcomposite, and its four corners lie inside 1920 x 1080
+hw	zoom_motor	none	xgimiconfig/G0113/system.ini ZOOMMotorType 2 (EN_MOTOR_NULL), zoom/zoom.ini ZoomControlEn 0 and zoomEnable 0
+hw	focus_motor	a step motor	xgimiconfig/G0113/system.ini AFMotorType 0, focus/focus.ini FocusControlType 3: one ADC reads two opto switches for its ends. The G0147 has 11, a Hall sensor. The vendor stops the motor at its ends, Lumen sends the same four words on both
+hw	head	a stand that is moved by hand	feature.xml support_pantilt_type 1
+hw	hdmi_map	1:0,2:1	tv/tvconfig.sql tbl_Hdmi_Hardware_Mapping (sha256 d49e28bd, the file of the G0147). The same file says u8HdmiCount 1: the stock counts one input. Nobody has counted the sockets
+hw	camera_type	7	xgimiconfig/G0113/camera/camera.ini CameraType (EN_CAMERA_EXTERNAL) with Camera_num 0: none inside
+hw	battery	none	xgimiconfig/G0113/system.ini BatteryIsExist 0
+hw	light_source	unread	no file names it. The primaries in the panel file (green 0.343, 0.614) are not those of the three lasers of the G0147 (0.123, 0.813)
+hw	jack	none	xgimiconfig/G0113/feature/feature.xml support_wired_headphone=false

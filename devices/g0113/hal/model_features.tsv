@@ -1,0 +1,6 @@
+# The row of the Z6X 5th Gen Highlight G0113 in the feature table of the HB line: what its stock v1.1.1 has not (MODEL_SENSITIVE and MODEL_HARDWARE of
+# vendors/xgimi/hal/aidl-gmpf hal/AidlFeatures). model<TAB>features off. Each one was read on this model (stock/v1.1.1.tsv, stock.tsv):
+# BOOST support_brightness_boost=0. ANTI_RBE, DYNAMIC_BLACK and LIGHT_LEVEL: no node in settings_tree_product_falcon.
+# KEYSTONE_4K: kstAdjust.ini KstAdjustDeviceType 0, so the corners count in 1920 x 1080. OPTICAL_ZOOM: ZOOMMotorType 2.
+# GAME_HFR: no support_hfr. GAME_VRR and GAME_DARK_BOOST: not in the game menu (xhplayer Product_falcon). That menu has the frame counter, which the G0147 has not, so GAME_FPS stays on.
+G0113	BOOST ANTI_RBE DYNAMIC_BLACK KEYSTONE_4K OPTICAL_ZOOM GAME_HFR GAME_VRR GAME_DARK_BOOST LIGHT_LEVEL

@@ -1,0 +1,30 @@
+# The stock model properties of G0113 (Z6X 5th Gen Highlight, stock tree falcon) on v1.1.1: the lines of
+# vendor/etc/xgimimodelname/G0113/build.prop that an image takes over (every line except the identity keys, persist.sys.* and the first-start keys),
+# in the stock order. lumen_model_props.tsv names the model, firmware and stock sha256.
+# ro.xgimi.mem.policy=1P5G: the vendor's init.fusion.rc sets the memory watermark of a 1.5 GB unit (watermark_scale_factor 250).
+ro.xgimi.product.name=Product_falcon
+persist.vendor.xgimi.hd_server=2
+ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr
+persist.xgimi.wifidongle.check=enable
+vendor.xgimi.softap.sta.coexist=true
+vendor.xgimi.disable.subwoofer=1
+ro.xgimi.line.cast=0
+tv.series.model=Product_falcon
+persist.xgimi.gmui.font.bold=Medium
+vendor.mstar.hwc.framebuffer.format=1
+persist.vendor.xgimi.animation.style=blue
+persist.xgimi.bootanimation.style=blue
+ro.xgimi.default.aipq=film
+log.tag.ANNPreparedModelBase=S
+log.tag.ANNExecutor=S
+ro.product.unique=XGIMI+MT9660+M-UHD003F000300030001000000010001+falcon+ProjectorFHD_3
+persist.vendor.xgimi.enforce.volume=25
+vendor.mstar.trapezoid.secure.enable=1
+ro.xgimi.theme.list=[black,classicblue]
+vendor.xgimi.autokst.exposure.redpic=150000.000
+vendor.xgimi.autokst.exposure.bluepic=150000.000
+vendor.xgimi.autokst.exposure.featurepic=125000.000
+vendor.xgimi.autokst.exposure.test=68000.000
+vendor.xgimi.disable_decorview_anti_aliasing=true
+ro.xgimi.stability.kernel.enabled=0
+ro.xgimi.mem.policy=1P5G

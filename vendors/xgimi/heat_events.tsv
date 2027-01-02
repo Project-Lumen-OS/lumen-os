@@ -4,13 +4,15 @@
 # ITemperatureCallback.temperatureEvent(type, text), and it was an app of the stock that counted down and turned the projector off. If nobody does, the service puts the light out by
 # itself (SetScreenOnOff(0, 4, 1) of doTempHigh, doTempLow and doTempExcep, again in every round) once it has said HightPowernDown or TempException in more than 500 rounds since
 # its start, some minutes later, while Android runs on. For a fan alone it does not. So a light that goes out by itself on a hot projector is that second net, and no fault of the light in Lumen.
+# The G0113 has another guard, Msrv_Temperature_Control_V4 with its limits in tempctrl.xml. It sends HightPowernDown and TempException with the same type and a fault of the fan as here, it believes 3
+# readings in a row in place of 5, and it puts the light out by itself after more than 100 rounds. No end for a cold room was found in it.
 # Read by org.lumen.projector.power.HeatEvents. A new row needs its place in the stock: what stands here turns a projector off.
 #
 # type     the number of the event, - where the stock looks at the text alone
 # text     the whole text, letter by letter as the stock compares it (it writes Hight). Any other text turns nothing off
 # fault    HOT, UNREAD (no sensor can be believed) or FAN (one stands still): what the user reads
 # seconds  the countdown of the stock
-# source   WarnTipUIV2.onTemperatureEventCall and showFanError of SystemUI, read in G0147 v3.2.1, G0111 v1.2.54 (the same file), G0058 v1.1.10 and G0153 v6.9.26, and when the vendor sends it
+# source   WarnTipUIV2.onTemperatureEventCall and showFanError of SystemUI, read in G0147 v3.2.1, G0111 v1.2.54 (the same file), G0058 v1.1.10, G0153 v6.9.26 and G0113 v1.1.1, and when the vendor sends it
 type	text	fault	seconds	source
 -	HightPowernDown	HOT	15	tempExceptionDialog. A light sensor, the DMD or the room at its shutdownTemp for 5 readings in a row, one each second. The same word comes when the room is colder than low_warningTemp (-7 to -14 degrees), and nothing in the event tells the two apart
 -	TempException	UNREAD	30	highTempExceptionDialog. Every light sensor, or that of the DMD beside a fan that does not turn, reads as torn (-15 degrees or less) or shorted (127 or more)

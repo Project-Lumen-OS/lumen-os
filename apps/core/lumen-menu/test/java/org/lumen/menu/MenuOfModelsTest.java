@@ -265,7 +265,7 @@ public final class MenuOfModelsTest {
         // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model). The app of every one has the
         // screensaver part, and so all the rows stand in a group of their own; the light only where the app may touch it
         for (String model : Arrays.asList("g0111", "g0100", "g0155", "g0170", "g0104", "g0153", "g0058", "h0061", "h0062", "h0063",
-                "g0082", "g0092", "g0063", "g0130", "g0147")) {
+                "g0082", "g0092", "g0063", "g0130", "g0147", "g0113")) {
             MenuProfile p = Model.of(model).menu;
             assertWithMessage(model + ": the screensaver rows of every model")
                     .that(p.has(FeatureId.SETTINGS_SCREENSAVER_NOW) && p.has(FeatureId.SETTINGS_SCREENSAVER_DELAY)
@@ -282,9 +282,9 @@ public final class MenuOfModelsTest {
                     "settings.screensaver_show", "settings.screensaver_photos", "settings.screensaver_now"));
             if (!p.has(FeatureId.LAMP)) all.remove("settings.screensaver_light");
             assertWithMessage(model + ": in their order").that(own).isEqualTo(all);
-            // the Play 6 has its own Auto by the name of the console and one speed: the mark of an input is what is left. The Z6X Pro Flagship has no high frame rate
+            // the Play 6 has its own Auto by the name of the console and one speed: the mark of an input is what is left. The two Z6X have no high frame rate
             assertWithMessage(model + ": the console rows").that(p.has(FeatureId.GAME_AUTO_CONSOLE)).isEqualTo(!model.equals("g0058"));
-            assertWithMessage(model + ": the high frame rate for consoles").that(p.has(FeatureId.GAME_HFR_CONSOLES)).isEqualTo(!model.equals("g0058") && !model.equals("g0147"));
+            assertWithMessage(model + ": the high frame rate for consoles").that(p.has(FeatureId.GAME_HFR_CONSOLES)).isEqualTo(!Arrays.asList("g0058", "g0147", "g0113").contains(model));
             assertWithMessage(model + ": an input marked as a console").that(p.has(FeatureId.GAME_INPUT_CONSOLE)).isTrue();
             assertWithMessage(model + ": the system temperature row (sys_tempe, every tree)").that(p.features().contains(FeatureId.SETTINGS_TEMPERATURE)).isTrue();
             assertWithMessage(model + ": Show lists the four screensavers, a named list that goes round")

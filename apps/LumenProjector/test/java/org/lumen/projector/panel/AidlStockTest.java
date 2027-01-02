@@ -62,6 +62,7 @@ public final class AidlStockTest {
 
     @Test
     void aUnitLosesWhatItsStockDoesNotHave() {
+        assertThat(gone("LIGHT_LEVEL")).containsExactly(FeatureId.LAMP);
         assertThat(gone("BOOST", "COLOR_TEMP")).containsExactly(FeatureId.BOOST, FeatureId.PICTURE_COLOR_TEMP);
         assertThat(gone("OPTICAL_ZOOM")).containsExactly(FeatureId.ZOOM);
         assertThat(gone("DIGITAL_ZOOM")).isEmpty();
@@ -94,6 +95,7 @@ public final class AidlStockTest {
         assertThat(without("GAME_VRR").gameItems()).doesNotContain("vrr");
         assertThat(without("GAME_DARK_BOOST").gameItems()).doesNotContain("dark");
         assertThat(without("GAME_HFR", "GAME_VRR", "GAME_FPS").gameItems()).containsExactlyElementsIn(ModelTables.menu("g0147").game().items).inOrder();
+        assertThat(without("GAME_HFR", "GAME_VRR", "GAME_DARK_BOOST", "GAME_CROSSHAIR").gameItems()).containsExactlyElementsIn(ModelTables.menu("g0113").game().items).inOrder();
     }
 
     // ================================================================== what the rows show

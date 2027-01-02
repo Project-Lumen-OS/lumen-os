@@ -44,6 +44,7 @@
     <string name="lumen_m_pm_tv">TV</string>
     <string name="lumen_m_ct_cool">차갑게</string>
     <string name="lumen_m_ct_warm">따뜻하게</string>
+    <string name="lumen_m_ct_soft">부드럽게</string>
     <string name="lumen_m_ct_custom">사용자 지정</string>
     <string name="lumen_m_lamp_off">화면 끄기</string>
     <string name="lumen_m_iris">조리개 조정</string>
