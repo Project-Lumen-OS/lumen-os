@@ -102,6 +102,7 @@
     "settings.report": {},
     "signal.panel": {},
     "settings.licences": {},
+    "settings.support": {},
     "settings.casting": {},
     "theme": {"options": ["light", "dark", "auto"]},
     "settings.menu_side": {"options": ["left", "right"], "ordered": true},

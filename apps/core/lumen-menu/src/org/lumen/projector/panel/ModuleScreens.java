@@ -145,6 +145,7 @@ final class ModuleScreens implements ValueSource {
         // help
         row(FeatureId.SETTINGS_REPORT).when(ReportScreen::available).opens(ReportScreen::open);
         row(FeatureId.SETTINGS_LICENCES);
+        row(FeatureId.SETTINGS_SUPPORT).opens(SupportActivity::open);
         // the common choice, and in an older image the updater's own switch with it
         Own stats = toggle(FeatureId.SETTINGS_STATS, StatisticsConsent::on, OlderImage::choose);
         stats.read = c -> word(StatisticsConsent.on(c) || OlderImage.updaterOn());

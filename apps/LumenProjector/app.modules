@@ -34,6 +34,8 @@ module    lumen-source
 module    lumen-panel
 # the projector menu: the quick menu and All settings (apps/core/lumen-menu/README.md). A model with a game menu adds lumen-gamemenu
 module    lumen-menu
+# the QR code of its card "Support the project" (apps/core/lumen-qr)
+module    lumen-qr
 # the statistics
 module    lumen-stats
 # what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"

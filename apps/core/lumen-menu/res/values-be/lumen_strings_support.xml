@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lumen-menu: the row "Support the project" (General, Help) and its card (SupportActivity). -->
+<resources>
+    <string name="lumen_m_support">Падтрымаць праект</string>
+    <string name="lumen_support_free">Lumen OS бясплатная і такой застанецца. Яе робіць адзін чалавек у вольны час.</string>
+    <string name="lumen_support_coffee">Калі яна вам спатрэбілася, можна пачаставаць аўтара кавай. Навядзіце камеру тэлефона на код.</string>
+    <string name="lumen_support_same">Lumen працуе аднолькава з данатам і без яго.</string>
+    <string name="lumen_support_ways">картка або крыптавалюта</string>
+</resources>

@@ -381,3 +381,11 @@ from = "main-thread-0102.md"
 en = "The menu no longer freezes while Bluetooth headphones or a soundbar connect, and the update screen no longer freezes after Restart now. Both came from problem reports, thank you for them."
 ru = "Меню больше не зависает, пока подключаются Bluetooth-наушники или саундбар, а экран обновления не замирает после «Перезапустить». Обе ошибки нашлись в отчётах, спасибо за них."
 short = ["The menu no longer freezes while headphones connect.", "Меню не зависает, пока подключаются наушники."]
+
+[[note]]
+id = "support-row"
+day = "2027-01-03"
+for = "all"
+from = "support-row-0102.md"
+en = "New in All settings, General, Help: Support the project. Lumen OS stays free, and nothing in it asks you for money. The row opens a card with a code for your phone, if you want to buy the author a coffee."
+ru = "Новое в «Все настройки», «Общие», «Помощь»: «Поддержать проект». Lumen OS остаётся бесплатной и сама ничего не просит. Строка открывает карточку с кодом для телефона, если захочется угостить автора кофе."

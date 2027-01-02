@@ -2,6 +2,7 @@
 package org.lumen.privacy;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -26,6 +27,12 @@ public final class LumenServers {
             {"api.github.com", "/repos/Project-Lumen-OS/"},
             {"raw.githubusercontent.com", "/Project-Lumen-OS/"},
     };
+
+    /** The languages that the Russian side of the site serves. */
+    private static final List<String> RUSSIAN = List.of("ru", "uk", "be", "kk");
+
+    /** The page {@code path} of lumen-os.net in {@code language} (an ISO 639 code), for a phone: its Russian side, or the English one for the rest. */
+    public static String site(String language, String path) { return "https://lumen-os.net/" + (RUSSIAN.contains(language) ? "" : "en/") + path; }
 
     /** Is url (http or https) one of Lumen's servers; anything that does not parse counts as Lumen's (fail closed). */
     public static boolean isLumen(String url) {

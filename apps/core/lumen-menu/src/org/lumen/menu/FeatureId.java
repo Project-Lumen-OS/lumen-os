@@ -282,6 +282,8 @@ public enum FeatureId {
      * module screen ({@link Trait#OWN_SCREEN}): the menu opens it itself, the device adapter has no part in it
      */
     SETTINGS_REPORT("settings.report", FeatureKind.SCREEN, R.string.lumen_report_title, Trait.OWN_SCREEN),
+    /** "Support the project": a card with the address of the project for a phone (panel SupportActivity), which nobody sees who does not press the row */
+    SETTINGS_SUPPORT("settings.support", FeatureKind.SCREEN, R.string.lumen_m_support, Trait.OWN_SCREEN, Trait.OVER_MENU, Trait.LOCAL_ONLY),
     /**
      * the signal panel of apps/core/lumen-signal: a round button on the card's top row
      * and a General row; each press goes card, full panel, hidden. A module screen ({@link Trait#OWN_SCREEN}):
