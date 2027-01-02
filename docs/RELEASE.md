@@ -68,7 +68,9 @@ An answer is `right`, `wrong`, or `late`: a stock that came after the release is
 
 ### The page of a wave
 
-People who look at [the releases](https://github.com/Project-Lumen-OS/lumen-os/releases) find one page for everything that has come out together: the pre-release `wave-<number>`. In Russian and then in English it says what is new for all of its projectors, what only some of them have, which ones have their first beta, and it has a table with the version, the file, its size and the guide of each. It has no files of its own, and no program reads it. The releases of the models stay where they are and as they are.
+Everything that has come out together has one page for people: the pre-release `wave-<number>` among [the releases](https://github.com/Project-Lumen-OS/lumen-os/releases). In Russian and then in English it says what is new for all of its projectors, what is new for some of them, which ones have their first beta, and it has a table with the version, the image and the guide of each. It has no files of its own, and no program reads it. The releases of the models stay where they are and as they are.
+
+GitHub puts its list in the order of the commits and then of the tags, so releases of models can stand above the page. Whoever gives people a link takes the one of the page, or the one that finds all of them: [releases?q=wave](https://github.com/Project-Lumen-OS/lumen-os/releases?q=wave&expanded=true).
 
 The button writes it at the end of the stage `live-catalogue`, when everything else is out. Nobody types its number, GitHub knows it:
 
