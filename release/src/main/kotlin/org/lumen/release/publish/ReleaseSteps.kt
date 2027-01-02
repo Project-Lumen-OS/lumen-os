@@ -91,8 +91,12 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
 /** One that brings the lists of Lumen OS Live to what is out, see [LiveLists.renew]. */
 internal typealias Renew = (root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, gone: Collection<String>, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit) -> Boolean
 
-/** One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub, and does something in the [rest] between two looks for a signature. */
-internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew, private val rest: (Long) -> Unit = { Thread.sleep(it * 1000) }) {
+/**
+ * One of the steps on the checkout [root]. A test has a [renew] of its own, because the lists that are out lie on GitHub, does something in the [rest] between two looks for a signature, and plays the [github] with
+ * a repository, a token, and whether that is only good for asking.
+ */
+internal class Release(private val root: Path, private val given: Given, private val env: Map<String, String>, private val say: (String) -> Unit, private val renew: Renew = LiveLists.Companion::renew, private val rest: (Long) -> Unit = { Thread.sleep(it * 1000) },
+    private val github: (String, String?, Boolean) -> GitHub = { repository, token, asksOnly -> GitHub(repository, token, asksOnly = asksOnly) }) {
     private val models by lazy { Models.of(root) }
     private val wave by lazy { Wave.read(Files.readString(root.resolve(Wave.FILE))) }
     private val tags by lazy { ReleaseTags(models.all) }
@@ -102,7 +106,7 @@ internal class Release(private val root: Path, private val given: Given, private
 
     private fun path(name: String) = root.resolve(given.need(name).single())
     private fun token() = env["GH_TOKEN"]?.takeIf { it.isNotBlank() }
-    private fun hub(token: String? = token(), repository: String = REPOSITORY, asksOnly: Boolean = false) = GitHub(repository, token, asksOnly = asksOnly)
+    private fun hub(token: String? = token(), repository: String = REPOSITORY, asksOnly: Boolean = false) = github(repository, token, asksOnly)
     /** For the steps of Lumen Store, whose modules lie in a repository of their own. -PlumenModules is a checkout of it, for a rehearsal without GitHub. */
     private fun desk(hub: GitHub = hub()) = StoreDesk(root, models, env, hub, ModulesSource(hub(repository = ModulesSource.REPOSITORY), given["lumenModules"]?.let(root::resolve)), say)
     private fun facts(model: String, version: String): ReleaseFacts = ReleaseFacts.of(models[model], ReleaseVersion.read(version) ?: throw Refused("$version is no version of a release"), wave)
@@ -117,13 +121,18 @@ internal class Release(private val root: Path, private val given: Given, private
     }
     private fun queue(work: Path, hub: GitHub = hub()) = Queue(wave, { ReleaseFacts.of(models[it.model], it.next, wave) }, work, works(work, hub), say)
     private fun order(images: Path?, publish: Boolean) = Queue.Order(images, publish, given["until"]?.let(Step::of) ?: Step.entries.last(), ((given["freeGib"]?.toDoubleOrNull() ?: 15.0) * (1L shl 30)).toLong())
-    /** Such a step only shows what it would do, until somebody types the tag of the release once more. */
-    private fun really(facts: ReleaseFacts): Boolean = given["really"].let { word ->
-        need(word == null || word == facts.tag) { "-Preally=$word, and this is ${facts.tag}" }
+    /** The file [name] as it was at [commit]. What a release has told stands in the files of its own commit, and not in those of today. */
+    private fun then(commit: String, name: String): String = Git(root).file(commit, name) ?: throw Refused("this clone does not have $name of $commit, get the whole history with git fetch --unshallow")
+    private fun waves(hub: GitHub = hub()) = Waves(hub, models, Guides.of(root), ::then, say)
+    /** What is left to do for the page of a wave. By then the releases are right without it, so whatever goes wrong here is said and stops nothing. */
+    private fun <T> page(act: () -> T): T? = try { act() } catch (failed: Exception) { say("the page of the wave: $failed"); null }
+    /** Such a step only shows what it would do, until somebody types the [tag] of the release once more. */
+    private fun really(tag: String): Boolean = given["really"].let { word ->
+        need(word == null || word == tag) { "-Preally=$word, and this is $tag" }
         need(word == null || token() != null) { "GH_TOKEN is not set" }
         word != null
     }
-    private fun shown(facts: ReleaseFacts, really: Boolean) = say(if (really) "DONE ${facts.tag}" else "Nothing was changed. -Preally=${facts.tag} does it")
+    private fun shown(tag: String, really: Boolean) = say(if (really) "DONE $tag" else "Nothing was changed. -Preally=$tag does it")
 
     fun run(task: String): Unit = when (task) {
         "releaseCheck" -> check()
@@ -145,10 +154,10 @@ internal class Release(private val root: Path, private val given: Given, private
         }
         "releaseStable" -> given.need("model", "imageVersion", "work", "handover").let { (model, version, work) ->
             val facts = facts(model, version)
-            val really = really(facts)
+            val really = really(facts.tag)
             val place = Files.createDirectories(root.resolve(work))
             works(place, hub()).stable(facts, place, really, say)
-            shown(facts, really)
+            shown(facts.tag, really)
         }
         "trialUpdate" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).trial(models[model], root.resolve(image), root.resolve(work), ::follows) }
         "trialLive" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).live(models[model], root.resolve(image), root.resolve(work)) }
@@ -164,10 +173,20 @@ internal class Release(private val root: Path, private val given: Given, private
         }
         "releaseWithdraw" -> given.need("model", "imageVersion", "before").let { (model, version, before) ->
             val facts = facts(model, version)
-            val really = really(facts)
+            val really = really(facts.tag)
             Withdrawal(facts, before.takeIf { it != "-" }?.let(root::resolve), given["first"] == "true", hub(), certificates.of(facts), tags, say).run(really)
             say("Left to do: liveCatalogue once more, because until then the lists name ${facts.version} and the app finds no file. A word to the users. The next beta of ${facts.model.id} gets the next number in ${Wave.FILE}")
-            shown(facts, really)
+            page { waves().without(facts.tag, really) } ?: say("The page of the wave still names ${facts.tag}. The same task once more makes it anew")
+            shown(facts.tag, really)
+        }
+        "wavePage" -> {
+            given.need("models")
+            val waves = waves()
+            val (press, plan) = waves.newest(given.list("models"))
+            say(plan.text!!)
+            val really = really(plan.tag)
+            if (really) say("ok   ${waves.put(press)}")
+            shown(plan.tag, really)
         }
         "liveCatalogue" -> {
             val (work, handover) = given.need("work", "handover")
@@ -187,7 +206,7 @@ internal class Release(private val root: Path, private val given: Given, private
         "storeCore" -> StoreCore(desk(), root.resolve(given.need("packages").single())).record()
         "storeBuild" -> given.need("packages", "sdk").let { (packages, sdk) -> StoreBuild(desk(), ModulesBuild(root.resolve("release/build/lumen-modules"), given["gradle"]?.let(Path::of), sdk, say), root.resolve(packages)).build() }
         "storeAfter" -> StoreAfter(desk()).run()
-        "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> if (kind == StoreForm.KIND) StoreReport(desk()).write(given["store"].orEmpty(), given["storeVersion"] ?: StorePress.AUTO, given.list("models"), ends, Files.createDirectories(root.resolve(to))) else RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
+        "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> if (kind == StoreForm.KIND) StoreReport(desk()).write(given["store"].orEmpty(), given["storeVersion"] ?: StorePress.AUTO, given.list("models"), ends, Files.createDirectories(root.resolve(to))) else RunReport(models, wave, Notes.of(root, models, wave)) { press -> page { waves().of(press) } }.write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
         "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
             val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to), patience)
             // For signed.sh: one file for each model that waits, with its question.
@@ -233,9 +252,10 @@ internal class Release(private val root: Path, private val given: Given, private
                 lines += try { when (stage) { Stage.TAKE -> step.take(); Stage.RELEASE -> step.release(); else -> throw Refused("a press for the Store has no stage $word") } } catch (unsigned: Unsigned) { lines += "${unsigned.message?.substringAfter(": ")} wait for their signature"; throw unsigned }
             } else if (stage == Stage.LIVE_CATALOGUE) {
                 // The owner has pressed for these models. What is out for another one may wait for his word, so its row stays as it is.
-                val pressed = Stages.versions(place.resolve(images)).keys.map { models[it].id }
-                val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true, only = pressed) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
+                val pressed = Stages.versions(place.resolve(images))
+                val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true, only = pressed.keys.map { models[it].id }) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
                 lines += "the lists of Lumen OS Live are ${if (changed) "out" else "right already"}"
+                lines += page { waves(github).put(pressed.map { (model, version) -> facts(model, version).tag }) }?.let { "the page of the wave: $it" } ?: "the page of the wave could not be written, the reason is in the log. Everything else is out, and `wavePage` writes it"
                 // The last stage. A `take` that was started again for images that are out has copied them once more.
                 place.resolve(images).resolve("images").toFile().deleteRecursively()
             } else {
@@ -283,13 +303,12 @@ internal class Release(private val root: Path, private val given: Given, private
         if (rows.zip(wave.rows).all { (new, old) -> new === old }) return say("Nothing of the table is out yet")
         val changes = Changes(root)
         val source = root.resolve(Notes.FILE)
-        // What a release has told stands in the notes of its own commit, and not in those of today.
         val commits = hub().commits()
         val written = HashMap<String, Set<String>>()
         val released = rows.filter { it.last != null }.associate { row ->
             val tag = "${models[row.model].slugs.first()}-${row.last}"
             val commit = commits[tag] ?: throw Refused("GitHub has no tag $tag")
-            row.model to written.getOrPut(commit) { Notes.ids(Git(root).file(commit, Notes.FILE) ?: throw Refused("this clone does not have ${Notes.FILE} of $commit, get the whole history with git fetch --unshallow")) }
+            row.model to written.getOrPut(commit) { Notes.ids(then(commit, Notes.FILE)) }
         }
         val told = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows, released)
         changes.fold(told.files)

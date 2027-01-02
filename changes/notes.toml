@@ -11,7 +11,8 @@
 #                had   only for models whose last beta is of this day or younger: the note changes something that this beta had
 #                way   only for releases with updates (ota) or of Lumen OS Live alone (live)
 #                from  the files of changes/ that it tells about
-#                en ru        the line of the notes. {maker} stands for the maker of the projector, for a line that XGIMI and Dangbei share
+#                en ru        the line of the notes. {maker} stands for the maker of the projector, for a line that XGIMI and Dangbei share.
+#                             Every page says at its end that the news was checked by tests only. A note says it only if somebody has to try something special
 #                short        [English, Russian]: the words for the updater, which has little room. Without them the updater says nothing about it
 #
 # ./gradlew guardNotes holds this file against changes/, wave.tsv and the languages. The order here is the order in the notes.

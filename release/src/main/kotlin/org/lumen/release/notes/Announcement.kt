@@ -10,19 +10,36 @@ import org.lumen.release.NextRelease
  * first. A person reads it, makes it shorter and sends it. Nothing here does.
  */
 class Announcement(private val models: Models, private val notes: Notes) {
-    fun texts(releases: List<NextRelease>): Map<Language, String> = Language.entries.associateWith { text(releases, it) }
+    /** [page] is the address of the page of the wave, null if it has none. */
+    fun texts(releases: List<NextRelease>, page: String? = null): Map<Language, String> = Language.entries.associateWith { text(releases, page, it) }
 
-    private fun text(releases: List<NextRelease>, language: Language): String {
-        fun name(release: NextRelease) = models[release.model].label().replace(CODES, "")
-        val news = LinkedHashMap<Note, MutableList<NextRelease>>()
-        for (release in releases) for (note in notes.of(release)) news.getOrPut(note) { mutableListOf() } += release
-        val parts = news.entries.groupBy({ it.value.toList() }, { it.key }).entries.sortedByDescending { it.key.size }
-        fun filled(line: String, whom: List<NextRelease>) = line.replace("{maker}", whom.map { models[it.model].name.substringBefore(' ') }.distinct().singleOrNull() ?: "XGIMI")
-        return listOf(language.announced(releases.any { it.next.mark == Mark.BETA }), releases.joinToString("\n") { "* ${language.row(name(it), it.next, it.way)}" }).plus(parts.map { (whom, own) ->
-            (if (whom.size == releases.size) language.forAll else language.only(whom.joinToString(", ", transform = ::name))) + "\n" + own.joinToString("\n") { "* ${filled(it.text.getValue(language), whom)}" }
-        }).plus(listOf(language.get, language.tested)).joinToString("\n\n", postfix = "\n")
-    }
-
-    /** The codes behind a name, which nobody says. */
-    private companion object { val CODES = Regex(" \\([^)]*\\)") }
+    private fun text(releases: List<NextRelease>, page: String?, language: Language): String =
+        listOf(language.announced(releases.any { it.next.mark == Mark.BETA }), releases.joinToString("\n") { "* ${language.row(models.spoken(it), it.next, it.way)}" })
+            .plus(Parts(models, releases.associateWith(notes::has)).of(language, models::spoken).map { (whom, lines) -> "${whom ?: language.forAll}\n" + lines.joinToString("\n") { "* $it" } })
+            .plus(listOfNotNull(page?.let(language::wave), language.get, language.tested)).joinToString("\n\n", postfix = "\n")
 }
+
+/**
+ * What several releases tell their users, each note once: what is new for all of them comes first, then what is new for a part of them, the largest part first. The others can have had it before, if their last
+ * beta is younger, so nothing here says that they lack it. The [notes] of each release are those of its own commit ([Notes.has]), and a note is the same one in all of them by its id, with the [words] of one. What
+ * is new for nobody is left out. A first beta stands with the others where it has the same.
+ */
+internal class Parts(private val models: Models, private val notes: Map<NextRelease, List<Note>>, private val words: Map<String, Note> = notes.values.flatten().associateBy { it.id }) {
+    private val parts = notes.flatMap { (release, own) -> own.filter { it.isNewFor(release) } }.map { it.id }.distinct().groupBy { id -> notes.filterValues { own -> own.any { it.id == id } }.keys }.entries.sortedByDescending { it.key.size }
+
+    /** For whom each part is new, null for all of them, with its lines. */
+    fun of(language: Language, name: (NextRelease) -> String): List<Pair<String?, List<String>>> = parts.map { (whom, ids) ->
+        val others = notes.keys - whom
+        fun names(of: Set<NextRelease>) = of.joinToString(", ", transform = name)
+        val title = if (others.isEmpty()) null else if (others.size < whom.size) language.allBut(names(others)) else language.only(names(whom))
+        title to ids.map { models.filled(words.getValue(it).text.getValue(language), whom, language) }
+    }
+}
+
+/** What people call the projector of a [release]: its name without the codes behind it. */
+internal fun Models.spoken(release: NextRelease): String = this[release.model].label().replace(CODES, "")
+
+/** A [line] with the makers of these projectors. */
+internal fun Models.filled(line: String, whom: Collection<NextRelease>, language: Language): String = line.replace("{maker}", whom.map { this[it.model].name.substringBefore(' ') }.distinct().joinToString(language.or))
+
+private val CODES = Regex(" \\([^)]*\\)")

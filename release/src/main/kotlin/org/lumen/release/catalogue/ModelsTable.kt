@@ -39,8 +39,7 @@ class ModelsTable(private val models: Models, private val guides: Guides) {
                 rows.any { row -> row.tables("stock").any { it.flag("install") } } -> Use.INSTALL
                 else -> Use.LIVE
             }
-            // The guides are about the projectors of XGIMI.
-            Line(name, codes, use, model in stable, if (name.startsWith("XGIMI ")) guides.of(model) else null)
+            Line(name, codes, use, model in stable, guides.of(model))
         } }.sortedWith(compareBy({ it.use }, { !it.stable }, { it.name }, { it.codes.joinToString(", ") }))
     }
 

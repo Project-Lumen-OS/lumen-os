@@ -34,8 +34,8 @@ import org.lumen.release.Web
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
 
-/** A release as GitHub knows it. A draft is seen by those alone who may write, and was not [published]. */
-class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null) {
+/** A release as GitHub knows it, with the [text] of its page. A draft is seen by those alone who may write, and was not [published]. */
+class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null, val text: String = "") {
     fun file(name: String): HubFile? = files.singleOrNull { it.name == name }
 }
 
@@ -67,11 +67,11 @@ class GitHub(val repository: String, private val token: String? = null, private 
     /**
      * Every release. The list of GitHub can leave one out for days that everybody sees and downloads, as it did with a beta of 25 December 2026. Nothing in the list says so, and
      * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself, first for its sums, because GitHub counts the questions to its
-     * API and not those for files. Most of these tags are of releases that were taken away.
+     * API and not those for files. Most of these tags are of releases that were taken away. The page of a wave has no files, so it is asked for at once.
      */
     fun releases(): List<HubRelease> = every("releases").map(::releaseOf).let { listed ->
         val there = listed.mapTo(HashSet()) { it.tag }
-        listed + tags().filter { it !in there && file(it, SUMS) != null }.mapNotNull(::release)
+        listed + tags().filter { it !in there && (Waves.number(it) != null || file(it, SUMS) != null) }.mapNotNull(::release)
     }
     fun tags(): List<String> = every("tags").map { it.text("name") }
     /** The commit of every tag, asked in a few questions for all of them. */
@@ -163,6 +163,9 @@ class GitHub(val repository: String, private val token: String? = null, private 
     /** A pre-release becomes a normal one, and never the one marked Latest. */
     fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", jsonObject("prerelease" to false, "make_latest" to "false")) }
 
+    /** Another text for the page of a pre-release. It stays one, and never becomes the one marked Latest. */
+    fun rewrite(release: HubRelease, notes: String) { write("PATCH", "releases/${release.id}", jsonObject("body" to notes, "prerelease" to true, "make_latest" to "false")) }
+
     /** Its links answer with 404 from now on, and its files stay. */
     fun makeDraft(release: HubRelease) {
         val now = write("PATCH", "releases/${release.id}", jsonObject("draft" to true)) as JsonObject
@@ -205,7 +208,7 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     private fun releaseOf(said: JsonObject) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.tables("assets").map { file ->
         HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", file["digest"].textOrNull()?.removePrefix("sha256:"), file.text("browser_download_url"))
-    }, said["published_at"].textOrNull()?.let(Instant::parse))
+    }, said["published_at"].textOrNull()?.let(Instant::parse), said["body"].textOrNull().orEmpty())
 
     private companion object {
         const val TRIES = 4

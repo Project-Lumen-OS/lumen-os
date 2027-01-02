@@ -9,6 +9,7 @@ import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.nio.file.Path
 import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.Executors
 import org.lumen.imageplan.flag
 import org.lumen.imageplan.jsonObject
@@ -19,11 +20,11 @@ import org.lumen.release.hex
 import org.lumen.release.sha256
 
 /**
- * GitHub on this computer, as far as [GitHub] asks it: releases with files, tags and one branch main. As the real one it answers for a file with a redirect to its store, shows a draft only
- * in the list, and refuses a second file of one name. [changes] has every change in its order, in short words.
+ * GitHub on this computer, as far as [GitHub] asks it: releases with files and a text, tags and one branch main. As the real one it answers for a file with a redirect to its store, shows a draft only
+ * in the list, and refuses a second file of one name and a second release of one tag. [changes] has every change in its order, in short words.
  */
 class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
-    class Entry(val id: Long, val tag: String, var draft: Boolean = false, var beta: Boolean = true) {
+    class Entry(val id: Long, val tag: String, var draft: Boolean = false, var beta: Boolean = true, var published: Instant? = null, var title: String = "", var text: String = "") {
         val files = linkedMapOf<String, ByteArray>()
         /** The names of files whose upload broke off. */
         val broken = mutableSetOf<String>()
@@ -33,6 +34,8 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     /** Tags with their commits, beside those of the releases. */
     val tags = linkedMapOf<String, String>()
     val main = mutableSetOf<String>()
+    /** When it is, for what comes out. */
+    var now: Instant = Instant.parse("2027-01-03T12:00:00Z")
     /** The runs of each workflow. */
     val runs = mutableMapOf<String, List<Map<String, String>>>()
     /** Tags of releases that the list leaves out, though everybody sees them. */
@@ -86,7 +89,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
         val said: JsonElement? = when {
             path == "releases/latest" -> jsonObject("id" to 1, "tag_name" to latest, "draft" to false, "prerelease" to false, "assets" to releases.singleOrNull { it.tag == latest }?.let(::filesOf).orEmpty())
             path == "releases" -> page(exchange, releases.filter { (may || !it.draft) && it.tag !in unlisted }.map(::json))
-            path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { jsonObject("name" to it) })
+            path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { jsonObject("name" to it, "commit" to jsonObject("sha" to tags[it].orEmpty())) })
             path.startsWith("releases/tags/") -> releases.singleOrNull { it.tag == path.substringAfterLast('/') && !it.draft }?.let(::json)
             path.startsWith("git/ref/tags/") -> tags[path.substringAfterLast('/')]?.let { jsonObject("object" to jsonObject("sha" to it)) }
             path.startsWith("actions/workflows/") -> jsonObject("workflow_runs" to runs[path.split('/')[2]].orEmpty())
@@ -106,13 +109,17 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
         when {
             exchange.requestMethod == "POST" && path == "releases" -> {
                 val tag = said!!.text("tag_name")
-                noted("create $tag ${said.asMap().filterKeys { it !in setOf("tag_name", "body") }.entries.joinToString(" ") { "${it.key}=${it.value.line()}" }}")
-                release(tag, draft = said.flag("draft"), beta = said.flag("prerelease"))
+                val change = "create $tag ${said.asMap().filterKeys { it !in setOf("tag_name", "body") }.entries.joinToString(" ") { "${it.key}=${it.value.line()}" }}"
+                meanwhile(change)
+                if (releases.any { it.tag == tag }) return send(exchange, 422, """{"message":"Validation Failed: already_exists"}""")
+                changes += change
+                release(tag, draft = said.flag("draft"), beta = said.flag("prerelease")).let { it.published = now; it.title = said.text("name"); it.text = said.text("body") }
                 tags.getOrPut(tag) { said.text("target_commitish") }
                 send(exchange, 201, json(of(tag)).line())
             }
             exchange.requestMethod == "PATCH" -> releases.single { it.id == id }.let { entry ->
-                noted("change ${entry.tag} ${said!!.entrySet().joinToString(" ") { "${it.key}=${it.value.line()}" }}")
+                noted("change ${entry.tag} ${said!!.entrySet().joinToString(" ") { if (it.key == "body") "body" else "${it.key}=${it.value.line()}" }}")
+                said["body"]?.let { entry.text = said.text("body") }
                 said["draft"]?.let { entry.draft = said.flag("draft") }
                 said["prerelease"]?.let { entry.beta = said.flag("prerelease") }
                 send(exchange, 200, json(entry).line())
@@ -142,7 +149,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     private fun fileId(entry: Entry, name: String) = entry.id * 1000 + (name.hashCode() and 0xffff) % 997
     private fun filesOf(entry: Entry) = entry.files.map { (name, bytes) -> jsonObject("id" to fileId(entry, name), "name" to name, "size" to bytes.size, "state" to if (name in entry.broken) "starter" else "uploaded", "digest" to "sha256:${sha256(bytes).hex()}",
         "browser_download_url" to "https://github.com/$repository/releases/download/${entry.tag}/$name") }
-    private fun json(entry: Entry) = jsonObject("id" to entry.id, "tag_name" to entry.tag, "draft" to entry.draft, "prerelease" to entry.beta, "assets" to filesOf(entry))
+    private fun json(entry: Entry) = jsonObject("id" to entry.id, "tag_name" to entry.tag, "draft" to entry.draft, "prerelease" to entry.beta, "assets" to filesOf(entry), "published_at" to entry.published?.let { "$it" }, "body" to entry.text.ifEmpty { null })
 
     private fun redirect(exchange: HttpExchange, to: String) { exchange.responseHeaders.add("Location", to); exchange.sendResponseHeaders(302, -1) }
     private fun send(exchange: HttpExchange, status: Int, body: String) = send(exchange, status, body.encodeToByteArray())

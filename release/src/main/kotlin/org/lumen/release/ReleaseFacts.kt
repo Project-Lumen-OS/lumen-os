@@ -18,6 +18,9 @@ private const val IMAGE = "-nogms-system.img"
 /** Where everybody gets the file [name] of the release [tag]. */
 fun publicAddress(tag: String, name: String, repository: String = REPOSITORY): String = "https://github.com/$repository/releases/download/$tag/$name"
 
+/** The page of the release [tag]. */
+fun pageAddress(tag: String, repository: String = REPOSITORY): String = "https://github.com/$repository/releases/tag/$tag"
+
 /**
  * What the release of a [version] of a [model] is called and what is in it. All of it follows from the files of the model. These names stand in addresses, in the lists of Lumen OS
  * Live and in every installed system, so a rule here never changes for what is out.

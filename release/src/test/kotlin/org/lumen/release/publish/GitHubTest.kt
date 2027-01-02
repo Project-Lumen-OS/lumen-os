@@ -51,6 +51,10 @@ class GitHubTest {
         played.tags["bare"] = "c"
         assertThat(hub.releases().map { it.tag }).containsExactly("one", "three", "two")
         assertThat(played.asked.filter { "releases/tags" in it }).containsExactly("GET releases/tags/two")
+        // The page of a wave has no file by which it could be found.
+        played.release("wave-7").text = "words"
+        played.unlisted += "wave-7"
+        assertThat(hub.releases().single { it.tag == "wave-7" }.text).isEqualTo("words")
     }
 
     @Test fun `everybody reads, and a draft is seen by those who may write`() {
@@ -73,6 +77,13 @@ class GitHubTest {
         assertThat(played.text("one", "x")).isEqualTo("after")
         hub.download("one", "x", dir.resolve("back"))
         assertThat(Files.readString(dir.resolve("back"))).isEqualTo("after")
+    }
+
+    @Test fun `other words for a page leave it a pre-release that is never the latest`() {
+        played.release("one", "x" to "y", beta = false).text = "before"
+        hub.rewrite(hub.release("one")!!, "after")
+        assertThat(played.changes).containsExactly("""change one body prerelease=true make_latest="false"""")
+        hub.release("one")!!.let { assertThat(listOf(it.text, it.beta, it.files.size)).containsExactly("after", true, 1).inOrder() }
     }
 
     @Test fun `a commit of main and any other one`() {

@@ -51,7 +51,7 @@ Up to three models are on their way at the same time (`LANES` in [Queue.kt](../.
 * **The disk.** `-PfreeGib` is what all of them together leave free. A model that finds no room only because of the others waits for them.
 * **Lumen Store** gets one question at a time, with the same pause before each.
 
-A lane sends one request after the other, so GitHub sees three at a time at most. It lets an account write some [80 times in a minute and 500 times in an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits). The release of a model takes 7 of them and its channels 8, so a wave of all models stays below that, but not by much. Whoever wants more lanes counts this first.
+A lane sends one request after the other, so GitHub sees three at a time at most. It lets an account write some [80 times in a minute and 500 times in an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits). The release of a model takes 7 of them and its channels 8, the page of a wave one, at most four, so a wave of all models stays below that, but not by much. Whoever wants more lanes counts this first.
 
 Five rules stop a publication, in the dry run and again before every upload:
 
@@ -62,6 +62,17 @@ Five rules stop a publication, in the dry run and again before every upload:
 * **The word of a person.** Without `go` for this tag and this commit nothing is published. For the button the press of the owner is that word.
 
 A beta never writes a stable channel, and nothing here moves the mark Latest.
+
+## The page of a wave
+
+Behind the lists of Lumen OS Live the button writes one page about everything that came out together ([docs/RELEASE.md](../../docs/RELEASE.md#the-page-of-a-wave)). [Waves.kt](../../release/src/main/kotlin/org/lumen/release/publish/Waves.kt) finds its number and writes it, [WavePage.kt](../../release/src/main/kotlin/org/lumen/release/notes/WavePage.kt) has its text:
+
+* **Its releases** are those that its last line names, `<!-- wave: x50-1.0.10-beta41 ... -->`, and those of this press. One that is not out any more is left out.
+* **What is new** stands in `changes/notes.toml` and `wave.tsv` at the commit of each tag. Presses have different commits, so a note is the same one by its `id`, and has the words of the newest release. Never give the `id` of a note to another one.
+* **Nothing goes up blindly.** A person may start `wavePage` or `releaseWithdraw` while a stage writes the page. So each of them looks right before it writes whether the page is still the one that it has read, reads its own text back, and asks everything once more if one of the two is another one. GitHub has no lock, so the moment between that look and the writing is left. The report of the run says if a release is on no page, and `wavePage` puts it there. A page above 120000 characters is refused, because GitHub takes 125000.
+* **It stops no release.** Whatever goes wrong with it is a line in the report of the stage. A run with older tables that do not know a model of the page leaves the page alone.
+
+`wave-12` is a pre-release, never Latest, and a tag without dots, so neither `releasePrune` nor what counts the next version takes it for one.
 
 ## The table of the next betas
 
@@ -91,7 +102,7 @@ After a change of these steps a person can walk the whole way with the real pack
 ./gradlew releaseWithdraw -Pmodel=CODE -PimageVersion=V -Pbefore=DIR/CODE/kit/live_before      # shows it. With GH_TOKEN and -Preally=TAG it is done
 ```
 
-The channel files of before come back, then the release becomes a draft. A beta that was the first one of its channel has none of before and needs `-Pfirst=true`, one of Lumen OS Live alone has `-Pbefore=-`. Then `liveCatalogue` follows, and the repaired beta gets the next number.
+The channel files of before come back, then the release becomes a draft, and the page of its wave is made without it. A beta that was the first one of its channel has none of before and needs `-Pfirst=true`, one of Lumen OS Live alone has `-Pbefore=-`. Then `liveCatalogue` follows, and the repaired beta gets the next number.
 
 ## Stable
 
@@ -124,6 +135,7 @@ It waits for its signature like the package, and is applied to the old image to 
            Lumen OS <version> · <Model> (<codes>) · Live   a release of Lumen OS Live alone
     tag    <slug>-<version>                                the tag of `[catalog]`, e.g. z9x-hb-1.0.10-beta24
     channel releases: Lumen OS updates · <Model> (<codes>)
+    the page of a wave: Lumen OS · wave <number> · <day>   on the tag wave-<number>, without a code, because the site finds a model by it
 
 A new slug is the name of the model in lowercase letters and digits, never its bare code. If another model has or had it, `-<code>` follows. Published tags never change, because they are in addresses, names of files, the lists and the site. When a slug changes, the old one stays in `tags_before` of `[catalog]`: every reader of published tags takes both, and only new releases take the new one. Never cut a slug off a tag, ask `ReleaseTags`.
 
@@ -131,7 +143,7 @@ A new slug is the name of the model in lowercase letters and digits, never its b
 
 ## What stays on GitHub
 
-`releasePrune` keeps the Latest release, every release whose tag is no version (the channels and `index`), every release that a live file or a link in `-Ptexts` names, and for each line the newest stable, the current beta and the one before it. The installer keeps its two newest versions. All else goes, drafts too.
+`releasePrune` keeps the Latest release, every release whose tag is no version (the channels, `index` and the pages of the waves), every release that a live file or a link in `-Ptexts` names, and for each line the newest stable, the current beta and the one before it. The installer keeps its two newest versions. All else goes, drafts too, also the page of a wave that is one: then its number is free again. On the page of an older wave the links to releases that have gone answer with 404.
 
 ```sh
 ./gradlew releasePrune -Ptexts=<public repository>,<site>/content '-Pbut=*/test/*,*/releases.json,*/catalog-v2.json,*/restore.json'      # shows what stays and what goes
