@@ -137,20 +137,20 @@ final class WallColorTest {
 
     /** A user pressed Start and saw his home screen, and nothing else: the card and the menu were gone, and the vendor had dropped the start without a word. */
     @Test void aStartThatComesToNothingIsNoEmptyScreen() {
-        String begun = "intro, -intro, waiting, hal AE_OFF, later 3000, hal START", over = ", menu";
+        String begun = "intro, -intro, waiting, hal AE_OFF, later 3000, hal START";
         Rec r = new Rec();
         WallColorFlow f = new WallColorFlow(r, r, r);
         r.answers.add(true); r.answers.add(false);
-        f.open(r::menu); f.start(); eq("refused", begun + ", -waiting, toast NOT_STARTED" + over, r.take());
+        f.open(r::menu); f.start(); eq("refused", begun + ", -waiting, menu, toast NOT_STARTED", r.take());
         r.later.remove(0).run(); eq("said once", "", r.take());
         // what the stock swallows too, but over its settings
         for (String end : new String[] {fail(100), OK1, OK100}) {
             f.open(r::menu); f.start(); r.take();
-            f.onEvent(ev(end)); eq(end, "-waiting, toast NOT_STARTED" + over, r.take());
+            f.onEvent(ev(end)); eq(end, "-waiting, menu, toast NOT_STARTED", r.take());
             r.later.remove(0).run(); eq("said once after " + end, "", r.take());
         }
         f.open(r::menu); f.start(); r.take();
-        f.onEvent(ev(fail(5))); eq("a reason of the vendor", "-waiting, toast CUSTOM_COLOUR" + over, r.take());
+        f.onEvent(ev(fail(5))); eq("a reason of the vendor", "-waiting, menu, toast CUSTOM_COLOUR", r.take());
         r.later.clear();
         f.open(r::menu); f.start(); r.take();
         f.screenOff(); eq("asleep", "-waiting", r.take());
@@ -170,13 +170,43 @@ final class WallColorTest {
 
         f.open(r::menu); f.start(); r.take();
         for (int n = 2; n <= WallColorFlow.STARTS; n++) { r.later.remove(0).run(); eq("start " + n, "later 3000, hal START", r.take()); }
-        r.later.remove(0).run(); eq("all of them dropped", "-waiting, toast NO_ANSWER, menu", r.take());
+        r.later.remove(0).run(); eq("all of them dropped", "-waiting, menu, toast NO_ANSWER", r.take());
         eq("and nothing waits", 0, r.later.size());
 
         // the silence of a press that was over long ago sends nothing for the next one
         f.open(r::menu); f.start(); f.onEvent(ev(fail(3))); f.open(r::menu); f.start(); r.take();
         r.later.remove(0).run(); eq("an old wait", "", r.take());
         f.onEvent(ev(SHOW)); eq("the next one goes on", "-waiting, closeDialogs, pattern 1.0", r.take());
+    }
+
+    /** A start that runs makes the vendor refuse the next one. That is no failure. */
+    @Test void aRefusalOfALaterStartSaysThatTheFirstOneRuns() {
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        r.answers.addAll(Arrays.asList(true, true, false));
+        f.open(r::menu); f.start(); r.take();
+        r.later.remove(0).run(); eq("refused, and nobody hears of it", "later 3000, hal START", r.take());
+        f.onEvent(ev(SHOW)); eq("it ran", "-waiting, closeDialogs, pattern 1.0", r.take());
+        f.screenOff(); f.screenOn(); r.later.clear(); r.take();
+        r.answers.addAll(Arrays.asList(true, true, false, false, false, false));
+        f.open(r::menu); f.start();
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        String all = r.take();
+        eq("one message at the end: " + all, true, all.endsWith("-waiting, menu, toast NO_ANSWER") && !all.contains("NOT_STARTED"));
+    }
+
+    /** Whoever goes away or opens the card again is not followed by the pattern of the start before. */
+    @Test void homeAndANewCardEndTheWait() {
+        Rec r = new Rec();
+        WallColorFlow f = new WallColorFlow(r, r, r);
+        f.open(r::menu); f.start(); r.take();
+        f.home(); eq("home", "-waiting", r.take());
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        eq("nothing more is sent or said", "", r.take());
+        f.open(r::menu); f.start(); r.take();
+        f.open(r::menu); eq("the card again", "-waiting, intro", r.take());
+        while (!r.later.isEmpty()) r.later.remove(0).run();
+        eq("no start behind it", "", r.take());
     }
 
     @Test void thePattern() {

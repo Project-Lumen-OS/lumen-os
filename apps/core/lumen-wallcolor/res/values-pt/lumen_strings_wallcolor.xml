@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">No modo ecrã gigante só está disponível a correção trapezoidal manual.</string>
     <string name="lumen_wallcolor_fail_range">A adaptação falhou. A cor da parede está fora do intervalo ajustável.</string>
     <string name="lumen_wallcolor_fail_not_started">O projetor não iniciou a adaptação. Tente novamente.</string>
-    <string name="lumen_wallcolor_fail_no_answer">O projetor não começou: talvez ainda esteja a focar ou a corrigir o trapézio. Espere até a imagem parar e tente novamente. Se voltar a acontecer, envie um relatório de problema.</string>
+    <string name="lumen_wallcolor_fail_no_answer">O projetor ainda está a focar ou a corrigir o trapézio. Espere um momento e tente novamente.</string>
 </resources>

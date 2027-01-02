@@ -20,7 +20,7 @@ package org.lumen.wallcolor;
  * <p>The vendor answers a start with yes and then drops it without a word while another of its processes runs: autofocus, auto keystone, the
  * zoom, a person in the beam (libxgimi AC_SwitchColorPoint::startAutoColor, on_ac_notify). One that it does not drop shows the pattern within
  * milliseconds, before it opens the camera. So a start without the pattern after {@link #SILENCE_MS} is sent again, {@link #STARTS} in all,
- * which does no harm to one that runs: the vendor refuses the second then. A note says that the projector works meanwhile, and when nothing came
+ * which does no harm to one that runs: the vendor refuses the second then, and that refusal says nothing to the user. A note says that the projector works meanwhile, and when nothing came
  * the user reads that. The stock leaves him with its settings then, and Lumen left him with an empty screen.
  * No other vendor call is ever made (WallColorStep).
  */
@@ -55,6 +55,7 @@ public final class WallColorFlow {
 
     /** The menu row: the card with Start and Reset. {@code menu} shows that row again. */
     public void open(Runnable menu) {
+        heard();                                // whoever opens the card again does not wait for the start before
         this.menu = menu;
         intro = true;
         view.showIntro();
@@ -79,7 +80,7 @@ public final class WallColorFlow {
             else fail(WallColorMessage.NO_ANSWER);
         }, SILENCE_MS);
         hal.call(WallColorStep.START, started -> {
-            if (!started && waiting && mine == asked) fail(WallColorMessage.NOT_STARTED);
+            if (!started && left == STARTS && waiting && mine == asked) fail(WallColorMessage.NOT_STARTED);
         });
     }
 
@@ -87,8 +88,8 @@ public final class WallColorFlow {
     private void fail(WallColorMessage why) {
         boolean before = waiting;             // once the pattern was there, the menu is long gone, as in the stock
         heard();
-        view.toast(why);
         if (before) toMenu();
+        view.toast(why);                        // a window too on some projectors: the later one lies above
     }
 
     /** The vendor has answered, or nobody waits for it any more. */
@@ -207,6 +208,7 @@ public final class WallColorFlow {
     /** HOME closes the card, and while the bar or the question is up the matched colour stays (stock dialogCancel(homekey)). */
     public void home() {
         menu = null;
+        heard();                                // no pattern over what the user goes to
         closeIntro();
         if (!result && !saveAsk) return;
         closeResult();

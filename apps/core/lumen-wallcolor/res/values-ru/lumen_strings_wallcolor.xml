@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">В режиме огромного экрана доступна только ручная трапеция.</string>
     <string name="lumen_wallcolor_fail_range">Не получилось. Цвет стены вне диапазона подстройки.</string>
     <string name="lumen_wallcolor_fail_not_started">Проектор не начал адаптацию. Попробуйте ещё раз.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Проектор не начал адаптацию: возможно, он ещё наводит резкость или исправляет трапецию. Подождите, пока изображение остановится, и попробуйте ещё раз. Если это повторится, отправьте отчёт о проблеме.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Проектор ещё наводит резкость или исправляет трапецию. Подождите и попробуйте ещё раз.</string>
 </resources>

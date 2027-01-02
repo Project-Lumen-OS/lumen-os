@@ -52,6 +52,9 @@ came (`event result status=false code=3 raw={...}`, cut to 200 characters), and 
 `Lumen*` tag and the report takes every line of the org.lumen apps.
 `adb logcat -s LumenWallColor LumenToast NotificationService` reads one run.
 
+How to read a run that came to nothing: `startAutoColor() = true` with no `XLAB_AUTO_COLOR_SWITCH_POINT: prepareAutoColor` of the vendor behind it was dropped, for another process of the vendor ran;
+`this project is not support AC` is switched off in the vendor's configuration; with `event show` the vendor did begin, and the fault is in the windows here.
+
 ## Tests
 
 `./gradlew :lumen-wallcolor:check`: the vendor's messages in their printf formats, the flow and its HAL order, the pattern

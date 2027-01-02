@@ -20,5 +20,5 @@
     <string name="lumen_wallcolor_fail_big_screen">Dev ekran modunda yalnızca elle trapez düzeltme kullanılabilir.</string>
     <string name="lumen_wallcolor_fail_range">Uyum başarısız. Duvar rengi uyarlanabilir aralığın dışında.</string>
     <string name="lumen_wallcolor_fail_not_started">Projektör uyumu başlatmadı. Tekrar deneyin.</string>
-    <string name="lumen_wallcolor_fail_no_answer">Projektör başlamadı: hâlâ odaklanıyor veya yamukluğu düzeltiyor olabilir. Görüntü durana kadar bekleyip tekrar deneyin. Tekrarlarsa bir sorun raporu gönderin.</string>
+    <string name="lumen_wallcolor_fail_no_answer">Projektör hâlâ odaklanıyor veya yamukluğu düzeltiyor. Biraz bekleyip tekrar deneyin.</string>
 </resources>
