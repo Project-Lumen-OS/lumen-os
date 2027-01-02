@@ -185,13 +185,15 @@ class ReleaseStepsTest {
         stage()
         assertThat(Files.readString(report)).isEqualTo("* the lists of Lumen OS Live are out\n* the page of the wave: ${pageAddress("wave-1")}\n")
         assertThat(WavePage.tags(played.of("wave-1").text)).containsExactlyElementsIn(tags)
-        assertThat(summary()).contains("All of them on one page, for everybody: ${pageAddress("wave-1")}")
+        assertThat(summary()).contains("The page of the wave, for everybody: ${pageAddress("wave-1")}")
 
         val back = arrayOf<Pair<String, Any>>("model" to "g0109", "imageVersion" to "1.0.10-beta22", "before" to "-")
         run("releaseWithdraw", *back)
         assertThat(said).contains("would make the page wave-1 anew without ${tags[0]}")
         run("releaseWithdraw", *back, "really" to tags[0], env = mapOf("GH_TOKEN" to "t"))
         assertThat(played.of(tags[0]).draft).isTrue()
+        // What is urgent is said before the page is asked for, which can take its time.
+        assertThat(said.indexOfFirst { it.startsWith("Left to do: liveCatalogue") }).isLessThan(said.indexOf("ok   the page wave-1 was made anew without ${tags[0]}"))
         assertThat(WavePage.tags(played.of("wave-1").text)).containsExactly(tags[1])
         assertThat(played.of(tags[1]).text).isEmpty() // the page of a release is not that of its wave
     }

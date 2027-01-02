@@ -56,7 +56,7 @@ class WavesTest {
         assertThat(played.changes).containsExactly("""create wave-1 target_commitish="c1" name="Lumen OS · wave 1 · 3 January 2027" draft=false prerelease=true make_latest="false"""")
         assertThat(page(1).files).isEmpty()
         assertThat(on(1)).containsExactlyElementsIn(tags)
-        assertThat(page(1).text).contains("### Только для RS 20 Plus\n* Русский own of c1.")
+        assertThat(page(1).text).contains("\n\nНовое для RS 20 Plus:\n* Русский own of c1.")
         // The stage is started again, and finds the page as it has to be.
         assertThat(waves.put(tags)).isEqualTo(address(1))
         assertThat(played.changes).hasSize(1)
@@ -75,7 +75,7 @@ class WavesTest {
         assertThat(page(1).title).endsWith("3 January 2027")
         assertThat(on(1)).containsExactlyElementsIn(first + second)
         val ru = page(1).text.substringBefore("\n---\n")
-        assertThat(ru).contains("### Что нового\n* Русский all of c2.\n\n### Только для X50 Ultra, X50 Ultra Max\n* Русский gone of c1.\n\n### Версии")
+        assertThat(ru).contains("### Что нового\n* Русский all of c2.\n\n### Новое для части проекторов\n\nНовое для X50 Ultra, X50 Ultra Max:\n* Русский gone of c1.\n\n### Версии")
         assertThat(Regex("Русский all").findAll(ru).count()).isEqualTo(1)
         assertThat(waves.of(first + second)).isEqualTo(address(1))
     }
@@ -127,6 +127,17 @@ class WavesTest {
         played.fault = { if (it == "GET releases/tags/wave-2" && looks++ < 3) 404 else null }
         assertThat(waves.put(next)).isEqualTo(address(2))
         assertThat(pages()).containsExactly("wave-1", "wave-2")
+        // It makes the third one and answers with an error, and does not show that one at once either.
+        val last = press("c3", "g0111 beta7")
+        looks = 0
+        played.unlisted += "wave-3"
+        played.fault = { asked ->
+            if (asked == "POST releases") 502.also { played.release("wave-3").let { it.published = played.now; it.text = "<!-- wave: ${last.single()} -->" } }
+            else if (asked == "GET releases/tags/wave-3" && looks++ < 1) 404 else null
+        }
+        assertThat(waves.put(last)).isEqualTo(address(3))
+        assertThat(pages()).containsExactly("wave-1", "wave-2", "wave-3")
+        assertThat(page(3).text).startsWith("**Новые беты")
     }
 
     @Test fun `what another run has written over is written again`() {
@@ -140,6 +151,24 @@ class WavesTest {
         assertThat(waves.put(listOf(ours))).isEqualTo(address(1))
         assertThat(on(1)).containsExactly(tag("g0109 beta2"), ours, theirs)
         assertThat(page(1).text).doesNotContain("words")
+    }
+
+    /** Both have read the same page, and the other one has written and looked before this one writes: it would never hear of it. */
+    @Test fun `nobody writes over a page that has changed since he has read it`() {
+        val first = press("c0", "g0109 beta2").single()
+        waves.put(listOf(first))
+        val (ours, theirs) = press("c1", "g0111 beta5") + press("c2", "g0063 beta5")
+        fun meanwhile(text: String) { var times = 1; played.fault = { asked -> if (asked == "GET tags" && times-- > 0) page(1).text = text; null } }
+        meanwhile("<!-- wave: $first $theirs -->")
+        assertThat(waves.put(listOf(ours))).isEqualTo(address(1))
+        assertThat(on(1)).containsExactly(first, ours, theirs)
+        // A withdrawal has seen its release alone on the page, which would be a draft now.
+        page(1).text = "<!-- wave: $first -->"
+        played.of(first).draft = true
+        meanwhile("<!-- wave: $first $theirs -->")
+        waves.without(first, really = true)
+        assertThat(page(1).draft).isFalse()
+        assertThat(on(1)).containsExactly(theirs)
     }
 
     @Test fun `of two runs that open the same number one joins the other`() {
@@ -198,14 +227,23 @@ class WavesTest {
         assertThat(assertThrows<Refused> { waves.put(tags) }).hasMessageThat().contains("${Wave.FILE} of c1 does not give out ${tags.single()}")
         commit("c1", listOf("g0111 beta5"))
         played.of(tags.single()).files.keys.removeIf { it.endsWith(".img") }
-        assertThat(assertThrows<Refused> { waves.put(tags) }).hasMessageThat().contains("${tags.single()} has no lumen-os-")
+        assertThat(assertThrows<Refused> { waves.put(tags) }).hasMessageThat().contains("${tags.single()} has no image")
         assertThat(pages()).isEmpty()
     }
 
     @Test fun `a first beta, and a model with no note of its own`() {
         waves.put(press("c1", "g0113 beta1", "g0111 beta5", "g0100 beta5", notes = arrayOf("x50 x50")))
-        assertThat(page(1).text.substringBefore("\n---\n").lines().filter { it.startsWith("### ") }).containsExactly("### Для всех, кроме Z6X 5th Gen Highlight", "### Первая бета для Z6X 5th Gen Highlight. Что внутри", "### Версии", "### Как получить").inOrder()
-        assertThat(page(1).text).contains("только Lumen OS Live | [system_dsu.img](https://github.com/$REPOSITORY/releases/download/z6x5highlight-1.0.10-beta1/system_dsu.img) |")
+        assertThat(page(1).text.substringBefore("\n---\n").lines().filter { it.startsWith("### ") }).containsExactly("### Новое для части проекторов", "### Первая бета для Z6X 5th Gen Highlight. Что внутри", "### Версии", "### Как получить").inOrder()
+        assertThat(page(1).text).contains("\n\nНовое для всех, кроме Z6X 5th Gen Highlight:\n* Русский x50 of c1.\n\n")
+        assertThat(page(1).text).contains("только Lumen OS Live | [0 МБ](https://github.com/$REPOSITORY/releases/download/z6x5highlight-1.0.10-beta1/system_dsu.img) |")
+    }
+
+    /** Its image was made before the change, whatever the note of a later commit says about all models. */
+    @Test fun `a first beta is not promised what came after it`() {
+        waves.put(press("c1", "g0113 beta1", "g0111 beta5"))
+        later(1)
+        waves.put(press("c2", "g0063 beta5", notes = arrayOf("all all", "late all")))
+        assertThat(page(1).text).contains("### Что нового\n* Русский all of c2.\n\n### Новое для части проекторов\n\nНовое для RS 20 Plus:\n* Русский late of c2.\n\n### Первая бета для Z6X 5th Gen Highlight.")
     }
 
     @Test fun `a page over the limit is not written, and the one of before stays`() {

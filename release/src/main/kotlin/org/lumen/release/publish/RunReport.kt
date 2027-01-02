@@ -40,7 +40,7 @@ class RunReport(private val models: Models, private val wave: Wave, private val 
             for (row in rows) facts(row).let { facts ->
                 appendLine("| ${models[row.model].label()} | ${row.next} | ${if (out) "[${facts.tag}](${pageAddress(facts.tag)})" else facts.tag} |")
             }
-            if (page != null) appendLine("\nAll of them on one page, for everybody: $page")
+            if (page != null) appendLine("\nThe page of the wave, for everybody: $page")
         }
         appendLine("\n### What is left for a person\n")
         for (line in left(kind, word, said, out)) appendLine("* $line")

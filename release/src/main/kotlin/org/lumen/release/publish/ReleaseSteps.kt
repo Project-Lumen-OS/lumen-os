@@ -175,8 +175,8 @@ internal class Release(private val root: Path, private val given: Given, private
             val facts = facts(model, version)
             val really = really(facts.tag)
             Withdrawal(facts, before.takeIf { it != "-" }?.let(root::resolve), given["first"] == "true", hub(), certificates.of(facts), tags, say).run(really)
-            page { waves().without(facts.tag, really) } ?: say("The page of the wave still names ${facts.tag}. The same task once more makes it anew")
             say("Left to do: liveCatalogue once more, because until then the lists name ${facts.version} and the app finds no file. A word to the users. The next beta of ${facts.model.id} gets the next number in ${Wave.FILE}")
+            page { waves().without(facts.tag, really) } ?: say("The page of the wave still names ${facts.tag}. The same task once more makes it anew")
             shown(facts.tag, really)
         }
         "wavePage" -> {

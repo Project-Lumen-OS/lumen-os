@@ -27,13 +27,13 @@ class RunReportTest {
         assertThat(said).contains("| XGIMI X50 Ultra (G0111) | 1.0.10-beta5 | [x50-1.0.10-beta5](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/x50-1.0.10-beta5) |")
         assertThat(said).contains("by the link of the job `next`")
         assertThat(asked).containsExactly("x50-1.0.10-beta5", "mira4k-1.0.10-beta2").inOrder()
-        assertThat(said).contains("All of them on one page, for everybody: https://github.com/a/b/releases/tag/wave-3\n")
+        assertThat(said).contains("The page of the wave, for everybody: https://github.com/a/b/releases/tag/wave-3\n")
         assertThat(said).doesNotContain("wavePage")
         assertThat(files()).containsExactly("announcement.en.md", "announcement.ru.md", "summary.md")
         val (en, ru) = listOf("en", "ru").map { Files.readString(dir.resolve("announcement.$it.md")) }
-        assertThat(ru).startsWith("**Новые беты Lumen OS**\n\n* XGIMI X50 Ultra: бета 5\n* XGIMI MIRA 4K: бета 2, только Lumen OS Live\n\nЧто нового\n* Русский all.\n\nТолько для XGIMI X50 Ultra\n* Русский one.\n\n")
-        assertThat(en).contains("What is new\n* English all of XGIMI.\n\nOnly for XGIMI X50 Ultra\n* English one of XGIMI.\n\nAll versions with their files and guides: https://github.com/a/b/releases/tag/wave-3\n\nLumen OS is installed")
-        assertThat(ru).contains("\n\nВсе версии с файлами и инструкциями: https://github.com/a/b/releases/tag/wave-3\n\n")
+        assertThat(ru).startsWith("**Новые беты Lumen OS**\n\n* XGIMI X50 Ultra: бета 5\n* XGIMI MIRA 4K: бета 2, только Lumen OS Live\n\nЧто нового\n* Русский all.\n\nНовое для XGIMI X50 Ultra\n* Русский one.\n\n")
+        assertThat(en).contains("What is new\n* English all of XGIMI.\n\nNew for XGIMI X50 Ultra\n* English one of XGIMI.\n\nThe versions with their files and guides: https://github.com/a/b/releases/tag/wave-3\n\nLumen OS is installed")
+        assertThat(ru).contains("\n\nВерсии с файлами и инструкциями: https://github.com/a/b/releases/tag/wave-3\n\n")
         for (text in listOf(en, ru)) for (sign in listOf("\u2014", "\u2013", "{maker}", "G0111")) assertThat(text).doesNotContain(sign)
     }
 
@@ -41,7 +41,7 @@ class RunReportTest {
         val said = report("ask=success,build=success,publish=success,offers=success", page = null)
         assertThat(said).startsWith("## Released\n")
         assertThat(said).contains("`./gradlew wavePage -Pmodels=g0111,g0109` shows the page")
-        assertThat(Files.readString(dir.resolve("announcement.en.md"))).doesNotContain("All versions")
+        assertThat(Files.readString(dir.resolve("announcement.en.md"))).doesNotContain("The versions with")
     }
 
     @Test fun `it says how to go on from every place where it can stop`() {

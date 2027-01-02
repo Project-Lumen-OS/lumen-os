@@ -45,6 +45,8 @@ class Note(val id: String, val day: LocalDate, val models: Set<String>, val whol
  */
 class Notes private constructor(private val models: Models, private val wave: Wave, private val guides: Guides, private val families: Map<String, List<String>>, private val untold: Set<String>, private val notes: List<Note>) {
     fun of(release: NextRelease): List<Note> = notes.filter { it.isNewFor(release) }
+    /** The same, and for a first beta also what it has though nobody can call it new there. For a text about several releases, see [Parts]. */
+    fun has(release: NextRelease): List<Note> = notes.filter { it.isNewFor(release) || it.isIn(release) }
 
     /** The page of the release: Russian, a line, English. */
     fun page(release: NextRelease): String = "${page(release, Language.RU)}\n\n---\n\n${page(release, Language.EN)}\n"

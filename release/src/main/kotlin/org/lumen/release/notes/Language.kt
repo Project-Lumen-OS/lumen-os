@@ -27,13 +27,14 @@ enum class Language {
         override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "beta ${version.number}" else "$version"}" + if (way == Way.LIVE) ", $liveOnly" else ""
         override val liveOnly = "Lumen OS Live only"
         override val forAll = "What is new"
-        override fun only(models: String) = "Only for $models"
-        override fun allBut(models: String) = "For all but $models"
+        override fun only(models: String) = "New for $models"
+        override fun allBut(models: String) = "New for all but $models"
         override val get = "Lumen OS is installed: Lumen OS update in the settings, for a beta with the switch Beta. Your data stays. Lumen OS Live: open the app, it offers the new version by itself."
-        override fun wave(address: String) = "All versions with their files and guides: $address"
+        override fun wave(address: String) = "The versions with their files and guides: $address"
+        override val forSome = "New for some projectors"
         override fun firstOf(models: String) = "The first beta for $models. What is inside"
         override val versions = "Versions"
-        override val columns = listOf("Projector", "Version", "File", "Size", "Guide")
+        override val columns = listOf("Projector", "Version", "Image for Lumen OS Live", "Guide")
         override val megabytes = "MB"
         override val how = "How to get it"
     },
@@ -58,13 +59,14 @@ enum class Language {
         override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "бета ${version.number}" else "$version"}" + if (way == Way.LIVE) ", $liveOnly" else ""
         override val liveOnly = "только Lumen OS Live"
         override val forAll = "Что нового"
-        override fun only(models: String) = "Только для $models"
-        override fun allBut(models: String) = "Для всех, кроме $models"
+        override fun only(models: String) = "Новое для $models"
+        override fun allBut(models: String) = "Новое для всех, кроме $models"
         override val get = "Lumen OS уже установлена: «Обновление Lumen OS» в настройках, для беты с переключателем «Бета». Данные сохраняются. Lumen OS Live: откройте приложение, оно само предложит новую версию."
-        override fun wave(address: String) = "Все версии с файлами и инструкциями: $address"
+        override fun wave(address: String) = "Версии с файлами и инструкциями: $address"
+        override val forSome = "Новое для части проекторов"
         override fun firstOf(models: String) = "Первая бета для $models. Что внутри"
         override val versions = "Версии"
-        override val columns = listOf("Проектор", "Версия", "Файл", "Размер", "Инструкция")
+        override val columns = listOf("Проектор", "Версия", "Образ для Lumen OS Live", "Инструкция")
         override val megabytes = "МБ"
         override val how = "Как получить"
     };
@@ -97,6 +99,7 @@ enum class Language {
     /** Where the page of the wave is. */
     abstract fun wave(address: String): String
     // For the page alone: its titles, and the table of the versions.
+    abstract val forSome: String
     abstract fun firstOf(models: String): String
     abstract val versions: String
     abstract val columns: List<String>

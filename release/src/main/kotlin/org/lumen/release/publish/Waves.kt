@@ -10,7 +10,6 @@ import java.util.Locale
 import org.lumen.models.Models
 import org.lumen.release.Guides
 import org.lumen.release.Refused
-import org.lumen.release.ReleaseFacts
 import org.lumen.release.ReleaseTags
 import org.lumen.release.Wave
 import org.lumen.release.need
@@ -27,8 +26,9 @@ import org.lumen.release.pageAddress
  * newest page, as long as that one is younger than [OPEN] and has no other version of their models. Else they begin the next one. So some presses fill one page, a press that was red goes on with its own, and a release
  * is never on two of them.
  *
- * **The page is made anew each time**, out of what is out now and of the files of the commit that each release was made from, and never written on at its end. What is taken back is not on it any more. Two runs at the
- * same time can write over each other, so each one looks whether its text has stayed, and begins again if not. [file] reads a file as it was at a commit, or says why it cannot.
+ * **The page is made anew each time**, out of what is out now and of the files of the commit that each release was made from, and never written on at its end. What is taken back is not on it any more. Each run looks
+ * right before it writes whether the page is still the one that it has read, and behind that whether its own text has stayed, and begins again if not. GitHub has no lock: of two runs at the same moment one can still
+ * write over the other, and that other one has to be started once more. [file] reads a file as it was at a commit, or says why it cannot.
  */
 internal class Waves(private val hub: GitHub, private val models: Models, private val guides: Guides, private val file: (commit: String, name: String) -> String, private val say: (String) -> Unit, private val now: () -> Instant = Instant::now) {
     private val tags = ReleaseTags(models.all)
@@ -84,7 +84,7 @@ internal class Waves(private val hub: GitHub, private val models: Models, privat
         val there = has.mapNotNull { tag -> out[tag].also { if (it == null) say("$tag is not out, and the page does without it") } }
         val text = if (there.isEmpty()) null else WavePage(models, guides).text(there.map { member(it) })
         if (page != null) return Plan(page.release.tag, null, page.release, text)
-        // A page that was deleted or is a draft has left its tag, and its number is not given twice.
+        // A page that was deleted by hand or is a draft has left its tag, and its number is not given twice until releasePrune takes the tag too.
         val last = commits.keys.mapNotNull(::number).maxOrNull() ?: 0
         return Plan("$TAG${last + 1}", there.maxByOrNull { it.published ?: Instant.EPOCH }?.let { commit(it) }, null, text)
     }
@@ -97,8 +97,9 @@ internal class Waves(private val hub: GitHub, private val models: Models, privat
         val commit = commit(release)
         val (wave, notes) = told.getOrPut(commit) { Wave.read(file(commit, Wave.FILE)).let { it to Notes.read(file(commit, Notes.FILE), models, it, guides) } }
         val row = wave[model.id]?.takeIf { it.next == version } ?: throw Refused("${Wave.FILE} of $commit does not give out $tag, so nobody knows what is new in it")
-        val image = ReleaseFacts.of(model, version, wave).image.let { name -> release.file(name) ?: throw Refused("$tag has no $name") }
-        return Member(tag, row, notes.of(row), release.published ?: Instant.EPOCH, image.name, image.address, image.size)
+        // By what it is: the name of the file follows from that of the model, which can have changed since.
+        val image = release.files.singleOrNull { it.name.endsWith(".img") } ?: throw Refused("$tag has no image, or more than one")
+        return Member(tag, row, notes.has(row), release.published ?: Instant.EPOCH, image.address, image.size)
     }
 
     /** Does what [plan] says until GitHub shows it. Each try asks anew what is out. */
@@ -109,13 +110,15 @@ internal class Waves(private val hub: GitHub, private val models: Models, privat
             if (n > 0) hub.rest(20)
             try {
                 val next = plan() ?: return null
+                // Another run can have written while this one was asking, and its releases would go.
+                if (next.page != null && hub.release(next.tag)?.text != next.page.text) throw HubFailed("${next.tag} has changed meanwhile")
                 when {
                     next.text == null -> return next.also { hub.makeDraft(next.page!!) }
                     next.page == null -> {
-                        // Another one would be a second page for the same releases.
-                        if (opened != null) throw HubFailed("GitHub does not show $opened yet")
-                        hub.create(next.tag, next.commit!!, "Lumen OS \u00b7 wave ${number(next.tag)} \u00b7 ${DAY.format(LocalDate.ofInstant(now(), ZoneOffset.UTC))}", next.text)
+                        // GitHub can have made it without an answer, and another one would be a second page for the same releases.
+                        if (opened != null && opened != next.tag) throw HubFailed("GitHub does not show $opened yet")
                         opened = next.tag
+                        hub.create(next.tag, next.commit!!, "Lumen OS \u00b7 wave ${number(next.tag)} \u00b7 ${DAY.format(LocalDate.ofInstant(now(), ZoneOffset.UTC))}", next.text)
                     }
                     !same(next.page.text, next.text) -> hub.rewrite(next.page, next.text)
                 }
