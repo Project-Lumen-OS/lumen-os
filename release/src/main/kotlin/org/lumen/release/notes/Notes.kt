@@ -34,6 +34,9 @@ class Note(val id: String, val day: LocalDate, val models: Set<String>, val whol
     /** A first beta has nothing to compare with. It says what is inside, and what is told about this model alone. */
     fun isNewFor(release: NextRelease): Boolean = (way == null || way == release.way) &&
         if (release.day == null) whole == release.model else release.model in models && day > release.day && (had == null || had <= release.day)
+
+    /** Whether a first beta has what this tells about, though nobody can call it new there. */
+    fun isIn(release: NextRelease): Boolean = release.day == null && release.model in models && (way == null || way == release.way)
 }
 
 /**
@@ -56,8 +59,7 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         val head = language.title(release.next.number, model.label(), release.way) + "\n\n" +
             if (release.way == Way.LIVE) "${language.liveAlone} ${language.starts(stocks(start))}" else "${language.update}\n\n${language.starts(stocks(start))} ${language.installs(stocks(install))}"
         val news = if (release.last == null) listOf(language.first) + language.inside.map { "* $it" } + own else listOf(language.newSince(release.last)) + own
-        val page = listOfNotNull(guides.of(model), language.name.lowercase()).joinToString("/")
-        return "$head\n\n${language.app(APP)}\n\n${news.joinToString("\n")}\n\n${language.tested}\n\n${language.guide("https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/$page.md")}".replace("{maker}", maker)
+        return "$head\n\n${language.app(APP)}\n\n${news.joinToString("\n")}\n\n${language.tested}\n\n${language.guide(guides.address(model, language.name.lowercase()))}".replace("{maker}", maker)
     }
 
     /** What the update screen shows in each language: one line. */
@@ -112,7 +114,8 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         /** The words of the checkout [root]. */
         fun of(root: Path, models: Models = Models.of(root), wave: Wave = Wave.read(Files.readString(root.resolve(Wave.FILE)))): Notes = read(Files.readString(root.resolve(FILE)), models, wave, Guides.of(root))
 
-        private const val APP = "https://github.com/Project-Lumen-OS/lumen-installer/releases/latest"
+        /** Where everybody gets the app Lumen OS Live. */
+        const val APP = "https://github.com/Project-Lumen-OS/lumen-installer/releases/latest"
         private val ID = Regex("(?m)^id = \"([^\"]+)\"$")
         private val DAY = Regex("(?m)^day = \"[^\"]+\"$")
         private val LEFT = Regex("\"([^\"]+[.]md)\" = \".*\"")

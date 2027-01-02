@@ -11,6 +11,9 @@ class Guides(private val pages: Set<String>) {
     /** Null for a model without such a guide. It has the overview. */
     fun of(model: Model): String? = (if (model.slots == Slots.SINGLE) "play6" else model.device("hal_family").removeSuffix("-gmpf")).takeIf { it in pages }
 
+    /** Where somebody reads how to install [model], in the [language] `en` or `ru`. */
+    fun address(model: Model, language: String): String = "https://github.com/$REPOSITORY/blob/main/$FOLDER/${listOfNotNull(of(model), language).joinToString("/")}.md"
+
     companion object {
         const val FOLDER = "docs/install"
         fun of(root: Path): Guides = Files.list(root.resolve(FOLDER)).use { all -> Guides(all.filter { page -> listOf("en", "ru").all { Files.isRegularFile(page.resolve("$it.md")) } }.map { "${it.fileName}" }.toList().toSet()) }

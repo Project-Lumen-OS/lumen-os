@@ -24,10 +24,18 @@ enum class Language {
         override fun version(version: ReleaseVersion) = "Lumen OS ${version.base} beta ${version.number}."
         override val whole = "The full update is downloaded, your data stays."
         override fun announced(betas: Boolean) = if (betas) "**New betas of Lumen OS**" else "**A new version of Lumen OS**"
-        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "beta ${version.number}" else "$version"}" + if (way == Way.LIVE) ", Lumen OS Live only" else ""
+        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "beta ${version.number}" else "$version"}" + if (way == Way.LIVE) ", $liveOnly" else ""
+        override val liveOnly = "Lumen OS Live only"
         override val forAll = "What is new"
         override fun only(models: String) = "Only for $models"
+        override fun allBut(models: String) = "For all but $models"
         override val get = "Lumen OS is installed: Lumen OS update in the settings, for a beta with the switch Beta. Your data stays. Lumen OS Live: open the app, it offers the new version by itself."
+        override fun wave(address: String) = "All versions with their files and guides: $address"
+        override fun firstOf(models: String) = "The first beta for $models. What is inside"
+        override val versions = "Versions"
+        override val columns = listOf("Projector", "Version", "File", "Size", "Guide")
+        override val megabytes = "MB"
+        override val how = "How to get it"
     },
     RU {
         override val or = " или "
@@ -47,10 +55,18 @@ enum class Language {
         override fun version(version: ReleaseVersion) = "Lumen OS ${version.base} бета ${version.number}."
         override val whole = "Обновление скачивается целиком, ваши данные сохраняются."
         override fun announced(betas: Boolean) = if (betas) "**Новые беты Lumen OS**" else "**Новая версия Lumen OS**"
-        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "бета ${version.number}" else "$version"}" + if (way == Way.LIVE) ", только Lumen OS Live" else ""
+        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "бета ${version.number}" else "$version"}" + if (way == Way.LIVE) ", $liveOnly" else ""
+        override val liveOnly = "только Lumen OS Live"
         override val forAll = "Что нового"
         override fun only(models: String) = "Только для $models"
+        override fun allBut(models: String) = "Для всех, кроме $models"
         override val get = "Lumen OS уже установлена: «Обновление Lumen OS» в настройках, для беты с переключателем «Бета». Данные сохраняются. Lumen OS Live: откройте приложение, оно само предложит новую версию."
+        override fun wave(address: String) = "Все версии с файлами и инструкциями: $address"
+        override fun firstOf(models: String) = "Первая бета для $models. Что внутри"
+        override val versions = "Версии"
+        override val columns = listOf("Проектор", "Версия", "Файл", "Размер", "Инструкция")
+        override val megabytes = "МБ"
+        override val how = "Как получить"
     };
 
     /** Between the last two of several things. */
@@ -69,11 +85,21 @@ enum class Language {
     abstract fun version(version: ReleaseVersion): String
     /** The last words for the updater. */
     abstract val whole: String
-    // For the announcement of a whole wave.
+    // For the announcement of a whole wave, and for its page.
     abstract fun announced(betas: Boolean): String
     abstract fun row(model: String, version: ReleaseVersion, way: Way): String
+    abstract val liveOnly: String
     abstract val forAll: String
     abstract fun only(models: String): String
+    abstract fun allBut(models: String): String
     /** How somebody gets it. */
     abstract val get: String
+    /** Where the page of the wave is. */
+    abstract fun wave(address: String): String
+    // For the page alone: its titles, and the table of the versions.
+    abstract fun firstOf(models: String): String
+    abstract val versions: String
+    abstract val columns: List<String>
+    abstract val megabytes: String
+    abstract val how: String
 }
